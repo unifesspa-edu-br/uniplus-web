@@ -75,15 +75,21 @@ export class LeituraDoCadastro {
   private readonly retiradaPorRecusa = signal<RetiradaDoCadastro | null>(null);
   private readonly acao = signal<{ readonly aviso: string } | null>(null);
   /** A leitura que estava em tela quando uma confirmação de acesso falhou. */
-  private readonly semConfirmacao = signal<{ readonly naTela: unknown } | null>(null);
+  private readonly semConfirmacao = signal<{ readonly naLeitura: number } | null>(null);
   private conferencias = 0;
+  private leituras = 0;
+  /** Muda a cada resposta nova em tela: guarda-se o número, e não a resposta com os dados. */
+  private readonly leituraEmTela = computed(() => {
+    this.leitura.value();
+    return ++this.leituras;
+  });
   /**
    * Uma ação foi negada, e a consulta que diria se o acesso terminou não respondeu. Deixa de valer
    * quando uma consulta ou uma nova leitura responde.
    */
   readonly acessoNaoConfirmado = computed(() => {
     const falha = this.semConfirmacao();
-    return falha !== null && falha.naTela === this.leitura.value();
+    return falha !== null && falha.naLeitura === this.leituraEmTela();
   });
   /** De que cadastro é a leitura; nulo antes da primeira. */
   readonly emTela = this.pedido.asReadonly();
@@ -143,19 +149,19 @@ export class LeituraDoCadastro {
     const pedido = this.pedido();
     if (!pedido) return false;
     const vez = ++this.conferencias;
-    const naTela = this.leitura.value();
+    const naLeitura = this.leituraEmTela();
     const resposta = await this.consultar(pedido);
     if (this.pedido() !== pedido || this.retiradaPorRecusa()) return false;
     const recusa = resposta && !resposta.ok ? resposta.problem : null;
     const retirada = retiradaPorFaltaDeAcesso(recusa, titulo);
     if (retirada) this.retirar(retirada);
-    else if (vez === this.conferencias) this.anotarConfirmacao(resposta?.ok === true, naTela);
+    else if (vez === this.conferencias) this.anotarConfirmacao(resposta?.ok === true, naLeitura);
     return resposta?.ok === true;
   }
 
   /** Só a consulta mais recente diz se o acesso ficou confirmado. */
-  private anotarConfirmacao(confirmado: boolean, naTela: unknown): void {
-    this.semConfirmacao.set(confirmado ? null : { naTela });
+  private anotarConfirmacao(confirmado: boolean, naLeitura: number): void {
+    this.semConfirmacao.set(confirmado ? null : { naLeitura });
     // O aviso de uma ação anterior não fica ao lado do de acesso não confirmado.
     if (!confirmado) this.acao.set(null);
   }

@@ -5,6 +5,9 @@
       <ui-valor-em-consulta rotulo="Nome" [valor]="emTela.nome" />
     }
     <ui-valor-em-consulta rotulo="Número da inscrição" [valor]="emTela.numeroInscricao" />
+    @if (esperaOAcesso()) {
+      <p id="sel-fotos-sem-acesso">Confirme o seu acesso a este cadastro para ampliar.</p>
+    }
     @for (item of linhas(); track item.foto.arquivoId) {
       <div #linha tabindex="-1">
         @let conteudo = item.conteudo;
@@ -12,6 +15,7 @@
           <button
             type="button"
             class="sel-foto"
+            [uiIndisponivelPeloMotivo]="esperaOAcesso() ? 'sel-fotos-sem-acesso' : null"
             [attr.aria-label]="'Ampliar. ' + item.descricao"
             (click)="ampliar(item.foto)"
           >
@@ -41,6 +45,7 @@
   </section>
   <ui-dialog
     [visible]="ampliada() !== null"
+    [restoreFocus]="!esperaOAcesso()"
     (visibleChange)="aoMudarAmpliacao($event)"
     heading="Foto ampliada"
     size="largo"

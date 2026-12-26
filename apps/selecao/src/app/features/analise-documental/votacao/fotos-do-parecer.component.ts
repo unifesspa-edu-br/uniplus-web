@@ -10,6 +10,7 @@ import {
 import {
   AlertComponent,
   DialogComponent,
+  IndisponivelPeloMotivoDirective,
   SpinnerComponent,
   ValorEmConsultaComponent,
 } from '@uniplus/shared-ui/components';
@@ -24,7 +25,13 @@ const CARREGANDO: ConteudoDaFoto = { estado: 'carregando' };
 @Component({
   selector: 'sel-fotos-do-parecer',
   standalone: true,
-  imports: [AlertComponent, DialogComponent, SpinnerComponent, ValorEmConsultaComponent],
+  imports: [
+    AlertComponent,
+    DialogComponent,
+    IndisponivelPeloMotivoDirective,
+    SpinnerComponent,
+    ValorEmConsultaComponent,
+  ],
   providers: [LeituraDasFotos],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[hidden]': 'fotos().length === 0' },
@@ -48,6 +55,8 @@ const CARREGANDO: ConteudoDaFoto = { estado: 'carregando' };
 })
 export class FotosDoParecerComponent {
   private readonly leitura = inject(LeituraDoCadastro);
+  /** Sem confirmar o acesso, a foto ampliada cobriria o aviso e a nova tentativa. */
+  protected readonly esperaOAcesso = this.leitura.acessoNaoConfirmado;
   protected readonly conteudos = inject(LeituraDasFotos);
   protected readonly cadastro = this.leitura.cadastro;
   protected readonly fotos = computed(() => {
@@ -77,10 +86,13 @@ export class FotosDoParecerComponent {
         fotos.filter((foto) => !this.conteudos.de(foto.arquivoId)).forEach(this.ler);
       });
     });
+    effect(() => {
+      if (this.esperaOAcesso()) this.escolhida.set(null);
+    });
   }
 
   protected ampliar(foto: FotoEnviada): void {
-    this.escolhida.set(foto.arquivoId);
+    if (!this.esperaOAcesso()) this.escolhida.set(foto.arquivoId);
   }
 
   protected aoMudarAmpliacao(aberta: boolean): void {

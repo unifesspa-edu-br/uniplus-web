@@ -60,6 +60,16 @@ export class EncerramentoDaVotacaoComponent {
     aoAceitar: avisoDoEncerramento,
   });
   protected readonly confirmando = signal(false);
+  /** Sem confirmar o acesso, o diálogo cobriria o aviso e a nova tentativa. */
+  protected readonly esperaOAcesso = computed(
+    () =>
+      this.leituraDoCadastro.acessoNaoConfirmado() &&
+      this.atos.encerramento.semConfirmacao() === null,
+  );
+  protected readonly motivoDaIndisponibilidade = computed(() => {
+    if (this.atos.encerramento.enviando()) return `${this.idDaSecao}-enviando`;
+    return this.esperaOAcesso() ? `${this.idDaSecao}-sem-acesso` : null;
+  });
   /** A votação sobre a qual o diálogo perguntou: é ela, e só ela, que se encerra. */
   private numeroPerguntado: number | null = null;
   protected readonly mudouNaConfirmacao = signal(false);
@@ -103,13 +113,16 @@ export class EncerramentoDaVotacaoComponent {
       if (aPerguntada && votacao.situacao.codigo === SituacaoDaVotacaoCodigo.ABERTA) return;
       untracked(() => this.desistirDaConfirmacao());
     });
+    effect(() => {
+      if (this.leituraDoCadastro.acessoNaoConfirmado()) this.confirmando.set(false);
+    });
   }
 
   protected acionar(): void {
     if (this.atos.encerramento.enviando()) return;
     const pendente = this.atos.encerramento.semConfirmacao();
     if (pendente) void this.ato.enviar(pendente);
-    else this.perguntar();
+    else if (!this.esperaOAcesso()) this.perguntar();
   }
 
   protected encerrar(): void {

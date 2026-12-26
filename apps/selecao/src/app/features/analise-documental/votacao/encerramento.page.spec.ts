@@ -1,4 +1,5 @@
 import type { TestRequest } from '@angular/common/http/testing';
+import { By } from '@angular/platform-browser';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
@@ -6,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
 import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
+import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { EncerramentoDaVotacaoComponent } from './encerramento-da-votacao.component';
 import {
   CADASTRO_EM_VOTACAO,
   TelaDaVotacao,
@@ -192,6 +195,25 @@ describe('CadastroDaVotacaoPage: encerramento', () => {
     await aceitar(repetido);
     await tela.responder(CADASTRO_EM_VOTACAO);
     await tela.responderVotacao(ENCERRADA);
+  });
+
+  it('sem confirmar o acesso, a confirmação se fecha e o encerramento fica indisponível', async () => {
+    await tela.abrirCom(CONDUZ);
+    await tela.clicar('Encerrar votação');
+
+    const encerramento = tela.fixture.debugElement.query(
+      By.directive(EncerramentoDaVotacaoComponent),
+    );
+    void encerramento.injector.get(LeituraDoCadastro).conferirAcesso();
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+
+    const dialogo = tela.um<HTMLDialogElement>('sel-encerramento-da-votacao dialog');
+    expect(dialogo.open).toBe(false);
+    const botao = tela.botao('Encerrar votação');
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(tela.motivoDo(botao)).toBe('Confirme o seu acesso a este cadastro antes de encerrar.');
+    await tela.clicar('Encerrar votação');
+    expect(dialogo.open).toBe(false);
   });
 
   it('o encerramento e a confirmação não têm violação de estrutura nem de nomes', async () => {
