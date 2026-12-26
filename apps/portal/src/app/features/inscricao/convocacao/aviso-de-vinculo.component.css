@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+/* Sem aviso, o componente não ocupa espaço entre as partes da página. */
+:host([hidden]) {
+  display: none;
+}

@@ -1,10 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
   afterNextRender,
-  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -42,10 +42,12 @@ import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
 import { AberturaPeloPedido } from './abertura-pelo-pedido';
 import { avisoNoFormulario } from './acesso-ao-reenvio';
-import { avisosADizer } from './avisos-a-dizer';
+import { anunciarOQueMudar } from './avisos-a-dizer';
+import { AvisoDeVinculoComponent } from './aviso-de-vinculo.component';
 import { DiaDaConvocacao } from './dia-da-convocacao';
 import { avisoDeDocumentosSemPessoa } from './documentos-sem-pessoa';
 import { EnvioDaConvocacao } from './envio-da-convocacao';
+import { guardarOFocoSemOEnvio } from './foco-sem-o-envio';
 import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
 import { motivoDoBloqueio } from './motivo-do-bloqueio';
@@ -64,13 +66,13 @@ import { RestricaoNaTela } from './restricao-na-tela';
 import { ResultadoDaGravacaoComponent } from './resultado-da-gravacao.component';
 import { rotaDoComprovante } from './rota-do-comprovante';
 import { mensagemDeSaida } from './saida-do-formulario';
-
-const HA_ITENS_PARA_CORRIGIR = 'Há itens para corrigir';
-const PARTE_DESFEITA = 'O que você mudou fora do que foi pedido voltou ao que estava gravado.';
-const SEM_DOCUMENTOS =
-  'Com as respostas dadas até agora, nenhum documento é pedido neste formulário.';
-const AGUARDE_A_VERIFICACAO =
-  'Aguarde a verificação dos documentos obrigatórios para seguir com o formulário.';
+import {
+  AGUARDE_A_VERIFICACAO,
+  HA_ITENS_PARA_CORRIGIR,
+  PARTE_DESFEITA,
+  SEM_DOCUMENTOS,
+} from './textos-do-formulario-da-convocacao';
+import { VerificacaoDeVinculo } from './verificacao-de-vinculo';
 
 /**
  * Um formulário que a convocação pede, como a habilitação: o curso e a modalidade da convocação, em que
@@ -84,6 +86,7 @@ const AGUARDE_A_VERIFICACAO =
   imports: [
     AcoesDaInscricaoComponent,
     AlertComponent,
+    AvisoDeVinculoComponent,
     ConfirmacaoDeSaidaComponent,
     DadoDirective,
     FalhaDeLeituraComponent,
@@ -91,6 +94,7 @@ const AGUARDE_A_VERIFICACAO =
     IndicadorDaLeituraDirective,
     ListaDeDadosComponent,
     MudancasNosDocumentosComponent,
+    NgTemplateOutlet,
     PageHeaderComponent,
     RegiaoDeAvisoComponent,
     ResultadoDaGravacaoComponent,
@@ -101,6 +105,7 @@ const AGUARDE_A_VERIFICACAO =
   providers: [
     LeituraDaConvocacao,
     GravacaoDaConvocacao,
+    VerificacaoDeVinculo,
     DiaDaConvocacao,
     EnvioDaConvocacao,
     ReleituraDaConvocacao,
@@ -118,11 +123,13 @@ export class FormularioDaConvocacaoPage {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly cabecalho = viewChild.required(PageHeaderComponent);
+  protected readonly cabecalho = viewChild.required(PageHeaderComponent);
   protected readonly naTela = viewChild(FormularioDoCandidatoComponent);
   private readonly saida = viewChild.required(ConfirmacaoDeSaidaComponent);
+  private readonly avisoDeVinculo = viewChild(AvisoDeVinculoComponent);
   protected readonly leitura = inject(LeituraDaConvocacao);
   protected readonly gravacao = inject(GravacaoDaConvocacao);
+  protected readonly vinculo = inject(VerificacaoDeVinculo);
   protected readonly dia = inject(DiaDaConvocacao);
   protected readonly envioDeDocumentos = inject(EnvioDaConvocacao).envio;
   protected readonly previa = inject(PreviaDosDocumentos);
@@ -181,10 +188,12 @@ export class FormularioDaConvocacaoPage {
     });
   });
 
+  /** Indefinido enquanto não há formulário lido. */
+  private readonly aceitaEnvio = computed(() => this.leitura.carregada()?.aceitaEnvio);
   /** Vale antes de chegar a lista de documentos nova, que traz as ações permitidas em cada um. */
   protected readonly podeEnviarDocumentos = computed(() => {
-    const prazoAberto = this.leitura.carregada()?.situacao.mostraFormulario ?? false;
-    return prazoAberto && !this.gravacao.ocupada() && !this.releitura.faltaRelerOEnvio();
+    const aceitaEnvio = this.aceitaEnvio() ?? false;
+    return aceitaEnvio && !this.gravacao.ocupada() && !this.releitura.faltaRelerOEnvio();
   });
 
   protected readonly respostasFixas = computed(() =>
@@ -202,7 +211,7 @@ export class FormularioDaConvocacaoPage {
     const carga = this.leitura.carregada();
     // O aviso mandaria enviar de novo o que acabou de ser recusado, salvo se os pedidos se corrigem.
     const recusado = this.gravacao.recusa()?.geral?.cadastroEmAnalise;
-    const oculto = recusado && !this.restricao.soOsPedidos();
+    const oculto = (recusado && !this.restricao.soOsPedidos()) || this.vinculo.recusa() !== null;
     return carga && !oculto ? avisoNoFormulario(carga.identificacao, carga.resumo) : null;
   });
 
@@ -229,9 +238,10 @@ export class FormularioDaConvocacaoPage {
 
   protected readonly naoEnviado = computed(() => {
     const carga = this.leitura.carregada();
-    const documentos = carga?.situacao.mostraFormulario === true && carga.alteracaoNaoEnviada;
-    // Com o envio não aceito, o que foi digitado não tem como ser gravado: sair não o perde.
-    return { respostas: this.alterado() && !this.restricao.envioNaoAceito(), documentos };
+    const documentos = carga?.aceitaEnvio === true && carga.alteracaoNaoEnviada;
+    // Sem como gravar o que foi digitado, sair não perde nada que ainda pudesse ser salvo.
+    const semGravar = this.restricao.envioNaoAceito() || this.vinculo.recusa() !== null;
+    return { respostas: this.alterado() && !semGravar, documentos };
   });
   protected readonly pedeConfirmacaoAoSair = computed(() => {
     const { respostas, documentos } = this.naoEnviado();
@@ -318,10 +328,12 @@ export class FormularioDaConvocacaoPage {
     this.abrirOFormularioDoEndereco();
     // Antes do anúncio: o que a restrição desfaz é dito junto com o motivo dela.
     this.restricao.acompanhar(this.rascunho, this.naTela);
-    this.anunciarOQueMudou();
+    anunciarOQueMudar(this.avisos, this.anuncio);
     this.releitura.acompanhar(this.rascunho);
     this.previa.acompanhar(this.naTela);
     inject(AberturaPeloPedido).acompanhar(this.item, this.naTela);
+    this.vinculo.acompanharOsDocumentos();
+    guardarOFocoSemOEnvio(this.aceitaEnvio, this.cabecalho, this.avisoDeVinculo);
     this.acompanharODesfazer();
   }
 
@@ -368,16 +380,6 @@ export class FormularioDaConvocacaoPage {
         this.leitura.abrir(pedido);
       });
       afterNextRender(() => this.cabecalho().focar(), { injector: this.injector });
-    });
-  }
-
-  private anunciarOQueMudou(): void {
-    let anteriores: readonly (string | null)[] = [];
-    afterRenderEffect(() => {
-      const atuais = this.avisos();
-      const texto = avisosADizer(atuais, anteriores);
-      anteriores = atuais;
-      if (texto) untracked(() => this.anuncio.dizer(texto));
     });
   }
 

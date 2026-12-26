@@ -91,7 +91,8 @@ export class PreviaDosDocumentos {
     IdentificacaoDoFormularioDaConvocacao | undefined,
     ListaDaPrevia | null
   >({ source: this.identificacao, computation: () => null });
-  private formulario: Signal<FormularioDaPrevia | undefined> = signal(undefined);
+  private readonly formulario = signal<Signal<FormularioDaPrevia | undefined>>(signal(undefined));
+  readonly simulacaoDisponivel = computed(() => !!this.formulario()()?.simulacao());
   /** Os últimos documentos recebidos com o formulário, para só adotar os novos. */
   private recebidos: DocumentosDaInscricaoDto | null = null;
   /** As respostas a que corresponde a lista mostrada ou já pedida, numa forma comparável. */
@@ -111,7 +112,7 @@ export class PreviaDosDocumentos {
 
   /** Passa a acompanhar o formulário da tela. Chamar ao construir a página. */
   acompanhar(formulario: Signal<FormularioDaPrevia | undefined>): void {
-    this.formulario = formulario;
+    this.formulario.set(formulario);
     effect(() => {
       const carga = this.carga();
       const simulacao = formulario()?.simulacao();
@@ -127,7 +128,7 @@ export class PreviaDosDocumentos {
   /** Pede a lista outra vez com o que está preenchido agora; só ela muda na tela. */
   pedirDeNovo(): void {
     const carga = this.carga();
-    const simulacao = this.formulario()?.simulacao();
+    const simulacao = this.formulario()()?.simulacao();
     if (carga && simulacao) this.pedir(carga, simulacao);
   }
 

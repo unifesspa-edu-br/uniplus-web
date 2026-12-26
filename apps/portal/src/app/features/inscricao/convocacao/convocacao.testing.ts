@@ -17,6 +17,7 @@ import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { RELOGIO } from '@uniplus/shared-core/relogio';
 import {
+  type ConsultaDeVinculoDto,
   type ConvocacaoDaInscricaoDto,
   type FormularioApresentadoDoProcessoDto,
   type FormularioDaConvocacaoDto,
@@ -25,9 +26,9 @@ import {
   OperadorCodigo,
   type ReciboDaConvocacaoDto,
   SELECAO_BASE_PATH,
+  SituacaoDoVinculoAtivoCodigo,
   SituacaoDoPrazoDeEnvioCodigo,
   SituacaoDoPreenchimentoCodigo,
-  SituacaoDoVinculoAtivoCodigo,
 } from '@uniplus/shared-data/selecao';
 import {
   BUSCA_DE_CEP,
@@ -91,6 +92,32 @@ export const comEnvio = (
   numeroDoUltimoComprovante: 1,
 });
 
+/** 22h de 29 de janeiro em Belém, já dia 30 em UTC. */
+const CONSULTADA_EM = '2027-01-30T01:00:00+00:00';
+
+const ROTULO_DO_VINCULO: Readonly<Record<SituacaoDoVinculoAtivoCodigo, string>> = {
+  NAO_SE_APLICA: 'Não se aplica',
+  PENDENTE: 'Ainda não verificado',
+  COM_VINCULO: 'Com vínculo',
+  SEM_VINCULO: 'Sem vínculo',
+};
+
+/** A consulta como a API a devolve; a pendente aceita a verificação, salvo ajuste. */
+export function consultaDeVinculo(
+  codigo: SituacaoDoVinculoAtivoCodigo,
+  ajustes: Partial<ConsultaDeVinculoDto> = {},
+): ConsultaDeVinculoDto {
+  const comResultado =
+    codigo === SituacaoDoVinculoAtivoCodigo.COM_VINCULO ||
+    codigo === SituacaoDoVinculoAtivoCodigo.SEM_VINCULO;
+  return {
+    situacao: { codigo, rotulo: ROTULO_DO_VINCULO[codigo] },
+    consultadaEm: comResultado ? CONSULTADA_EM : null,
+    podeVerificar: codigo === SituacaoDoVinculoAtivoCodigo.PENDENTE,
+    ...ajustes,
+  };
+}
+
 const HABILITACAO: FormularioApresentadoDoProcessoDto = {
   ...comFormulario(FORMULARIO_DE_INSCRICAO_MOCK, { titulo: 'Habilitação' }),
   codigo: 'HABILITACAO',
@@ -123,11 +150,7 @@ const SEM_DOCUMENTOS_NEM_VINCULO: Pick<
   'documentos' | 'consultaDeVinculo'
 > = {
   documentos: { fases: [] },
-  consultaDeVinculo: {
-    situacao: { codigo: SituacaoDoVinculoAtivoCodigo.NAO_SE_APLICA, rotulo: 'Não se aplica' },
-    consultadaEm: null,
-    podeVerificar: false,
-  },
+  consultaDeVinculo: consultaDeVinculo(SituacaoDoVinculoAtivoCodigo.NAO_SE_APLICA),
 };
 
 export function formularioAberto(
@@ -210,6 +233,11 @@ export class CenarioDaConvocacao {
 
   pedidosAbertosDeReenvio(): TestRequest[] {
     return this.http.match((pedido) => pedido.url.endsWith('/pedidos-de-reenvio'));
+  }
+
+  pedidoDeVerificar(convocacaoId = PEDIDO.convocacaoId): TestRequest {
+    const url = `${LISTA}/${convocacaoId}/consulta-de-vinculo`;
+    return this.http.expectOne({ method: 'POST', url });
   }
 
   pedidoDaLista(): TestRequest {

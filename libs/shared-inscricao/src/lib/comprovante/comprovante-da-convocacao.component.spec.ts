@@ -66,4 +66,35 @@ describe('o corpo do comprovante da convocação', () => {
       expect(secao.parentElement?.classList).toContain('documento__fragmento');
     }
   });
+
+  it.each([
+    [
+      'COM_VINCULO',
+      'Com vínculo',
+      '2027-01-29T15:00:00Z',
+      'Com vínculo, conforme verificação de 29/01/2027',
+    ],
+    ['PENDENTE', 'Ainda não verificado', null, 'Ainda não verificado'],
+  ])('mostra o vínculo %s como ficou no envio', (codigo, rotulo, consultadaEm, esperado) => {
+    fixture.componentRef.setInput('comprovante', {
+      ...COMPROVANTE,
+      consultaDeVinculo: { situacao: { codigo, rotulo }, consultadaEm },
+    });
+    fixture.detectChanges();
+
+    expect(texto(tela)).toContain('Vínculo de graduação');
+    expect(texto(tela)).toContain(esperado);
+    expect(texto(tela)).not.toContain('Sem vínculo');
+  });
+
+  it('não fala em vínculo onde o processo não pede a verificação', () => {
+    const situacao = { codigo: 'NAO_SE_APLICA', rotulo: 'Não se aplica' };
+    fixture.componentRef.setInput('comprovante', {
+      ...COMPROVANTE,
+      consultaDeVinculo: { situacao, consultadaEm: null },
+    });
+    fixture.detectChanges();
+
+    expect(texto(tela)).not.toContain('Vínculo de graduação');
+  });
 });

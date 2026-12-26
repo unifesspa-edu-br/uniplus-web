@@ -70,9 +70,9 @@ export class ResultadoDaGravacaoComponent {
     return operacao === 'enviando' ? 'Resultado do envio' : 'Resultado do salvamento';
   });
   protected readonly proximoPasso = computed(() => {
-    const { aceitaRascunho, situacao } = this.carga();
+    const { aceitaRascunho, aceitaEnvio } = this.carga();
     if (aceitaRascunho) return 'salvar';
-    return situacao.mostraFormulario ? 'enviar' : null;
+    return aceitaEnvio ? 'enviar' : null;
   });
   protected readonly reenvio = computed(() => {
     const { identificacao, resumo } = this.carga();

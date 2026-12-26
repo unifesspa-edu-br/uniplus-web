@@ -2,6 +2,7 @@
 
 <ui-regiao-de-aviso [aviso]="anuncio.aviso()" />
 <ui-regiao-de-aviso [aviso]="gravacao.anuncio.aviso()" />
+<ui-regiao-de-aviso [aviso]="vinculo.anuncio.aviso()" />
 
 <ptl-confirmacao-de-saida
   titulo="Sair do formulário?"
@@ -40,12 +41,27 @@
       Ver o comprovante do último envio
     </a>
   </p>
-  } @if (!carga.situacao.mostraFormulario) { @if (carga.mostraFormulario) {
+  } @if (!carga.situacao.mostraFormulario) {
+  <ng-container [ngTemplateOutlet]="semSalvar" />
+  }
+</ui-alert>
+
+<ptl-aviso-de-vinculo
+  [aviso]="vinculo.aviso()"
+  (verificar)="vinculo.verificar()"
+  (focoSemLugar)="cabecalho().focar()"
+>
+  @if (vinculo.recusa() && carga.situacao.mostraFormulario) {
+  <ng-container [ngTemplateOutlet]="semSalvar" />
+  }
+</ptl-aviso-de-vinculo>
+
+<ng-template #semSalvar>
+  @if (carga.mostraFormulario) {
   <p>O que você digitou continua na tela para consulta, mas não pode mais ser salvo.</p>
   }
   <p><a routerLink="/inscricao">Ver minhas inscrições</a></p>
-  }
-</ui-alert>
+</ng-template>
 
 @if (reenvio(); as acesso) {
 <ui-alert variant="warning" [heading]="HA_ITENS_PARA_CORRIGIR" [dynamic]="false">
@@ -116,7 +132,7 @@
 </ui-alert>
 }
 <ui-falha-de-leitura titulo="Não foi possível atualizar o formulário" [leitura]="atualizacao" />
-@if (carga.situacao.mostraFormulario && !restricao.envioNaoAceito()) {
+@if (carga.aceitaEnvio && !restricao.envioNaoAceito()) {
 <ptl-acoes-da-inscricao
   [titulo]="carga.aceitaRascunho ? 'Salvar ou enviar o formulário' : 'Enviar o formulário'"
   rotuloDoEnvio="Enviar formulário"
