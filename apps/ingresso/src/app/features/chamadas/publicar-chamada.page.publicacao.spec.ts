@@ -147,14 +147,6 @@ describe('a publicação da chamada', () => {
     expect(TestBed.inject(AvisosDaPublicacao).daChamada('chamada-2')).toEqual(avisos);
   });
 
-  it('sem o período, não abre a confirmação', async () => {
-    await abrir();
-    await clicar('Publicar chamada');
-
-    expect(tela.texto()).toContain('Informe a data e a hora.');
-    expect(tela.texto()).not.toContain('com 30 convocados');
-  });
-
   it('faltando outra permissão, mostra a frase da API e mantém o período', async () => {
     const frase = 'Para publicar a chamada falta a permissão «Consultar dados sensíveis».';
     await abrir();

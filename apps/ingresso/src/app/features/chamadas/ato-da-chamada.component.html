@@ -62,6 +62,8 @@
   <ui-file-upload
     idDoCampo="ing-principal"
     nomeDaLista="Documento principal"
+    [isRequired]="true"
+    [mensagemExterna]="impedimentoDoDocumentoPrincipal()"
     [descritoPor]="idsDeDescricao('ing-principal-titulo', 'ing-principal-dica')"
     acceptedFileTypes=".pdf"
     [allowedMimeTypes]="apenasPdf"
@@ -94,7 +96,7 @@
     [disabled]="ato().travado()"
     [itens]="ato().arquivos.anexos.itens()"
     (arquivosEscolhidos)="ato().arquivos.anexos.escolher($event)"
-    (itemRetirado)="ato().arquivos.anexos.retirar($event)"
+    (itemRetirado)="retirarAnexo($event)"
     (tentarDeNovo)="ato().arquivos.anexos.retomar($event)"
   />
   @if (nomes().length > 0) {
@@ -110,7 +112,7 @@
 
   @if (ato().impedimentos().length > 0) {
     <ui-alert variant="danger" heading="Faltam arquivos do ato">
-      <ul>
+      <ul class="wrap-anywhere">
         @for (impedimento of ato().impedimentos(); track impedimento) {
           <li>{{ impedimento }}</li>
         }

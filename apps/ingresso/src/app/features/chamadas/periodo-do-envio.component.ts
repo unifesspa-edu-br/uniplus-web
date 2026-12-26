@@ -50,8 +50,16 @@ export class PeriodoDoEnvioComponent {
   }
 
   private focarOCampoEmFalta(): void {
-    const emFalta = () =>
-      this.elemento.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
+    const emFalta = () => {
+      const host = this.elemento.nativeElement;
+      return (
+        host.querySelector<HTMLElement>('[aria-invalid="true"]:not([type="file"])') ??
+        host.querySelector<HTMLElement>('ui-file-upload .uni-uploader__item.is-error button') ??
+        host.querySelector<HTMLElement>(
+          'ui-file-upload:has(input[aria-invalid="true"]) .uni-uploader__drop',
+        )
+      );
+    };
     afterNextRender(() => emFalta()?.focus(), { injector: this.injector });
   }
 }
