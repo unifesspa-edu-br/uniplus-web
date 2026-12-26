@@ -4,7 +4,7 @@
  */
 export interface PessoaConvocada {
   readonly numeroInscricao: string;
-  /** A API só o manda a quem lê como banca. */
+  /** Ausente quando a pessoa não tem nome lido. */
   readonly nome?: string;
 }
 
