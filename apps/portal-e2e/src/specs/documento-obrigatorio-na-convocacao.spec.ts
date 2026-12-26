@@ -96,19 +96,30 @@ async function conferirCartoes(
     await conferirSituacao(page, documento, situacao);
 }
 
-test('o aviso do que falta e a situação de cada cartão cabem em 320 px e são acessíveis', async ({
-  page,
-}) => {
+/** Com um obrigatório faltando e um conjunto já atendido, na largura de 320 px. */
+async function pararNosDocumentosEm320(page: Page): Promise<void> {
   await abrirNosDocumentos(page, [...DOCUMENTOS, ...CONJUNTO_DA_RENDA]);
   await avancar(page).click();
   await page.setViewportSize({ width: 320, height: 720 });
   await expect(faltaUmDocumento(page)).toBeVisible();
+}
+
+test('o aviso do que falta e a situação de cada cartão cabem em 320 px e são acessíveis', async ({
+  page,
+}) => {
+  await pararNosDocumentosEm320(page);
   await conferirBotaoDeAnexar(
     page.getByRole('button', { name: `Enviar ${CONTRACHEQUE}` }),
     new RegExp(`^Enviar ${CONTRACHEQUE}.*Anexar arquivo`),
   );
   await conferirCartoes(page, SITUACAO_AO_ABRIR);
   await conferirAcessibilidadeELargura(page);
+});
+
+test('anexado o documento, o cartão passa a «Enviado», e a página segue acessível em 320 px', async ({
+  page,
+}) => {
+  await pararNosDocumentosEm320(page);
 
   await anexar(page, CONTRACHEQUE, 'contracheque.pdf');
   await conferirCartoes(page, { ...SITUACAO_AO_ABRIR, [CONTRACHEQUE]: 'Enviado' });
