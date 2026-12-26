@@ -127,4 +127,8 @@ export { problemaInesperado } from './leitura-do-problema';
 
 export { EnvioDoComando, type RecusaDoComando } from './envio-do-comando';
 export { PedidoIncerto } from './pedido-incerto';
-export { EnvioComDesfecho, type DesfechoDoComando } from './envio-com-desfecho';
+export {
+  EnvioComDesfecho,
+  type DesfechoDoComando,
+  type OperacaoEnviada,
+} from './envio-com-desfecho';

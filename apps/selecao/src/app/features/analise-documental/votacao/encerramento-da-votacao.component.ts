@@ -51,7 +51,7 @@ export class EncerramentoDaVotacaoComponent {
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-encerramento-da-votacao';
   protected readonly tituloDaRecusa = computed(() =>
-    tituloDoRegistro(this.atos.encerramento, TITULO_DA_RECUSA),
+    tituloDoRegistro(this.atos.encerramento.semDesfecho(), TITULO_DA_RECUSA),
   );
   private readonly ato = envioDoAto({
     envio: this.atos.encerramento,

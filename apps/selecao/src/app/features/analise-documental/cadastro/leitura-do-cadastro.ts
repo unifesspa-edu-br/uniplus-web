@@ -18,6 +18,10 @@ import { firstValueFrom } from 'rxjs';
 
 import { ehImpedimentoPorInscricao, ehRecusaDeAcesso } from '../../../acesso/recusa-de-acesso';
 import { CADASTRO_NAO_DISPONIVEL, INSCRITO } from '../../../acesso/textos-da-recusa';
+import type {
+  ConclusaoDaConsulta,
+  RespostaDaConsulta,
+} from '../../comum-das-bancas/envio-conferido';
 import type { RetiradaDoCadastro } from './cadastro-retirado.component';
 
 export interface CadastroAAbrir {
@@ -124,6 +128,23 @@ export class LeituraDoCadastro {
     const retirada = retiradaPorFaltaDeAcesso(resposta.problem, titulo);
     if (retirada) this.retirar(retirada);
     return false;
+  }
+
+  /** A situação do cadastro na API agora, para quem pediu; o que está em tela não muda. */
+  async consultarSituacao(
+    pedido: CadastroAAbrir,
+    reconhecer: (cadastro: CadastroAbertoDto) => ConclusaoDaConsulta,
+  ): Promise<RespostaDaConsulta> {
+    const resposta = await this.consultar(pedido);
+    if (resposta?.ok) return reconhecer(resposta.data);
+    return ehRecusaDeAcesso(resposta?.problem ?? null) ? 'sem-acesso' : 'sem-consulta';
+  }
+
+  /** O que se soube depois entra na retirada em tela; sem ela, o cadastro sai da tela com isso. */
+  informarNaRetirada(mensagem: string): void {
+    const atual = this.retirada();
+    const titulo = atual?.titulo ?? ACESSO_TERMINOU;
+    this.retirar({ titulo, mensagens: [...(atual?.mensagens ?? []), mensagem] });
   }
 
   /** Uma leitura em curso é abandonada: pedida antes, ela pode não trazer a mudança. */

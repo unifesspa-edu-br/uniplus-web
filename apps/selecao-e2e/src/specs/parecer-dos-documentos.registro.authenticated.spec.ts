@@ -257,7 +257,7 @@ test.describe('Análise documental: recusas da API', () => {
 
     await expect(textoDe(page, CONTRACHEQUE)).toHaveValue(TEXTO_DA_DECISAO);
     expect(perguntas).toEqual([
-      'O que você digitou ainda não foi enviado e não fica guardado. Sair mesmo assim?',
+      'As escolhas e os textos que você não enviou serão perdidos. Sair mesmo assim?',
     ]);
   });
 });

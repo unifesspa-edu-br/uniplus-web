@@ -224,6 +224,9 @@ describe('o acesso ao cadastro termina na análise documental', () => {
 
     pedidoDe(fim).error(new ProgressEvent('error'));
     await tela.assentar();
+    // Sem resposta do parecer, a tela consulta o cadastro, e a consulta também fica sem rede.
+    if (fim === '/pareceres') tela.pedidoDoCadastro().error(new ProgressEvent('error'));
+    await tela.assentar();
 
     expect(tela.todos('sel-cadastro-retirado')).toHaveLength(0);
     expect(guardados()).toEqual(DADOS_DA_PESSOA);

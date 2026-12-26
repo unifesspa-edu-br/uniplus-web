@@ -97,7 +97,13 @@ export class ParecerNaTela extends TelaDoCadastro<CadastroDaBancaPage> {
     return this.http.expectOne(`${URL_DO_CADASTRO}/pareceres`);
   }
 
+  /** Com parecer no cadastro, o envio o altera, e o botão diz isso. */
+  nomeDoBotaoDeEnviar(): string {
+    const nomes = this.todos('button').map((botao) => botao.textContent?.trim());
+    return nomes.includes('Alterar parecer') ? 'Alterar parecer' : 'Registrar parecer';
+  }
+
   async registrar(): Promise<void> {
-    await this.clicar('Registrar parecer');
+    await this.clicar(this.nomeDoBotaoDeEnviar());
   }
 }

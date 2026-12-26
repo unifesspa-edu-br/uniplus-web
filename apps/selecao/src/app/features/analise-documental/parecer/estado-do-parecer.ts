@@ -16,6 +16,7 @@ import {
   type RespostaDoAceite,
 } from './aceite-do-cadastro';
 import { seDecide, type DocumentoDoParecer } from './documento-do-parecer';
+import { retratoDosCampos, temEscolhaDiferente } from './escolhas-por-enviar';
 import {
   acrescentarCampos,
   novoFormularioDoParecer,
@@ -113,6 +114,10 @@ export class EstadoDoParecer {
   /** Os documentos já vistos: o texto do que sair da lista continua identificado. */
   private readonly titulos = new Map<string, string>();
   private readonly resposta = signal<RespostaDoAceite | null>(null);
+  /** Os campos como estavam no último envio, para saber se a pessoa mudou algo depois dele. */
+  private enviado: string | null = null;
+  /** Depois de uma consulta sobre o envio, os campos são só da pessoa: nada os reescreve. */
+  private camposDaPessoa = false;
   /** O que ficou para copiar depois de o cadastro sair da tela. */
   private readonly paraCopiar = signal<DigitadoNoParecer | null>(null);
   private readonly copiaSemDesfecho = signal(false);
@@ -138,9 +143,9 @@ export class EstadoDoParecer {
   readonly textoDoAceite = computed(
     () => this.paraCopiar()?.textoDoAceite ?? this.aceiteDigitado(),
   );
-  /** Texto ou data que o parecer registrado ainda não tem. */
-  readonly temDigitadoPorEnviar = computed(
-    () => this.textos().length > 0 || this.textoDoAceite() !== '' || this.temDataNova(),
+  /** Escolha ou texto que o parecer registrado ainda não tem. */
+  readonly temEscolhaPorEnviar = computed(
+    () => this.textos().length > 0 || this.textoDoAceite() !== '' || this.temEscolhaNova(),
   );
 
   constructor() {
@@ -182,8 +187,23 @@ export class EstadoDoParecer {
     this.resposta.set(respostaDoVigente(cadastro.parecerVigente));
   }
 
+  marcarEnvio(): void {
+    this.enviado = retratoDosCampos(this.valores());
+  }
+
+  /** O formulário só trava durante o envio: depois dele, a pessoa pode ter mudado os campos. */
+  alteradoDesdeOEnvio(): boolean {
+    return this.enviado !== null && retratoDosCampos(this.valores()) !== this.enviado;
+  }
+
+  /** O que a API tem registrado continua a ser lido; só deixa de ser escrito nos campos. */
+  conservarOsCampos(): void {
+    this.camposDaPessoa = true;
+  }
+
   /** O parecer foi registrado: o que está nos campos deixa de ser alteração por enviar. */
   confirmarRegistro(): void {
+    this.camposDaPessoa = false;
     const presentes = new Set(this.documentos().map((documento) => documento.itemId));
     const { documentos, ...resto } = this.valores();
     const enviados = Object.entries(documentos).filter(([id]) => presentes.has(id));
@@ -196,6 +216,8 @@ export class EstadoDoParecer {
   /** Começa do zero: o cadastro em tela é outro. */
   limpar(): void {
     this.registrado.set(SEM_PARECER);
+    this.enviado = null;
+    this.camposDaPessoa = false;
     this.formulario.reset();
     this.marcas.set({});
     this.marcasAlteradas.clear();
@@ -231,6 +253,7 @@ export class EstadoDoParecer {
 
   private seguirORegistrado(vigente: ValoresDoParecer): void {
     this.registrado.set(vigente);
+    if (this.camposDaPessoa) return;
     seguirOVigente(this.formulario, vigente);
     this.seguirNaConferencia(vigente.conferencia);
   }
@@ -290,13 +313,10 @@ export class EstadoDoParecer {
     return semORegistrado(textoDe(titulo, campo.getRawValue()), registrado);
   }
 
-  private temDataNova(): boolean {
-    const registrados = this.registrado().documentos;
-    return Object.entries(this.preenchido().documentos).some(([id, valores]) =>
-      (['dataDeEmissao', 'dataDeVencimento'] as const).some(
-        (campo) => valores?.[campo] && valores[campo] !== registrados[id]?.[campo],
-      ),
-    );
+  private temEscolhaNova(): boolean {
+    const { documentos, chaves } = this.documentosEChaves();
+    const emTela = { itemIds: documentos.map((documento) => documento.itemId), chaves };
+    return temEscolhaDiferente(this.valores(), this.registrado(), emTela);
   }
 
   private aceiteDigitado(): string {

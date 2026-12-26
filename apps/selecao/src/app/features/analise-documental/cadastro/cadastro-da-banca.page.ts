@@ -1,15 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  viewChild,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '@uniplus/shared-ui/components';
 
-import { avisarAoFecharAJanelaEnquanto } from '../../processo-seletivo/wizard/shared/aviso-ao-fechar-a-janela';
-import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
-
+import { avisoDeSaida, confirmacaoDeSaidaCom } from '../../comum-das-bancas/confirmacao-de-saida';
+import { SituacaoDoEnvioComponent } from '../../comum-das-bancas/situacao-do-envio.component';
 import { DevolucaoDoCadastro } from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
 import { localDaRota } from '../local-da-rota';
+import {
+  EnvioDoParecer,
+  MENSAGENS_DO_PARECER,
+  PARECER_TALVEZ_REGISTRADO,
+} from '../parecer/envio-do-parecer';
 import { EstadoDoParecer } from '../parecer/estado-do-parecer';
 import { PreenchimentoDoParecerComponent } from '../parecer/preenchimento-do-parecer.component';
 import { RegistroDoParecerComponent } from '../parecer/registro-do-parecer.component';
@@ -17,8 +28,7 @@ import { TextoNaoRegistradoComponent } from '../parecer/texto-nao-registrado.com
 import { rotaDaAnaliseDocumental } from '../rota-da-analise-documental';
 import { CadastroAbertoComponent } from './cadastro-aberto.component';
 
-const AVISO_DE_SAIDA =
-  'O que você digitou ainda não foi enviado e não fica guardado. Sair mesmo assim?';
+const ESCOLHAS_PERDIDAS = 'As escolhas e os textos que você não enviou serão perdidos.';
 
 @Component({
   selector: 'sel-cadastro-da-banca-page',
@@ -31,9 +41,10 @@ const AVISO_DE_SAIDA =
     UltimaDevolucaoComponent,
     PreenchimentoDoParecerComponent,
     RegistroDoParecerComponent,
+    SituacaoDoEnvioComponent,
     TextoNaoRegistradoComponent,
   ],
-  providers: [DevolucaoDoCadastro, EstadoDoParecer],
+  providers: [DevolucaoDoCadastro, EnvioDoParecer, EstadoDoParecer],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-page-header heading="Cadastro para análise">
@@ -45,9 +56,15 @@ const AVISO_DE_SAIDA =
       [local]="local()"
       [avaliacaoId]="avaliacaoId()"
       [documentosNaAcao]="preenchimento.preenche()"
-      (retirado)="preenchimento.descartarOsDados()"
+      (retirado)="descartarOsDados()"
     >
       <sel-ultima-devolucao avisosDoCadastro />
+      <sel-situacao-do-envio
+        avisosDoCadastro
+        [situacao]="envio.situacao()"
+        [mensagens]="mensagensDoParecer()"
+        (consultar)="envio.consultarDeNovo()"
+      />
       <sel-registro-do-parecer avisosDoCadastro />
       <sel-devolver-cadastro avisosDoCadastro />
       <sel-preenchimento-do-parecer #preenchimento />
@@ -62,23 +79,40 @@ const AVISO_DE_SAIDA =
 })
 export class CadastroDaBancaPage {
   private readonly parametros = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
-  private readonly confirmacao = inject(ConfirmacaoDeSaida);
   private readonly devolucao = inject(DevolucaoDoCadastro);
+  protected readonly envio = inject(EnvioDoParecer).envio;
   protected readonly estado = inject(EstadoDoParecer);
-  /** O que se perde ao sair: o parecer ou a justificativa da devolução ainda não enviados. */
-  private readonly temDigitadoPorEnviar = computed(
-    () => this.estado.temDigitadoPorEnviar() || this.devolucao.temJustificativaDigitada(),
+  private readonly preenchimento = viewChild.required(PreenchimentoDoParecerComponent);
+  private readonly registro = viewChild(RegistroDoParecerComponent);
+  protected readonly mensagensDoParecer = computed(
+    () => this.registro()?.mensagensDoEnvio() ?? MENSAGENS_DO_PARECER,
   );
+  /** Terminado o acesso, os dados já saíram e não há o que perguntar ao sair. */
+  private readonly semAcesso = linkedSignal({
+    source: this.parametros,
+    computation: () => false,
+  });
   protected readonly local = computed(() => localDaRota(this.parametros()));
   protected readonly avaliacaoId = computed(() => this.parametros().get('avaliacaoId') ?? '');
   protected readonly rotaDaLista = computed(() => rotaDaAnaliseDocumental(this.local()));
+  private readonly aviso = computed(() =>
+    this.semAcesso() ? '' : avisoDeSaida(this.talvezRegistrados(), this.perdidos()),
+  );
+  readonly confirmarSaida = confirmacaoDeSaidaCom(this.aviso);
 
-  constructor() {
-    avisarAoFecharAJanelaEnquanto(this.temDigitadoPorEnviar);
+  protected descartarOsDados(): void {
+    this.semAcesso.set(true);
+    this.preenchimento().descartarOsDados();
   }
 
-  /** Pergunta antes de sair só quando há algo digitado a perder. */
-  confirmarSaida(): boolean {
-    return !this.temDigitadoPorEnviar() || this.confirmacao.confirmar(AVISO_DE_SAIDA);
+  private talvezRegistrados(): readonly string[] {
+    return this.envio.emAndamento() ? [PARECER_TALVEZ_REGISTRADO] : [];
+  }
+
+  /** O que está a caminho da API não se conta como perdido. */
+  private perdidos(): readonly string[] {
+    const doParecer = !this.envio.emAndamento() && this.estado.temEscolhaPorEnviar();
+    const perde = doParecer || this.devolucao.temJustificativaDigitada();
+    return perde ? [ESCOLHAS_PERDIDAS] : [];
   }
 }

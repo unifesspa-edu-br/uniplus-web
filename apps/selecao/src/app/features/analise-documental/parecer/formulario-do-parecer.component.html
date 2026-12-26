@@ -1,9 +1,5 @@
 <div class="form-grid form-grid--1col" [id]="id">
-  <ui-recusa-no-dialogo
-    [titulo]="tituloDoResumo()"
-    [recusa]="resumo()"
-    [textoIncerto]="textoIncerto"
-  />
+  <ui-recusa-no-dialogo [recusa]="resumo()" />
   <sel-documentos-por-situacao [cadastro]="arquivosDe()" [erros]="erros()" />
   @if (soParaConferir().length > 0) {
     <sel-documentos-do-cadastro
@@ -58,24 +54,27 @@
       }
     </ul>
   }
-  @if (carregando() && !envio().enviando()) {
-    <p [id]="id + '-carregando'">Aguarde o cadastro terminar de carregar.</p>
-  }
-  @if (envio().enviando()) {
+  @if (envio().situacao() === 'enviando') {
     <p [id]="id + '-enviando'">Aguarde o registro do parecer terminar.</p>
+  } @else if (travado()) {
+    <p [id]="id + '-sem-resultado'">
+      Antes de enviar de novo, é preciso saber se o parecer foi registrado.
+    </p>
+  } @else if (carregando()) {
+    <p [id]="id + '-carregando'">Aguarde o cadastro terminar de carregar.</p>
   }
   <div>
     <button
       type="button"
       class="btn btn--primary"
       [uiIndisponivelPeloMotivo]="idDoMotivo()"
-      [attr.aria-busy]="envio().enviando() ? 'true' : null"
+      [attr.aria-busy]="envio().situacao() === 'enviando' ? 'true' : null"
       (click)="registrar()"
     >
-      @if (envio().enviando()) {
+      @if (envio().situacao() === 'enviando') {
         <ui-spinner spinnerSize="sm" [decorativo]="true" />
       }
-      {{ envio().semConfirmacao() ? 'Repetir envio' : 'Registrar parecer' }}
+      {{ alteracao() ? 'Alterar parecer' : 'Registrar parecer' }}
     </button>
   </div>
 </div>

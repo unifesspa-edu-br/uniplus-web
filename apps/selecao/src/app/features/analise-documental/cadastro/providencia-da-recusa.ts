@@ -37,6 +37,12 @@ export function providenciaDaRecusa(problema: ProblemDetails): ProvidenciaDaRecu
   return mudouNoServidor(status, codigos) ? 'reler' : 'nenhuma';
 }
 
+/** A recusa diz que o cadastro deixou de ser da pessoa; o resultado publicado não diz isso. */
+export function recusaEncerraOAcesso(problema: ProblemDetails): boolean {
+  const retira = providenciaDaRecusa(problema) === 'retirar';
+  return retira && !codigosDa(problema).includes(PUBLICADO);
+}
+
 function mudouNoServidor(status: number, codigos: readonly string[]): boolean {
   if (STATUS_DE_MUDANCA.includes(status)) return true;
   return codigos.some((codigo) => codigo.endsWith('precondicao_malformada'));
