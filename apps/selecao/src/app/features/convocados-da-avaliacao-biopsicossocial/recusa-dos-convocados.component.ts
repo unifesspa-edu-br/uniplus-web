@@ -3,6 +3,7 @@ import type { ProblemDetails } from '@uniplus/shared-core/http';
 import { EmptyStateComponent } from '@uniplus/shared-ui/components';
 
 import { ehImpedimentoPorInscricao } from '../../acesso/recusa-de-acesso';
+import { INSCRITO } from '../../acesso/textos-da-recusa';
 import { LISTA_NAO_DISPONIVEL } from '../lista-de-convocados/lista-nao-disponivel';
 
 /** `nao-encontrada`: sem designação na banca. `inscrito`: quem pede se inscreveu no processo. */
@@ -16,7 +17,7 @@ const TEXTOS: Record<RecusaDosConvocados, { readonly titulo: string; readonly te
   },
   inscrito: {
     titulo: 'Acesso negado',
-    texto: 'Você não pode ver os convocados deste processo porque tem inscrição nele.',
+    texto: INSCRITO,
   },
 };
 

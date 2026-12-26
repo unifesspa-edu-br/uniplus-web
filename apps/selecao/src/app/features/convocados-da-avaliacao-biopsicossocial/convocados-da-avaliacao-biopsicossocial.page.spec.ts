@@ -1,6 +1,8 @@
+import type { TestRequest } from '@angular/common/http/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { recusar, textoDe } from '../acompanhamento/bancas/dialogos.testing';
+import { botaoComTexto, recusar, textoDe } from '../acompanhamento/bancas/dialogos.testing';
+import { dadosGuardados } from '../analise-documental/cadastro/dados-guardados.testing';
 import {
   CHAMADAS,
   PESSOAS,
@@ -17,6 +19,8 @@ import {
 } from './convocados.testing';
 
 const IMPEDIDO = 'uniplus.auth.impedido_por_inscricao_no_processo';
+const DADOS = ['Pessoa de Teste Um', '2027000001', '2027000002'];
+const PROXIMA = '<https://api.test/consulta?cursor=seguinte&direction=next>; rel="next"';
 
 describe('ConvocadosDaAvaliacaoBiopsicossocialPage', () => {
   let pagina: PaginaMontada;
@@ -54,7 +58,7 @@ describe('ConvocadosDaAvaliacaoBiopsicossocialPage', () => {
     await assentar(pagina.fixture);
 
     expect(tela()).toContain(
-      'Você não pode ver os convocados deste processo porque tem inscrição nele.',
+      'Você tem inscrição neste processo e, por isso, não pode atuar nesta banca.',
     );
     expect(raiz().querySelector('sel-convocados-da-chamada')).toBeNull();
   });
@@ -116,5 +120,98 @@ describe('ConvocadosDaAvaliacaoBiopsicossocialPage', () => {
     expect(tela()).not.toContain('2 pessoas convocadas');
     pagina.http.expectOne(resumoDa(PRIMEIRA.id)).flush(RESUMO);
     expect(pagina.http.expectOne(daLista(PRIMEIRA.id)).request.body).toEqual({});
+  });
+
+  const guardados = (): string[] => dadosGuardados(pagina.fixture.componentRef, DADOS);
+  const titulo = (): HTMLElement | null => raiz().querySelector('h1');
+
+  function esperarSemNinguem(texto: string): void {
+    expect(tela()).toContain(texto);
+    expect(raiz().querySelector('sel-convocados-da-chamada, table')).toBeNull();
+    expect(tela()).not.toContain('pessoas convocadas');
+    expect(DADOS.filter((dado) => tela().includes(dado))).toEqual([]);
+    expect(guardados()).toEqual([]);
+    expect(seletorDaChamada()).not.toBeNull();
+  }
+
+  async function paginar(): Promise<TestRequest> {
+    botaoComTexto(pagina.fixture, 'Próximo').focus();
+    botaoComTexto(pagina.fixture, 'Próximo').click();
+    await assentar(pagina.fixture);
+    return pagina.http.expectOne(daLista(SEGUNDA.id));
+  }
+
+  it.each([
+    [404, [], 'Esta lista não está disponível para a sua conta.'],
+    [403, [IMPEDIDO], 'Você tem inscrição neste processo'],
+    [403, [], 'Você não pode ver os convocados deste processo.'],
+  ])(
+    'a recusa %s no meio do uso não deixa nome na tela nem na memória',
+    async (status, codigos, texto) => {
+      pagina = await abrirComPessoas({ Link: PROXIMA });
+      expect(guardados()).toEqual(DADOS);
+
+      recusar(await paginar(), status, codigos);
+      await assentar(pagina.fixture);
+
+      esperarSemNinguem(texto);
+      expect(document.activeElement).toBe(titulo());
+    },
+  );
+
+  async function abrirSemTotais(): Promise<TestRequest> {
+    pagina = montar();
+    pagina.http.expectOne(CHAMADAS).flush({ chamadas: [PRIMEIRA, SEGUNDA] });
+    await assentar(pagina.fixture);
+    return pagina.http.expectOne(resumoDa(SEGUNDA.id));
+  }
+
+  it('a recusa só dos totais tira a lista que já estava em tela', async () => {
+    const totais = await abrirSemTotais();
+    responderLista(pagina, SEGUNDA.id);
+    await assentar(pagina.fixture);
+    expect(guardados()).toEqual(DADOS);
+
+    recusar(totais, 404);
+    await assentar(pagina.fixture);
+
+    esperarSemNinguem('Esta lista não está disponível para a sua conta.');
+  });
+
+  it('a lista ainda em leitura na recusa é abandonada', async () => {
+    const totais = await abrirSemTotais();
+    const emLeitura = pagina.http.expectOne(daLista(SEGUNDA.id));
+
+    recusar(totais, 404);
+    await assentar(pagina.fixture);
+
+    expect(emLeitura.cancelled).toBe(true);
+    esperarSemNinguem('Esta lista não está disponível para a sua conta.');
+  });
+
+  it('depois da recusa, outra chamada é consultada de novo', async () => {
+    pagina = await abrirComPessoas({ Link: PROXIMA });
+    recusar(await paginar(), 404);
+    await assentar(pagina.fixture);
+    const seletor = seletorDaChamada() as HTMLSelectElement;
+
+    seletor.value = PRIMEIRA.id;
+    seletor.dispatchEvent(new Event('change'));
+    await assentar(pagina.fixture);
+
+    pagina.http.expectOne(resumoDa(PRIMEIRA.id)).flush(RESUMO);
+    responderLista(pagina, PRIMEIRA.id);
+    await assentar(pagina.fixture);
+    expect(tela()).toContain('Pessoa de Teste Um');
+  });
+
+  it('a falha do servidor no meio do uso conserva a lista', async () => {
+    pagina = await abrirComPessoas({ Link: PROXIMA });
+
+    recusar(await paginar(), 503);
+    await assentar(pagina.fixture);
+
+    expect(guardados()).toEqual(DADOS);
+    expect(tela()).toContain('Pessoa de Teste Um');
   });
 });
