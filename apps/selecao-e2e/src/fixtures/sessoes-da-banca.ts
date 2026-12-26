@@ -1,0 +1,67 @@
+import type {
+  BancaComSessoesDto,
+  ResumoDasSessoesDaBancaDto,
+  SessaoAgendadaDto,
+} from '@uniplus/shared-data/selecao';
+
+export const PROCESSO = '00000000-0000-4000-8000-0000000000e1';
+export const FASE = '00000000-0000-4000-8000-0000000000e2';
+export const ETAPA = '00000000-0000-4000-8000-0000000000e3';
+export const BANCA_DE_ENTREVISTA = '00000000-0000-4000-8000-0000000000e4';
+
+export const URL_DA_AGENDA = `/processo-seletivo/${PROCESSO}/fases/${FASE}/etapas/${ETAPA}/bancas/${BANCA_DE_ENTREVISTA}/sessoes`;
+
+export const BANCA: BancaComSessoesDto = {
+  faseId: FASE,
+  etapaId: ETAPA,
+  bancaId: BANCA_DE_ENTREVISTA,
+  nome: 'Banca de entrevista',
+  podeAgendar: true,
+  podeAbrirLinks: false,
+  encerrada: false,
+};
+
+export const RESUMO: ResumoDasSessoesDaBancaDto = {
+  chamadas: [
+    {
+      id: 'c1',
+      numero: 1,
+      formaDaSessao: { codigo: 'PRESENCIAL', rotulo: 'Presencial' },
+      primeiroDiaPermitido: '2027-02-03',
+    },
+    {
+      id: 'c2',
+      numero: 2,
+      formaDaSessao: { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' },
+    },
+  ],
+};
+
+export const SESSAO_PRESENCIAL: SessaoAgendadaDto = {
+  id: '00000000-0000-4000-8000-00000000e101',
+  chamadaId: 'c1',
+  versaoDaSessao: 1,
+  inicio: '2027-02-03T09:00:00-03:00',
+  termino: '2027-02-03T11:00:00-03:00',
+  forma: { codigo: 'PRESENCIAL', rotulo: 'Presencial' },
+  local: 'Sala 12 do bloco de teste, térreo, ao lado da secretaria acadêmica',
+  precisaRemarcar: false,
+  participantes: [
+    { participacaoId: 'x1', convocacaoId: 'v1', numeroInscricao: '20270000123' },
+    { participacaoId: 'x2', convocacaoId: 'v2', numeroInscricao: '20270000456' },
+    { participacaoId: 'x3', convocacaoId: 'v3', numeroInscricao: '20270000457' },
+  ],
+};
+
+export const SESSAO_POR_VIDEO: SessaoAgendadaDto = {
+  id: '00000000-0000-4000-8000-00000000e102',
+  chamadaId: 'c2',
+  versaoDaSessao: 3,
+  inicio: '2027-02-04T14:00:00-03:00',
+  termino: '2027-02-04T14:30:00-03:00',
+  forma: { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' },
+  linkDaEntrevistaInformado: true,
+  linkDaDiscussaoInformado: false,
+  precisaRemarcar: true,
+  participantes: [{ participacaoId: 'x4', convocacaoId: 'v4', numeroInscricao: '20270000789' }],
+};

@@ -1,5 +1,6 @@
 import {
   ModoDeDeliberacao,
+  type BancaComSessoesDto,
   type BancaDeAvaliacaoDto,
   type CapacidadesNaBancaDto,
   type LocalDaBancaDeAvaliacao,
@@ -77,9 +78,28 @@ export function bancaDeAvaliacao(
   capacidades: CapacidadesNaBanca,
   local: LocalDaBancaDeAvaliacao,
 ): BancaDeAvaliacaoDto | null {
-  const daRota = (banca: BancaDeAvaliacaoDto): boolean =>
+  return bancaDoLocal(capacidades.bancasDeAvaliacao, local);
+}
+
+/** A agenda é oferecida a quem a API informa ao menos uma banca com sessões. */
+export function podeAbrirSessoes(capacidades: CapacidadesNaBanca): boolean {
+  return capacidades.bancasComSessoes.length > 0;
+}
+
+export function bancaComSessoes(
+  capacidades: CapacidadesNaBanca,
+  local: LocalDaBancaDeAvaliacao,
+): BancaComSessoesDto | null {
+  return bancaDoLocal(capacidades.bancasComSessoes, local);
+}
+
+function bancaDoLocal<T extends Omit<LocalDaBancaDeAvaliacao, 'processoId'>>(
+  bancas: readonly T[],
+  local: LocalDaBancaDeAvaliacao,
+): T | null {
+  const daRota = (banca: T): boolean =>
     banca.faseId === local.faseId &&
     banca.etapaId === local.etapaId &&
     banca.bancaId === local.bancaId;
-  return capacidades.bancasDeAvaliacao.find(daRota) ?? null;
+  return bancas.find(daRota) ?? null;
 }

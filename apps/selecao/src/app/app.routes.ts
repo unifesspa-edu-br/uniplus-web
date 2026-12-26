@@ -15,6 +15,7 @@ import {
   redirecionaListaAntigaParaAba,
 } from './acesso/acompanhamento.guard';
 import {
+  podeAbrirSessoes,
   podeAnalisarDocumentos,
   podeDecidirAHomologacao,
   podeEntrarNasNotasDoEnem,
@@ -177,6 +178,16 @@ export const appRoutes: Routes = [
           import('./features/resultado-preliminar/resultado-preliminar.routes').then(
             (m) => m.RESULTADO_PRELIMINAR_ROUTES,
           ),
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/sessoes',
+        canActivate: [capacidadeNaBancaGuard(podeAbrirSessoes)],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/sessoes-da-banca/sessoes-da-banca.page').then(
+            (m) => m.SessoesDaBancaPage,
+          ),
+        data: { breadcrumb: 'Sessões da banca' },
       },
       {
         path: 'processo-seletivo',

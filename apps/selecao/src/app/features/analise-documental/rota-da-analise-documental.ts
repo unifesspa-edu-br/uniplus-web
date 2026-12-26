@@ -17,3 +17,7 @@ export function rotaDaAnaliseDocumental(local: LocalDaBancaDeAvaliacao): string[
 export function rotaDaVotacao(local: LocalDaBancaDeAvaliacao): string[] {
   return rotaDaBanca(local, SEGMENTO_DA_VOTACAO);
 }
+
+export function rotaDasSessoes(local: LocalDaBancaDeAvaliacao): string[] {
+  return rotaDaBanca(local, 'sessoes');
+}

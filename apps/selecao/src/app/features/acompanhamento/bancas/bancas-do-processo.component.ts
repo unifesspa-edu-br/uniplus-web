@@ -12,6 +12,7 @@ import {
   SELECAO_BASE_PATH,
   analisesComBancasDoProcessoRequest,
   type AnalisesComBancasDoProcessoDto,
+  type BancaComSessoesDto,
   type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 import {
@@ -22,6 +23,7 @@ import {
   acompanharLeituraDaTela,
 } from '@uniplus/shared-ui/components';
 
+import { rotaDasSessoes } from '../../analise-documental/rota-da-analise-documental';
 import { BancaDoProcessoComponent } from './banca-do-processo.component';
 import { gruposDeBancas } from './bancas-do-processo';
 import { DistribuicaoEntreBancasComponent } from './distribuicao/distribuicao-entre-bancas.component';
@@ -52,6 +54,8 @@ type AcessoAsBancas = 'verificando' | 'negado' | 'concedido';
 })
 export class BancasDoProcessoComponent {
   readonly processo = input.required<ProcessoSeletivoDto>();
+  /** As bancas cuja agenda a pessoa pode abrir. */
+  readonly bancasComSessoes = input<readonly BancaComSessoesDto[]>([]);
 
   private readonly permissoes = inject(PermissoesService);
   private readonly basePath = inject(SELECAO_BASE_PATH);
@@ -80,4 +84,14 @@ export class BancasDoProcessoComponent {
   private readonly analises = computed(() => this.recurso.data()?.analises ?? []);
   protected readonly grupos = computed(() => gruposDeBancas(this.processoId(), this.analises()));
   protected readonly fases = computed(() => fasesComAnalises(this.analises()));
+  /** Destino da agenda, pelo identificador de cada banca que a tem. */
+  protected readonly destinosDasSessoes = computed(() => {
+    const processoId = this.processoId();
+    return new Map(
+      this.bancasComSessoes().map((banca) => [
+        banca.bancaId,
+        rotaDasSessoes({ ...banca, processoId }),
+      ]),
+    );
+  });
 }

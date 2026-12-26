@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 import {
   CapacidadesNaBanca,
   SEM_CAPACIDADES,
+  bancaComSessoes,
   bancaDeAvaliacao,
+  podeAbrirSessoes,
   podeAgirNasNotasDoEnem,
   podeAnalisarDocumentos,
   podeDecidirAHomologacao,
@@ -98,6 +100,27 @@ describe('regras das capacidades na banca', () => {
 
       expect(bancaDeAvaliacao(capacidades, local)).toEqual(banca);
       expect(bancaDeAvaliacao(capacidades, { ...local, [campo]: 'outro' })).toBeNull();
+    },
+  );
+
+  it('a agenda exige ao menos uma banca com sessões, a que vota inclusive', () => {
+    const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca' };
+    const comSessoes = { ...banca, podeAgendar: false, podeAbrirLinks: false, encerrada: false };
+
+    expect(podeAbrirSessoes(SEM_CAPACIDADES)).toBe(false);
+    expect(podeAbrirSessoes(com({ bancasComSessoes: [comSessoes] }))).toBe(true);
+  });
+
+  it.each(['faseId', 'etapaId', 'bancaId'] as const)(
+    'só reconhece a banca com sessões quando confere %s da rota',
+    (campo) => {
+      const local = { processoId: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' };
+      const banca = { faseId: 'f', etapaId: 'e', bancaId: 'b', nome: 'Banca' };
+      const comSessoes = { ...banca, podeAgendar: true, podeAbrirLinks: false, encerrada: false };
+      const capacidades = com({ bancasComSessoes: [comSessoes] });
+
+      expect(bancaComSessoes(capacidades, local)).toEqual(comSessoes);
+      expect(bancaComSessoes(capacidades, { ...local, [campo]: 'outro' })).toBeNull();
     },
   );
 });

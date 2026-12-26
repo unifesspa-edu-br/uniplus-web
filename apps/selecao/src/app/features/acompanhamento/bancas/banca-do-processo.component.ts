@@ -9,6 +9,7 @@ import {
   effect,
   untracked,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AceitesPendentes, PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import type {
   ComposicaoDaBancaDto,
@@ -114,6 +115,7 @@ function mensagemDoEncerramento(
     IntegrantesDaBancaComponent,
     RegistrarSubstituicaoDialogComponent,
     RevogarDesignacaoDialogComponent,
+    RouterLink,
     SpinnerComponent,
   ],
   providers: [LeituraDaComposicao, AcoesDaComposicao],
@@ -125,6 +127,8 @@ export class BancaDoProcessoComponent {
   readonly banca = input.required<BancaDoProcesso>();
   /** Identificador único na página, para ligar o botão ao conteúdo que ele abre. */
   readonly idBase = input.required<string>();
+  /** Destino da agenda das sessões; nulo quando a pessoa não a abre. */
+  readonly destinoDasSessoes = input<readonly string[] | null>(null);
 
   protected readonly textoNaoEncontrada = TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['nao_encontrada'];
   protected readonly composicao = inject(LeituraDaComposicao);

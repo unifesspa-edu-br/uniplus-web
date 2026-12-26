@@ -1,0 +1,46 @@
+<div class="table-responsive" role="region" tabindex="0" aria-label="Sessões da banca">
+  <table>
+    <caption class="sr-only">
+      Sessões da banca, pela ordem de início
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Data e horário de Belém</th>
+        <th scope="col">Chamada</th>
+        <th scope="col">Forma</th>
+        <th scope="col">Local ou links</th>
+        <th scope="col">Número da inscrição</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (linha of linhas(); track linha.sessao.id) {
+        <tr>
+          <th scope="row" data-label="Data e horário de Belém">
+            <div class="table-responsive__pilha">
+              <span>{{ linha.periodo }}</span>
+              @if (linha.sessao.precisaRemarcar) {
+                <span class="tag tag--warning">Precisa remarcar</span>
+              }
+            </div>
+          </th>
+          <td data-label="Chamada">{{ linha.chamada }}</td>
+          <td data-label="Forma">{{ linha.sessao.forma.rotulo }}</td>
+          <td data-label="Local ou links">
+            <sel-local-da-sessao [sessao]="linha.sessao" />
+          </td>
+          <td data-label="Número da inscrição">
+            @if (linha.sessao.participantes.length > 0) {
+              <ul class="table-responsive__pilha m-0 list-none p-0">
+                @for (pessoa of linha.sessao.participantes; track pessoa.participacaoId) {
+                  <li>{{ pessoa.numeroInscricao }}</li>
+                }
+              </ul>
+            } @else {
+              <span>Sem participantes</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

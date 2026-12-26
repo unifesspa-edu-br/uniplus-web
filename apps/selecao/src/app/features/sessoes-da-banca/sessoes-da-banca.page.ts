@@ -1,0 +1,145 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  AlertComponent,
+  DEFAULT_PAGE_SIZE_OPTIONS,
+  EmptyStateComponent,
+  FalhaDeLeituraComponent,
+  ListFooterComponent,
+  PageHeaderComponent,
+  SpinnerComponent,
+  acompanharLeitura,
+} from '@uniplus/shared-ui/components';
+
+import { rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo';
+import { ChamadasDaAgendaComponent } from './chamadas-da-agenda.component';
+import { EstadoDaAgenda } from './estado-da-agenda';
+import { FiltroDeChamadaComponent } from './filtro-de-chamada.component';
+import { TabelaDasSessoesComponent } from './tabela-das-sessoes.component';
+
+const SEM_SESSAO = {
+  titulo: 'Nenhuma sessão agendada',
+  descricao: 'Quando houver sessões agendadas nesta banca, elas aparecem aqui.',
+  podeLimpar: false,
+};
+
+const SEM_SESSAO_NA_CHAMADA = {
+  titulo: 'Nenhuma sessão nesta chamada',
+  descricao: 'Limpe o filtro para ver as sessões das demais chamadas.',
+  podeLimpar: true,
+};
+
+@Component({
+  selector: 'sel-sessoes-da-banca-page',
+  standalone: true,
+  imports: [
+    RouterLink,
+    AlertComponent,
+    EmptyStateComponent,
+    FalhaDeLeituraComponent,
+    ListFooterComponent,
+    PageHeaderComponent,
+    SpinnerComponent,
+    ChamadasDaAgendaComponent,
+    FiltroDeChamadaComponent,
+    TabelaDasSessoesComponent,
+  ],
+  providers: [EstadoDaAgenda],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './sessoes-da-banca.page.html',
+})
+export class SessoesDaBancaPage {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
+  protected readonly estado = inject(EstadoDaAgenda);
+  protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
+  protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
+  protected readonly titulo = computed(() => this.tituloDaPagina());
+  protected readonly vazio = computed(() =>
+    this.estado.chamadaId() === null ? SEM_SESSAO : SEM_SESSAO_NA_CHAMADA,
+  );
+  protected readonly situacaoDaLista = computed(() => this.textoDaSituacao());
+  protected readonly leituraDaLista = acompanharLeitura({
+    assunto: 'sessões',
+    falha: computed(() => {
+      const situacao = this.estado.lista.situacao();
+      return situacao.estado === 'falha' ? situacao.mensagem : null;
+    }),
+    pendente: this.estado.lista.carregando,
+    recarregar: () => this.estado.lista.tentarNovamente(),
+    destino: () => this.cabecalho(),
+  });
+  protected readonly leituraDoResumo = acompanharLeitura({
+    assunto: 'chamadas da banca',
+    falha: this.estado.falhaDoResumo,
+    pendente: this.estado.carregandoResumo,
+    recarregar: () => this.estado.recarregarResumo(),
+    destino: () => this.cabecalho(),
+  });
+
+  constructor() {
+    effect(() => {
+      const acesso = this.estado.acesso();
+      if (acesso !== 'verificando' && acesso !== 'permitido') {
+        untracked(() => this.recuperarFoco());
+      }
+    });
+  }
+
+  /** A chamada fica no endereço, para o filtro valer ao recarregar e ao voltar. */
+  protected filtrar(chamadaId: string | null): Promise<boolean> {
+    return this.router.navigate([], {
+      relativeTo: this.rota,
+      queryParams: { chamada: chamadaId },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  /** O botão some com o aviso de lista vazia: o foco vai para o filtro. */
+  protected async limparFiltro(): Promise<void> {
+    await this.filtrar(null);
+    this.focarDepoisDeMostrar(
+      () => this.host.nativeElement.querySelector('select') ?? this.cabecalho(),
+    );
+  }
+
+  private tituloDaPagina(): string {
+    const banca = this.estado.acesso() === 'permitido' ? this.estado.banca() : null;
+    return banca ? `Sessões — ${banca.nome}` : 'Sessões da banca';
+  }
+
+  private focarDepoisDeMostrar(destino: () => HTMLElement | null): void {
+    afterNextRender(() => destino()?.focus(), { injector: this.injector });
+  }
+
+  /** A recusa troca o conteúdo: se o controle focado saiu com ele, o foco vai para o título. */
+  private recuperarFoco(): void {
+    this.focarDepoisDeMostrar(() =>
+      document.activeElement === document.body ? this.cabecalho() : null,
+    );
+  }
+
+  private cabecalho(): HTMLElement | null {
+    return this.host.nativeElement.querySelector('h1');
+  }
+
+  private textoDaSituacao(): string {
+    if (this.estado.lista.carregando()) return 'Carregando as sessões';
+    const quantidade = this.estado.linhas().length;
+    // A lista vazia tem aviso próprio, que já se anuncia.
+    if (quantidade === 0) return '';
+    return `${quantidade} ${quantidade === 1 ? 'sessão' : 'sessões'} na página`;
+  }
+}

@@ -22,6 +22,7 @@ const NADA: PermissoesDosAtalhos = {
   conflitosDoInep: false,
   decisoesDaHomologacao: [],
   analisesDocumentais: [],
+  agendas: [],
 };
 const BANCA_DE_AVALIACAO = {
   faseId: 'f',
@@ -34,6 +35,15 @@ const BANCA_DE_AVALIACAO = {
 };
 const CONFIGURAR: PermissoesDosAtalhos = { ...NADA, configurar: true, publicacoes: true };
 const NOTAS: PermissoesDosAtalhos = { ...NADA, notasDoEnem: true };
+const agenda = (bancaId: string, etapaId: string, nome = 'Banca de avaliação') => ({
+  faseId: 'f',
+  etapaId,
+  bancaId,
+  nome,
+  podeAgendar: false,
+  podeAbrirLinks: false,
+  encerrada: false,
+});
 const rotulos = (status: string, pode: PermissoesDosAtalhos) =>
   atalhosDoAcompanhamento(com(status), pode).map((a) => a.rotulo);
 
@@ -210,6 +220,51 @@ describe('atalhosDoAcompanhamento', () => {
 
     expect(atalhos.map(({ rotulo, destino }) => [rotulo, destino.at(-1)])).toEqual([
       ['Banca', 'votacao'],
+    ]);
+  });
+
+  it('oferece a agenda de cada banca com sessões, com o nome dela, só depois da publicação', () => {
+    const pode = { ...NADA, agendas: [agenda('b', 'e', 'Banca 1')] };
+
+    expect(rotulos('RASCUNHO', pode)).toEqual([]);
+    expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
+      {
+        rotulo: 'Sessões — Banca 1',
+        destino: [
+          '/processo-seletivo',
+          'p1',
+          'fases',
+          'f',
+          'etapas',
+          'e',
+          'bancas',
+          'b',
+          'sessoes',
+        ],
+      },
+    ]);
+  });
+
+  it('bancas de mesmo nome em etapas diferentes têm links com a etapa no nome', () => {
+    const etapas = [
+      { id: 'e1', identificacao: { nome: 'Entrevista' } },
+      { id: 'e2', identificacao: { nome: 'Prova oral' } },
+    ];
+    const pode = { ...NADA, agendas: [agenda('b1', 'e1'), agenda('b2', 'e2')] };
+    const atalhos = atalhosDoAcompanhamento({ ...com('PUBLICADO'), etapas }, pode);
+
+    expect(atalhos.map((atalho) => atalho.rotulo)).toEqual([
+      'Sessões — Banca de avaliação (Entrevista)',
+      'Sessões — Banca de avaliação (Prova oral)',
+    ]);
+  });
+
+  it('bancas que nem a etapa distingue são numeradas', () => {
+    const pode = { ...NADA, agendas: [agenda('b1', 'e1'), agenda('b2', 'e1')] };
+
+    expect(rotulos('PUBLICADO', pode)).toEqual([
+      'Sessões — Banca de avaliação 1',
+      'Sessões — Banca de avaliação 2',
     ]);
   });
 });

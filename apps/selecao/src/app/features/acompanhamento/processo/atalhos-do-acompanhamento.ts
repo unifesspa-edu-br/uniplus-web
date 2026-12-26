@@ -1,5 +1,9 @@
 import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
-import type { BancaDeAvaliacaoDto, BancaParaEmitirParecerDto } from '@uniplus/shared-data/selecao';
+import type {
+  BancaComSessoesDto,
+  BancaDeAvaliacaoDto,
+  BancaParaEmitirParecerDto,
+} from '@uniplus/shared-data/selecao';
 
 import {
   podeAgirNasNotasDoEnem,
@@ -7,6 +11,7 @@ import {
   podeResolverConflitoDoInep,
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
+import { rotaDasSessoes } from '../../analise-documental/rota-da-analise-documental';
 import {
   ANALISE_DOCUMENTAL,
   VOTACAO_DA_BANCA,
@@ -33,6 +38,13 @@ export function temPublicacoes(situacao: SituacaoDoProcessoSeletivoCodigo): bool
 interface ProcessoDoAcompanhamento {
   readonly id: string;
   readonly situacao: { readonly codigo: SituacaoDoProcessoSeletivoCodigo; readonly rotulo: string };
+  /** Os nomes das etapas distinguem bancas de mesmo nome. */
+  readonly etapas?: readonly EtapaDoAtalho[];
+}
+
+interface EtapaDoAtalho {
+  readonly id: string;
+  readonly identificacao: { readonly nome: string };
 }
 
 /** O que a pessoa pode fazer no processo: cada atalho é oferecido só a quem pode usar o destino. */
@@ -52,6 +64,11 @@ export interface PermissoesDosAtalhos {
   readonly conflitosDoInep: boolean;
   readonly decisoesDaHomologacao: readonly BancaParaEmitirParecerDto[];
   readonly analisesDocumentais: readonly BancaDeAvaliacaoDto[];
+  readonly agendas: readonly BancaComSessoesDto[];
+}
+
+function bancasDaDecisao(capacidades: CapacidadesNaBanca): readonly BancaParaEmitirParecerDto[] {
+  return podeDecidirAHomologacao(capacidades) ? capacidades.bancasDeHomologacao : [];
 }
 
 /** O que as designações da pessoa em bancas do processo oferecem. */
@@ -68,10 +85,9 @@ export function atalhosDasBancasDaPessoa(
   return {
     notasDoEnem: podeAgirNasNotasDoEnem(capacidades),
     conflitosDoInep: podeResolverConflitoDoInep(capacidades),
-    decisoesDaHomologacao: podeDecidirAHomologacao(capacidades)
-      ? capacidades.bancasDeHomologacao
-      : [],
+    decisoesDaHomologacao: bancasDaDecisao(capacidades),
     analisesDocumentais: capacidades.bancasDeAvaliacao,
+    agendas: capacidades.bancasComSessoes,
   };
 }
 
@@ -113,6 +129,36 @@ function atalhoDosConvocados(processoId: string) {
   return { rotulo, destino: rotaDosConvocados(processoId) };
 }
 
+function vezes(textos: readonly string[], texto: string): number {
+  return textos.filter((outro) => outro === texto).length;
+}
+
+/** Cada link tem nome próprio: o nome repetido ganha a etapa e, se ainda repetir, a ordem. */
+function nomesDistintos(
+  bancas: readonly BancaComSessoesDto[],
+  etapas: readonly EtapaDoAtalho[],
+): string[] {
+  const nomes = bancas.map((banca) => banca.nome);
+  const comEtapa = bancas.map(({ nome, etapaId }) => {
+    const etapa = etapas.find(({ id }) => id === etapaId);
+    return vezes(nomes, nome) > 1 && etapa ? `${nome} (${etapa.identificacao.nome})` : nome;
+  });
+  return comEtapa.map((nome, indice) =>
+    vezes(comEtapa, nome) > 1 ? `${nome} ${vezes(comEtapa.slice(0, indice + 1), nome)}` : nome,
+  );
+}
+
+function atalhosDasAgendas(
+  processo: ProcessoDoAcompanhamento,
+  bancas: readonly BancaComSessoesDto[],
+) {
+  const nomes = nomesDistintos(bancas, processo.etapas ?? []);
+  return bancas.map((banca, indice) => ({
+    rotulo: `Sessões — ${nomes[indice]}`,
+    destino: rotaDasSessoes({ ...banca, processoId: processo.id }),
+  }));
+}
+
 /** A tela das notas do ENEM tem um endereço só; o rótulo diz o que a pessoa vai fazer nela. */
 function atalhosDasNotasDoEnem(base: string[], pode: PermissoesDosAtalhos) {
   const destino = [...base, 'notas-do-enem'];
@@ -120,19 +166,34 @@ function atalhosDasNotasDoEnem(base: string[], pode: PermissoesDosAtalhos) {
   return pode.conflitosDoInep ? [{ rotulo: 'Conflitos do retorno do INEP', destino }] : [];
 }
 
-function atalhosPublicados(processoId: string, base: string[], pode: PermissoesDosAtalhos) {
+function atalhosPublicados(
+  processo: ProcessoDoAcompanhamento,
+  base: string[],
+  pode: PermissoesDosAtalhos,
+) {
   return [
     ...(pode.publicacoes ? [{ rotulo: 'Publicações', destino: [...base, 'publicacoes'] }] : []),
     ...atalhosDasNotasDoEnem(base, pode),
     ...(pode.classificacao
       ? [{ rotulo: 'Classificação', destino: [...base, 'classificacao'] }]
       : []),
+    ...atalhosDaPublicacaoEDaBanca(processo, base, pode),
+  ];
+}
+
+function atalhosDaPublicacaoEDaBanca(
+  processo: ProcessoDoAcompanhamento,
+  base: string[],
+  pode: PermissoesDosAtalhos,
+) {
+  return [
     ...(pode.resultadoPreliminar
       ? [{ rotulo: 'Resultado preliminar', destino: [...base, 'resultados-preliminares'] }]
       : []),
-    ...(pode.convocadosDaBiopsicossocial ? [atalhoDosConvocados(processoId)] : []),
+    ...(pode.convocadosDaBiopsicossocial ? [atalhoDosConvocados(processo.id)] : []),
     ...atalhosDasDecisoes(base, pode.decisoesDaHomologacao),
     ...atalhosDasAnalises(base, pode.analisesDocumentais),
+    ...atalhosDasAgendas(processo, pode.agendas),
   ];
 }
 
@@ -149,6 +210,6 @@ export function atalhosDoAcompanhamento(
   const publicado = temPublicacoes(processo.situacao.codigo);
   return [
     ...(pode.configurar ? [{ rotulo: 'Editar processo', destino: base }] : []),
-    ...(publicado ? atalhosPublicados(processo.id, base, pode) : []),
+    ...(publicado ? atalhosPublicados(processo, base, pode) : []),
   ];
 }
