@@ -80,6 +80,9 @@ export class RemocaoDaOcorrenciaComponent {
     this.saindo.set(true);
     afterNextRender(
       () => {
+        // O Firefox foca uma legenda sem antes recalcular a página, que ainda a trata como bloqueada
+        // pelo diálogo que acabou de sair: o foco se perde. Ler a posição obriga o recálculo.
+        this.destinoDoFoco().getBoundingClientRect();
         this.destinoDoFoco().focus();
         this.confirmada.emit();
       },
