@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** Deixa o conteúdo mais alto que a tela e rolado até o fim, para o atalho ter de voltar. */
-async function rolarAteOFim(conteudo: Locator): Promise<void> {
+/** Deixa o conteúdo mais alto que a tela e rolado até o fim, para quem o focar ter de voltar. */
+export async function rolarAteOFim(conteudo: Locator): Promise<void> {
   await conteudo.evaluate((principal) => {
     const enchimento = document.createElement('div');
     enchimento.style.cssText = 'height: 200vh; flex-shrink: 0';
@@ -11,7 +11,7 @@ async function rolarAteOFim(conteudo: Locator): Promise<void> {
 }
 
 /** Sem rolagem própria e com a primeira linha à vista, não recortada pela área que rola. */
-const noComeco = (conteudo: Locator): Promise<boolean> =>
+export const noComeco = (conteudo: Locator): Promise<boolean> =>
   conteudo.evaluate((principal) => {
     const { left, width, top } = principal.getBoundingClientRect();
     const naPrimeiraLinha = document.elementFromPoint(left + width / 2, top + 2);

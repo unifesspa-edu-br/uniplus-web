@@ -28,6 +28,7 @@ export {
 } from './lib/a11y-reflow';
 export { assertPerfilDaBarraCompleto } from './lib/a11y-perfil-da-barra';
 export { conferirAtalhoDeConteudo } from './lib/atalho-de-conteudo';
+export { conferirFocoAoFecharOMenu } from './lib/foco-do-menu';
 export { assertTextSpacingResilience } from './lib/a11y-espacamento-de-texto';
 export { falharPermissoesEfetivas, mockPermissoesEfetivas } from './lib/permissoes-efetivas';
 export {
