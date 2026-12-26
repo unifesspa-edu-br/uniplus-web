@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { CertamePublicadoDto } from '@uniplus/shared-data/selecao';
 import {
   aguardarFimDaInscricao,
@@ -85,35 +86,66 @@ async function acharCompleto(): Promise<string | undefined> {
   return undefined;
 }
 
-function ambienteDoProcessoDasNotas(identificador: string): NodeJS.ProcessEnv {
+function ambienteDoProcessoDasNotas(nome: string, prefixo: string): NodeJS.ProcessEnv {
+  const identificador = `${prefixo}-${Date.now()}`;
   return {
     ...process.env,
     ADMIN_PASS: SENHA_DAS_PERSONAS,
     IDENTIFICADOR_PROCESSO: identificador,
-    NOME_PROCESSO: `${NOME_DO_PROCESSO} ${identificador}`,
+    NOME_PROCESSO: `${nome} ${identificador}`,
     FAKE_PEOPLE: ARQUIVO_DE_PESSOAS,
   };
 }
 
-async function criarProcessoDasNotasDoEnem(): Promise<string> {
+const AJUSTES_DOS_PRAZOS = {
+  fimDaInscricaoEmMinutos: MINUTOS_DE_INSCRICAO_ABERTA,
+  faseDeClassificacaoAbertaPorHoras: HORAS_DE_CLASSIFICACAO_ABERTA,
+};
+
+/** O que o roteiro exige da base antes de montar o processo. */
+async function prepararASimulacao(): Promise<void> {
   await prepararAcessosDaSimulacao();
   await aprovarCatalogoInicial();
   await definirSenhaDasCandidatas();
-  const identificador = `e2e-psm-2027-notas-do-enem-${Date.now()}`;
+}
+
+async function criarProcessoDasNotasDoEnem(
+  nome: string,
+  roteiro: string,
+  ambiente: NodeJS.ProcessEnv = {},
+  prefixo = 'e2e-psm-2027-notas-do-enem',
+): Promise<string> {
+  await prepararASimulacao();
   return rodarRoteiroComAjustes(
-    caminhoDoRoteiro('E2E_ROTEIRO_DAS_NOTAS_DO_ENEM'),
-    {
-      fimDaInscricaoEmMinutos: MINUTOS_DE_INSCRICAO_ABERTA,
-      faseDeClassificacaoAbertaPorHoras: HORAS_DE_CLASSIFICACAO_ABERTA,
-    },
-    ambienteDoProcessoDasNotas(identificador),
+    roteiro,
+    AJUSTES_DOS_PRAZOS,
+    { ...ambienteDoProcessoDasNotas(nome, prefixo), ...ambiente },
     1_500_000,
   );
 }
 
 export async function processoDasNotasDoEnem(): Promise<string> {
-  caminhoDoRoteiro('E2E_ROTEIRO_DAS_NOTAS_DO_ENEM');
-  const processo = (await acharCompleto()) ?? (await criarProcessoDasNotasDoEnem());
+  const roteiro = caminhoDoRoteiro('E2E_ROTEIRO_DAS_NOTAS_DO_ENEM');
+  const processo =
+    (await acharCompleto()) ?? (await criarProcessoDasNotasDoEnem(NOME_DO_PROCESSO, roteiro));
+  await aguardarFimDaInscricao(processo);
+  return processo;
+}
+
+/**
+ * Um processo novo, com as mesmas inscrições, em que o fim da importação pode ser confirmado e a
+ * classificação calculada. Não é reaproveitado: a confirmação não se desfaz.
+ */
+export async function processoDasNotasDoEnemComClassificacao(): Promise<string> {
+  const ambiente = {
+    ROTEIRO_DAS_NOTAS: caminhoDoRoteiro('E2E_ROTEIRO_DAS_NOTAS_DO_ENEM'),
+  };
+  const processo = await criarProcessoDasNotasDoEnem(
+    'E2E Processo com classificação calculável',
+    join(__dirname, 'roteiro-com-classificacao-calculavel.sh'),
+    ambiente,
+    'e2e-classificacao-calculavel',
+  );
   await aguardarFimDaInscricao(processo);
   return processo;
 }
@@ -126,7 +158,7 @@ export interface LoteDeNotas {
   readonly totalDeLinhas: number;
 }
 
-async function etapaDeNotasDoEnem(processoId: string): Promise<string> {
+export async function etapaDeNotasDoEnem(processoId: string): Promise<string> {
   const processo = await chamarApi<{ etapas: { id: string }[] }>(
     'diogo.souza',
     'GET',
