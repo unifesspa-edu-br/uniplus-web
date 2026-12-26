@@ -136,6 +136,8 @@ export {
   DocumentosDaFaseAPublicarApi,
   type FaseDoProcesso,
 } from './documentos-da-fase-a-publicar.api';
+export { DocumentoDoResultadoApi, type ItemDoResultado } from './documento-do-resultado.api';
+export * from './documento-do-resultado.contrato';
 export { ComposicaoDasBancasApi } from './composicao-das-bancas.api';
 export * from './composicao-das-bancas.contrato';
 export { ModoDeDistribuicaoApi } from './modo-de-distribuicao.api';
