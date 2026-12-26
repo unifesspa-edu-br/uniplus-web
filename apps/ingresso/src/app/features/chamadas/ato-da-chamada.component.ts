@@ -58,15 +58,6 @@ export class AtoDaChamadaComponent {
     this.ato().arquivos.anexos.renomear(id, nome);
   }
 
-  protected retirarAnexo(id: string): void {
-    const anexo = this.ato()
-      .arquivos.anexos.selados()
-      .find((item) => item.id === id);
-    if (anexo?.documentoAPublicarId)
-      this.publicacao().esquecerRecusaDoAnexo(anexo.documentoAPublicarId);
-    this.ato().arquivos.anexos.retirar(id);
-  }
-
   private nomeNaLista(anexo: ArquivoDoAto): NomeDeArquivo {
     const { id, nome, nomeArquivo, documentoAPublicarId } = anexo;
     return {
