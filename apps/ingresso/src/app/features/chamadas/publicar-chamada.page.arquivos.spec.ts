@@ -137,6 +137,50 @@ describe('arquivos da chamada', () => {
     expect(nomes[1].getAttribute('aria-invalid')).toBeNull();
   });
 
+  it('mantém a recusa do nome no mesmo anexo quando a remoção é recusada', async () => {
+    await abrir();
+    await preencherOAto(tela);
+    await anexar('primeiro.pdf', 'anexo-1');
+    await anexar('segundo.pdf', 'anexo-2');
+    await clicar('Publicar chamada');
+    await clicar('Confirmar a publicação');
+    tela.api
+      .expectOne((r) => r.url === ROTA_DAS_CHAMADAS && r.method === 'POST')
+      .flush(
+        {
+          type: 'https://erros.uniplus.unifesspa.edu.br/ato_recusado',
+          title: 'Recusado',
+          status: 422,
+          code: 'ato_recusado',
+          traceId: 't',
+          errors: [
+            { field: 'ato.anexos[1].nome', code: 'nome_invalido', message: 'Nome recusado.' },
+          ],
+        },
+        {
+          status: 422,
+          statusText: 'Recusado',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+    await tela.propagar();
+    const botao = tela.host.querySelector<HTMLButtonElement>(
+      'button[aria-label="Remover segundo.pdf — Anexos"]',
+    );
+    if (!botao) throw new Error('Não há o botão de remover o segundo anexo');
+    botao.click();
+    await tela.propagar();
+    tela.api
+      .expectOne((r) => r.url === `${ROTA_DOS_ARQUIVOS}/anexo-2` && r.method === 'DELETE')
+      .flush({}, { status: 403, statusText: 'Proibido' });
+    await tela.propagar();
+    const nomes = tela.host.querySelectorAll<HTMLInputElement>('ui-nomes-dos-arquivos input');
+    expect(nomes).toHaveLength(2);
+    expect(nomes[0].closest('li')?.textContent).not.toContain('Nome recusado.');
+    expect(nomes[1].closest('li')?.textContent).toContain('Nome recusado.');
+    expect(nomes[1].getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('permite quebrar nomes longos no resumo dos impedimentos', async () => {
     await abrir();
     await preencherOAto(tela);

@@ -96,7 +96,7 @@
     [disabled]="ato().travado()"
     [itens]="ato().arquivos.anexos.itens()"
     (arquivosEscolhidos)="ato().arquivos.anexos.escolher($event)"
-    (itemRetirado)="retirarAnexo($event)"
+    (itemRetirado)="ato().arquivos.anexos.retirar($event)"
     (tentarDeNovo)="ato().arquivos.anexos.retomar($event)"
   />
   @if (nomes().length > 0) {
