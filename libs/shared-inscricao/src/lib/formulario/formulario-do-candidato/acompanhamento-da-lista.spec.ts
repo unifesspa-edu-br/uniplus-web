@@ -129,6 +129,49 @@ describe('o acompanhamento da lista de documentos', () => {
     });
   });
 
+  describe('a nota do arquivo depois da mudança', () => {
+    const PEDIDO = 'Passou a ser facultativo: Comprovante de pensão — Marina Exemplo.';
+    const VOLTOU = 'Passou a ser obrigatório: Comprovante de pensão — Marina Exemplo.';
+    const anexando = (situacao: SituacaoDoArquivo) =>
+      avaliar(comprovante('e2', { ...FACULTATIVO, ...com(situacao, 'a2') }));
+    const pedirDeNovo = () => {
+      avaliar(comprovante('e1', COM_ARQUIVO));
+      avaliar(comprovante('e2', FACULTATIVO));
+    };
+    const manter = () => {
+      pedirDeNovo();
+      avaliar(comprovante('e1', COM_ARQUIVO));
+    };
+    const naOriginal = (situacao: SituacaoDoArquivo) => avaliar(comprovante('e1', com(situacao)));
+
+    it('deixa de pedir o envio quando o arquivo é anexado, sem repetir a mudança', () => {
+      pedirDeNovo();
+      const ultima = lista.ultimaMudanca();
+
+      expect(anexando('PENDENTE')).toContain(SE_QUISER);
+      expect(anexando('EM_VERIFICACAO')).toBe(PEDIDO);
+      expect(lista.mudancas()[0].campo).toBeNull();
+      expect(lista.ultimaMudanca()).toBe(ultima);
+    });
+
+    it.each<SituacaoDoArquivo>(['RETIRADO', 'RECUSADO'])(
+      'deixa de dizer mantido no arquivo %s, e não volta com outro anexado',
+      (situacao) => {
+        manter();
+
+        expect(naOriginal(situacao)).toBe(VOLTOU);
+        expect(avaliar(comprovante('e1', com('VERIFICADO', 'a3')))).toBe(VOLTOU);
+      },
+    );
+
+    it('continua dizendo mantido quando a verificação termina', () => {
+      pedirDeNovo();
+      expect(naOriginal('EM_VERIFICACAO')).toContain(MANTIDO);
+
+      expect(naOriginal('VERIFICADO')).toContain(MANTIDO);
+    });
+  });
+
   describe('o documento que usa o arquivo de outro', () => {
     const identidade = daPessoa('Identidade', 'o2', { exigenciaId: 'id', ...COM_ARQUIVO });
     const pelaIdentidade = { exigenciaDeEnvioId: 'id' };
@@ -168,11 +211,20 @@ describe('o acompanhamento da lista de documentos', () => {
       expect(comCnh).toContain(MANTIDO);
       expect(comCnh).not.toContain(NAO_VALE);
     });
+
+    it('deixa de pedir o envio quando outra alternativa recebe arquivo', () => {
+      avaliar(RG_SOLTO);
+      avaliar(alternativa('RG'), alternativa('CNH'));
+
+      const anexado = avaliar(alternativa('RG'), alternativa('CNH', COM_ARQUIVO));
+
+      expect(anexado).not.toContain(NAO_VALE);
+    });
   });
 
   describe('o que não é mudança', () => {
     it('enviar, retirar ou verificar um arquivo mantém a última mudança', () => {
-      avaliar(comprovante('e1', COM_ARQUIVO));
+      avaliar();
       const dito = avaliar(comprovante('e2'));
       const ultima = lista.ultimaMudanca();
 

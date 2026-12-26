@@ -57,16 +57,21 @@ export type MontagemDasRegras = (
  *
  * As duas listas são montadas com os integrantes de agora. Assim, o que era de quem a pessoa tirou do
  * formulário fica fora das duas: foi ela quem tirou, e não há o que lhe dizer.
+ *
+ * @param alterados Os documentos que ganharam ou perderam arquivo depois da mudança: sobre eles não há
+ * mais o que dizer do arquivo anterior.
  */
 export function mudancasNaLista(
   listas: ListasComparadas,
   emRegras: MontagemDasRegras,
+  alterados: ReadonlySet<string> = new Set(),
 ): readonly MudancaNaLista[] {
   const antes = unidadesPorId(emRegras(listas.antes));
   const depois = unidadesPorId(emRegras(listas.depois));
   const trocas = trocasDeExigencia(ausentesEm(antes, depois), ausentesEm(depois, antes));
   const emUnidades = { antes, depois, trocas };
-  return [...oQueEPedido(emUnidades, listas.comArquivo), ...oQueSaiu(emUnidades)];
+  const { comArquivo } = listas;
+  return [...oQueEPedido(emUnidades, { comArquivo, alterados }), ...oQueSaiu(emUnidades)];
 }
 
 interface ListasEmUnidades {
@@ -78,9 +83,9 @@ interface ListasEmUnidades {
 
 function oQueEPedido(
   { antes, depois, trocas }: ListasEmUnidades,
-  comArquivo: DocumentosComArquivo,
+  sabido: Pick<ArquivosNaMudanca, 'comArquivo' | 'alterados'>,
 ): readonly MudancaNaLista[] {
-  const arquivos = { comArquivo, antes: chavesPedidas(antes), depois: chavesPedidas(depois) };
+  const arquivos = { ...sabido, antes: chavesPedidas(antes), depois: chavesPedidas(depois) };
   return [...depois.values()].flatMap((atual) => {
     const tipo = tipoDaMudanca(atual, antes.get(atual.id), trocas.get(atual));
     if (tipo === null) return [];
@@ -165,6 +170,7 @@ const SEM_NOTA: NotaDoArquivo = { arquivo: null, campo: null };
 /** Os documentos com arquivo e as exigências pedidas antes e depois, pela chave delas. */
 interface ArquivosNaMudanca {
   readonly comArquivo: DocumentosComArquivo;
+  readonly alterados: ReadonlySet<string>;
   readonly antes: ReadonlySet<string>;
   readonly depois: ReadonlySet<string>;
 }
@@ -175,6 +181,7 @@ interface ArquivosNaMudanca {
  * documento. Só sem arquivo algum se pede para anexar de novo.
  */
 function arquivoDa(unidade: Unidade, arquivos: ArquivosNaMudanca): NotaDoArquivo {
+  if (unidade.exigidas.some((e) => arquivos.alterados.has(e.chave))) return SEM_NOTA;
   const entraram = unidade.exigidas.filter((e) => !arquivos.antes.has(e.chave));
   const temArquivo = (e: ExigenciaPedida): boolean => arquivos.comArquivo.has(e.chave);
   if (entraram.some(temArquivo)) return { arquivo: 'MANTIDO', campo: null };
