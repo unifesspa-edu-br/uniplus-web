@@ -1,0 +1,54 @@
+<ui-page-header
+  heading="Meus agendamentos"
+  description="Sessões das bancas marcadas para você, no horário de Belém."
+/>
+
+<ui-falha-de-leitura titulo="Não foi possível consultar as sessões" [leitura]="leitura" />
+<p class="sr-only" role="status">{{ resumo() }}</p>
+
+@if (agenda(); as lida) { @if (lida.sessoes.length > 0) {
+<ul role="list" class="m-0 flex list-none flex-col gap-4 p-0">
+  @for (sessao of lida.sessoes; track sessao.chave) {
+  <li class="card">
+    <h2 class="card__title">{{ sessao.etapa }}</h2>
+    <ui-lista-de-dados>
+      <ng-template uiDado rotulo="Processo seletivo" [valor]="sessao.processo" />
+      <ng-template uiDado rotulo="Data e horário" [valor]="sessao.periodo" />
+      <ng-template uiDado rotulo="Forma" [valor]="sessao.forma" />
+      @if (sessao.sala.tipo === 'local') {
+      <ng-template uiDado rotulo="Local" [valor]="sessao.sala.local" />
+      }
+    </ui-lista-de-dados>
+    @switch (sessao.sala.tipo) { @case ('link') {
+    <p>
+      <a
+        class="btn btn--secondary"
+        target="_blank"
+        rel="noopener noreferrer"
+        [href]="sessao.sala.endereco"
+        >Abrir a sala<span class="sr-only"
+          >, {{ sessao.etapa }}, {{ sessao.periodo }}, abre em nova aba</span
+        ></a
+      >
+    </p>
+    } @case ('link-nao-informado') {
+    <p>O link da sala ainda não foi informado.</p>
+    } @case ('link-inseguro') {
+    <p>O link informado não é um endereço seguro. Procure a unidade responsável.</p>
+    } }
+  </li>
+  }
+</ul>
+} @else if (!leitura.visivel()) {
+<ui-empty-state
+  heading="Ainda não há sessão marcada."
+  description="As sessões das bancas aparecem nesta página quando forem marcadas. A convocação é publicada na página do processo seletivo."
+>
+  <a class="btn btn--secondary" routerLink="/processos">Ver os processos seletivos</a>
+</ui-empty-state>
+} } @else if (!leitura.visivel()) {
+<p [uiIndicadorDaLeitura]="leitura">
+  <ui-spinner spinnerSize="sm" [decorativo]="true" />
+  Consultando os seus agendamentos…
+</p>
+}

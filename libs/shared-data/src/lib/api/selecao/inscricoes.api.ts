@@ -1,7 +1,11 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  comRecusaDePermissaoTratadaNaChamada,
+  withVendorMime,
+} from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import type {
   AcessoArquivoDoCandidatoDto,
@@ -18,6 +22,7 @@ import type {
   MinhaInscricaoDto,
   ReciboDaInscricaoDto,
 } from './inscricoes.contrato';
+import type { SessaoDaInscricaoDto } from './sessoes-da-banca.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
 /**
@@ -137,6 +142,20 @@ export class InscricoesApi {
     return this.http.get<ApiResult<readonly MinhaInscricaoDto[]>>(
       `${this.basePath}/api/selecao/minhas-inscricoes`,
       { context: withVendorMime('minhas-inscricoes', 1) },
+    );
+  }
+
+  /**
+   * GET `…/inscricao/sessoes-da-banca` — as sessões das bancas em que o dono do token participa,
+   * neste processo. A recusa de permissão (inscrição de outra conta) fica com a tela, que consulta
+   * vários processos.
+   */
+  sessoesDaBanca(
+    processoSeletivoId: string,
+  ): Observable<ApiResult<readonly SessaoDaInscricaoDto[]>> {
+    return this.http.get<ApiResult<readonly SessaoDaInscricaoDto[]>>(
+      `${this.url(processoSeletivoId)}/sessoes-da-banca`,
+      { context: withVendorMime('sessao-da-inscricao', 1, comRecusaDePermissaoTratadaNaChamada()) },
     );
   }
 

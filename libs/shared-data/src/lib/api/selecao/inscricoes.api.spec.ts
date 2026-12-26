@@ -3,7 +3,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { apiResultInterceptor, buildVendorMimeAccept } from '@uniplus/shared-core/http';
+import {
+  RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
+  apiResultInterceptor,
+  buildVendorMimeAccept,
+} from '@uniplus/shared-core/http';
 import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 
 import { InscricoesApi } from './inscricoes.api';
@@ -34,6 +38,17 @@ describe('InscricoesApi', () => {
   });
 
   afterEach(() => controller.verify());
+
+  it('pede as sessões das bancas do processo e fica com a recusa de permissão', async () => {
+    const promessa = firstValueFrom(api.sessoesDaBanca(PROCESSO));
+
+    const req = controller.expectOne(`${ROTA}/sessoes-da-banca`);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.headers.get('Accept')).toBe(buildVendorMimeAccept('sessao-da-inscricao', 1));
+    expect(req.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+    req.flush([]);
+    await promessa;
+  });
 
   it('salva o rascunho com o ETag no If-Match', async () => {
     const promessa = firstValueFrom(api.salvar(PROCESSO, REQUEST, ETAG));

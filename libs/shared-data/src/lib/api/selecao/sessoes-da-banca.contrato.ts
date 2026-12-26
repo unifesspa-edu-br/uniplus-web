@@ -128,3 +128,17 @@ export interface LinksDaSessaoDto {
   readonly linkDaEntrevista?: string;
   readonly linkDaDiscussao?: string;
 }
+
+/** Sessão de que a própria pessoa inscrita participa; não identifica a banca nem quem avalia. */
+export interface SessaoDaInscricaoDto {
+  readonly nomeDaEtapa: string;
+  /** Instante ISO 8601 com fuso. */
+  readonly inicio: string;
+  /** Instante ISO 8601 com fuso. */
+  readonly termino: string;
+  readonly forma: FormaDaSessaoDto;
+  /** Só na videoconferência, depois que a unidade o informa. */
+  readonly link?: string;
+  /** Só na sessão presencial. */
+  readonly local?: string;
+}
