@@ -138,6 +138,40 @@ describe('leitura do cadastro aberto', () => {
     );
   });
 
+  const NAO_ENTREGUE = { codigo: SituacaoDaEntregaCodigo.NAO_ENTREGUE, rotulo: 'Não entregue' };
+  const SEM_ACESSO = {
+    codigo: SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
+    rotulo: 'Entregue, sem acesso',
+  };
+
+  it.each([
+    [{ situacao: NAO_ENTREGUE }, 'Não apresentado (documento facultativo)'],
+    [
+      { situacao: NAO_ENTREGUE, dispensada: true },
+      'Não apresentado (documento facultativo) (exigência dispensada)',
+    ],
+    [{ situacao: SEM_ACESSO }, 'Entregue, sem acesso (documento facultativo)'],
+    [{ envio: { enviadoEm: '2027-01-12T14:20:00Z' } }, ' (documento facultativo)'],
+  ])(
+    'o facultativo é dito junto de qualquer situação da entrega: %o',
+    async (parcial, esperado) => {
+      await tela.abrir(cadastroAberto({ itens: [item({ ...parcial, obrigatoria: false })] }));
+
+      const texto = tela.documento('Comprovante de renda').textContent;
+      expect(texto).toContain('Situação da entrega: ');
+      expect(texto).toContain(esperado);
+    },
+  );
+
+  it('o documento obrigatório não leva ressalva, entregue ou não', async () => {
+    const semArquivo = item({ exigencia: { id: 'x2', nome: 'Laudo' }, situacao: NAO_ENTREGUE });
+
+    await tela.abrir(cadastroAberto({ itens: [item({}), semArquivo] }));
+
+    expect(tela.texto()).toContain('Não apresentado');
+    expect(tela.texto()).not.toContain('facultativo');
+  });
+
   it('não lista os documentos quando a área de ação os mostra', async () => {
     tela.fixture.componentRef.setInput('documentosNaAcao', true);
 
