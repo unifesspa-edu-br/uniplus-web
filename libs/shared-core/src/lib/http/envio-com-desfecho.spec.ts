@@ -99,6 +99,25 @@ describe('EnvioComDesfecho', () => {
     expect(envio.aviso()).toBe('');
   });
 
+  it.each([
+    ['a primeira recusa prova que nada foi gravado', [RECUSADO], false],
+    ['o envio sem resposta deixa o desfecho em aberto', [SEM_REDE], true],
+    ['a recusa da repetição não fecha o desfecho', [SEM_REDE, RECUSADO], true],
+    ['a repetição aceita fecha o desfecho', [SEM_REDE, ACEITO], false],
+    ['uma segunda recusa não fecha o desfecho', [SEM_REDE, RECUSADO, RECUSADO], true],
+    ['o aceite depois das recusas fecha o desfecho', [SEM_REDE, RECUSADO, ACEITO], false],
+  ])('%s', async (_regra, respostas, esperado) => {
+    const { envio, responder } = montar();
+
+    for (const resposta of respostas) {
+      const enviado = envio.enviar('um');
+      responder(resposta);
+      await enviado;
+    }
+
+    expect(envio.semDesfecho()).toBe(esperado);
+  });
+
   it('descarta a resposta que chega depois do descarte', async () => {
     const { envio, responder } = montar();
     const enviado = envio.enviar('um');
