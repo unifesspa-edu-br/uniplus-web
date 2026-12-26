@@ -47,8 +47,17 @@ export function separarItens(
 function itensEscritos(texto: string): readonly string[] {
   return texto
     .split(SEPARADOR)
-    .map((parte) => parte.normalize('NFC').trim())
+    .map(semInvisiveis)
     .filter((parte) => parte !== '');
+}
+
+/** O que vem colado de um PDF traz caracteres que não se veem; a tabulação vale um espaço. */
+function semInvisiveis(parte: string): string {
+  return parte
+    .replace(/\t/g, ' ')
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')
+    .normalize('NFC')
+    .trim();
 }
 
 function motivoDaRecusa(
