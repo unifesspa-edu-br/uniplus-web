@@ -5,6 +5,7 @@ import {
   inject,
   input,
   signal,
+  output,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -51,6 +52,8 @@ import { recusaDoTermo, type BuscaNosCadastros } from './busca-nos-cadastros';
 })
 export class BuscaNosCadastrosComponent {
   readonly busca = input.required<BuscaNosCadastros>();
+  /** A pessoa trocou o que a tabela mostra: buscou ou limpou a busca. */
+  readonly buscaMudou = output<void>();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly termo = new FormControl('', { nonNullable: true });
   protected readonly recusa = signal('');
@@ -67,12 +70,15 @@ export class BuscaNosCadastrosComponent {
     this.termo.setValue('');
     this.recusa.set('');
     this.host.nativeElement.querySelector('input')?.focus();
+    this.buscaMudou.emit();
   }
 
   protected buscar(evento: Event): void {
     evento.preventDefault();
     const termo = this.termo.value.trim();
     this.recusa.set(recusaDoTermo(termo));
-    if (!this.recusa()) this.busca().buscar(termo);
+    if (this.recusa()) return;
+    this.busca().buscar(termo);
+    this.buscaMudou.emit();
   }
 }

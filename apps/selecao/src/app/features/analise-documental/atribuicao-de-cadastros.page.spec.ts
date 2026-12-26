@@ -165,9 +165,10 @@ describe('AnaliseDocumentalPage — atribuir e redistribuir', () => {
     expect(escrito).toContain(
       'Inscrição 2027000001, Pessoa Candidata 1: Ampla concorrência, chamada 1. Cadastro repetido.',
     );
-    expect(escrito).toContain(
-      'Inscrição 2027000003, Pessoa Candidata 3: Ampla concorrência, chamada 1. Não encontrado.',
-    );
+    // O cadastro que a banca não encontra não é citado pelo nome.
+    expect(escrito).toContain('Este cadastro não está disponível para você.');
+    expect(escrito).not.toContain('Não encontrado.');
+    expect(escrito).not.toContain('chamada 1. Este cadastro');
     expect(escrito).toContain('Passa do limite.');
     expect(campoDaPessoa(fixture).value).toBe('d1');
     expect(campoDaPessoa(fixture).getAttribute('aria-invalid')).toBe('true');
