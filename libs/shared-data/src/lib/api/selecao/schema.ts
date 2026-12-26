@@ -4189,6 +4189,7 @@ export interface components {
             readonly nome: string;
             readonly podeAgendar: boolean;
             readonly podeAbrirLinks: boolean;
+            readonly encerrada: boolean;
         };
         readonly BancaDaAnaliseDto: {
             /** Format: uuid */
