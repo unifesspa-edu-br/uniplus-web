@@ -24,6 +24,7 @@ import {
   comOMesmoArquivo,
   focarOCartao,
   queRecebeOArquivo,
+  soParaLeitura,
 } from './documento-que-recebe';
 import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import {
@@ -297,10 +298,7 @@ export class DocumentosDaInscricaoComponent {
   }
 
   protected somenteLeitura(exigida: ExigenciaPedida): boolean {
-    const permissao = this.permissao();
-    return comOMesmoArquivo(exigida, this.exigidasPorChave()).every(
-      (outra) => permissao?.motivoDaLeitura(this.campo(outra)) != null,
-    );
+    return soParaLeitura(exigida, this.exigidasPorChave(), this.permissao());
   }
 
   protected correcaoPedida(exigida: ExigenciaPedida): boolean {

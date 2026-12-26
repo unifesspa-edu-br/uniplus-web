@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { ABERTO, comEnvio, recusaDaApi } from './convocacao.testing';
 import {
+  ATENDIDO,
   LAUDO,
   PaginaComDocumentos,
   RENDA,
@@ -22,9 +23,11 @@ const SEM_RENDA_DA_PESSOA = {
   code: 'uniplus.selecao.inscricao.documento_obrigatorio_ausente',
   message: 'Envie o comprovante desta pessoa.',
 };
+// A tela dá os documentos por atendidos: a recusa é a da API, que sabe o que a tela ainda não sabe.
 const DOCUMENTOS = documentosDaFase(
-  documentoPedido(LAUDO),
+  documentoPedido(LAUDO, ATENDIDO),
   documentoPedido(RENDA, {
+    ...ATENDIDO,
     grupoCodigo: 'FAMILIA',
     ocorrenciaId: 'dois',
     grupoDoFormularioParaRepeticao: 'FAMILIA',

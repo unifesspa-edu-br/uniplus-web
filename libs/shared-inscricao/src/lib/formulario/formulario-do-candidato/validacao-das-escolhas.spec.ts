@@ -42,6 +42,7 @@ describe('validação das escolhas', () => {
       aceitos: new Set<string>(),
       confirmacoes: new Map(),
       semCobranca: new Set<string>(),
+      documentosQueFaltam: [],
       respostas: {},
       grupos: {},
     };
@@ -104,6 +105,7 @@ describe('validação das escolhas', () => {
         aceitos: new Set<string>(),
         confirmacoes: new Map(),
         semCobranca: new Set<string>(),
+        documentosQueFaltam: [],
         respostas: { IDIOMAS: ['LIVRE'] },
         grupos: {},
       }),
@@ -122,6 +124,7 @@ describe('validação das escolhas', () => {
       aceitos: new Set<string>(),
       confirmacoes: new Map(),
       semCobranca: new Set<string>(),
+      documentosQueFaltam: [],
       respostas: { IDIOMAS: ['PERMITIDO'] },
       grupos: {},
     };

@@ -61,9 +61,7 @@
   <ui-recolhivel
     id="inscricao-pendencias-titulo"
     [titulo]="
-      pendencias().length === 1
-        ? 'Falta 1 resposta'
-        : 'Faltam ' + pendencias().length + ' respostas'
+      pendencias().length === 1 ? 'Falta 1 item' : 'Faltam ' + pendencias().length + ' itens'
     "
   >
     <ul
@@ -78,7 +76,9 @@
           '|' +
           pendencia.campo +
           '|' +
-          pendencia.naConfirmacao
+          pendencia.naConfirmacao +
+          '|' +
+          pendencia.rotulo
       ) {
         <li>
           <button

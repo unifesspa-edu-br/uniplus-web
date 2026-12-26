@@ -93,6 +93,15 @@ const documentoDoIntegrante = (ocorrenciaId: string, podeEnviarArquivo: boolean)
   arquivos: [],
 });
 
+/** A inscrição enviada foi aceita com o documento da pessoa gravada. */
+const comoDeveEstar = (ocorrenciaId: string, enviada: boolean): Documento => {
+  const gravada = ocorrenciaId === INTEGRANTE_GRAVADO.id;
+  const documento = documentoDoIntegrante(ocorrenciaId, enviada || gravada);
+  if (!enviada || !gravada) return documento;
+  const atendido = 'SATISFEITA' as Documento['situacao']['codigo'];
+  return { ...documento, situacao: { ...documento.situacao, codigo: atendido } };
+};
+
 describe('Documento de pessoa acrescentada à família', () => {
   let cenario: CenarioDaInscricao;
   let api: ApiSimulada;
@@ -122,9 +131,7 @@ describe('Documento de pessoa acrescentada à família', () => {
           faseId: FORMULARIO_DE_INSCRICAO_MOCK.faseId ?? '',
           codigo: 'INSCRICAO',
           ordem: 1,
-          documentos: (grupos?.['FAMILIA'] ?? []).map((o) =>
-            documentoDoIntegrante(o.id ?? '', enviada || o.id === INTEGRANTE_GRAVADO.id),
-          ),
+          documentos: (grupos?.['FAMILIA'] ?? []).map((o) => comoDeveEstar(o.id ?? '', enviada)),
           pendencias: [],
         },
       ],

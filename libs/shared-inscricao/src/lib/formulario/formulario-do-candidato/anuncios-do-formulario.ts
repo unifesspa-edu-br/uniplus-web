@@ -3,6 +3,7 @@ import { computed, linkedSignal, type WritableSignal } from '@angular/core';
 import { proximoAviso, type AvisoAoLeitorDeTela } from '@uniplus/shared-ui/components';
 import { VERDADEIRO } from './interpretador/logica';
 import { anunciarMudancaDosDocumentos } from './anuncio-dos-documentos';
+import { textoDosDocumentosQueFaltam } from './documentos-que-faltam';
 import type { ItemDeComprovacao } from './regras-de-documentos';
 import { rotuloDoSubitem } from './pendencias-do-passo';
 import type { GrupoNoPasso, PassoDoFormulario } from './passos-do-formulario';
@@ -109,6 +110,8 @@ export interface DecisaoDaAvaliacao {
   readonly modalidades: ModalidadesAvaliadas | null;
   readonly modalidadesDaSegundaOpcao: ModalidadesAvaliadas | null;
   readonly documentos: readonly ItemDeComprovacao[] | null;
+  /** Quantos documentos obrigatórios faltam enviar; nulo enquanto a tela não os conta. */
+  readonly documentosQueFaltam: number | null;
   readonly integrantes: ReadonlySet<string>;
 }
 
@@ -138,6 +141,21 @@ function mudancaDosDocumentos(atual: DecisaoDaAvaliacao, antes: DecisaoDaAvaliac
   return anunciarMudancaDosDocumentos(antes.documentos, atual.documentos, atual.integrantes);
 }
 
+/** Sem arquivo novo que explique o zero, como quando o documento deixa de ser pedido, não se diz que foi anexado. */
+function mudancaDoQueFalta(
+  atual: DecisaoDaAvaliacao,
+  antes: DecisaoDaAvaliacao,
+  exigenciasMudaram: boolean,
+): string {
+  const faltam = atual.documentosQueFaltam;
+  if (faltam === null || antes.documentosQueFaltam === null) return '';
+  if (faltam === antes.documentosQueFaltam) return '';
+  if (faltam > 0) return `${textoDosDocumentosQueFaltam(faltam)}.`;
+  return exigenciasMudaram
+    ? 'Nenhum documento obrigatório falta enviar.'
+    : 'Todos os documentos obrigatórios foram anexados.';
+}
+
 /**
  * Só o que mudou desta vez entra no anúncio: o de antes não volta a ser lido. A primeira avaliação não
  * é mudança.
@@ -146,10 +164,12 @@ export function anunciarMudancaDaAvaliacao(
   atual: DecisaoDaAvaliacao,
   antes: DecisaoDaAvaliacao,
 ): string {
+  const dosDocumentos = mudancaDosDocumentos(atual, antes);
   return [
     mudancaDaPrimeiraOpcao(atual, antes),
     mudancaDaSegundaOpcao(atual, antes),
-    mudancaDosDocumentos(atual, antes),
+    dosDocumentos,
+    mudancaDoQueFalta(atual, antes, dosDocumentos !== ''),
   ]
     .filter((parte) => parte)
     .join(' ');

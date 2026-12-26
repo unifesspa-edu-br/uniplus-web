@@ -156,7 +156,7 @@ describe('pendências da inscrição', () => {
     fixture.detectChanges();
     const tela = fixture.nativeElement as HTMLElement;
     const botao = tela.querySelector(seletorControle) as HTMLButtonElement;
-    expect(botao.textContent).toContain('Faltam 3 respostas');
+    expect(botao.textContent).toContain('Faltam 3 itens');
     conferirListaFechada(tela, botao);
     conferirListaAberta(fixture);
     botao.click();
@@ -164,7 +164,7 @@ describe('pendências da inscrição', () => {
     conferirListaFechada(tela, botao);
     fixture.componentRef.setInput('pendencias', [pendenciasDeTeste[0]]);
     fixture.detectChanges();
-    expect(botao.textContent).toContain('Falta 1 resposta');
+    expect(botao.textContent).toContain('Falta 1 item');
     fixture.destroy();
   });
 

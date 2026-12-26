@@ -11,8 +11,10 @@ export interface FontesDoIndicador {
   readonly passos: () => readonly PassoDoFormulario[];
   readonly tituloDoProximoFormulario: () => string | null;
   readonly passosPrefixados: () => readonly PassoPrefixado[];
-  /** As chaves das seções com pendência: a seção concluída que ainda tem uma não passa por pronta. */
+  /** As chaves das seções com pendência: a seção concluída que ainda tem uma mostra o erro. */
   readonly comPendencia: () => ReadonlySet<string>;
+  /** As chaves das seções que não passam por concluídas, com pendência ou à espera de algo. */
+  readonly semConclusao: () => ReadonlySet<string>;
   /** As chaves das seções com pergunta sem resposta, entre as que têm pendência. */
   readonly comPerguntaSemResposta: () => ReadonlySet<string>;
   /** Se o servidor recusou alguma resposta da seção. */
@@ -69,17 +71,14 @@ function estadoDoPrefixado(passo: PassoPrefixado): PassoNoIndicador {
   };
 }
 
-function estadoDaSecao(
-  passo: PassoDoFormulario,
-  fontes: FontesDoIndicador,
-  comPendencia: ReadonlySet<string>,
-): PassoNoIndicador {
-  const pendente = fontes.navegacao.mostraPendencia(passo) && comPendencia.has(passo.chave);
+function estadoDaSecao(passo: PassoDoFormulario, fontes: FontesDoIndicador): PassoNoIndicador {
+  const pendente =
+    fontes.navegacao.mostraPendencia(passo) && fontes.comPendencia().has(passo.chave);
   const recusada = fontes.comRecusa(passo);
   return {
     chave: passo.chave,
     rotulo: passo.titulo,
-    concluido: fontes.navegacao.concluido(passo) && !comPendencia.has(passo.chave),
+    concluido: fontes.navegacao.concluido(passo) && !fontes.semConclusao().has(passo.chave),
     comErro: recusada || pendente,
     semResposta: pendente && !recusada && fontes.comPerguntaSemResposta().has(passo.chave),
   };
@@ -93,10 +92,9 @@ function itemNoIndicador(passo: PassoNoIndicador, chaveAtual: string | null): St
 }
 
 function itensDosPassos(fontes: FontesDoIndicador): StepItem[] {
-  const comPendencia = fontes.comPendencia();
   const passos = [
     ...fontes.passosPrefixados().map(estadoDoPrefixado),
-    ...fontes.passos().map((passo) => estadoDaSecao(passo, fontes, comPendencia)),
+    ...fontes.passos().map((passo) => estadoDaSecao(passo, fontes)),
   ];
   return passos.map((passo) => itemNoIndicador(passo, fontes.navegacao.chaveAtual()));
 }

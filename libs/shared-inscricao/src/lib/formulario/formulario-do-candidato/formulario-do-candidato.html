@@ -57,11 +57,19 @@
           <span class="alert__icon" aria-hidden="true">!</span>
           <div class="alert__body">
             <p class="alert__title" [id]="idBase() + '-faltam-titulo'">
-              {{ tituloDasPerguntasQueFaltam(faltam.length) }}
+              {{ tituloDoQueFalta(passo.bloco, faltam.length) }}
             </p>
-            <ul class="alert__msg">
-              @for (pergunta of faltam; track $index) {
-              <li>{{ pergunta }}</li>
+            <ul class="alert__msg u-list">
+              @for (pendencia of faltam; track $index) {
+              <li>
+                <button
+                  type="button"
+                  class="btn btn--tertiary btn--sm btn--quebrar-linha"
+                  (click)="conferencia.irAoCampoPendente(passo.chave, pendencia)"
+                >
+                  {{ pendencia.rotulo }}
+                </button>
+              </li>
               }
             </ul>
           </div>

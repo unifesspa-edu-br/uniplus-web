@@ -8,6 +8,8 @@ import type {
 
 import { ABERTO, ENCERRADO, comEnvio, recusaDaApi, reciboDoEnvio } from './convocacao.testing';
 import {
+  ATENDIDO,
+  LAUDO,
   PaginaComDocumentos,
   RENDA,
   abertoComDocumentos,
@@ -22,8 +24,17 @@ const AVISO_DA_MUDANCA = 'Você mudou documentos e ainda não enviou o formulár
 const DESFAZER = 'Desfazer as mudanças nos documentos';
 const SO_COM_NOVO_ENVIO = 'O arquivo só vale depois que você enviar o formulário de novo.';
 
+/** O formulário já enviado foi aceito com o laudo: ele não volta como documento que falta. */
+const comLaudoEnviado: typeof abertoComDocumentos = (revisao, ajustes) =>
+  abertoComDocumentos(revisao, {
+    documentos: documentosDaFase(documentoPedido(LAUDO, ATENDIDO)),
+    ...ajustes,
+  });
+
+/** Facultativo: a pessoa acrescentada vai no envio mesmo sem o arquivo dela. */
 const daPessoa = (ocorrenciaId: string) =>
   documentoPedido(RENDA, {
+    obrigatorio: false,
     grupoCodigo: 'FAMILIA',
     ocorrenciaId,
     grupoDoFormularioParaRepeticao: 'FAMILIA',
@@ -35,9 +46,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
   afterEach(() => pagina.encerrar());
 
   const abrir = async (ajustes: Partial<FormularioDaConvocacaoDto> = {}): Promise<void> => {
-    pagina = await PaginaComDocumentos.abrir(
-      abertoComDocumentos(1, { resumo: ENVIADO, ...ajustes }),
-    );
+    pagina = await PaginaComDocumentos.abrir(comLaudoEnviado(1, { resumo: ENVIADO, ...ajustes }));
   };
   const sair = (): boolean | Promise<boolean> => {
     const resposta = pagina.fixture.componentInstance.confirmarSaida();
@@ -57,7 +66,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
     expect(corpoDe(pedido).respostas).toMatchObject({ ESCOLA: 'Escola Nova' });
     await pagina.atender(pedido, ...reciboDoEnvio(2, 2));
     await pagina.reler(
-      abertoComDocumentos(2, { resumo: ENVIADO, respostas: { ESCOLA: 'Escola Nova' } }),
+      comLaudoEnviado(2, { resumo: ENVIADO, respostas: { ESCOLA: 'Escola Nova' } }),
     );
     expect(semEspacos(pagina.resultado('Resultado do envio'))).toContain('Número do comprovante 2');
   });
@@ -78,7 +87,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
     await abrir();
     const primeiro = pagina.enviar('Enviar de novo');
     await pagina.atender(primeiro, ...reciboDoEnvio(2, 1));
-    await pagina.reler(abertoComDocumentos(1, { resumo: ENVIADO }));
+    await pagina.reler(comLaudoEnviado(1, { resumo: ENVIADO }));
     const segundo = pagina.enviar('Enviar de novo');
 
     const chaveDe = (pedido: TestRequest) => pedido.request.headers.get('Idempotency-Key');
@@ -117,7 +126,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
       expect(inicio.request.body).toMatchObject({ ocorrenciaId: nova });
       await pagina.atender(inicio, ...recusaDaApi(503, 'Ocupado.'));
       await pagina.reler(
-        abertoComDocumentos(2, { resumo: COM_MUDANCA, documentos: documentosDaFase() }),
+        comLaudoEnviado(2, { resumo: COM_MUDANCA, documentos: documentosDaFase() }),
       );
       await pagina.atender(await pagina.pedidoDaPrevia(), documentosDaFase(daPessoa(nova)));
 
@@ -157,7 +166,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
       expect(pagina.botao('Desfazendo…')?.getAttribute('aria-busy')).toBe('true');
       await pagina.atender(pedido, null, { status: 204, statusText: 'No Content' });
       expect(pagina.anuncios()).not.toContain('Não há mudança nos documentos por enviar.');
-      await pagina.reler(abertoComDocumentos(2, { resumo: ENVIADO }));
+      await pagina.reler(comLaudoEnviado(2, { resumo: ENVIADO }));
 
       expect(pagina.alerta(AVISO_DA_MUDANCA)).toBeUndefined();
       expect(document.activeElement).toBe(pagina.tela.querySelector('h1'));
@@ -169,7 +178,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
       const pedido = await desfazer();
       const code = 'uniplus.selecao.inscricao.correcao_pendente_nao_encontrada';
       await pagina.atender(pedido, ...recusaDaApi(404, 'Não encontrada', { code }));
-      await pagina.reler(abertoComDocumentos(2, { resumo: ENVIADO }));
+      await pagina.reler(comLaudoEnviado(2, { resumo: ENVIADO }));
 
       expect(pagina.alerta(AVISO_DA_MUDANCA)).toBeUndefined();
     });
@@ -177,7 +186,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
     it('aceito, mas ainda com mudança na releitura, mantém o aviso e não diz que acabou', async () => {
       const pedido = await desfazer();
       await pagina.atender(pedido, null, { status: 204, statusText: 'No Content' });
-      await pagina.reler(abertoComDocumentos(2, { resumo: COM_MUDANCA }));
+      await pagina.reler(comLaudoEnviado(2, { resumo: COM_MUDANCA }));
 
       expect(pagina.alerta(AVISO_DA_MUDANCA)).toBeDefined();
       expect(pagina.anuncios()).not.toContain('Não há mudança nos documentos por enviar.');
@@ -191,7 +200,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
       const pedido = await desfazer();
       const code = 'uniplus.selecao.documento_da_inscricao.inscricao_alterada';
       await pagina.atender(pedido, ...recusaDaApi(409, 'A inscrição foi alterada.', { code }));
-      await pagina.reler(abertoComDocumentos(2, { resumo }));
+      await pagina.reler(comLaudoEnviado(2, { resumo }));
 
       const aviso = pagina.alerta(AVISO_DA_MUDANCA);
       expect(aviso !== undefined).toBe(continua);
@@ -202,7 +211,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
     it('a falha ao desfazer aparece junto do botão', async () => {
       const pedido = await desfazer();
       await pagina.atender(pedido, ...recusaDaApi(422, 'Não foi possível desfazer.'));
-      await pagina.reler(abertoComDocumentos(1, { resumo: COM_MUDANCA }));
+      await pagina.reler(comLaudoEnviado(1, { resumo: COM_MUDANCA }));
 
       expect(semEspacos(pagina.alerta(AVISO_DA_MUDANCA))).toContain('Não foi possível desfazer.');
     });

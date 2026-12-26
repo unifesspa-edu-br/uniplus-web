@@ -57,6 +57,11 @@ function paginasComDocumentos(): FormularioApresentadoDoProcessoDto['formulario'
   return [dados, documentos, ...demais.map((p) => ({ ...p, ordem: p.ordem + 1 }))];
 }
 
+/** O ajuste do documento que a API já dá por atendido, que não impede o envio. */
+export const ATENDIDO = {
+  situacao: { codigo: SituacaoDoDocumentoCodigo.SATISFEITA, rotulo: 'Atendido' },
+};
+
 /** Um arquivo como a API o devolve, na situação dada. */
 export function arquivoNaSituacao(
   codigo: SituacaoDoArquivoDoCandidatoCodigo,

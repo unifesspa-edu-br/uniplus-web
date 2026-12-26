@@ -5,6 +5,8 @@ import {
   type EstadoDaConfirmacao,
   type RespostasGravadas,
 } from './confirmacao-do-campo';
+import { type DocumentoQueFalta, textoDosDocumentosQueFaltam } from './documentos-que-faltam';
+import { ehCampoDeDocumento } from './envio-de-documentos';
 import {
   BLOCO_COMPROVACAO_DOCUMENTAL,
   type PassoPrefixado,
@@ -43,6 +45,7 @@ export interface FontesDaConferencia {
   readonly permissao: () => PermissaoDeEdicao | null;
   readonly gravadas: () => RespostasGravadas | null;
   readonly exigirSecaoValida: () => boolean;
+  readonly documentosQueFaltam: () => readonly DocumentoQueFalta[];
   readonly aguardaVerificacaoDosDocumentos: () => boolean;
   readonly avisoDaVerificacao: () => string;
   /** Os passos como ficariam com estas páginas concluídas; nulo quando as regras não se interpretam. */
@@ -99,6 +102,12 @@ export class ConferenciaDasSecoes {
       ),
   );
 
+  /** As chaves das seções que não passam por concluídas: com pendência ou à espera da verificação. */
+  readonly chavesSemConclusao = computed<ReadonlySet<string>>(() => {
+    const emEspera = this.fontes.passos().filter((passo) => this.esperaVerificacao(passo));
+    return new Set([...this.chavesComPendencia(), ...emEspera.map((passo) => passo.chave)]);
+  });
+
   constructor(private readonly fontes: FontesDaConferencia) {}
 
   private entradaDasConfirmacoes(): Parameters<typeof avaliarConfirmacoes>[1] {
@@ -144,14 +153,13 @@ export class ConferenciaDasSecoes {
       semCobranca: respostas.fixasSemResposta(),
       respostas: respostas.respostasComAsFixas(),
       grupos: respostas.grupos(),
+      documentosQueFaltam: this.fontes.documentosQueFaltam(),
     };
   }
 
-  /** O texto de cada pergunta, aceite ou confirmação sem resposta na seção, na ordem da tela. */
-  perguntasQueFaltamNo(passo: PassoDoFormulario): string[] {
-    return this.pendenciasDoPasso(passo)
-      .filter((pendencia) => pendencia.semResposta)
-      .map((pendencia) => pendencia.rotulo);
+  /** Cada documento, pergunta, aceite ou confirmação sem resposta na seção, na ordem. */
+  perguntasQueFaltamNo(passo: PassoDoFormulario): PendenciaDoPasso[] {
+    return this.pendenciasDoPasso(passo).filter((pendencia) => pendencia.semResposta);
   }
 
   /**
@@ -174,9 +182,16 @@ export class ConferenciaDasSecoes {
     }
   }
 
-  /** O foco só espera a tela desenhar o campo quando ele ainda não está nela. */
-  private irAoCampoPendente(chave: string, pendencia: PendenciaDoPasso): void {
+  /**
+   * Leva ao campo ou ao cartão do documento pendente. O foco só espera a tela desenhar o campo quando
+   * ele ainda não está nela.
+   */
+  irAoCampoPendente(chave: string, pendencia: PendenciaDoPasso): void {
     const { navegacao } = this.fontes;
+    if (ehCampoDeDocumento(pendencia.campo)) {
+      navegacao.irAoDocumento(pendencia.campo);
+      return;
+    }
     const controle = (): HTMLElement | null =>
       navegacao.controleDe(pendencia.campo, pendencia.naConfirmacao);
     navegacao.irAoPasso(chave, controle, controle() === null);
@@ -206,6 +221,7 @@ export class ConferenciaDasSecoes {
   /**
    * Concluir uma seção pode criar pendência numa já conferida: a primeira é a de como ficariam todas as
    * seções concluídas. Sem pendência, ainda barra a seção que espera a verificação dos documentos.
+   * Na seção dos documentos, o que falta enviar vem antes do que espera a verificação.
    */
   irAPrimeiraPendencia(): void {
     const primeira = this.pendenciasCompletas()[0];
@@ -248,8 +264,7 @@ export class ConferenciaDasSecoes {
     if (prefixado) return this.barraNoPrefixado(prefixado);
     const secao = this.fontes.passos().find((p) => p.chave === chave);
     if (!secao) return false;
-    if (this.aguardaVerificacaoNa(secao)) return true;
-    return this.barraNaSecao(secao);
+    return this.barraNaSecao(secao) || this.barraPelaVerificacao(secao);
   }
 
   private barraNoPrefixado(prefixado: PassoPrefixado): boolean {
@@ -258,12 +273,14 @@ export class ConferenciaDasSecoes {
     return true;
   }
 
-  private aguardaVerificacaoNa(secao: PassoDoFormulario): boolean {
-    if (
-      secao.bloco !== BLOCO_COMPROVACAO_DOCUMENTAL ||
-      !this.fontes.aguardaVerificacaoDosDocumentos()
-    )
-      return false;
+  private esperaVerificacao(secao: PassoDoFormulario): boolean {
+    return (
+      secao.bloco === BLOCO_COMPROVACAO_DOCUMENTAL && this.fontes.aguardaVerificacaoDosDocumentos()
+    );
+  }
+
+  private barraPelaVerificacao(secao: PassoDoFormulario): boolean {
+    if (!this.esperaVerificacao(secao)) return false;
     this.fontes.navegacao.irAoPasso(secao.chave);
     this.fontes.avisos.dizer(this.fontes.avisoDaVerificacao());
     return true;
@@ -304,7 +321,9 @@ export class ConferenciaDasSecoes {
   }
 }
 
-export function tituloDasPerguntasQueFaltam(quantidade: number): string {
+/** O título da lista do que falta: a seção dos documentos só pede arquivos. */
+export function tituloDoQueFalta(bloco: string | null, quantidade: number): string {
+  if (bloco === BLOCO_COMPROVACAO_DOCUMENTAL) return textoDosDocumentosQueFaltam(quantidade);
   return quantidade === 1
     ? 'Falta responder 1 pergunta desta seção'
     : `Faltam responder ${quantidade} perguntas desta seção`;

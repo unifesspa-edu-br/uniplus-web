@@ -24,6 +24,8 @@ export interface DocumentoNaTela extends DocumentoExigido {
   readonly juntado: boolean;
   /** As respostas dadas já pedem o documento, de ao menos um integrante. */
   readonly exigido: boolean;
+  /** Há de quem uma resposta ainda não dada decide se o documento é exigido. */
+  readonly semDecisao: boolean;
   /**
    * Cada exigência que as respostas já pedem, pela exigência e pelo integrante, com o nome a anunciar:
    * o item que junta os integrantes tem uma por integrante.
@@ -143,7 +145,9 @@ export function titulosNaOrdemDaLista(
 }
 
 /** Os documentos de todos os itens, na ordem em que a tela os mostra. */
-function documentosDosItens(regras: readonly ItemDeComprovacao[]): readonly DocumentoNaTela[] {
+export function documentosDosItens(
+  regras: readonly ItemDeComprovacao[],
+): readonly DocumentoNaTela[] {
   return regras.flatMap((item) =>
     item.forma === 'DOCUMENTO' ? [item.documento] : documentosDosItens(item.itens),
   );

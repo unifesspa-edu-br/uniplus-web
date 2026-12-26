@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
-import { documentosAnexadosPorOcorrencia } from './documentos-anexados';
+import { arquivosAnexados, documentosAnexadosPorOcorrencia } from './documentos-anexados';
 import type { ArquivoEnviado, EnvioDeDocumentos, SituacaoDoArquivo } from './envio-de-documentos';
 import { CONFIRMADO } from './envio-do-documento.testing';
 
@@ -54,6 +54,15 @@ describe('documentos anexados de cada pessoa da lista', () => {
     const envio = envioCom(arquivo('renda:marina', 'EM_VERIFICACAO'));
 
     expect(contagem([], envio)).toEqual({ marina: 1 });
+  });
+
+  it('a avaliação que ainda dá por pendente o arquivo já confirmado não o desfaz', () => {
+    const confirmado = arquivo('renda:marina', 'EM_VERIFICACAO', { arquivoId: 'renda' });
+    const pendente = arquivo('renda:marina', 'PENDENTE', { arquivoId: 'renda' });
+
+    const [anexado] = arquivosAnexados([pendente], envioCom(confirmado));
+
+    expect(anexado.situacao).toBe('EM_VERIFICACAO');
   });
 
   it('vale a situação que a avaliação traz sobre a que o envio guardou', () => {
