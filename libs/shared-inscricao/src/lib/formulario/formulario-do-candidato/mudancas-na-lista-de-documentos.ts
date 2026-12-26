@@ -61,10 +61,18 @@ export interface ListasComparadas {
   readonly comArquivo: DocumentosComArquivo;
 }
 
-/** O que se sabe dos arquivos: onde havia um quando a lista mudou e onde mexeram depois. */
+/** O que se sabe dos arquivos depois da mudança. */
+export interface ArquivosDepoisDaMudanca {
+  /** Onde há arquivo agora. */
+  readonly comArquivo: DocumentosComArquivo;
+  /** Os documentos que ganharam ou perderam arquivo desde a mudança. */
+  readonly alterados: ReadonlySet<string>;
+}
+
+/** O que se sabe dos arquivos: onde havia um quando a lista mudou e o que houve depois. */
 interface SabidoDosArquivos {
   readonly comArquivo: DocumentosComArquivo;
-  readonly alterados: ReadonlySet<string>;
+  readonly depoisDaMudanca: ArquivosDepoisDaMudanca;
 }
 
 /** Monta a estrutura de regras dos documentos com os integrantes que o formulário tem agora. */
@@ -79,21 +87,21 @@ export type MontagemDasRegras = (
  *
  * As duas listas são montadas com os integrantes de agora. Assim, o que era de quem a pessoa tirou do
  * formulário fica fora das duas: foi ela quem tirou, e não há o que lhe dizer.
- *
- * @param alterados Os documentos que ganharam ou perderam arquivo depois da mudança: sobre eles não há
- * mais o que dizer do arquivo anterior.
  */
 export function mudancasNaLista(
   listas: ListasComparadas,
   emRegras: MontagemDasRegras,
-  alterados: ReadonlySet<string> = new Set(),
+  depoisDaMudanca: ArquivosDepoisDaMudanca = {
+    comArquivo: listas.comArquivo,
+    alterados: new Set(),
+  },
 ): readonly MudancaNaLista[] {
   const antes = unidadesPorId(emRegras(listas.antes));
   const depois = unidadesPorId(emRegras(listas.depois));
   const trocas = trocasDeExigencia(ausentesEm(antes, depois), ausentesEm(depois, antes));
   const emUnidades = { antes, depois, trocas };
   const { comArquivo } = listas;
-  return [...oQueEPedido(emUnidades, { comArquivo, alterados }), ...oQueSaiu(emUnidades)];
+  return [...oQueEPedido(emUnidades, { comArquivo, depoisDaMudanca }), ...oQueSaiu(emUnidades)];
 }
 
 interface ListasEmUnidades {
@@ -105,17 +113,16 @@ interface ListasEmUnidades {
 
 function oQueEPedido(
   { antes, depois, trocas }: ListasEmUnidades,
-  { comArquivo, alterados }: SabidoDosArquivos,
+  { comArquivo, depoisDaMudanca }: SabidoDosArquivos,
 ): readonly MudancaNaLista[] {
   const arquivos = { comArquivo, antes: chavesPedidas(antes), depois: chavesPedidas(depois) };
   return [...depois.values()].flatMap((atual) => {
     const tipo = tipoDaMudanca(atual, antes.get(atual.id), trocas.get(atual));
     if (tipo === null) return [];
-    const nota = arquivoDa(atual, arquivos);
-    if (tipo === 'CONTINUA' && nota.arquivo === null) return [];
-    // Mexido o arquivo, a nota já não vale; a linha do documento fica até o aviso ser fechado.
-    const mexido = atual.exigidas.some((e) => alterados.has(e.chave));
-    return [{ ...descrita(tipo, atual), ...(mexido ? SEM_NOTA : nota) }];
+    const dita = arquivoDa(atual, arquivos);
+    if (tipo === 'CONTINUA' && dita.nota.arquivo === null) return [];
+    // A linha do documento fica até o aviso ser fechado, mesmo quando a nota já não vale.
+    return [{ ...descrita(tipo, atual), ...notaEmDia(dita, atual, depoisDaMudanca) }];
   });
 }
 
@@ -200,6 +207,12 @@ type NotaDoArquivo = Pick<MudancaNaLista, 'arquivo' | 'campo'>;
 
 const SEM_NOTA: NotaDoArquivo = { arquivo: null, campo: null };
 
+/** A nota sobre o arquivo e os documentos de que ela fala. */
+interface NotaSobreDocumentos {
+  readonly nota: NotaDoArquivo;
+  readonly sobre: readonly ExigenciaPedida[];
+}
+
 /** Os documentos com arquivo e as exigências pedidas antes e depois, pela chave delas. */
 interface ArquivosNaMudanca {
   readonly comArquivo: DocumentosComArquivo;
@@ -212,12 +225,37 @@ interface ArquivosNaMudanca {
  * ela (UNI-REQ-0168): a que já o tem não se pede de novo. Pede-se o que falta quando a página viu arquivo
  * em outra do mesmo tipo de documento e, na escolha, ela ainda não está cumprida.
  */
-function arquivoDa({ exigidas, escolha }: Unidade, arquivos: ArquivosNaMudanca): NotaDoArquivo {
+function arquivoDa(
+  { exigidas, escolha }: Unidade,
+  arquivos: ArquivosNaMudanca,
+): NotaSobreDocumentos {
   const entraram = exigidas.filter((e) => !arquivos.antes.has(e.chave));
   const temArquivo = (e: ExigenciaPedida): boolean => arquivos.comArquivo.has(e.chave);
   const semOArquivo = entraram.find((e) => !temArquivo(e) && haviaArquivoEmOutra(e, arquivos));
-  if (semOArquivo && !cumprida(escolha, temArquivo)) return anexarDeNovo(semOArquivo);
-  return entraram.some(temArquivo) ? { arquivo: 'MANTIDO', campo: null } : SEM_NOTA;
+  if (semOArquivo && !cumprida(escolha, temArquivo)) {
+    return { nota: anexarDeNovo(semOArquivo), sobre: [semOArquivo] };
+  }
+  return mantidos(entraram.filter(temArquivo));
+}
+
+function mantidos(sobre: readonly ExigenciaPedida[]): NotaSobreDocumentos {
+  return { nota: sobre.length > 0 ? { arquivo: 'MANTIDO', campo: null } : SEM_NOTA, sobre };
+}
+
+/**
+ * A nota deixa de valer quando muda o arquivo dos documentos de que ela fala; a que pede para anexar de
+ * novo, também quando os arquivos de agora já cumprem a escolha. O arquivo de outra alternativa, sozinho,
+ * não a apaga.
+ */
+function notaEmDia(
+  { nota, sobre }: NotaSobreDocumentos,
+  { escolha }: Unidade,
+  { comArquivo, alterados }: ArquivosDepoisDaMudanca,
+): NotaDoArquivo {
+  const mexida = sobre.every((e) => alterados.has(e.chave));
+  const dispensada =
+    nota.arquivo === 'ANEXAR_DE_NOVO' && cumprida(escolha, (e) => comArquivo.has(e.chave));
+  return mexida || dispensada ? SEM_NOTA : nota;
 }
 
 /** O documento solto tem uma exigência só: sem arquivo nela, não há o que o cumpra. */

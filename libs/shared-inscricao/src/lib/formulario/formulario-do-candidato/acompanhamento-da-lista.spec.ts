@@ -235,6 +235,31 @@ describe('o acompanhamento da lista de documentos', () => {
         expect(lista.mudancas()[0].campo).toBe('documentos.exigencia-RG');
       });
 
+      const tresOpcoes = (...anexados: readonly string[]) =>
+        avaliar(
+          ...['RG', 'CNH', 'Passaporte'].map((nome) =>
+            deDois(nome, anexados.includes(nome) ? COM_ARQUIVO : {}),
+          ),
+        );
+
+      it('continua pedindo o que não foi anexado quando outra alternativa recebe arquivo', () => {
+        avaliar(RG_SOLTO);
+        tresOpcoes();
+
+        expect(tresOpcoes('Passaporte')).toContain(DE_NOVO);
+        expect(lista.mudancas()[0].campo).toBe('documentos.exigencia-RG');
+      });
+
+      it.each([
+        ['o próprio documento', ['RG']],
+        ['os arquivos já cumprem a escolha', ['CNH', 'Passaporte']],
+      ])('deixa de pedir quando %s', (_caso, anexados) => {
+        avaliar(RG_SOLTO);
+        tresOpcoes();
+
+        expect(tresOpcoes(...anexados)).not.toContain(NAO_VALE);
+      });
+
       it('não pede outro quando os dois arquivos já cumprem a escolha', () => {
         avaliar(RG_SOLTO, CNH_ANEXADA);
         const passaporte = deDois('Passaporte', COM_ARQUIVO);
