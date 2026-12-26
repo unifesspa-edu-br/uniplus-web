@@ -183,3 +183,14 @@ describe('contagem da escolha única da família com um documento também pedido
     });
   });
 });
+
+describe('contagem diante da dispensa pelo conjunto', () => {
+  it.each([false, true])('é a mesma com a dispensa %s', (dispensadoPeloGrupo) => {
+    const documentos = [
+      daPessoa('Identidade', 'o2', { grupos: [ou('b1')], situacao: 'SATISFEITA' }),
+      daPessoa('Passaporte', 'o2', { grupos: [ou('b1')], dispensadoPeloGrupo }),
+    ];
+
+    expect(contar(documentos)).toMatchObject({ total: 1, enviados: 1, faltam: 0 });
+  });
+});

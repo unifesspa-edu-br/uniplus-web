@@ -87,6 +87,8 @@ export class FileUploadComponent {
   readonly validarSoPelaExtensao = input(false);
   /** A zona em uma linha (ícone, chamada e restrições), para o formulário sem altura de sobra. */
   readonly compacto = input(false);
+  /** Onde a tela é estreita e não se arrasta arquivo, a zona vira um botão compacto de anexar. */
+  readonly botaoEmTelaEstreita = input(false);
   /** Com um arquivo escolhido (modo simples), a zona some e volta quando o arquivo é retirado. */
   readonly ocultarZonaComArquivo = input(false);
   readonly disabled = input(false);

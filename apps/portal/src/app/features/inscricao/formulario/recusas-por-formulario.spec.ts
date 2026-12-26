@@ -22,6 +22,7 @@ const avaliado = (outros: Partial<DocumentoAvaliado>): DocumentoAvaliado => ({
   situacao: { rotulo: 'Pendente', variante: 'warning' },
   exigido: true,
   atendido: false,
+  dispensadoPeloGrupo: false,
   grupoCodigo: null,
   grupos: [],
   grupoDoFormularioParaRepeticao: null,

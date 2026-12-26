@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PDF_MINIMO } from '@uniplus/shared-e2e';
+import { conferirBotaoDeAnexar } from '../support/botao-de-anexar';
+import { conferirNoCartao, noCartao } from '../support/cartao-de-documento';
 import {
   abrirFormularioDaFamilia,
   type DocumentoDaFamilia,
@@ -21,6 +23,21 @@ const DOCUMENTOS: DocumentoDaFamilia[] = [
   { nome: 'Contracheque', pessoa: MARINA },
   { nome: 'Laudo médico', facultativo: true },
 ];
+const DECLARACAO_DE_RENDA = 'Declaração de renda';
+/** O extrato já enviado atende o conjunto, e a declaração fica dispensada. */
+const CONJUNTO_DA_RENDA: DocumentoDaFamilia[] = [
+  { nome: 'Extrato bancário', conjunto: 'renda', arquivos: 1 },
+  { nome: DECLARACAO_DE_RENDA, conjunto: 'renda' },
+];
+const SITUACOES = ['Pendente', 'Enviado', 'Não é preciso enviar'];
+/** A situação de cada um dos cartões quando a página abre. */
+const SITUACAO_AO_ABRIR: Readonly<Record<string, string>> = {
+  [IDENTIDADE]: 'Enviado',
+  [CONTRACHEQUE]: 'Pendente',
+  'Laudo médico': 'Pendente',
+  'Extrato bancário': 'Enviado',
+  [DECLARACAO_DE_RENDA]: 'Não é preciso enviar',
+};
 
 /** O passo dos documentos no indicador, cujo nome diz a situação dele a quem usa leitor de tela. */
 const passoDosDocumentos = (page: Page): Locator =>
@@ -72,11 +89,37 @@ test('com obrigatório faltando, «avançar» para na seção, que não fica con
   await conferirAcessibilidadeELargura(page);
 });
 
-test('o aviso do obrigatório que falta cabe em 320 px e é acessível', async ({ page }) => {
-  await abrirNosDocumentos(page);
+/** A situação do cartão aparece uma única vez, e nenhuma das outras. */
+async function conferirSituacao(page: Page, documento: string, situacao: string): Promise<void> {
+  await conferirNoCartao(page, documento, situacao);
+  for (const outra of SITUACOES.filter((texto) => texto !== situacao))
+    await expect(noCartao(page, documento, outra)).toHaveCount(0);
+}
+
+async function conferirCartoes(
+  page: Page,
+  situacoes: Readonly<Record<string, string>>,
+): Promise<void> {
+  for (const [documento, situacao] of Object.entries(situacoes))
+    await conferirSituacao(page, documento, situacao);
+}
+
+test('o aviso do que falta e a situação de cada cartão cabem em 320 px e são acessíveis', async ({
+  page,
+}) => {
+  await abrirNosDocumentos(page, [...DOCUMENTOS, ...CONJUNTO_DA_RENDA]);
   await avancar(page).click();
   await page.setViewportSize({ width: 320, height: 720 });
   await expect(faltaUm(page)).toBeVisible();
+  await conferirBotaoDeAnexar(
+    page.getByRole('button', { name: `Enviar ${CONTRACHEQUE}` }),
+    new RegExp(`^Enviar ${CONTRACHEQUE}.*Anexar arquivo`),
+  );
+  await conferirCartoes(page, SITUACAO_AO_ABRIR);
+  await conferirAcessibilidadeELargura(page);
+
+  await anexar(page, CONTRACHEQUE, 'contracheque.pdf');
+  await conferirCartoes(page, { ...SITUACAO_AO_ABRIR, [CONTRACHEQUE]: 'Enviado' });
   await conferirAcessibilidadeELargura(page);
 });
 

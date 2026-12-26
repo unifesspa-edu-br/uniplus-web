@@ -92,6 +92,44 @@
 .uni-uploader--compacto .uni-uploader__hint {
   font-size: var(--text-xs);
 }
+/* Em tela estreita não se arrasta arquivo: a zona toma a disposição da compacta e o título vira o
+   nome do botão. O título escondido sai também do nome lido pelo leitor de tela. */
+.uni-uploader__title--botao {
+  display: none;
+}
+@media (max-width: 767px) {
+  .uni-uploader--botao-em-tela-estreita .uni-uploader__drop {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-width: var(--touch-min);
+    max-width: 100%;
+    min-height: var(--touch-comfortable);
+    padding: var(--space-1) var(--space-4);
+    text-align: left;
+  }
+  .uni-uploader--botao-em-tela-estreita .uni-uploader__icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .uni-uploader--botao-em-tela-estreita .uni-uploader__text {
+    gap: 0;
+    min-width: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .uni-uploader--botao-em-tela-estreita .uni-uploader__title {
+    display: none;
+    font-size: var(--text-sm);
+  }
+  .uni-uploader--botao-em-tela-estreita .uni-uploader__title--botao {
+    display: block;
+  }
+  .uni-uploader--botao-em-tela-estreita .uni-uploader__hint {
+    font-size: var(--text-xs);
+  }
+}
 .uni-uploader__input {
   position: absolute;
   inset: 0;

@@ -27,6 +27,19 @@ describe('Envio de arquivo de documento exigido', () => {
     );
   });
 
+  it('oferece o botão compacto de anexar, com o documento no nome', () => {
+    const tela = montar({ alvo: { ...ALVO, nome: 'RG — Marina Exemplo' } });
+
+    const botao = tela.querySelector(
+      '.uni-uploader--botao-em-tela-estreita button.uni-uploader__drop',
+    ) as HTMLButtonElement;
+    expect(botao.textContent).toContain('Anexar arquivo');
+    const [rotulo] = (botao.getAttribute('aria-labelledby') ?? '').split(' ');
+    expect(tela.querySelector(`[id="${rotulo}"]`)?.textContent?.trim()).toBe(
+      'Enviar RG — Marina Exemplo',
+    );
+  });
+
   it('Baixar e Remover dizem de qual arquivo são', async () => {
     const tela = montar();
 

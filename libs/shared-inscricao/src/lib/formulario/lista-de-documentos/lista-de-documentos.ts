@@ -2,7 +2,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, type TemplateRef, input } from '@angular/core';
 
 import type { ModeloDocumentalCertameDto } from '@uniplus/shared-data/selecao';
-import { TagComponent } from '@uniplus/shared-ui/components';
+import { TagComponent, type UiTagVariant } from '@uniplus/shared-ui/components';
+import type { LugarNaEscolha } from '../formulario-do-candidato/lugar-na-escolha';
 import { ArquivosDoModeloComponent } from './arquivos-do-modelo.component';
 
 /** A exigência condicional vale só para quem está na situação que o edital descreve. */
@@ -16,11 +17,17 @@ export interface DocumentoExigido {
   /** `GERAL` ou `CONDICIONAL`, como o certame publica a exigência. */
   readonly aplicabilidade?: string;
   /**
-   * Como a exigência vale para o candidato, quando as respostas dele já foram avaliadas: no lugar de
-   * dizer a quem ela se aplica. Nula enquanto ainda não se sabe: nada se diz.
+   * Como a exigência vale para o candidato, quando as respostas dele já foram avaliadas: dita numa
+   * etiqueta, no lugar de a quem ela se aplica. Nula enquanto ainda não se sabe: nada se diz.
    */
   readonly situacao?: string | null;
+  /** A cor da etiqueta da situação. */
+  readonly varianteDaSituacao?: UiTagVariant;
+  /** Junta pessoas de quem se pede: quem oferece a ação diz a situação de cada uma. */
+  readonly situacaoPorPessoa?: boolean;
   readonly obrigatorio: boolean;
+  /** O que o documento é numa escolha: aí, o obrigatório é o conjunto, dito no título dele. */
+  readonly lugarNaEscolha?: LugarNaEscolha;
   /** Os formatos que o envio aceita para o documento. */
   readonly formatosAceitos?: readonly string[];
   /** O limite de tamanho de cada arquivo enviado para o documento. */
@@ -29,6 +36,35 @@ export interface DocumentoExigido {
   readonly quantidadeMinima?: number;
   readonly formatos: { readonly qualquer: boolean; readonly lista: readonly string[] | null };
   readonly modelo: ModeloDocumentalCertameDto | null;
+}
+
+/** O que a etiqueta de um documento, ou de um conjunto deles, diz. */
+export interface Etiqueta {
+  readonly texto: string;
+  readonly variante: UiTagVariant;
+}
+
+// O termo para a exigência não obrigatória aguarda o PO: "Facultativo" é o que o portal já usa.
+const FACULTATIVO: Etiqueta = { texto: 'Facultativo', variante: 'neutral' };
+const OBRIGATORIO: Etiqueta = { texto: 'Obrigatório', variante: 'warning' };
+const UMA_DAS_OPCOES: Etiqueta = { texto: 'Uma das opções', variante: 'neutral' };
+
+/**
+ * A obrigatoriedade do documento, ou do conjunto, por escrito. Numa escolha, quem é obrigatório é o
+ * conjunto: a opção diz que é uma das opções, e a parte dela só diz quando é facultativa.
+ *
+ * @returns nulo quando quem diz a obrigatoriedade é o título de um conjunto acima.
+ */
+export function etiquetaDaObrigatoriedade({
+  obrigatorio,
+  lugarNaEscolha,
+}: {
+  readonly obrigatorio?: boolean;
+  readonly lugarNaEscolha?: LugarNaEscolha;
+}): Etiqueta | null {
+  if (lugarNaEscolha === 'OPCAO') return UMA_DAS_OPCOES;
+  if (obrigatorio === false) return FACULTATIVO;
+  return obrigatorio && lugarNaEscolha === undefined ? OBRIGATORIO : null;
 }
 
 /**
@@ -94,10 +130,14 @@ export interface DocumentoExigido {
                 [attr.aria-level]="nivelDoNome()"
                 [textContent]="documento.rotulo"
               ></h4>
-              <!-- O termo para a exigência não obrigatória aguarda o PO: "Facultativo" é o que o portal já usa. -->
-              <ui-tag [variant]="documento.obrigatorio ? 'warning' : 'neutral'">
-                {{ documento.obrigatorio ? 'Obrigatório' : 'Facultativo' }}
-              </ui-tag>
+              @if (obrigatoriedade(documento); as etiqueta) {
+                <ui-tag [variant]="etiqueta.variante">{{ etiqueta.texto }}</ui-tag>
+              }
+              @if (situacao(documento); as etiqueta) {
+                <ui-tag class="lista-de-documentos__situacao" [variant]="etiqueta.variante">
+                  {{ etiqueta.texto }}
+                </ui-tag>
+              }
             </div>
             <p class="lista-de-documentos__meta">
               {{ detalhes(documento) }}
@@ -130,15 +170,23 @@ export class ListaDeDocumentosComponent {
   /** O nível de título anunciado no nome de cada documento; nulo, o do próprio elemento. */
   readonly nivelDoNome = input<number | null>(null);
 
+  protected readonly obrigatoriedade = etiquetaDaObrigatoriedade;
+
+  protected situacao(documento: DocumentoExigido): Etiqueta | null {
+    const { situacao, situacaoPorPessoa, varianteDaSituacao = 'neutral' } = documento;
+    if (!situacao || (situacaoPorPessoa && this.acao())) return null;
+    return { texto: situacao, variante: varianteDaSituacao };
+  }
+
+  /** A quem se aplica só se diz enquanto as respostas não foram avaliadas. */
   protected detalhes(documento: DocumentoExigido): string {
     const formatos = this.formatos(documento);
-    return documento.situacao === null
-      ? formatos
-      : `${this.aQuemSeAplica(documento)} · ${formatos}`;
+    return documento.situacao === undefined
+      ? `${this.aQuemSeAplica(documento)} · ${formatos}`
+      : formatos;
   }
 
   private aQuemSeAplica(documento: DocumentoExigido): string {
-    if (documento.situacao) return documento.situacao;
     return documento.aplicabilidade === APLICABILIDADE_CONDICIONAL
       ? 'Só para quem está na situação descrita no edital'
       : 'Todo candidato';

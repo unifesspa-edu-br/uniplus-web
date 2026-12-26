@@ -23,7 +23,6 @@ import {
   type AlvoDoEnvio,
   type ArquivoEnviado,
   type EnvioDeDocumentos,
-  type SituacaoDaExigencia,
   detalheDoArquivoEnviado,
   regrasDoArquivo,
 } from './envio-de-documentos';
@@ -74,11 +73,6 @@ let proximoId = 0;
         @if (correcaoPedida()) {
           <ui-tag variant="warning" [id]="idDaCorrecao">Correção pedida</ui-tag>
         }
-        @if (situacao(); as situacao) {
-          <ui-tag [variant]="situacao.variante">
-            {{ situacao.rotulo }}
-          </ui-tag>
-        }
         @if (quantidadeMinima() > 1) {
           <p class="envio-do-documento__dica" [attr.id]="idDaDica">
             Envie {{ quantidadeMinima() }} arquivos para este documento.
@@ -102,6 +96,7 @@ let proximoId = 0;
         [fieldLabel]="'Enviar ' + alvo().nome"
         [nomeDaLista]="alvo().nome"
         [itens]="itensDaLista()"
+        [botaoEmTelaEstreita]="true"
         [multiple]="true"
         [validarSoPelaExtensao]="true"
         [disabled]="!podeEnviar()"
@@ -153,8 +148,6 @@ export class EnvioDoDocumentoComponent {
   readonly envio = input.required<EnvioDeDocumentos>();
   /** Os arquivos desta exigência, com o que a API já confirmou nesta página. */
   readonly arquivos = input<readonly ArquivoEnviado[]>([]);
-  /** Se a avaliação já disse que a exigência está atendida; nula, nada se afirma. */
-  readonly situacao = input<SituacaoDaExigencia | null>(null);
   /** Enviar vale enquanto a inscrição não está sendo enviada, inclusive na correção de uma já enviada. */
   readonly podeEnviar = input(true);
   /** O arquivo não se troca agora, e a tela diz isso; quem hospeda também desliga o envio. */

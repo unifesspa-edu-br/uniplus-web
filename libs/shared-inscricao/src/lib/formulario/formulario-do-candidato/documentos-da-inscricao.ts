@@ -41,6 +41,7 @@ import {
   type ItemDeComprovacao,
 } from './regras-de-documentos';
 import { recusasSemEnvio } from './recusas-sem-envio';
+import { SituacaoPorPessoaComponent } from './situacao-por-pessoa';
 import type { AvaliacaoNaTela, PendenciaDaAvaliacao } from './modalidades-avaliadas';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
 
@@ -59,6 +60,7 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
     EstruturaDosDocumentosComponent,
     PedidoDeCorrecaoComponent,
     RecolhivelComponent,
+    SituacaoPorPessoaComponent,
     TagComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -95,6 +97,9 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
     <!-- O envio é por exigência e ocorrência: o documento que junta integrantes tem um campo por integrante. -->
     <ng-template #envioDoDocumento let-documento>
       @if (envioDeDocumentos(); as envio) {
+        @if (documento.situacaoPorPessoa) {
+          <insc-situacao-por-pessoa [exigidas]="documento.exigidas" [situacoes]="situacoes()" />
+        }
         @for (exigida of documento.exigidas; track exigida.chave) {
           @if (pedidoNoCartao(exigida); as pedido) {
             <insc-pedido-de-correcao [pedido]="pedido" />
@@ -135,13 +140,12 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
                 ocorrenciaId: exigida.ocorrenciaId,
                 nome: exigida.texto,
               }"
-              [obrigatorio]="documento.obrigatorio"
+              [obrigatorio]="documento.obrigatorio && !documento.lugarNaEscolha"
               [formatos]="documento.formatos"
               [tamanhoMaximoBytes]="documento.tamanhoMaximoBytes"
               [quantidadeMinima]="documento.quantidadeMinima"
               [envio]="envio"
               [arquivos]="arquivosPorExigencia().get(exigida.chave) ?? SEM_ARQUIVOS"
-              [situacao]="situacoes()[exigida.chave] ?? null"
               [podeEnviar]="
                 podeEnviar() && exigida.acoes.podeEnviarArquivo && !somenteLeitura(exigida)
               "

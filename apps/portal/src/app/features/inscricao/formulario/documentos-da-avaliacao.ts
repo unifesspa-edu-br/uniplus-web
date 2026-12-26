@@ -13,6 +13,8 @@ const APRESENTACAO: Record<
   CodigoDaSituacao,
   Omit<ApresentacaoDaSituacao, 'situacao'> & {
     readonly variante: DocumentoAvaliado['situacao']['variante'];
+    /** O texto da tela, quando não é o que a API manda. */
+    readonly rotulo?: string;
   }
 > = {
   [SituacaoDoDocumentoCodigo.NAO_EXIGIDO]: { variante: 'neutral', exigido: false, atendido: false },
@@ -27,19 +29,59 @@ const APRESENTACAO: Record<
     exigido: false,
     atendido: false,
   },
-  [SituacaoDoDocumentoCodigo.SATISFEITA]: { variante: 'success', exigido: true, atendido: true },
+  // Quem anexa procura saber se o arquivo chegou; "Satisfeita" é o nome da exigência atendida.
+  [SituacaoDoDocumentoCodigo.SATISFEITA]: {
+    rotulo: 'Enviado',
+    variante: 'success',
+    exigido: true,
+    atendido: true,
+  },
 };
 
-function apresentarDocumento(documento: DocumentoDaApi): DocumentoAvaliado {
-  const { variante, exigido, atendido } = APRESENTACAO[documento.situacao.codigo];
+const NAO_E_PRECISO_ENVIAR: DocumentoAvaliado['situacao'] = {
+  rotulo: 'Não é preciso enviar',
+  variante: 'neutral',
+};
+
+/**
+ * Se o conjunto já atendido dispensa o envio. Quem guarda o arquivo de um documento que ainda se pede continua
+ * pendente: é nele que se anexa.
+ */
+function dispensaOEnvio(documento: DocumentoDaApi, daFase: readonly DocumentoDaApi[]): boolean {
+  if (!pendente(documento) || !documento.dispensadoPeloGrupo) return false;
+  return !daFase.some(
+    (outro) =>
+      outro.exigenciaDeEnvioId === documento.exigenciaId &&
+      outro.ocorrenciaId === documento.ocorrenciaId &&
+      pendente(outro) &&
+      !outro.dispensadoPeloGrupo,
+  );
+}
+
+function pendente({ situacao }: DocumentoDaApi): boolean {
+  return situacao.codigo === SituacaoDoDocumentoCodigo.PENDENTE;
+}
+
+function apresentarSituacao(
+  documento: DocumentoDaApi,
+  daFase: readonly DocumentoDaApi[],
+): ApresentacaoDaSituacao {
+  const apresentacao = APRESENTACAO[documento.situacao.codigo];
+  const { variante, exigido, atendido, rotulo = documento.situacao.rotulo } = apresentacao;
+  const situacao = dispensaOEnvio(documento, daFase) ? NAO_E_PRECISO_ENVIAR : { rotulo, variante };
+  return { situacao, exigido, atendido };
+}
+
+function apresentarDocumento(
+  documento: DocumentoDaApi,
+  daFase: readonly DocumentoDaApi[],
+): DocumentoAvaliado {
   return {
     ...documento,
     formatos: apresentarFormatos(documento.formatos),
     formatosAceitos: documento.formatosAceitos.map((f) => f.codigo),
     arquivos: documento.arquivos.map(apresentarArquivo),
-    situacao: { rotulo: documento.situacao.rotulo, variante },
-    exigido,
-    atendido,
+    ...apresentarSituacao(documento, daFase),
   };
 }
 
@@ -59,7 +101,7 @@ export function apresentarDocumentos(
   return {
     fases: documentos.fases.map((fase) => ({
       ...fase,
-      documentos: fase.documentos.map(apresentarDocumento),
+      documentos: fase.documentos.map((d) => apresentarDocumento(d, fase.documentos)),
     })),
   };
 }
