@@ -76,6 +76,7 @@ const cpfDe = (ocorrenciaId: string): Documento => ({
   tipoDocumentoCodigo: 'DOCUMENTO',
   nome: 'CPF',
   obrigatorio: true,
+  dispensadoPeloGrupo: false,
   formularioCodigo: 'INSCRICAO',
   acoes: { podeEnviarArquivo: true },
   etapaId: null,

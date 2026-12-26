@@ -20,6 +20,7 @@ const documento = {
   tipoDocumentoCodigo: 'DOCUMENTO',
   nome: 'Comprovante de residência',
   obrigatorio: true,
+  dispensadoPeloGrupo: false,
   formularioCodigo: 'INSCRICAO',
   etapaId: null,
   formatos: { qualquer: true, lista: null },
