@@ -99,6 +99,20 @@ describe('MenuPrincipalComponent', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(botao()));
   });
 
+  it('devolve o foco ao botão, e não ao campo que o tinha na abertura', async () => {
+    const campo = document.body.appendChild(document.createElement('input'));
+    campo.focus();
+    // No Safari o clique não dá o foco ao botão.
+    botao().click();
+    await assentar();
+
+    elemento<HTMLButtonElement>('dialog button').click();
+    await assentar();
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(botao()));
+    campo.remove();
+  });
+
   it('leva o foco ao conteúdo se o botão já não o recebe ao fechar, como em tela alargada', async () => {
     const conteudo = document.createElement('main');
     conteudo.id = 'portal-main';
