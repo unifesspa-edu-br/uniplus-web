@@ -1,0 +1,97 @@
+<div [attr.aria-busy]="carregando() ? 'true' : null">
+  @if (linhas().length > 0) {
+    <div class="table-responsive" role="region" tabindex="0" aria-label="Pareceres das inscrições">
+      <table>
+        <caption class="sr-only">
+          Pareceres das inscrições
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Inscrição</th>
+            <th scope="col">Pelo cálculo</th>
+            <th scope="col">Cursos</th>
+            <th scope="col">Parecer</th>
+            @if (mostraAcoes()) {
+              <th scope="col">Ações</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (linha of linhas(); track linha.id) {
+            <tr>
+              <td data-label="Inscrição">
+                {{ linha.identificacao }}
+                @if (linha.nome) {
+                  <p>{{ linha.nome }}</p>
+                }
+              </td>
+              <td data-label="Pelo cálculo">
+                <ui-tag [variant]="linha.sentido === 'FAVORAVEL' ? 'neutral' : 'warning'">
+                  {{ linha.rotuloDoSentido }}
+                </ui-tag>
+                @if (linha.causas.length > 0) {
+                  <ul>
+                    @for (causa of linha.causas; track $index) {
+                      <li>{{ causa }}</li>
+                    }
+                  </ul>
+                }
+              </td>
+              <td data-label="Cursos">
+                <ul>
+                  @for (curso of linha.cursos; track $index) {
+                    <li>{{ curso }}</li>
+                  }
+                </ul>
+              </td>
+              <td data-label="Parecer">
+                @if (linha.parecer; as parecer) {
+                  @if (parecer.deixouDeValer) {
+                    <p>Deixou de valer: {{ parecer.motivoDeNaoValer }}.</p>
+                    <p>Parecer anterior:</p>
+                  }
+                  <p>{{ parecer.motivo }}</p>
+                  @if (parecer.itens) {
+                    <p>Itens do edital: {{ parecer.itens }}</p>
+                  }
+                  @if (parecer.temTexto) {
+                    <p>Há texto complementar.</p>
+                  }
+                  <p>Registrado em {{ parecer.decididoEm | dateBr: 'datetime' }}</p>
+                } @else {
+                  Sem parecer
+                }
+              </td>
+              @if (mostraAcoes()) {
+                <td data-label="Ações">
+                  <button
+                    type="button"
+                    class="btn btn--secondary btn--sm"
+                    [attr.aria-label]="
+                      (linha.pendente
+                        ? 'Dar parecer na inscrição '
+                        : 'Alterar parecer da inscrição ') + linha.identificacao
+                    "
+                    [attr.aria-disabled]="bloqueio() ? 'true' : null"
+                    [attr.aria-describedby]="bloqueio()"
+                    (click)="pedirParecer(linha)"
+                  >
+                    {{ linha.pendente ? 'Dar parecer' : 'Alterar parecer' }}
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (lida() && !carregando()) {
+    <ui-empty-state heading="Nenhuma inscrição neste filtro">
+      @if (filtrada()) {
+        <button type="button" class="btn btn--secondary" (click)="mostrarTodas.emit()">
+          Mostrar todas as inscrições
+        </button>
+      }
+    </ui-empty-state>
+  }
+</div>

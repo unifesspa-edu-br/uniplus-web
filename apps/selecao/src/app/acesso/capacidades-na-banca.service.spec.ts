@@ -107,6 +107,13 @@ describe('CapacidadesNaBancaDoProcesso', () => {
     expect(await servico.ler(PROCESSO)).toEqual({ estado: 'lida', capacidades: DTO });
   });
 
+  it('trata a ausência das bancas da classificação como lista vazia', async () => {
+    const { bancasDaClassificacao, ...antigo } = DTO;
+    expect(bancasDaClassificacao).toEqual([]);
+    obter.mockReturnValue(of(apiOk(antigo, 200, CABECALHOS)));
+    expect(await servico.ler(PROCESSO)).toEqual({ estado: 'lida', capacidades: DTO });
+  });
+
   it('trata a ausência das bancas de recurso como lista vazia', async () => {
     const { bancasDeRecurso, ...antigo } = DTO;
     expect(bancasDeRecurso).toEqual([]);

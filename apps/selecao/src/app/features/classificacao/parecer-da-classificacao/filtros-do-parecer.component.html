@@ -1,0 +1,28 @@
+<ui-filter-bar ariaLabel="Filtros das inscrições" [comBusca]="false">
+  <ui-select
+    uiFilterBarSecondary
+    fieldLabel="Parecer"
+    placeholderText="Todas"
+    [choices]="situacoes"
+    [formControl]="situacao"
+    (escolhido)="mudarSituacao()"
+  />
+  <ui-select
+    uiFilterBarSecondary
+    fieldLabel="Sentido pelo cálculo"
+    placeholderText="Todos"
+    [choices]="sentidos"
+    [formControl]="sentido"
+    (escolhido)="mudarSentido()"
+  />
+  @if (opcoesDeCausas().length > 0) {
+    <ui-select
+      uiFilterBarSecondary
+      fieldLabel="Causas da eliminação (precisam de parecer, de quantas)"
+      placeholderText="Todas"
+      [choices]="opcoesDeCausas()"
+      [formControl]="causas"
+      (escolhido)="mudarCausas()"
+    />
+  }
+</ui-filter-bar>

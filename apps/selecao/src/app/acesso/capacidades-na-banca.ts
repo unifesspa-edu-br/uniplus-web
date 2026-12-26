@@ -78,6 +78,10 @@ export function podeDecidirAHomologacao(capacidades: CapacidadesNaBanca): boolea
   return capacidades.decidirHomologacao;
 }
 
+export function podeEmitirParecerDaClassificacao(capacidades: CapacidadesNaBanca): boolean {
+  return capacidades.emitirParecerDaClassificacao === true;
+}
+
 /** A análise documental é oferecida a quem avalia em ao menos uma banca do processo. */
 export function podeAnalisarDocumentos(capacidades: CapacidadesNaBanca): boolean {
   return bancasDaAnalise(capacidades).length > 0;

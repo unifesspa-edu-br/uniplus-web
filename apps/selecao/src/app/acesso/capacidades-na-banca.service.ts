@@ -100,6 +100,7 @@ export class CapacidadesNaBancaDoProcesso {
         bancasDeAvaliacao: capacidades.bancasDeAvaliacao ?? [],
         bancasDeRecurso: capacidades.bancasDeRecurso ?? [],
         bancasComSessoes: capacidades.bancasComSessoes ?? [],
+        bancasDaClassificacao: capacidades.bancasDaClassificacao ?? [],
       },
     };
   }

@@ -1,0 +1,21 @@
+@if (aberto.sentido() === 'DESFAVORAVEL') {
+  <ui-campo-de-etiquetas
+    fieldLabel="Itens do edital descumpridos (opcional)"
+    [maximoPorItem]="maximoPorItem"
+    [formControl]="aberto.itens"
+    [errorMessage]="erroDosItens()"
+  />
+  <ui-textarea
+    fieldLabel="Texto complementar"
+    [hint]="'Opcional, até ' + maximoDoTexto + ' caracteres.'"
+    [formControl]="aberto.texto"
+    [invalid]="erroDoTexto() !== ''"
+    [errorMessage]="erroDoTexto()"
+  />
+  @if (aberto.camposInvalidos()) {
+    <p class="field__error" [id]="idDosInvalidos">
+      Para registrar, corrija os itens do edital recusados e deixe o texto com até
+      {{ maximoDoTexto }} caracteres.
+    </p>
+  }
+}

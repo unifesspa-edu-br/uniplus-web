@@ -14,6 +14,7 @@ import {
   podeAgirNasNotasDoEnem,
   podeAnalisarDocumentos,
   podeDecidirAHomologacao,
+  podeEmitirParecerDaClassificacao,
   podeEntrarNasNotasDoEnem,
   podeResolverConflitoDoInep,
   podeVotarNaBanca,
@@ -69,6 +70,12 @@ describe('regras das capacidades na banca', () => {
     const individual = com({ bancasDeRecurso: [{ ...banca, decididoPorUmaPessoa: true }] });
     expect(bancaDeRecurso(individual, 'f', 'b')).toEqual(individual.bancasDeRecurso?.[0]);
     expect(bancaDeRecurso(com({ bancasDeRecurso: undefined }), 'f', 'b')).toBeNull();
+  });
+  it('só permite emitir o parecer da classificação com a capacidade concedida', () => {
+    expect(podeEmitirParecerDaClassificacao(SEM_CAPACIDADES)).toBe(false);
+    expect(podeEmitirParecerDaClassificacao(com({ emitirParecerDaClassificacao: true }))).toBe(
+      true,
+    );
   });
   it('sem nenhuma capacidade, não age nem entra nas notas do ENEM', () => {
     expect(podeAgirNasNotasDoEnem(SEM_CAPACIDADES)).toBe(false);
