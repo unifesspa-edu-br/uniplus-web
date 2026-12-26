@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,8 +17,8 @@ import {
   type EnvioDeDocumentos,
   type SituacaoDaExigencia,
 } from './envio-de-documentos';
+import { EstruturaDosDocumentosComponent } from './estrutura-dos-documentos';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
-import { ListaDeDocumentosComponent } from '../lista-de-documentos/lista-de-documentos';
 import {
   cartaoDoDocumento,
   comOMesmoArquivo,
@@ -31,12 +30,9 @@ import {
   type DocumentoNaTela,
   type ExigenciaPedida,
   exigenciasPedidas,
-  type GrupoDeDocumentos,
   type ItemDeComprovacao,
 } from './regras-de-documentos';
 import { recusasSemEnvio } from './recusas-sem-envio';
-import { textoDoGrupo } from './textos-das-regras-de-documentos';
-import { agruparDocumentosConsecutivos } from './trechos-de-documentos';
 import type { AvaliacaoNaTela, PendenciaDaAvaliacao } from './modalidades-avaliadas';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
 
@@ -52,16 +48,14 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
   imports: [
     AlertComponent,
     EnvioDoDocumentoComponent,
-    ListaDeDocumentosComponent,
-    NgTemplateOutlet,
+    EstruturaDosDocumentosComponent,
     PedidoDeCorrecaoComponent,
     TagComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.aria-busy]': 'avaliacao().calculando' },
   styles: `
-    .documentos-da-inscricao,
-    .documentos-da-inscricao__grupo {
+    .documentos-da-inscricao {
       display: grid;
       gap: var(--space-3);
       max-width: 68ch;
@@ -73,14 +67,6 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
     }
     .documentos-da-inscricao p {
       margin: 0;
-    }
-    .documentos-da-inscricao__itens {
-      display: grid;
-      gap: var(--space-3);
-      margin: 0;
-      padding: 0 0 0 var(--space-4);
-      border-inline-start: 2px solid var(--border-subtle);
-      list-style: none;
     }
     .documentos-da-inscricao__atalhos > li {
       min-width: 0;
@@ -163,54 +149,16 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
       }
     </ng-template>
 
-    <ng-template #listaDeDocumentos let-documentos>
-      <insc-lista-de-documentos
-        [documentos]="documentos"
-        [semDocumentos]="semDocumentos()"
-        [acao]="envioDeDocumentos() ? envioDoDocumento : null"
-      />
-    </ng-template>
-
-    <ng-template #grupoDeDocumentos let-grupo>
-      <div class="documentos-da-inscricao__grupo">
-        <p [id]="idBase() + '-documentos-' + grupo.chave">{{ texto(grupo) }}</p>
-        <ul
-          class="documentos-da-inscricao__itens"
-          role="list"
-          [attr.aria-labelledby]="idBase() + '-documentos-' + grupo.chave"
-        >
-          @for (item of grupo.itens; track $index) {
-            <li>
-              @if (item.forma === 'DOCUMENTO') {
-                <ng-container
-                  *ngTemplateOutlet="listaDeDocumentos; context: { $implicit: [item.documento] }"
-                />
-              } @else {
-                <ng-container *ngTemplateOutlet="grupoDeDocumentos; context: { $implicit: item }" />
-              }
-            </li>
-          }
-        </ul>
-      </div>
-    </ng-template>
-
     <div class="documentos-da-inscricao">
-      @if (regras() === null) {
-        <p>Os documentos exigidos nesta fase são calculados a partir das respostas dadas.</p>
-      } @else if (trechos().length === 0) {
-        <p>{{ semDocumentos() }}</p>
+      @if (regras(); as itens) {
+        <insc-estrutura-dos-documentos
+          [regras]="itens"
+          [acao]="envioDeDocumentos() ? envioDoDocumento : null"
+          [semDocumentos]="semDocumentos()"
+          [idBase]="idBase()"
+        />
       } @else {
-        @for (trecho of trechos(); track $index) {
-          @if (trecho.tipo === 'LISTA') {
-            <ng-container
-              *ngTemplateOutlet="listaDeDocumentos; context: { $implicit: trecho.documentos }"
-            />
-          } @else {
-            <ng-container
-              *ngTemplateOutlet="grupoDeDocumentos; context: { $implicit: trecho.grupo }"
-            />
-          }
-        }
+        <p>Os documentos exigidos nesta fase são calculados a partir das respostas dadas.</p>
       }
 
       @if (pendencias().length > 0) {
@@ -303,9 +251,6 @@ export class DocumentosDaInscricaoComponent {
   readonly irAoCampo = output<string>();
   readonly tentarDeNovo = output<void>();
 
-  /** O primeiro nível da estrutura de regras, com os documentos seguidos numa lista só. */
-  protected readonly trechos = computed(() => agruparDocumentosConsecutivos(this.regras() ?? []));
-
   protected readonly SEM_ARQUIVOS: readonly ArquivoEnviado[] = [];
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -384,9 +329,5 @@ export class DocumentosDaInscricaoComponent {
 
   protected irAoDocumento(exigida: ExigenciaPedida): void {
     focarOCartao(this.elemento.nativeElement, this.campo(exigida));
-  }
-
-  protected texto(grupo: GrupoDeDocumentos): string {
-    return textoDoGrupo(grupo);
   }
 }

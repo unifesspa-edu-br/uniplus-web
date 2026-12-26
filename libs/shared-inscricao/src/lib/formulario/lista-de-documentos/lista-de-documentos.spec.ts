@@ -35,6 +35,19 @@ describe('ListaDeDocumentosComponent', () => {
     expect(texto).toContain('Só para quem está na situação descrita no edital · PDF, JPG');
   });
 
+  it('anuncia o nome do documento no nível de título que quem hospeda informar', () => {
+    const fixture = TestBed.createComponent(ListaDeDocumentosComponent);
+    fixture.componentRef.setInput('documentos', [documento()]);
+    fixture.componentRef.setInput('semDocumentos', 'Nada a enviar.');
+    fixture.detectChanges();
+    const nome = (fixture.nativeElement as HTMLElement).querySelector('h4') as HTMLElement;
+
+    expect(nome.getAttribute('aria-level')).toBeNull();
+    fixture.componentRef.setInput('nivelDoNome', 5);
+    fixture.detectChanges();
+    expect(nome.getAttribute('aria-level')).toBe('5');
+  });
+
   describe('modelo do documento', () => {
     const modelo = {
       nome: 'Declaração',

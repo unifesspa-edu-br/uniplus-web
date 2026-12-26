@@ -293,16 +293,12 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly termosAceitos = computed<readonly string[]>(() => [...this.dados.aceitos()]);
   readonly pendenciasPorSecao = this.conferencia.pendenciasPorSecao;
 
-  private readonly decisoes = new DecisoesDaAvaliacao({
+  protected readonly decisoes = new DecisoesDaAvaliacao({
     avaliacao: this.avaliacao,
     formulario: this.formulario,
     noProcesso: this.noProcesso,
     grupos: () => this.dados.grupos(),
   });
-  protected readonly documentosDaAvaliacao = this.decisoes.documentosDaAvaliacao;
-  protected readonly situacoesDosDocumentos = this.decisoes.situacoes;
-  protected readonly arquivosDosDocumentos = this.decisoes.arquivos;
-  protected readonly anuncioDaAvaliacao = this.decisoes.anuncio;
   /**
    * Há documento obrigatório com o arquivo em verificação: a inscrição só segue depois do resultado
    * (UNI-REQ-0028). Quem hospeda usa para barrar o envio.
