@@ -33,10 +33,21 @@ describe('o que o envio confirmou e retirou nesta página', () => {
     api.removerArquivoDeDocumento.mockReturnValue(of(okResult(undefined)));
 
     await enviarOLaudo();
-    expect([...envio.alteracoes()]).toEqual([[DESTINO.arquivoId, 'CONFIRMADO']]);
+    expect([...envio.alteracoes()]).toEqual([[DESTINO.arquivoId, { tipo: 'CONFIRMADO' }]]);
 
     await envio.remover(DESTINO.arquivoId);
-    expect([...envio.alteracoes()]).toEqual([[DESTINO.arquivoId, 'RETIRADO']]);
+    expect([...envio.alteracoes()]).toEqual([[DESTINO.arquivoId, { tipo: 'RETIRADO' }]]);
+  });
+
+  it('retirar de novo o mesmo arquivo cria outro registro', async () => {
+    api.removerArquivoDeDocumento.mockReturnValue(of(okResult(undefined)));
+    await envio.remover(DESTINO.arquivoId);
+    const primeiro = envio.alteracoes().get(DESTINO.arquivoId);
+
+    await envio.remover(DESTINO.arquivoId);
+
+    expect(envio.alteracoes().get(DESTINO.arquivoId)).toEqual(primeiro);
+    expect(envio.alteracoes().get(DESTINO.arquivoId)).not.toBe(primeiro);
   });
 
   it('não registra o que a API recusou', async () => {

@@ -12,6 +12,7 @@ import {
   SELECAO_BASE_PATH,
   TipoDeCampoCodigo,
 } from '@uniplus/shared-data/selecao';
+import type { AlteracoesDosArquivos } from '@uniplus/shared-inscricao/formulario';
 import { LEITURA_DE_MUNICIPIO_POR_CODIGO, NomesDeMunicipios } from '@uniplus/shared-ui/components';
 
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
@@ -59,10 +60,12 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
   const tratarErro = vi.fn();
   const conta = signal<Record<string, string | undefined>>({ cpf: '69959836371' });
   let leitura: LeituraDaInscricao;
+  let alteracoesNaPagina: AlteracoesDosArquivos;
 
   beforeEach(() => {
     vi.resetAllMocks();
     conta.set({ cpf: '69959836371' });
+    alteracoesNaPagina = new Map();
     TestBed.configureTestingModule({
       providers: [
         provedorDaLista(() => inscricao()),
@@ -72,7 +75,13 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
         { provide: SELECAO_BASE_PATH, useValue: 'http://api.teste' },
         { provide: InscricaoDoCandidatoService, useValue: { iniciar } },
         { provide: UserContextService, useValue: { user: conta } },
-        { provide: AvaliacaoDaInscricaoEstado, useValue: { iniciar: iniciarAAvaliacao } },
+        {
+          provide: AvaliacaoDaInscricaoEstado,
+          useValue: {
+            iniciar: iniciarAAvaliacao,
+            situacaoNoPedido: () => ({ revisao: 0, alteracoes: alteracoesNaPagina }),
+          },
+        },
         { provide: NomesDeMunicipios, useValue: { carregar: carregarNomes } },
         { provide: LEITURA_DE_MUNICIPIO_POR_CODIGO, useValue: lerMunicipio },
         { provide: ErrorHandler, useValue: { handleError: tratarErro } },
@@ -96,6 +105,26 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
     await Promise.resolve();
     TestBed.tick();
   }
+
+  it('informa à avaliação as alterações de arquivo feitas até a inscrição ser pedida', async () => {
+    const noPedido: AlteracoesDosArquivos = new Map([['a1', { tipo: 'CONFIRMADO' }]]);
+    alteracoesNaPagina = noPedido;
+    iniciar.mockImplementation(() => {
+      queueMicrotask(() => (alteracoesNaPagina = new Map()));
+      return of(apiOk(inscricao(), 200, new HttpHeaders()));
+    });
+    leitura.carregar(PROCESSO);
+    await Promise.resolve();
+    TestBed.tick();
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url.endsWith('/inscricao/formularios'))
+      .flush([COM_NATURALIDADE]);
+    await Promise.resolve();
+    TestBed.tick();
+
+    const [inicio] = iniciarAAvaliacao.mock.lastCall ?? [];
+    expect(inicio?.alteracoesConsideradas).toBe(noPedido);
+  });
 
   it('guarda a inscrição e o formulário como chegaram, com as respostas gravadas como partida', async () => {
     const iniciada = inscricao({ respostas: { NOME: 'Fernanda' } });
@@ -224,6 +253,7 @@ describe('LeituraDaInscricao: a carga que a tela adota', () => {
       simulacao: leitura.carregada()?.inicial,
       oferta: 'oferta-2',
       segundaOferta: 'oferta-1',
+      alteracoesConsideradas: new Map(),
     });
   });
 

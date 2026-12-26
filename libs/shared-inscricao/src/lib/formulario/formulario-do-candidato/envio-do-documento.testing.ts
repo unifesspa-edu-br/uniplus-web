@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileUploadComponent } from '@uniplus/shared-ui/components';
 import { alteracoesPorConsiderar, arquivosEmDia } from './documentos-em-dia';
 import type {
+  AlteracaoDoArquivo,
   AlteracoesDosArquivos,
   AlvoDoEnvio,
   ArquivoEnviado,
@@ -98,7 +99,7 @@ function removerArquivoFalso(
 ) {
   return vi.fn<EnvioDeDocumentos['remover']>().mockImplementation(async (id) => {
     arquivos.update((lista) => lista.filter((a) => a.arquivoId !== id));
-    alteracoes.update((atual) => new Map(atual).set(id, 'RETIRADO'));
+    alteracoes.update((atual) => new Map(atual).set(id, { tipo: 'RETIRADO' }));
     return { ok: true };
   });
 }
@@ -107,12 +108,19 @@ function removerArquivoFalso(
 function alteracoesDe(arquivos: WritableSignal<readonly ArquivoEnviado[]>) {
   return linkedSignal<readonly ArquivoEnviado[], AlteracoesDosArquivos>({
     source: arquivos,
-    computation: (lista, anterior) =>
-      new Map([
-        ...(anterior?.value ?? []),
-        ...lista.map((a) => [a.arquivoId, 'CONFIRMADO'] as const),
-      ]),
+    computation: (lista, anterior) => registrandoOsNovos(lista, new Map(anterior?.value)),
   });
+}
+
+/** O arquivo já registrado mantém o registro que tem: só a confirmação nova cria um. */
+function registrandoOsNovos(
+  lista: readonly ArquivoEnviado[],
+  registros: Map<string, AlteracaoDoArquivo>,
+): AlteracoesDosArquivos {
+  for (const { arquivoId } of lista) {
+    if (!registros.has(arquivoId)) registros.set(arquivoId, { tipo: 'CONFIRMADO' });
+  }
+  return registros;
 }
 
 /** O que o envio guarda na página, ainda sem arquivo algum. */

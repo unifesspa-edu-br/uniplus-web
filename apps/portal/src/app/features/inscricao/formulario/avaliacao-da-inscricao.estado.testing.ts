@@ -82,6 +82,7 @@ export const inicioPadrao = (inicio: Partial<InicioDaAvaliacao> = {}): InicioDaA
   simulacao: {},
   oferta: null,
   segundaOferta: null,
+  alteracoesConsideradas: new Map(),
   ...inicio,
 });
 

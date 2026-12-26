@@ -65,10 +65,18 @@ export interface ArquivoEnviado {
 }
 
 /**
+ * Um registro do que a API confirmou sobre um arquivo. Cada confirmação cria o seu objeto: é a identidade
+ * dele que distingue um registro do outro, ainda que o tipo se repita, e copiá-lo quebra a comparação.
+ */
+export interface AlteracaoDoArquivo {
+  readonly tipo: 'CONFIRMADO' | 'RETIRADO';
+}
+
+/**
  * O que a API confirmou nesta página sobre cada arquivo, pelo id dele: o envio ou a retirada, o que tiver
  * acontecido por último.
  */
-export type AlteracoesDosArquivos = ReadonlyMap<string, 'CONFIRMADO' | 'RETIRADO'>;
+export type AlteracoesDosArquivos = ReadonlyMap<string, AlteracaoDoArquivo>;
 
 export type DesfechoDoEnvio =
   | { readonly ok: true; readonly arquivo: ArquivoEnviado }

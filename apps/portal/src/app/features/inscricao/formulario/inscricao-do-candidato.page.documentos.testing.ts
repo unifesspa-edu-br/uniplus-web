@@ -87,7 +87,7 @@ function registrandoARetirada(
 ): EnvioDeDocumentosDoProcesso['remover'] {
   return async (id) => {
     const desfecho = await remover(id);
-    if (desfecho.ok) alteracoes.update((atual) => new Map(atual).set(id, 'RETIRADO'));
+    if (desfecho.ok) alteracoes.update((atual) => new Map(atual).set(id, { tipo: 'RETIRADO' }));
     return desfecho;
   };
 }

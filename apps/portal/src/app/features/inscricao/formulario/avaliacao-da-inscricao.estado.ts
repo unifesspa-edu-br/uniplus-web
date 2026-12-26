@@ -28,6 +28,17 @@ export interface InicioDaAvaliacao {
   readonly simulacao: SimulacaoDoFormulario;
   readonly oferta: string | null;
   readonly segundaOferta: string | null;
+  /** As alterações dos arquivos confirmadas até a inscrição ser pedida. */
+  readonly alteracoesConsideradas: AlteracoesDosArquivos;
+}
+
+/**
+ * O que a avaliação que se pede agora vai descrever: a revisão das respostas e as alterações dos arquivos
+ * já confirmadas. Guarda-se quando o pedido sai e vale para a resposta dele.
+ */
+export interface SituacaoNoPedido {
+  readonly revisao: number;
+  readonly alteracoes: AlteracoesDosArquivos;
 }
 
 /**
@@ -99,7 +110,7 @@ export class AvaliacaoDaInscricaoEstado {
     this.dependencias = dependencias ?? null;
     this.impressao = impressaoDasDependencias(simulacao, this.dependencias);
     this.consulta.recomecar();
-    this.alteracoesConsideradas.set(new Map());
+    this.alteracoesConsideradas.set(inicio.alteracoesConsideradas);
     this.aplicar(avaliacao);
   }
 
@@ -137,19 +148,20 @@ export class AvaliacaoDaInscricaoEstado {
     this.consulta.pedir(corpo());
   }
 
-  /** A revisão das respostas agora — quem grava a guarda para aplicar a avaliação que voltar. */
-  revisao(): number {
-    return this.consulta.revisao();
+  /** Quem grava ou relê a guarda ao pedir, para aplicar a avaliação que voltar. */
+  situacaoNoPedido(): SituacaoNoPedido {
+    return { revisao: this.consulta.revisao(), alteracoes: this.alteracoesDosArquivos() };
   }
 
   /**
    * A avaliação que voltou do salvar ou da releitura. Vale só se nenhuma resposta de que ela depende
    * mudou desde que o pedido saiu: senão ela descreve respostas que o candidato já trocou.
    */
-  aplicarDaGravacao(avaliacao: AvaliacaoDaInscricaoDto, revisaoNoPedido: number): void {
-    if (revisaoNoPedido !== this.consulta.revisao()) return;
+  aplicarDaGravacao(avaliacao: AvaliacaoDaInscricaoDto, pedido: SituacaoNoPedido): void {
+    if (pedido.revisao !== this.consulta.revisao()) return;
     this.consulta.dispensar();
     this.aplicar(avaliacao);
+    this.alteracoesConsideradas.set(pedido.alteracoes);
   }
 
   tentarDeNovo(): void {

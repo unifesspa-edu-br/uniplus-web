@@ -62,7 +62,7 @@ describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
   });
 
   it('a resposta sem 2ª opção limpa a 2ª opção que estava à vista', async () => {
-    estado.aplicarDaGravacao(comSegundaOpcao('Cotas'), estado.revisao());
+    estado.aplicarDaGravacao(comSegundaOpcao('Cotas'), estado.situacaoNoPedido());
     await consultar();
 
     servico.responder(0, ok(avaliacao('Escola pública')));
@@ -183,10 +183,10 @@ describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
   });
 
   it('reavaliar consulta mesmo sem mudança de resposta e descarta o que o salvar anterior trouxe', async () => {
-    const revisaoDoSalvar = estado.revisao();
+    const doSalvar = estado.situacaoNoPedido();
 
     estado.reavaliar(() => ({ respostas: {}, grupos: null }));
-    estado.aplicarDaGravacao(avaliacao('Escola pública'), revisaoDoSalvar);
+    estado.aplicarDaGravacao(avaliacao('Escola pública'), doSalvar);
     await passarOTempo(ESPERA_DA_CONSULTA_MS);
 
     expect(servico.consultas).toHaveLength(1);
@@ -194,13 +194,13 @@ describe('AvaliacaoDaInscricaoEstado: resposta da consulta', () => {
   });
 
   it('a mudança de resposta avança a revisão e só consulta depois da espera', async () => {
-    const revisao = estado.revisao();
+    const { revisao } = estado.situacaoNoPedido();
     mudar(estado, { respostas: { CONCORRER_EP: true } });
     await passarOTempo(ESPERA_DA_CONSULTA_MS - 1);
     expect(servico.consultas).toHaveLength(0);
 
     await passarOTempo(1);
     expect(servico.consultas).toHaveLength(1);
-    expect(estado.revisao()).toBe(revisao + 1);
+    expect(estado.situacaoNoPedido().revisao).toBe(revisao + 1);
   });
 });

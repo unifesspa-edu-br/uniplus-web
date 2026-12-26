@@ -42,7 +42,7 @@ function prepararAGravacao() {
     recarregar: vi.fn(),
   };
   const servico = { salvar: vi.fn(), submeter: vi.fn(), obter: vi.fn() };
-  const avaliacao = { revisao: vi.fn(() => 3), aplicarDaGravacao: vi.fn() };
+  const avaliacao = { situacaoNoPedido: vi.fn(() => pedido(3)), aplicarDaGravacao: vi.fn() };
   const escolha = {
     respostaDaLista: () => null,
     escolhidas: vi.fn(() => ({ ofertaCursoId: 'oferta-1', ofertaCursoSegundaOpcaoId: null })),
@@ -82,6 +82,8 @@ function prepararAGravacao() {
   };
 }
 type Cenario = ReturnType<typeof prepararAGravacao>;
+
+const pedido = (revisao: number) => ({ revisao, alteracoes: new Map() });
 
 describe('GravacaoDaInscricao: o salvar do rascunho', () => {
   let c: Cenario;
@@ -133,13 +135,13 @@ describe('GravacaoDaInscricao: o salvar do rascunho', () => {
     const resposta = new Subject<ApiResult<InscricaoDto>>();
     c.servico.salvar.mockReturnValue(resposta);
     c.gravacao.salvar(c.formulario);
-    c.avaliacao.revisao.mockReturnValue(4);
+    c.avaliacao.situacaoNoPedido.mockReturnValue(pedido(4));
     const salva = inscricao({ ...RESPONDIDA, eTag: ETAG_GRAVADO });
 
     resposta.next(okDe(salva));
 
     expect(c.leitura.adotar).toHaveBeenCalledWith(salva);
-    expect(c.avaliacao.aplicarDaGravacao).toHaveBeenCalledWith(salva.avaliacao, 3);
+    expect(c.avaliacao.aplicarDaGravacao).toHaveBeenCalledWith(salva.avaliacao, pedido(3));
     expect(c.anuncio.aviso().texto).toBe('Rascunho salvo.');
     expect(c.gravacao.operacao()).toBeNull();
   });
@@ -284,7 +286,7 @@ describe('GravacaoDaInscricao: o envio', () => {
     releitura.next(okDe(relida));
 
     expect(c.leitura.adotar).toHaveBeenCalledWith(relida);
-    expect(c.avaliacao.aplicarDaGravacao).toHaveBeenCalledWith(relida.avaliacao, 3);
+    expect(c.avaliacao.aplicarDaGravacao).toHaveBeenCalledWith(relida.avaliacao, pedido(3));
     expect(c.gravacao.operacao()).toBeNull();
     expect(c.leitura.motivoDoRecarregar()).toBeNull();
   });
@@ -359,7 +361,7 @@ describe.each([
     c.gravacao.salvar(c.formulario);
 
     expect(c.leitura.adotar).toHaveBeenCalledWith(relida);
-    expect(c.avaliacao.aplicarDaGravacao).toHaveBeenCalledWith(relida.avaliacao, 3);
+    expect(c.avaliacao.aplicarDaGravacao).toHaveBeenCalledWith(relida.avaliacao, pedido(3));
     expect(c.gravacao.recusaGeral()).toBeNull();
     expect(c.anuncio.aviso().texto).toBe('Rascunho salvo.');
     expect(c.gravacao.operacao()).toBeNull();

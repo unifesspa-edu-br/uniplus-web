@@ -13,7 +13,7 @@ import {
 import type { ErroDoServidor } from '@uniplus/shared-inscricao/formulario';
 
 import { AnuncioDaInscricao } from './anuncio-da-inscricao';
-import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
+import { AvaliacaoDaInscricaoEstado, type SituacaoNoPedido } from './avaliacao-da-inscricao.estado';
 import {
   confirmacaoDaGravacao,
   corpoDaAvaliacao,
@@ -107,12 +107,12 @@ export class GravacaoDaInscricao {
   );
 
   salvar(formulario: FormularioParaGravar, aposSalvar?: () => void): void {
-    const revisao = this.avaliacao.revisao();
+    const pedido = this.avaliacao.situacaoNoPedido();
     this.gravar({
       formulario,
       operacao: 'salvando',
       chamada: (processoId, request, eTag) => this.servico.salvar(processoId, request, eTag),
-      concluir: (inscricao) => this.concluirOSalvar(inscricao, revisao),
+      concluir: (inscricao) => this.concluirOSalvar(inscricao, pedido),
       aposConcluir: aposSalvar,
     });
   }
@@ -162,9 +162,9 @@ export class GravacaoDaInscricao {
     else this.recarregarPorConflito(formulario, 'outra');
   }
 
-  private concluirOSalvar(inscricao: InscricaoDto, revisao: number): void {
+  private concluirOSalvar(inscricao: InscricaoDto, pedido: SituacaoNoPedido): void {
     this.leitura.adotar(inscricao);
-    this.avaliacao.aplicarDaGravacao(inscricao.avaliacao, revisao);
+    this.avaliacao.aplicarDaGravacao(inscricao.avaliacao, pedido);
     const rascunho = inscricao.situacao.codigo === SituacaoInscricaoCodigo.RASCUNHO;
     this.rascunhoSalvo.set(rascunho);
     this.anuncio.dizer(confirmacaoDaGravacao(inscricao));

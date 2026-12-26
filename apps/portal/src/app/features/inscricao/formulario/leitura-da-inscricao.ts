@@ -25,6 +25,7 @@ import {
   formulariosDaInscricaoRequest,
 } from '@uniplus/shared-data/selecao';
 import type {
+  AlteracoesDosArquivos,
   RespostasGravadas,
   SimulacaoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
@@ -75,6 +76,8 @@ type EstadoDaLeitura = 'carregando' | 'erro' | 'pronto';
 interface InscricaoIniciada {
   readonly processoId: string;
   readonly inscricao: InscricaoDto;
+  /** As alterações dos arquivos confirmadas até a inscrição ser pedida. */
+  readonly alteracoesConsideradas: AlteracoesDosArquivos;
 }
 
 /**
@@ -177,18 +180,23 @@ export class LeituraDaInscricao {
   /** Inicia a inscrição e, com ela, lê o formulário da versão da inscrição e as ofertas do processo. */
   carregar(processoId: string): void {
     this.processoId.set(processoId);
+    this.descartarALeituraAnterior();
+    const { alteracoes } = this.avaliacao.situacaoNoPedido();
+    this.inicioEmCurso = this.servico
+      .iniciar(processoId)
+      .pipe(switchMap((resultado) => this.lerInicio(resultado)))
+      .subscribe({
+        next: (inscricao) => this.concluirInicio(processoId, inscricao, alteracoes),
+        error: () => this.falhaDaLeitura.set(this.problemas.semResposta().title),
+      });
+  }
+
+  private descartarALeituraAnterior(): void {
     this.inicioEmCurso?.unsubscribe();
     this.iniciada.set(null);
     this.inscricaoNaLista.set(null);
     this.carregada.set(null);
     this.falhaDaLeitura.set(null);
-    this.inicioEmCurso = this.servico
-      .iniciar(processoId)
-      .pipe(switchMap((resultado) => this.lerInicio(resultado)))
-      .subscribe({
-        next: (inscricao) => this.concluirInicio(processoId, inscricao),
-        error: () => this.falhaDaLeitura.set(this.problemas.semResposta().title),
-      });
   }
 
   private lerInicio(resultado: ApiResult<InscricaoDto>): Observable<InscricaoDto | null> {
@@ -201,8 +209,12 @@ export class LeituraDaInscricao {
     );
   }
 
-  private concluirInicio(processoId: string, inscricao: InscricaoDto | null): void {
-    if (inscricao) this.iniciada.set({ processoId, inscricao });
+  private concluirInicio(
+    processoId: string,
+    inscricao: InscricaoDto | null,
+    alteracoesConsideradas: AlteracoesDosArquivos,
+  ): void {
+    if (inscricao) this.iniciada.set({ processoId, inscricao, alteracoesConsideradas });
     else if (!this.falhaDaLeitura()) this.falhaDaLeitura.set(this.problemas.semResposta().title);
   }
 
@@ -280,19 +292,27 @@ export class LeituraDaInscricao {
   }
 
   private adotarCarga(
-    { processoId, inscricao }: InscricaoIniciada,
+    iniciada: InscricaoIniciada,
     formularios: readonly FormularioApresentadoDoProcessoDto[],
   ): void {
-    const conta = this.usuario.user();
-    const carregados = formularios.map((f) => formularioCarregado(f, inscricao.formulario, conta));
-    const gravada = inscricaoCarregada(inscricao, carregados);
+    const gravada = this.inscricaoGravada(iniciada.inscricao, formularios);
     this.baseDaComparacao.set(gravada);
     const carga = this.reaplicarEdicoesPendentes(gravada);
-    this.carregarNomesDosMunicipios(carregados);
-    this.iniciarAAvaliacao(processoId, gravada);
+    this.iniciarAAvaliacao(iniciada, gravada);
     if (this.resultadoDasEdicoes()) this.avaliarEdicoesRestauradas(carga);
     this.carregada.set(carga);
-    this.concluirAReleitura(inscricao);
+    this.concluirAReleitura(iniciada.inscricao);
+  }
+
+  /** A inscrição com os formulários como o servidor os tem, já pedidos os nomes dos municípios. */
+  private inscricaoGravada(
+    inscricao: InscricaoDto,
+    formularios: readonly FormularioApresentadoDoProcessoDto[],
+  ): InscricaoCarregada {
+    const conta = this.usuario.user();
+    const carregados = formularios.map((f) => formularioCarregado(f, inscricao.formulario, conta));
+    this.carregarNomesDosMunicipios(carregados);
+    return inscricaoCarregada(inscricao, carregados);
   }
 
   private carregarNomesDosMunicipios(formularios: readonly FormularioCarregado[]): void {
@@ -316,16 +336,17 @@ export class LeituraDaInscricao {
     return resultado ? inscricaoCarregada(gravada.inscricao, resultado.formularios) : gravada;
   }
 
-  private iniciarAAvaliacao(processoId: string, carga: InscricaoCarregada): void {
+  private iniciarAAvaliacao(iniciada: InscricaoIniciada, carga: InscricaoCarregada): void {
     const { inscricao, formularios, ofertas, numeroDeOpcoes } = carga;
     const escolha = escolhaInicialDeOfertas(inscricao.escolhasDeCurso, ofertas, numeroDeOpcoes);
     this.avaliacao.iniciar({
-      processoId,
+      processoId: iniciada.processoId,
       avaliacao: inscricao.avaliacao,
       dependencias: dependenciasDaInscricao(formularios.map((f) => f.formulario)),
       simulacao: carga.inicial,
       oferta: escolha.oferta,
       segundaOferta: escolha.segunda,
+      alteracoesConsideradas: iniciada.alteracoesConsideradas,
     });
   }
 

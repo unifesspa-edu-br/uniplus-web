@@ -52,7 +52,7 @@ function prepararAGravacao() {
     recarregar: vi.fn(),
   };
   const servico = { salvar: vi.fn(), submeter: vi.fn(), obter: vi.fn() };
-  const avaliacao = { revisao: vi.fn(() => 3), aplicarDaGravacao: vi.fn() };
+  const avaliacao = { situacaoNoPedido: vi.fn(), aplicarDaGravacao: vi.fn() };
   const escolha = {
     respostaDaLista: () => null,
     escolhidas: vi.fn(() => ({ ofertaCursoId: 'oferta-1', ofertaCursoSegundaOpcaoId: null })),

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, map, switchMap } from 'rxjs';
 import { type InscricaoDto, SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 
-import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
+import { AvaliacaoDaInscricaoEstado, type SituacaoNoPedido } from './avaliacao-da-inscricao.estado';
 import { Operacao, SituacaoRelida, TentativaDeGravacao } from './gravacao-da-inscricao.tipo';
 import { InscricaoDoCandidatoService } from './inscricao-do-candidato.service';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
@@ -33,10 +33,10 @@ export class ConferenciaDaGravacao {
   relerAGravada(eTagDaTentativa?: string): Observable<boolean> {
     const processoId = this.leitura.processoId();
     if (processoId === null) return EMPTY;
-    const revisao = this.avaliacao.revisao();
+    const pedido = this.avaliacao.situacaoNoPedido();
     return this.servico.obter(processoId).pipe(
       map((resultado) => {
-        if (resultado.ok) this.adotarRelida(resultado.data, eTagDaTentativa, revisao);
+        if (resultado.ok) this.adotarRelida(resultado.data, eTagDaTentativa, pedido);
         return resultado.ok;
       }),
     );
@@ -45,12 +45,12 @@ export class ConferenciaDaGravacao {
   private adotarRelida(
     inscricao: InscricaoDto,
     eTagDaTentativa: string | undefined,
-    revisao: number,
+    pedido: SituacaoNoPedido,
   ): void {
     if (inscricao.eTag === eTagDaTentativa) this.leitura.adotarRevisao(inscricao);
     else {
       this.leitura.adotar(inscricao);
-      this.avaliacao.aplicarDaGravacao(inscricao.avaliacao, revisao);
+      this.avaliacao.aplicarDaGravacao(inscricao.avaliacao, pedido);
     }
   }
 
