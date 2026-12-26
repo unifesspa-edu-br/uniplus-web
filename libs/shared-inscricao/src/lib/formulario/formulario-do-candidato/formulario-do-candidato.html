@@ -92,6 +92,7 @@
         <insc-documentos-da-inscricao
           [avaliacao]="avaliacao"
           [regras]="decisoes.documentosDaAvaliacao()?.regras ?? null"
+          [porPessoa]="decisoes.documentosDaAvaliacao()?.porPessoa ?? null"
           [pendencias]="decisoes.documentosDaAvaliacao()?.pendencias ?? []"
           [semDocumentos]="semDocumentos()"
           [envioDeDocumentos]="envioDeDocumentos()"
@@ -106,6 +107,8 @@
           [permissao]="permissao()"
           [pedidoDeCorrecao]="pedidoDeCorrecao()"
           [idBase]="idBase()"
+          [aviso]="passo.aviso"
+          [documentoProcurado]="navegacao.documentoProcurado()"
           (irAoCampo)="irAoCampoDaAvaliacao($event)"
           (tentarDeNovo)="tentarAvaliarDeNovo.emit()"
         />

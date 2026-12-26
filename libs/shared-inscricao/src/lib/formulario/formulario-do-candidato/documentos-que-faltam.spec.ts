@@ -11,7 +11,7 @@ import {
   PAI,
 } from './documentos-avaliados.testing';
 import { type DocumentoAvaliado, situacoesEArquivosDosDocumentos } from './documentos-avaliados';
-import { documentosQueFaltam } from './documentos-que-faltam';
+import { contarObrigatorios, documentosQueFaltam } from './documentos-que-faltam';
 import type { ArquivoEnviado, SituacaoDoArquivo } from './envio-de-documentos';
 import { CONFIRMADO } from './envio-do-documento.testing';
 import type { CampoApresentado } from './formulario-do-candidato.model';
@@ -245,5 +245,125 @@ describe('documentos obrigatórios que faltam', () => {
     expect(faltas(documentos, { arquivos: [doPai] }).map((f) => f.campo)).toEqual([
       'documentos.exigencia-RG.o2',
     ]);
+  });
+});
+
+describe('contagem dos documentos obrigatórios', () => {
+  interface Envios {
+    readonly arquivos?: readonly ArquivoEnviado[];
+    readonly recusadas?: readonly string[];
+    readonly permissao?: PermissaoDeEdicao;
+  }
+
+  function contar(documentos: readonly DocumentoAvaliado[], envios: Envios = {}) {
+    const fontes = {
+      regras: regrasDeDocumentos(documentos, [FAMILIA], PESSOAS),
+      situacoes: situacoesEArquivosDosDocumentos(documentos).situacoes,
+      arquivos: envios.arquivos ?? [],
+      permissao: envios.permissao ?? null,
+    };
+    return contarObrigatorios(fontes, new Set(envios.recusadas));
+  }
+  const atendido = { situacao: 'SATISFEITA' };
+
+  it('soma o que falta e o que já foi enviado, sem o facultativo nem o ainda não exigido', () => {
+    const documentos = [
+      daMarina('A', atendido),
+      daMarina('B'),
+      daMarina('C', { obrigatorio: false }),
+      daMarina('D', { situacao: 'PODE_SER_EXIGIDO' }),
+    ];
+
+    expect(contar(documentos)).toEqual({
+      total: 2,
+      enviados: 1,
+      faltam: 1,
+      emVerificacao: 0,
+      recusados: 0,
+    });
+  });
+
+  it('a escolha vale um, antes e depois de enviada', () => {
+    expect(contar([nascimento(), casamento()]).total).toBe(1);
+    expect(contar([nascimento(atendido), casamento()])).toMatchObject({ total: 1, faltam: 0 });
+  });
+
+  it('o mesmo arquivo vale um, antes e depois de enviado', () => {
+    const paraOutraFinalidade = { exigenciaDeEnvioId: 'exigencia-Identidade' };
+    const usando = (outros: Parameters<typeof daMarina>[1] = {}) =>
+      daMarina('Prova de idade', { ...paraOutraFinalidade, ...outros });
+
+    expect(contar([daMarina('Identidade'), usando()]).total).toBe(1);
+    expect(contar([daMarina('Identidade', atendido), usando(atendido)]).total).toBe(1);
+  });
+
+  it('a escolha de um atendida pelo documento já pedido sozinho não se conta à parte', () => {
+    const documentos = [
+      daMarina('Identidade', atendido),
+      nascimento(),
+      casamento({ ...atendido, exigenciaDeEnvioId: 'exigencia-Identidade' }),
+    ];
+
+    expect(contar(documentos)).toMatchObject({ total: 1, faltam: 0 });
+  });
+
+  it('o arquivo em verificação conta como enviado e é apontado', () => {
+    const arquivos = [arquivoDe('exigencia-Contracheque:o2')];
+
+    expect(contar([daMarina('Contracheque')], { arquivos })).toEqual({
+      total: 1,
+      enviados: 1,
+      faltam: 0,
+      emVerificacao: 1,
+      recusados: 0,
+    });
+  });
+
+  it('o recusado sem outro no lugar falta e é apontado; com outro, não', () => {
+    const recusadas = ['exigencia-Contracheque:o2'];
+    const documentos = [daMarina('Contracheque')];
+
+    expect(contar(documentos, { recusadas })).toMatchObject({ faltam: 1, recusados: 1 });
+    const arquivos = [arquivoDe('exigencia-Contracheque:o2')];
+    expect(contar(documentos, { recusadas, arquivos })).toMatchObject({ recusados: 0 });
+  });
+
+  it('o que só se lê, o que não tem onde enviar e a escolha que não se cumpre entram no total', () => {
+    const documentos = [
+      daMarina('Identidade', atendido),
+      daMarina('Contracheque'),
+      daMarina('Prova de idade', { exigenciaDeEnvioId: 'exigencia-nao-pedida' }),
+      daMarina('A', { grupos: [ou('b1', 2)] }),
+    ];
+    const permissao = new PermissaoDeEdicao(new Set(), 'Só para consulta.');
+
+    expect(contar(documentos, { permissao })).toMatchObject({
+      total: 4,
+      enviados: 1,
+      faltam: 0,
+    });
+  });
+
+  it('a escolha que uma resposta ainda decide fica fora do total', () => {
+    const documentos = [nascimento(), casamento({ situacao: 'PODE_SER_EXIGIDO' })];
+
+    expect(contar(documentos).total).toBe(0);
+  });
+
+  it('o facultativo recusado não entra no total e é apontado', () => {
+    const documentos = [daMarina('Extrato', { obrigatorio: false })];
+    const recusadas = ['exigencia-Extrato:o2'];
+
+    expect(contar(documentos, { recusadas })).toMatchObject({ total: 0, recusados: 1 });
+  });
+
+  it.each([
+    ['atendida', { situacao: 'SATISFEITA' }, []],
+    ['em verificação', {}, [arquivoDe('exigencia-Certidão de casamento:o2')]],
+  ])('o recusado numa escolha já %s não é apontado', (_, outra, arquivos) => {
+    const recusadas = ['exigencia-Certidão de nascimento:o2'];
+    const documentos = [nascimento(), casamento(outra)];
+
+    expect(contar(documentos, { recusadas, arquivos }).recusados).toBe(0);
   });
 });
