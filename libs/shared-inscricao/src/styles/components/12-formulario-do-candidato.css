@@ -141,9 +141,6 @@ insc-campos-da-secao {
   background: var(--surface-card);
   min-inline-size: 0;
 }
-.formulario-candidato__ocorrencia > .btn {
-  justify-self: start;
-}
 .formulario-candidato__ocorrencia-titulo {
   margin: 0;
   font-size: var(--text-md);

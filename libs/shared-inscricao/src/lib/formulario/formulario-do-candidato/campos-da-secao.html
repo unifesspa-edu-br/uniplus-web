@@ -30,6 +30,8 @@
   [diaDoEnvio]="diaDoEnvio()"
   [confirmacoes]="conferencia().confirmacoes()"
   [permissao]="permissao()"
+  [documentosAnexados]="documentosAnexados()"
+  [oQueSeEnvia]="oQueSeEnvia()"
   (ocorrenciasChange)="respostas().responderGrupo(grupo.grupo.codigo, $event)"
   (confirmada)="respostas().confirmar($event.campo, $event.texto)"
 />
