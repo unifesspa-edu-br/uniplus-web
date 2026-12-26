@@ -1,14 +1,18 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
 } from '@angular/core';
 
-import { AlertComponent, TagComponent } from '@uniplus/shared-ui/components';
+import { AlertComponent, RecolhivelComponent, TagComponent } from '@uniplus/shared-ui/components';
+import type { DocumentosPorPessoa } from './documentos-por-pessoa';
+import { GruposPorPessoa } from './grupos-por-pessoa';
 import { EnvioDoDocumentoComponent } from './envio-do-documento';
 import { type PedidoDeCorrecao, PedidoDeCorrecaoComponent } from './pedido-de-correcao';
 import {
@@ -22,9 +26,11 @@ import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato
 import {
   cartaoDoDocumento,
   comOMesmoArquivo,
+  dentroDeGrupoFechado,
   focarOCartao,
   queRecebeOArquivo,
   soParaLeitura,
+  tituloDoCartao,
 } from './documento-que-recebe';
 import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import {
@@ -51,12 +57,14 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
     EnvioDoDocumentoComponent,
     EstruturaDosDocumentosComponent,
     PedidoDeCorrecaoComponent,
+    RecolhivelComponent,
     TagComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.aria-busy]': 'avaliacao().calculando' },
   styles: `
-    .documentos-da-inscricao {
+    .documentos-da-inscricao,
+    .documentos-da-inscricao__da-pessoa {
       display: grid;
       gap: var(--space-3);
       max-width: 68ch;
@@ -151,13 +159,36 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
     </ng-template>
 
     <div class="documentos-da-inscricao">
-      @if (regras(); as itens) {
-        <insc-estrutura-dos-documentos
-          [regras]="itens"
-          [acao]="envioDeDocumentos() ? envioDoDocumento : null"
-          [semDocumentos]="semDocumentos()"
-          [idBase]="idBase()"
-        />
+      @if (regras()) {
+        @if (foraDosGrupos().length > 0 || gruposPorPessoa.grupos().length === 0) {
+          <insc-estrutura-dos-documentos
+            [regras]="foraDosGrupos()"
+            [acao]="envioDeDocumentos() ? envioDoDocumento : null"
+            [semDocumentos]="semDocumentos()"
+            [idBase]="idBase()"
+          />
+        }
+        @for (grupo of gruposPorPessoa.grupos(); track grupo.ocorrenciaId) {
+          <ui-recolhivel
+            [titulo]="grupo.titulo"
+            [nivel]="4"
+            [aberto]="gruposPorPessoa.aberto(grupo.ocorrenciaId)"
+            (abertoChange)="gruposPorPessoa.escolher(grupo.ocorrenciaId, $event)"
+          >
+            <div class="documentos-da-inscricao__da-pessoa">
+              @if (aviso(); as texto) {
+                <ui-alert variant="warning" [dynamic]="false">{{ texto }}</ui-alert>
+              }
+              <insc-estrutura-dos-documentos
+                [regras]="grupo.regras"
+                [acao]="envioDeDocumentos() ? envioDoDocumento : null"
+                [semDocumentos]="semDocumentos()"
+                [idBase]="idBase()"
+                [nivelDoNome]="5"
+              />
+            </div>
+          </ui-recolhivel>
+        }
       } @else {
         <p>Os documentos exigidos nesta fase são calculados a partir das respostas dadas.</p>
       }
@@ -200,6 +231,12 @@ export class DocumentosDaInscricaoComponent {
   readonly avaliacao = input.required<AvaliacaoNaTela>();
   /** Os documentos desta fase, na estrutura de regras da escolha; nula antes da primeira avaliação dos documentos. */
   readonly regras = input.required<readonly ItemDeComprovacao[] | null>();
+  /** Os mesmos documentos separados por pessoa; nulo, a lista é uma só. */
+  readonly porPessoa = input<DocumentosPorPessoa | null>(null);
+  /** O aviso da página, que se repete no grupo de cada pessoa. */
+  readonly aviso = input<string | null>(null);
+  /** O documento a que se pediu para ir: o grupo que o tem abre. */
+  readonly documentoProcurado = input<{ readonly campo: string } | null>(null);
   /** O que falta responder para decidir os documentos desta fase que podem ser exigidos. */
   readonly pendencias = input<readonly PendenciaDaAvaliacao[]>([]);
   /** O que dizer quando nada é pedido nesta fase. */
@@ -255,6 +292,7 @@ export class DocumentosDaInscricaoComponent {
   protected readonly SEM_ARQUIVOS: readonly ArquivoEnviado[] = [];
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly exigidasPorChave = computed(
     () => new Map(exigenciasPedidas(this.regras() ?? []).map((e) => [e.chave, e])),
   );
@@ -271,6 +309,21 @@ export class DocumentosDaInscricaoComponent {
   private readonly cartaoPedido = computed(() => {
     const pedido = this.pedidoDeCorrecao();
     return pedido ? cartaoDoDocumento(pedido.campo, this.exigidasPorChave()) : null;
+  });
+
+  protected readonly foraDosGrupos = computed(
+    () => this.porPessoa()?.semPessoa ?? this.regras() ?? [],
+  );
+  protected readonly gruposPorPessoa = new GruposPorPessoa({
+    porPessoa: this.porPessoa,
+    situacoes: this.situacoes,
+    arquivosEnviados: this.arquivosEnviados,
+    envioDeDocumentos: this.envioDeDocumentos,
+    permissao: this.permissao,
+    errosDoServidor: this.errosDoServidor,
+    documentoProcurado: this.documentoProcurado,
+    pedeCorrecao: (exigida) =>
+      this.correcaoPedida(exigida) || this.pedidoNoCartao(exigida) !== null,
   });
 
   protected pedidoNoCartao(exigida: ExigenciaPedida): PedidoDeCorrecao | null {
@@ -326,6 +379,14 @@ export class DocumentosDaInscricaoComponent {
   }
 
   protected irAoDocumento(exigida: ExigenciaPedida): void {
-    focarOCartao(this.elemento.nativeElement, this.campo(exigida));
+    const campo = this.campo(exigida);
+    const raiz = this.elemento.nativeElement;
+    const focar = (): void => focarOCartao(raiz, campo);
+    if (!dentroDeGrupoFechado(tituloDoCartao(raiz, campo))) {
+      focar();
+      return;
+    }
+    this.gruposPorPessoa.abrirOQueTem(campo);
+    afterNextRender(focar, { injector: this.injector });
   }
 }

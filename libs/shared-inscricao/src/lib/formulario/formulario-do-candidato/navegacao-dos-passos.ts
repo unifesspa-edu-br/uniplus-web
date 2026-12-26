@@ -8,7 +8,8 @@ import {
 
 import { codigoPrincipalDoCaminho } from './caminho-da-recusa-do-grupo';
 import { aCadaPartida } from './a-cada-partida';
-import { tituloDoCartao } from './documento-que-recebe';
+import { dentroDeGrupoFechado, tituloDoCartao } from './documento-que-recebe';
+import { ehCampoDeDocumento } from './envio-de-documentos';
 import { BLOCO_COMPROVACAO_DOCUMENTAL, type PassoPrefixado } from './formulario-do-candidato.model';
 import { contemOCampo } from './recusas-do-servidor';
 import type { SimulacaoDoFormulario } from './interpretador/regras-do-formulario';
@@ -43,6 +44,9 @@ export class NavegacaoDosPassos {
    */
   private readonly escolhida: WritableSignal<{ chave: string | null; indice: number }>;
 
+  /** O documento a que se pediu para ir, para a lista abrir o grupo dele; um objeto a cada pedido. */
+  readonly documentoProcurado: WritableSignal<{ readonly campo: string } | null>;
+
   /** As chaves de todos os passos na ordem em que aparecem: os prefixados e, depois, as seções. */
   readonly chaves = computed(() =>
     [...this.fontes.passosPrefixados(), ...this.fontes.passos()].map((p) => p.chave),
@@ -68,6 +72,7 @@ export class NavegacaoDosPassos {
     this.concluidas = aCadaPartida(partida, () => new Set(inicial()?.paginasConcluidas ?? []));
     this.blocosConcluidos = aCadaPartida(partida, () => new Set<string>());
     this.escolhida = aCadaPartida(partida, () => ({ chave: null as string | null, indice: 0 }));
+    this.documentoProcurado = aCadaPartida(partida, () => null);
   }
 
   concluido(passo: PassoDoFormulario): boolean {
@@ -135,7 +140,9 @@ export class NavegacaoDosPassos {
     const passo = this.fontes.passos().find((p) => p.bloco === BLOCO_COMPROVACAO_DOCUMENTAL);
     if (!passo) return false;
     const titulo = () => tituloDoCartao(this.fontes.raiz(), cartao);
-    this.irAoPasso(passo.chave, titulo, depoisDeRenderizar || titulo() === null);
+    this.documentoProcurado.set({ campo: cartao });
+    const aindaNaoAlcancavel = titulo() === null || dentroDeGrupoFechado(titulo());
+    this.irAoPasso(passo.chave, titulo, depoisDeRenderizar || aindaNaoAlcancavel);
     return true;
   }
 
@@ -145,7 +152,11 @@ export class NavegacaoDosPassos {
    */
   irAoCampo(campo: string, depoisDeRenderizar = false): void {
     const passo = this.fontes.passos().find((p) => contemOCampo(p, campo));
-    if (passo) this.irAoPasso(passo.chave, () => this.controleDe(campo, false), depoisDeRenderizar);
+    if (!passo) return;
+    if (ehCampoDeDocumento(campo)) this.documentoProcurado.set({ campo });
+    const controle = (): HTMLElement | null => this.controleDe(campo, false);
+    const recolhido = dentroDeGrupoFechado(controle());
+    this.irAoPasso(passo.chave, controle, depoisDeRenderizar || recolhido);
   }
 
   irAoInicioDoGrupo(codigo: string): void {

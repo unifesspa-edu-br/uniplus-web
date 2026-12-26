@@ -63,6 +63,11 @@ export function tituloDoCartao(raiz: HTMLElement, campo: string): HTMLElement | 
   return trecho?.closest('li')?.querySelector<HTMLElement>('h4') ?? null;
 }
 
+/** O foco não chega ao que está num grupo recolhido: é preciso abri-lo antes. */
+export function dentroDeGrupoFechado(elemento: Element | null): boolean {
+  return elemento !== null && elemento.closest('[hidden]') !== null;
+}
+
 /** O foco vai ao título do cartão: o botão de envio fica desativado com o prazo encerrado. */
 export function focarOCartao(raiz: HTMLElement, campo: string): void {
   tituloDoCartao(raiz, campo)?.focus();

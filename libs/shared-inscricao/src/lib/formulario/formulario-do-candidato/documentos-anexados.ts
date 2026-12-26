@@ -8,6 +8,20 @@ const SITUACOES_ANEXADAS: ReadonlySet<SituacaoDoArquivo> = new Set([
   'VERIFICADO',
 ]);
 
+const SITUACOES_RECUSADAS: ReadonlySet<SituacaoDoArquivo> = new Set([
+  'RECUSADO',
+  'REENVIO_NECESSARIO',
+]);
+
+/** Os documentos com arquivo que a verificação não aceitou, pela chave deles. */
+export function chavesComArquivoRecusado(arquivos: readonly ArquivoEnviado[]): ReadonlySet<string> {
+  return new Set(
+    arquivos
+      .filter((a) => !a.retiradoNaCorrecaoPendente && SITUACOES_RECUSADAS.has(a.situacao))
+      .map((a) => a.chave),
+  );
+}
+
 /**
  * Os arquivos que seguem com o que a pessoa envia: o que a avaliação da API traz e o que o envio
  * confirmou e ela ainda não trouxe.

@@ -1,7 +1,7 @@
 import {
   situacaoDoItem,
   type SituacaoDaExigida,
-  type SituacaoDeCadaExigida,
+  type SituacaoDoItem,
 } from './atendimento-das-exigencias';
 import { type ExigidasPorChave, queRecebeOArquivo, soParaLeitura } from './documento-que-recebe';
 import { QUANTIDADE_MINIMA_DE_ITENS } from './documentos-avaliados';
@@ -41,16 +41,31 @@ export interface FontesDosDocumentosQueFaltam {
   readonly permissao: PermissaoDeEdicao | null;
 }
 
+/** Quantos documentos obrigatórios já exigidos há e como estão. */
+export interface ContagemDosObrigatorios {
+  readonly total: number;
+  readonly enviados: number;
+  readonly faltam: number;
+  readonly emVerificacao: number;
+  /** Inclui o documento facultativo: ver `contarRecusados`. */
+  readonly recusados: number;
+}
+
 type Contexto = FontesDosDocumentosQueFaltam & { readonly exigidas: ExigidasPorChave };
 
 interface Falta {
   /** Onde o arquivo entra: um documento, ou as alternativas de uma escolha. */
   readonly alternativas: readonly DocumentoQueFalta[];
   /**
-   * Na escolha que um só documento atende, os campos de cada documento: os que ainda faltam.
-   * Vazio quando um documento só não a atende.
+   * Na escolha que um só documento atende, os campos de cada documento: os que ainda faltam ou, na
+   * escolha enviada, aqueles em que ele a cumpriu. Vazio quando um documento só não a atende.
    */
   readonly caminhos: readonly (readonly string[])[];
+}
+
+/** Um obrigatório já exigido, contado como a falta que seria, e como está. */
+interface Obrigatorio extends Falta {
+  readonly situacao: SituacaoDaExigida;
 }
 
 /**
@@ -62,49 +77,180 @@ interface Falta {
 export function documentosQueFaltam(
   fontes: FontesDosDocumentosQueFaltam,
 ): readonly DocumentoQueFalta[] {
-  const pedidas = exigenciasPedidas(fontes.regras);
-  const contexto = { ...fontes, exigidas: new Map(pedidas.map((e) => [e.chave, e])) };
-  const faltas = fontes.regras.flatMap((item) => faltasDoItem(item, contexto));
+  const contexto = contextoDe(fontes);
+  const faltas = unidadesPedidas(fontes.regras).flatMap((u) => faltasDaUnidade(u, contexto));
   return semRepetidas(faltas).map(({ alternativas }) => ({
     campo: alternativas[0].campo,
     rotulo: alternativas.map((a) => a.rotulo).join(' ou '),
   }));
 }
 
-function faltasDoItem(item: ItemDeComprovacao, contexto: Contexto): readonly Falta[] {
-  if (item.forma === 'DOCUMENTO') {
-    return pendentesDo(item.documento, contexto).map((d) => ({
-      alternativas: [d],
-      caminhos: [],
-    }));
-  }
-  if (item.forma === QUANTIDADE_MINIMA_DE_ITENS) return faltaDaEscolha(item, contexto);
-  return item.itens.flatMap((i) => faltasDoItem(i, contexto));
+/**
+ * Entre os documentos obrigatórios já exigidos, quantos são, quantos foram enviados, quantos faltam
+ * enviar e quantos esperam a verificação, contando como os que faltam: a escolha vale um, e o mesmo
+ * arquivo, um. O total inclui o que não se pode enviar agora, como o que só se lê; o que uma resposta
+ * ainda decide fica fora.
+ *
+ * @param recusadas As chaves dos documentos com arquivo recusado.
+ */
+export function contarObrigatorios(
+  fontes: FontesDosDocumentosQueFaltam,
+  recusadas: ReadonlySet<string>,
+): ContagemDosObrigatorios {
+  const distintos = obrigatoriosDistintos(contextoDe(fontes));
+  const enviados = distintos.filter((o) => o.situacao !== 'PENDENTE');
+  return {
+    total: distintos.length,
+    enviados: enviados.length,
+    faltam: documentosQueFaltam(fontes).length,
+    emVerificacao: enviados.filter((o) => o.situacao === 'EM_VERIFICACAO').length,
+    recusados: contarRecusados(fontes, recusadas),
+  };
+}
+
+/**
+ * Os documentos, obrigatórios ou não, cujo arquivo recusado ainda pede outro. O que já está cumprido ou
+ * em verificação, sozinho ou pela escolha mais externa, não conta.
+ *
+ * @param recusadas As chaves dos documentos com arquivo recusado.
+ */
+export function contarRecusados(
+  fontes: FontesDosDocumentosQueFaltam,
+  recusadas: ReadonlySet<string>,
+): number {
+  const contexto = contextoDe(fontes);
+  const semEnvio = unidadesPedidas(fontes.regras).filter(
+    (u) => !jaEnviada(situacaoDaUnidade(u, contexto)),
+  );
+  const chaves = exigenciasPedidas(semEnvio).map((e) => queRecebe(e, contexto.exigidas).chave);
+  return new Set(chaves.filter((chave) => recusadas.has(chave))).size;
+}
+
+function contextoDe(fontes: FontesDosDocumentosQueFaltam): Contexto {
+  const pedidas = exigenciasPedidas(fontes.regras);
+  return { ...fontes, exigidas: new Map(pedidas.map((e) => [e.chave, e])) };
+}
+
+/** O que se pede de uma vez: cada documento fora de escolha e cada escolha mais externa, inteira. */
+function unidadesPedidas(itens: readonly ItemDeComprovacao[]): readonly ItemDeComprovacao[] {
+  return itens.flatMap((item) =>
+    item.forma === 'DOCUMENTO' || item.forma === QUANTIDADE_MINIMA_DE_ITENS
+      ? [item]
+      : unidadesPedidas(item.itens),
+  );
+}
+
+function situacaoDaUnidade(item: ItemDeComprovacao, contexto: Contexto): SituacaoDoItem {
+  return situacaoDoItem(item, (e, d) => situacaoDaExigida(e, d, contexto));
+}
+
+function jaEnviada(situacao: SituacaoDoItem): situacao is 'CUMPRIDO' | 'EM_VERIFICACAO' {
+  return situacao === 'CUMPRIDO' || situacao === 'EM_VERIFICACAO';
+}
+
+/** Cada obrigatório uma vez: do mesmo arquivo fica o último, e o pendente prevalece sobre o enviado. */
+function obrigatoriosDistintos(contexto: Contexto): readonly Obrigatorio[] {
+  const todos = unidadesPedidas(contexto.regras).flatMap((u) => obrigatoriosDaUnidade(u, contexto));
+  return semRepetidas(todos.sort(enviadosPrimeiro));
+}
+
+function enviadosPrimeiro(a: Obrigatorio, b: Obrigatorio): number {
+  return Number(a.situacao === 'PENDENTE') - Number(b.situacao === 'PENDENTE');
+}
+
+function obrigatoriosDaUnidade(
+  item: ItemDeComprovacao,
+  contexto: Contexto,
+): readonly Obrigatorio[] {
+  if (item.forma !== 'DOCUMENTO') return obrigatorioDaEscolha(item, contexto);
+  const { documento } = item;
+  if (!documento.obrigatorio) return [];
+  return documento.exigidas.map((e) => ({
+    alternativas: [ondeSeEnvia(queRecebe(e, contexto.exigidas))],
+    caminhos: [],
+    situacao: situacaoDaExigida(e, documento, contexto),
+  }));
+}
+
+/** A escolha em que um obrigatório já é pedido e que nenhuma resposta ainda decide. */
+function obrigatorioDaEscolha(
+  escolha: GrupoDeDocumentos,
+  contexto: Contexto,
+): readonly Obrigatorio[] {
+  const situacao = situacaoDaUnidade(escolha, contexto);
+  if (situacao === 'SEM_DECISAO' || !temObrigatorioExigido(escolha)) return [];
+  const enviada = jaEnviada(situacao);
+  return [
+    {
+      alternativas: alternativasDaEscolha(escolha, contexto, enviada),
+      caminhos: caminhosDeUmSo(escolha, contexto, enviada),
+      situacao: enviada ? situacao : 'PENDENTE',
+    },
+  ];
+}
+
+function temObrigatorioExigido({ itens }: GrupoDeDocumentos): boolean {
+  return documentosDosItens(itens).some((d) => d.obrigatorio && d.exigidas.length > 0);
+}
+
+/** Onde os arquivos estão, na escolha enviada; na pendente, onde a falta os pede ou, sem falta, todos. */
+function alternativasDaEscolha(
+  escolha: GrupoDeDocumentos,
+  contexto: Contexto,
+  enviada: boolean,
+): readonly DocumentoQueFalta[] {
+  const [falta] = enviada ? [] : faltaDaEscolha(escolha, contexto);
+  if (falta) return falta.alternativas;
+  const onde = documentosDosItens(escolha.itens).flatMap((documento) =>
+    documento.exigidas
+      .filter((e) => !enviada || situacaoDaExigida(e, documento, contexto) !== 'PENDENTE')
+      .map((e) => ondeSeEnvia(queRecebe(e, contexto.exigidas))),
+  );
+  return [...new Map(onde.map((o) => [o.campo, o])).values()];
+}
+
+function faltasDaUnidade(item: ItemDeComprovacao, contexto: Contexto): readonly Falta[] {
+  if (item.forma !== 'DOCUMENTO') return faltaDaEscolha(item, contexto);
+  return pendentesDo(item.documento, contexto).map((d) => ({ alternativas: [d], caminhos: [] }));
 }
 
 function faltaDaEscolha(escolha: GrupoDeDocumentos, contexto: Contexto): readonly Falta[] {
-  const daExigida: SituacaoDeCadaExigida = (e, d) => situacaoDaExigida(e, d, contexto);
-  if (situacaoDoItem(escolha, daExigida) !== 'PENDENTE') return [];
+  if (situacaoDaUnidade(escolha, contexto) !== 'PENDENTE') return [];
   const pendentes = documentosDosItens(escolha.itens).flatMap((d) => pendentesDo(d, contexto));
   const alternativas = [...new Map(pendentes.map((p) => [p.campo, p])).values()];
   if (alternativas.length === 0) return [];
-  const soDocumentos = escolha.itens.every((i) => i.forma === 'DOCUMENTO');
-  const umSo = escolha.minimo === 1 && soDocumentos;
-  return [{ alternativas, caminhos: umSo ? caminhosDeUmSo(escolha, contexto) : [] }];
+  return [{ alternativas, caminhos: caminhosDeUmSo(escolha, contexto, false) }];
+}
+
+/** Os campos de que o documento precisa para cumprir a escolha ou, na enviada, em que a cumpriu. */
+function camposDoDocumento(
+  documento: DocumentoNaTela,
+  contexto: Contexto,
+  enviada: boolean,
+): readonly string[] {
+  const pendentes = documento.exigidas.filter(
+    (e) => situacaoDaExigida(e, documento, contexto) === 'PENDENTE',
+  );
+  if (enviada && pendentes.length > 0) return [];
+  const exigidas = enviada ? documento.exigidas : pendentes;
+  return exigidas.map((e) => ondeSeEnvia(queRecebe(e, contexto.exigidas)).campo);
 }
 
 /** Ver `Falta.caminhos`. O documento de várias pessoas só cumpre a escolha com o arquivo de todas. */
 function caminhosDeUmSo(
   escolha: GrupoDeDocumentos,
   contexto: Contexto,
+  enviada: boolean,
 ): readonly (readonly string[])[] {
-  const campoDe = (e: ExigenciaPedida) => ondeSeEnvia(queRecebe(e, contexto.exigidas)).campo;
-  const caminhos = documentosDosItens(escolha.itens).map((documento) =>
-    documento.exigidas
-      .filter((e) => situacaoDaExigida(e, documento, contexto) === 'PENDENTE')
-      .map(campoDe),
-  );
-  return caminhos.filter((campos) => campos.length > 0);
+  if (!bastaUm(escolha)) return [];
+  return documentosDosItens(escolha.itens)
+    .map((documento) => camposDoDocumento(documento, contexto, enviada))
+    .filter((campos) => campos.length > 0);
+}
+
+/** Se um só documento atende a escolha. */
+function bastaUm(escolha: GrupoDeDocumentos): boolean {
+  return escolha.minimo === 1 && escolha.itens.every((i) => i.forma === 'DOCUMENTO');
 }
 
 /** Onde enviar o arquivo de cada pessoa de quem o documento obrigatório ainda falta. */
@@ -152,7 +298,7 @@ function situacaoDaExigida(
  * Duas finalidades do mesmo arquivo dão uma falta só. A escolha de um só não se conta à parte quando
  * os documentos pedidos sozinhos já completam um dos documentos que ela oferece.
  */
-function semRepetidas(faltas: readonly Falta[]): readonly Falta[] {
+function semRepetidas<T extends Falta>(faltas: readonly T[]): readonly T[] {
   const campos = (falta: Falta): string => falta.alternativas.map((a) => a.campo).join('|');
   const distintas = [...new Map(faltas.map((f) => [campos(f), f])).values()];
   const sozinhos = new Set(distintas.filter((f) => f.alternativas.length === 1).map(campos));

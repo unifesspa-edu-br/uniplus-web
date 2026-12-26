@@ -1,5 +1,6 @@
 import { regrasDeDocumentos, type ItemDeComprovacao } from './regras-de-documentos';
 import { type DocumentosDoFormulario, documentosDoFormulario } from './documentos-avaliados';
+import { documentosPorPessoa, type DocumentosPorPessoa } from './documentos-por-pessoa';
 import type { FormularioDoCandidato, FormularioNoProcesso } from './formulario-do-candidato.model';
 import type { AvaliacaoNaTela, PendenciaDaAvaliacao } from './modalidades-avaliadas';
 import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
@@ -7,6 +8,8 @@ import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
 /** Os documentos que a avaliação pede no próprio formulário: a estrutura de regras da escolha e o que falta responder. */
 export interface DocumentosNaAvaliacao {
   readonly regras: readonly ItemDeComprovacao[];
+  /** Os mesmos documentos, separados pela pessoa a que se ligam. */
+  readonly porPessoa: DocumentosPorPessoa;
   readonly pendencias: readonly PendenciaDaAvaliacao[];
 }
 
@@ -34,6 +37,7 @@ export function documentosDaAvaliacao(
   if (daFase === null) return null;
   return {
     regras: regrasDeDocumentos(daFase.documentos, formulario.coleta.grupos, ocorrencias),
+    porPessoa: documentosPorPessoa(daFase.documentos, formulario.coleta.grupos, ocorrencias),
     pendencias: daFase.pendencias,
   };
 }

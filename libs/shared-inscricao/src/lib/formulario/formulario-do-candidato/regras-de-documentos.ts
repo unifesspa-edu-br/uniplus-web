@@ -180,7 +180,7 @@ function nomeDoDocumento(documento: DocumentoAvaliado, integrante: string | null
 }
 
 /** O nível do primeiro grupo da estrutura de regras que se repete por integrante; negativo quando nenhum se repete. */
-function nivelDaRepeticao(documento: DocumentoAvaliado): number {
+export function nivelDaRepeticao(documento: DocumentoAvaliado): number {
   return documento.grupos.findIndex((g) => g.grupoDoFormularioParaRepeticao !== null);
 }
 
