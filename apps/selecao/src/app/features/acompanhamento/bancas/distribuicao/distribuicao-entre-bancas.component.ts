@@ -17,7 +17,7 @@ import type { FaseComAnalises } from './fases-com-analises';
     <section class="panel" aria-labelledby="distribuicao-titulo">
       <div class="panel-head">
         <div class="panel-head__title">
-          <h3 id="distribuicao-titulo">Distribuição das pessoas entre as bancas</h3>
+          <h3 id="distribuicao-titulo">Para qual banca vai cada pessoa</h3>
         </div>
       </div>
       <div class="panel-body distribuicao__conteudo">
@@ -28,8 +28,9 @@ import type { FaseComAnalises } from './fases-com-analises';
           </p>
         } @else {
           <p>
-            Em cada análise, escolha se o sistema distribui as pessoas entre as bancas ou se a
-            unidade indica a banca de cada uma. A escolha não muda o edital.
+            Em cada análise, escolha quem define a banca de cada pessoa: o sistema ou a unidade.
+            Vale só para a banca. Quem avalia cada cadastro dentro dela segue o edital e não muda
+            aqui.
           </p>
           @for (fase of fases(); track fase.faseId) {
             <sel-distribuicao-da-fase [processoId]="processoId()" [fase]="fase" />

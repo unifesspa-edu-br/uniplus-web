@@ -2,7 +2,7 @@
   #dialogo
   [visible]="aberto()"
   (visibleChange)="fechar($event)"
-  [heading]="'Modo de distribuição — ' + titulo()"
+  [heading]="'Banca de cada pessoa — ' + titulo()"
   [operacaoEmCurso]="operacao()"
 >
   <div [id]="idDoCorpo" class="distribuicao__conteudo">
@@ -31,7 +31,7 @@
     }
     <ui-escolha-com-explicacao
       [prefixoDoId]="idDoCorpo + '-modo'"
-      legenda="Modo de distribuição das pessoas entre as bancas"
+      legenda="Como se define a banca de cada pessoa"
       [opcoes]="opcoes"
       [valor]="escolhido()"
       [recusas]="recusasDoCampo()"

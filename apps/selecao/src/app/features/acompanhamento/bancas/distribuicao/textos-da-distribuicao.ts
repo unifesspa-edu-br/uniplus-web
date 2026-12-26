@@ -1,17 +1,22 @@
 import type { TabelaDeRecusas } from '@uniplus/shared-ui/components';
 import { ModoDeDistribuicaoCodigo } from '@uniplus/shared-data/selecao';
 
+export const TEXTOS_DA_ESCOLHA: Readonly<Record<ModoDeDistribuicaoCodigo, string>> = {
+  [ModoDeDistribuicaoCodigo.AUTOMATICA]: 'escolha automática',
+  [ModoDeDistribuicaoCodigo.MANUAL]: 'escolha manual',
+};
+
 export const OPCOES_DO_MODO = [
   {
     codigo: ModoDeDistribuicaoCodigo.AUTOMATICA,
     rotulo: 'Automática',
     descricao:
-      'O sistema encaminha cada pessoa a uma das bancas prontas quando ela conclui o envio. Na entrevista por videoconferência, vai para a banca com o primeiro horário livre.',
+      'O sistema escolhe a banca de cada pessoa, entre as prontas, quando ela conclui o envio. Na entrevista por videoconferência, escolhe a banca com o primeiro horário livre. Não define quem avalia.',
   },
   {
     codigo: ModoDeDistribuicaoCodigo.MANUAL,
     rotulo: 'Manual',
-    descricao: 'A unidade indica a banca de cada pessoa.',
+    descricao: 'A unidade indica a banca de cada pessoa. Não define quem avalia.',
   },
 ] as const;
 

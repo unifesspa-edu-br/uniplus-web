@@ -29,6 +29,7 @@ import { aceitaIndicacao } from '../indicacao/regras-da-indicacao';
 import { rotaDaIndicacao } from '../indicacao/rota-da-indicacao';
 import { ModoDaAnalise } from './modo-da-analise';
 import { MudarModoDialogComponent } from './mudar-modo-dialog.component';
+import { TEXTOS_DA_ESCOLHA } from './textos-da-distribuicao';
 
 /** Uma análise que tem modo de distribuição; a de recurso, por exemplo, não tem. */
 export type AnaliseComModo = AnaliseComBancasDto & {
@@ -78,6 +79,7 @@ export class AnaliseDaDistribuicaoComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly permissoes = inject(PermissoesService);
   protected readonly mudando = signal(false);
+  protected readonly textosDaEscolha = TEXTOS_DA_ESCOLHA;
 
   protected readonly idBase = computed(() => `analise-${this.analise().bancaDeclaradaId}`);
   protected readonly ultimaMudanca = computed(() => {

@@ -236,7 +236,7 @@ describe('IndicacaoDaBancaPage', () => {
     await assentarComPedidoAberto(pagina.fixture);
 
     expect(tela()).toContain('Nada foi gravado.');
-    expect(tela()).toContain('mude o modo de distribuição');
+    expect(tela()).toContain('mude para a escolha manual, na aba Bancas do processo.');
   });
 
   it('a falha na primeira leitura não se passa por página vazia', async () => {

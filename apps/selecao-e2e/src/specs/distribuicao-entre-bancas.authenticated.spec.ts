@@ -25,7 +25,7 @@ test.describe('Modo de distribuição das pessoas entre as bancas', () => {
     await janelaDoModo(page).getByRole('button', { name: 'Confirmar' }).press('Enter');
 
     await expect(janelaDoModo(page)).toBeHidden();
-    await expect(painelDoModo(page)).toContainText('Modo de distribuição: Automático');
+    await expect(painelDoModo(page)).toContainText('Banca de cada pessoa: escolha automática');
     await expect(painelDoModo(page)).toContainText('Definido por Fernanda Teste em');
     await expect(botaoDoModo(page)).toBeFocused();
     expect(servidor.revisoesRecebidas).toEqual(['"0"']);
@@ -45,7 +45,7 @@ test.describe('Modo de distribuição das pessoas entre as bancas', () => {
     await janelaDoModo(page).getByRole('button', { name: 'Confirmar' }).click();
 
     await expect(janelaDoModo(page)).toBeHidden();
-    await expect(painelDoModo(page)).toContainText('Modo de distribuição: Manual');
+    await expect(painelDoModo(page)).toContainText('Banca de cada pessoa: escolha manual');
     expect(servidor.revisoesRecebidas).toEqual(['"0"', '"1"']);
   });
 
