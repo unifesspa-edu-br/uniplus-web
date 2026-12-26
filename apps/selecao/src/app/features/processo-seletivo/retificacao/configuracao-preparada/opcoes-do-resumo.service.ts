@@ -6,6 +6,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
+import { CatalogoDeAtos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-atos.service';
 import { LeituraDeCatalogo } from '../../wizard/passos/cronograma/catalogos/leitura-de-catalogo';
 import { VocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.service';
 import { nomeDaRegra } from '../../wizard/shared/nome-da-regra';
@@ -25,6 +26,7 @@ export class OpcoesDoResumo {
   private readonly api = inject(RegrasCatalogoApi);
   private readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   private readonly documentos = inject(CatalogoDeDocumentos);
+  private readonly atos = inject(CatalogoDeAtos);
   private readonly regrasDoPreenchimento = inject(CatalogoDasRegrasDoPreenchimento);
   /** O serviço lê as listas assim que nasce: só nasce quando há um arquivo em uso. */
   private readonly deliberacao = signal<VocabulariosDaRegra | null>(null);
@@ -44,6 +46,7 @@ export class OpcoesDoResumo {
   readonly carregando = computed(
     () =>
       this.consequencias.carregando() ||
+      this.atos.carregando() ||
       this.regrasDoPreenchimento.situacao() === 'carregando' ||
       this.lendoADeliberacao() ||
       (this.pediuARegraAntiga() && this.leituraDaRegraAntiga.carregando()),
@@ -63,12 +66,16 @@ export class OpcoesDoResumo {
     return [
       ...opcoesDaDeliberacao(deliberacao),
       ...this.consequencias.consequencias(),
+      ...this.atos
+        .atos()
+        .map(({ codigo, nome }) => ({ codigo: chaveDoTipoDeAto(codigo), rotulo: nome })),
       ...categorias.map(({ codigo, nome }) => ({ codigo: chaveDaCategoria(codigo), rotulo: nome })),
     ];
   });
 
   carregar(): void {
     this.consequencias.carregar();
+    this.atos.carregar();
     if (this.regraAntiga()) {
       this.pediuARegraAntiga.set(true);
       this.leituraDaRegraAntiga.carregar();
@@ -92,6 +99,10 @@ export class OpcoesDoResumo {
     const deliberacao = this.deliberacao();
     return !!deliberacao && !deliberacao.pronta() && !deliberacao.indisponivel();
   }
+}
+
+export function chaveDoTipoDeAto(codigo: string): string {
+  return `ato:${codigo}`;
 }
 
 function opcoesDaDeliberacao(listas: VocabulariosDaRegra) {

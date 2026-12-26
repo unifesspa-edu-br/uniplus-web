@@ -1,5 +1,6 @@
 import { dataLegivelDaRetificacao } from '../data-legivel-da-retificacao';
 import { nomeDoCatalogo } from './rotulos-do-catalogo';
+import { CAMPOS_NOVOS_DA_BANCA } from '../campos-novos-do-contrato';
 
 export type MapaDeNomes = ReadonlyMap<string, string>;
 
@@ -9,6 +10,10 @@ const NOMES: Readonly<Record<string, string>> = {
   tipoBancaCodigo: 'tipo da banca',
   categoriasDocumentoCodigos: 'candidatos atendidos',
   impedeQuemAvaliouDeJulgarORecurso: 'impedimento de quem avaliou julgar o recurso',
+  criterioDeAtribuicaoDoRecurso: 'quem recebe o recurso dentro da banca',
+  presidenciaPodeRedesignarAnalise: 'a presidência pode redesignar a análise',
+  presidenciaPodeRedesignarRecurso: 'a presidência pode redesignar o recurso',
+  bancaQueJulgaORecurso: 'qual banca julga o recurso',
   formaDeAberturaDoRecurso: 'abertura do recurso',
   divisao: 'divisão de votos',
   consequenciaDaAusencia: 'consequência da ausência',
@@ -50,6 +55,7 @@ function candidatosAtendidos(item: unknown, nomes: MapaDeNomes): string {
 }
 
 export function valorDoCampo(campo: string, item: unknown, nomes: MapaDeNomes): string {
+  if (CAMPOS_NOVOS_DA_BANCA.some((nome) => nome === campo)) return valorNovo(item, nomes);
   if (campo === 'dataDeLiberacao')
     return dataLegivelDaRetificacao(typeof item === 'string' ? item : undefined);
   if (campo === 'categoriasDocumentoCodigos') return candidatosAtendidos(item, nomes);
@@ -60,6 +66,19 @@ export function valorDoCampo(campo: string, item: unknown, nomes: MapaDeNomes): 
   )
     return item;
   return valor(item, nomes);
+}
+
+const VALORES_DO_RECURSO: Readonly<Record<string, string>> = {
+  QUEM_AVALIOU: 'quem avaliou',
+  SOMENTE_OUTRO_AVALIADOR: 'só outro avaliador',
+  SEM_PREFERENCIA: 'qualquer avaliador',
+  PROPRIA_BANCA: 'a própria banca que avaliou',
+  OUTRA_BANCA_DA_ANALISE: 'outra banca de avaliação da mesma análise',
+};
+
+function valorNovo(item: unknown, nomes: MapaDeNomes): string {
+  if (item == null) return 'não declarado';
+  return typeof item === 'string' ? (VALORES_DO_RECURSO[item] ?? item) : valor(item, nomes);
 }
 
 export function valor(item: unknown, nomes: MapaDeNomes): string {

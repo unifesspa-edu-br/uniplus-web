@@ -71,6 +71,7 @@ import { CatalogoDeFases } from '../wizard/passos/cronograma/catalogos/catalogo-
 import { CarregarConfiguracaoPreparadaComponent } from './configuracao-preparada/carregar-configuracao-preparada.component';
 import { ConferenciaDoArquivoComponent } from './configuracao-preparada/conferencia-do-arquivo.component';
 import { NomesDoArquivo } from './configuracao-preparada/nomes-do-arquivo.service';
+import { CatalogoDeAtos } from '../wizard/passos/cronograma/catalogos/catalogo-de-atos.service';
 import { OpcoesDoResumo } from './configuracao-preparada/opcoes-do-resumo.service';
 import { ExigenciasDaRetificacaoComponent } from './exigencias/exigencias-da-retificacao.component';
 import { ConversaoDasExigenciasNovas } from './exigencias/conversao-das-exigencias-novas.service';
@@ -139,6 +140,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     NomesDoArquivo,
     OpcoesDoResumo,
     CatalogoDasConsequenciasDeIndeferimento,
+    CatalogoDeAtos,
     LeituraDaVersaoVigente,
     AtoDaRetificacaoEmEdicao,
     ArquivosDaRetificacao,

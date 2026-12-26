@@ -4,6 +4,7 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
+import { CatalogoDeAtos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-atos.service';
 import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
 import { CatalogoDeFases } from '../../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
 import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
@@ -77,7 +78,7 @@ export const temOCampo = (campo: CampoDoContrato) => (documento: DocumentoDaConf
 
 /** Monta os três resumos da tela e devolve a leitura do texto deles para cada par de documentos. */
 export function montarOsResumos() {
-  TestBed.configureTestingModule({ providers: provedores() });
+  TestBed.configureTestingModule({ providers: [...provedores(), CatalogoDeAtos] });
   const edicao = TestBed.inject(RetificacaoEmEdicao);
   TestBed.inject(NomesDoArquivo).carregar();
   return leituraDaTela(edicao);

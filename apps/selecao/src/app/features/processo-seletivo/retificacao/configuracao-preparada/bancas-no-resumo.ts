@@ -16,6 +16,7 @@ import {
   type MapaDeNomes,
 } from '../bancas/texto-dos-campos-da-banca';
 import { modalidadesDoDocumento } from '../vagas/conjunto-do-documento';
+import { CAMPOS_NOVOS_DA_BANCA, type BancaComCamposNovos } from '../campos-novos-do-contrato';
 import { linhasDaOrdemDasBancas } from './ordem-das-bancas-no-resumo';
 import { MUDANCA_DE_ORDEM } from './ordem-no-resumo';
 import {
@@ -57,8 +58,23 @@ function bancasIncluidas(
   { rotulos }: NomesDosCadastros,
 ): SituacaoNoArquivo {
   const doProcesso = modalidadesDoDocumento(arquivo);
-  const leituras = [sessao, modalidades(rotulos, doProcesso), formaDeDecidir(rotulos)];
+  const leituras = [
+    sessao,
+    modalidades(rotulos, doProcesso),
+    formaDeDecidir(rotulos),
+    recurso(rotulos),
+  ];
   return { ...situacaoDasBancas('Incluídas', bancas), detalhes: detalhes(bancas, leituras) };
+}
+
+function recurso(nomes: MapaDeNomes): LeituraDoDetalhe {
+  return (banca: BancaComCamposNovos) => {
+    const campos = CAMPOS_NOVOS_DA_BANCA.filter((campo) => banca[campo] != null);
+    const texto = campos
+      .map((campo) => `${nomeDoCampoDaBanca(campo)}: ${valorDoCampo(campo, banca[campo], nomes)}`)
+      .join('; ');
+    return texto ? { texto: comInicialMaiuscula(texto) } : undefined;
+  };
 }
 
 function bancaNoResumo(

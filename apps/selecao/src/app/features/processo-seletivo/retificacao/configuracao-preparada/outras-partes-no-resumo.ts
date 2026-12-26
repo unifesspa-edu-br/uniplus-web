@@ -2,7 +2,9 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { BLOCOS } from './blocos-da-configuracao';
 import { mesmoConteudo } from './mesmo-conteudo';
 import { semCamposSomenteDeLeitura } from './sem-campos-somente-de-leitura';
-import { situacao, type SituacaoNoArquivo } from './situacao-no-arquivo';
+import type { IdentificacaoComCamposNovos } from '../campos-novos-do-contrato';
+import { chaveDoTipoDeAto } from './opcoes-do-resumo.service';
+import { situacaoComDetalhes, type SituacaoNoArquivo } from './situacao-no-arquivo';
 
 type Documento = DocumentoDaConfiguracao;
 
@@ -23,14 +25,41 @@ const COM_LISTA_PROPRIA: readonly (keyof Documento)[] = [
 export function mudancasDasOutrasPartes(
   publicado: Documento,
   arquivo: Documento,
+  nomes: ReadonlyMap<string, string> = new Map(),
 ): SituacaoNoArquivo[] {
   const [antes, depois] = [publicado, arquivo].map(semCamposSomenteDeLeitura);
   const mudam = blocosQueMudam(antes, depois);
-  const nomes = (blocos: typeof BLOCOS) => blocos.map(([, nome]) => nome);
+  const detalhes = detalhesDaIdentificacao(antes.identificacao, depois.identificacao, nomes);
+  const incluidas = mudam.filter(([campo]) => antes[campo] == null);
+  const alteradas = mudam.filter(([campo]) => antes[campo] != null);
   return [
-    situacao('Incluídas', nomes(mudam.filter(([campo]) => antes[campo] == null))),
-    situacao('Alteradas', nomes(mudam.filter(([campo]) => antes[campo] != null))),
+    partesNoResumo('Incluídas', incluidas, detalhes),
+    partesNoResumo('Alteradas', alteradas, detalhes),
   ];
+}
+
+function partesNoResumo(situacao: string, mudam: typeof BLOCOS, detalhes: { texto: string }[]) {
+  const partes = mudam.map(([campo, nome]) => ({
+    nome,
+    detalhes: campo === 'identificacao' ? detalhes : [],
+  }));
+  return situacaoComDetalhes(situacao, partes);
+}
+
+function detalhesDaIdentificacao(
+  antes: IdentificacaoComCamposNovos | undefined,
+  depois: IdentificacaoComCamposNovos | undefined,
+  nomes: ReadonlyMap<string, string>,
+) {
+  const anterior = antes?.tipoDeAtoDeReferenciaDaAnalise;
+  const atual = depois?.tipoDeAtoDeReferenciaDaAnalise;
+  if (anterior === atual) return [];
+  const nome = (codigo: string | null | undefined) => {
+    if (!codigo) return 'não declarado';
+    return nomes.get(chaveDoTipoDeAto(codigo)) ?? codigo;
+  };
+  const texto = `tipo de ato de referência da análise de ${nome(anterior)} para ${nome(atual)}`;
+  return [{ texto }];
 }
 
 function blocosQueMudam(antes: Documento, depois: Documento): typeof BLOCOS {

@@ -51,7 +51,7 @@ function mudancasPorGrupo(...dados: Dados): (readonly [string, SituacaoNoArquivo
     [REGRAS_DE_COMPROVACAO, mudancasDasRegrasDeComprovacao(...dados)],
     ['Bancas', mudancasDasBancas(...dados)],
     ['Motivos de decisão', mudancasDosMotivos(publicado, arquivo)],
-    [OUTRAS_PARTES, mudancasDasOutrasPartes(publicado, arquivo)],
+    [OUTRAS_PARTES, mudancasDasOutrasPartes(publicado, arquivo, dados[2].rotulos)],
   ];
 }
 
