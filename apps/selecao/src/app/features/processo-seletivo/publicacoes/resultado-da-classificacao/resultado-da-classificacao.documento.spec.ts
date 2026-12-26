@@ -322,4 +322,42 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
     expect(texto()).toContain('Você não tem acesso ao conteúdo desta lista');
     expect(tela.botao('Baixar anexo-i.pdf')).toBeUndefined();
   });
+
+  it('não oferece baixar quando o documento nega acesso aos arquivos', async () => {
+    await abrir(comDocumento('PRONTO'));
+    await responder(`${DOCUMENTOS}/documento-1`, {
+      ...documento('PRONTO', 'Pronto'),
+      contaPodeAbrirArquivos: false,
+    });
+
+    expect(texto()).toContain('Você não tem acesso ao conteúdo desta lista');
+    expect(tela.botao('Baixar anexo-i.pdf')).toBeUndefined();
+  });
+
+  it.each([403, 404])('retira o documento quando a releitura recebe %i', async (status) => {
+    await abrir(comDocumento('PRONTO'));
+    await responder(`${DOCUMENTOS}/documento-1`, documento('PRONTO', 'Pronto'));
+    await clicar('Conferir de novo');
+    await responder(IMPEDIMENTOS, comDocumento('PRONTO'));
+    await responder(`${DOCUMENTOS}/documento-1`, { ...FALHA_DO_SERVIDOR, status }, status);
+
+    expect(texto()).toContain('Indisponível');
+    expect(texto()).not.toContain('Documento: Pronto.');
+    expect(texto()).not.toContain('Consultando o documento…');
+    expect(texto()).not.toContain('Anexo I – Classificação');
+    expect(tela.botao('Gerar documento')).toBeUndefined();
+    expect(tela.botao('Gerar de novo')).toBeUndefined();
+  });
+
+  it('mantém o documento quando a releitura recebe erro do servidor', async () => {
+    await abrir(comDocumento('PRONTO'));
+    await responder(`${DOCUMENTOS}/documento-1`, documento('PRONTO', 'Pronto'));
+    await clicar('Conferir de novo');
+    await responder(IMPEDIMENTOS, comDocumento('PRONTO'));
+    await responder(`${DOCUMENTOS}/documento-1`, FALHA_DO_SERVIDOR, 500);
+
+    expect(texto()).toContain('Indisponível');
+    expect(texto()).toContain('Documento: Pronto.');
+    expect(texto()).toContain('Anexo I – Classificação');
+  });
 });

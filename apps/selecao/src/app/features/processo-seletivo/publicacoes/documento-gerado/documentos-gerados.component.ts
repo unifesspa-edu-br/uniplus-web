@@ -46,6 +46,7 @@ export class DocumentosGeradosComponent {
     if (this.pedindo()) return 'Pedindo a geração do documento…';
     const documento = this.documento();
     if (documento !== null) return `Documento: ${documento.situacao.rotulo}.`;
+    if (this.porLer() && this.leitura().visivel()) return '';
     return this.porLer() ? 'Consultando o documento…' : 'Nenhum documento foi gerado.';
   });
 

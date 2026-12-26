@@ -26,7 +26,7 @@
 
   <p [id]="idDoAndamento" role="status">{{ andamento() }}</p>
 
-  @if (sequenciaInterrompida(); as parada) {
+  @if (podeBaixar() && sequenciaInterrompida(); as parada) {
     <div #avisoDaSequencia tabindex="-1">
       <ui-alert variant="danger" heading="Não foi possível baixar o arquivo">
         {{ parada.fila.arquivos[parada.posicao].nome }}: {{ parada.motivo }}

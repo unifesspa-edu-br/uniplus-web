@@ -51,7 +51,7 @@
   [processoId]="id()"
   [produtoId]="produtoId()"
   [documento]="documento"
-  [podeBaixar]="dados.contaPodeAbrirArquivos"
+  [podeBaixar]="dados.contaPodeAbrirArquivos && documento.contaPodeAbrirArquivos"
 />
 } } } @else if (situacao.conferindo()) {
 <p [uiIndicadorDaLeitura]="leitura">

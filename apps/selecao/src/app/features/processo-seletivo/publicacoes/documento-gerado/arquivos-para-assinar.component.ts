@@ -89,6 +89,9 @@ export class ArquivosParaAssinarComponent {
       this.documentoId();
       untracked(() => this.download.abandonar());
     });
+    effect(() => {
+      if (!this.podeBaixar()) untracked(() => this.download.abandonar());
+    });
     focarAoAparecer(this.avisoDaSequencia);
     focarAoAparecer(this.avisoDoArquivo);
   }

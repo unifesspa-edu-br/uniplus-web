@@ -223,4 +223,33 @@ describe('ArquivosParaAssinarComponent: o download', () => {
     expect(andamento()).toBe('');
     expect(botao('Baixar todos')?.hasAttribute('aria-disabled')).toBe(false);
   });
+
+  it('cancela o download em curso quando a permissão é retirada', async () => {
+    await abrir();
+    await clicar('Baixar todos');
+    const emCurso = acesso(1);
+
+    tela.fixture.componentRef.setInput('podeBaixar', false);
+    await estabilizar(PAUSA_ENTRE_DOWNLOADS_EM_MS * 3);
+
+    expect(emCurso.cancelled).toBe(true);
+    expect(andamento()).toBe('');
+    expect(tela.baixados).toEqual([]);
+    tela.controller.expectNone(`${DO_DOCUMENTO}/arquivos/arquivo-2/acesso`);
+  });
+
+  it('não permite continuar a sequência após retirar a permissão', async () => {
+    await abrir();
+    await clicar('Baixar todos');
+    await recusar(1);
+    expect(botao('Continuar o download')).toBeDefined();
+
+    tela.fixture.componentRef.setInput('podeBaixar', false);
+    await estabilizar();
+
+    expect(botao('Continuar o download')).toBeUndefined();
+    tela.fixture.componentRef.setInput('podeBaixar', true);
+    await estabilizar();
+    expect(botao('Continuar o download')).toBeUndefined();
+  });
 });

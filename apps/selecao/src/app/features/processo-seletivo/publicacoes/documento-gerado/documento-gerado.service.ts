@@ -145,6 +145,7 @@ export class DocumentoGerado {
   private falharDocumento(problema: ProblemDetails): void {
     this.falha.set(this.problemI18n.resolve(problema).title);
     const recusada = problema.status === 403 || problema.status === 404;
+    if (recusada) this.ultimoDocumento.set(null);
     this.releitura.aoTerminarALeitura({ tipo: recusada ? 'recusada' : 'falhou' });
   }
 }
