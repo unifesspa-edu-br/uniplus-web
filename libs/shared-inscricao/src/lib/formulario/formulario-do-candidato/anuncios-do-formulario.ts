@@ -2,11 +2,12 @@ import { computed, linkedSignal, type WritableSignal } from '@angular/core';
 
 import { proximoAviso, type AvisoAoLeitorDeTela } from '@uniplus/shared-ui/components';
 import { VERDADEIRO } from './interpretador/logica';
-import { anunciarMudancaDosDocumentos } from './anuncio-dos-documentos';
 import { textoDosDocumentosQueFaltam } from './documentos-que-faltam';
 import type { ItemDeComprovacao } from './regras-de-documentos';
 import { rotuloDoSubitem } from './pendencias-do-passo';
 import type { GrupoNoPasso, PassoDoFormulario } from './passos-do-formulario';
+import { mudancasNaLista } from './mudancas-na-lista-de-documentos';
+import { anuncioDasMudancas } from './textos-das-mudancas-na-lista';
 import { anunciarMudancaDasModalidades, type ModalidadesAvaliadas } from './modalidades-avaliadas';
 
 /** Os campos de um passo pelo código, com o rótulo e os que são de resposta obrigatória. */
@@ -140,7 +141,7 @@ function mudancaDaSegundaOpcao(atual: DecisaoDaAvaliacao, antes: DecisaoDaAvalia
 
 function mudancaDosDocumentos(atual: DecisaoDaAvaliacao, antes: DecisaoDaAvaliacao): string {
   if (atual.documentos === antes.documentos) return '';
-  return anunciarMudancaDosDocumentos(antes.documentos, atual.documentos, atual.integrantes);
+  return anuncioDasMudancas(mudancasNaLista(antes.documentos, atual.documentos, atual.integrantes));
 }
 
 /** Sem arquivo novo que explique o zero, como quando o documento deixa de ser pedido, não se diz que foi anexado. */

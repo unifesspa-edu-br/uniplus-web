@@ -1,15 +1,16 @@
-import { anunciarMudancaDosDocumentos } from './anuncio-dos-documentos';
+import { mudancasNaLista } from './mudancas-na-lista-de-documentos';
 import { regrasDeDocumentos } from './regras-de-documentos';
 import type { DocumentoAvaliado, GrupoDoDocumento } from './documentos-avaliados';
 import { CANDIDATO, documento, e, FAMILIA, MAE, ou, PAI } from './documentos-avaliados.testing';
+import { anuncioDasMudancas } from './textos-das-mudancas-na-lista';
 
-describe('anunciarMudancaDosDocumentos', () => {
+describe('as mudanças na lista de documentos', () => {
   const familia = { FAMILIA: [CANDIDATO, MAE, PAI] };
   const regras = (documentos: DocumentoAvaliado[]) =>
     regrasDeDocumentos(documentos, [FAMILIA], familia);
   const noFormulario = new Set(familia.FAMILIA.map((o) => o.id));
   const anuncio = (antes: DocumentoAvaliado[], depois: DocumentoAvaliado[]) =>
-    anunciarMudancaDosDocumentos(regras(antes), regras(depois), noFormulario);
+    anuncioDasMudancas(mudancasNaLista(regras(antes), regras(depois), noFormulario));
   const P = 'PODE_SER_EXIGIDO';
   const naEscolha = (nome: string, situacao = 'PENDENTE', ...grupos: GrupoDoDocumento[]) =>
     documento(nome, { situacao, grupos: grupos.length > 0 ? grupos : [ou('id')] });
@@ -34,9 +35,7 @@ describe('anunciarMudancaDosDocumentos', () => {
     });
 
   it('a primeira avaliação não é mudança', () => {
-    expect(anunciarMudancaDosDocumentos(null, regras([documento('Histórico')]), new Set())).toBe(
-      '',
-    );
+    expect(mudancasNaLista(null, regras([documento('Histórico')]), new Set())).toEqual([]);
   });
 
   it('cada documento que passou a ser ou deixou de ser exigido tem a sua frase', () => {
@@ -112,10 +111,12 @@ describe('anunciarMudancaDosDocumentos', () => {
   describe('o integrante tirado do formulário', () => {
     const semAMae = { FAMILIA: [CANDIDATO, PAI] };
     const tirarAMae = (documentos: DocumentoAvaliado[]) =>
-      anunciarMudancaDosDocumentos(
-        regrasDeDocumentos(documentos, [FAMILIA], familia),
-        regrasDeDocumentos(documentos, [FAMILIA], semAMae),
-        new Set(semAMae.FAMILIA.map((o) => o.id)),
+      anuncioDasMudancas(
+        mudancasNaLista(
+          regrasDeDocumentos(documentos, [FAMILIA], familia),
+          regrasDeDocumentos(documentos, [FAMILIA], semAMae),
+          new Set(semAMae.FAMILIA.map((o) => o.id)),
+        ),
       );
 
     it('não anuncia a saída do documento dele', () => {
