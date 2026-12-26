@@ -185,8 +185,8 @@ describe('recusasPorFormulario, documentos de cada pessoa da família', () => {
     expect(rotulos(campos).map(([, rotulo]) => rotulo)).toEqual([
       'CPF — Marina Exemplo',
       null,
-      'CPF — Caio Exemplo',
       'RG — Marina Exemplo',
+      'CPF — Caio Exemplo',
     ]);
   });
 

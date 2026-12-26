@@ -53,7 +53,7 @@ function provedorDeCurso() {
 function avaliacaoComDocumento(nome: string, formularioCodigo: string) {
   return {
     documentos: {
-      fases: [{ documentos: [{ exigenciaId: 'exigencia-1', nome, formularioCodigo }] }],
+      fases: [{ documentos: [{ exigenciaId: 'exigencia-1', nome, formularioCodigo, grupos: [] }] }],
     },
   };
 }

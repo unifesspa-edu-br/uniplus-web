@@ -10,7 +10,8 @@ import {
   documentoRepetido,
 } from './documentos-avaliados.testing';
 import type { CampoApresentado } from './formulario-do-candidato.model';
-import { regrasDeDocumentos, titulosNaOrdemDaLista } from './regras-de-documentos';
+import { titulosNaOrdemDaLista } from './documentos-por-pessoa';
+import { regrasDeDocumentos } from './regras-de-documentos';
 
 const PERGUNTA_DO_NOME: CampoApresentado = {
   dadoCodigo: 'NOME_MEMBRO_FAMILIA',

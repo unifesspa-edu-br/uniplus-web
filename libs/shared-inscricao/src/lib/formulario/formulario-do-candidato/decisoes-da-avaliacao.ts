@@ -6,6 +6,7 @@ import { haArquivoEmVerificacao, situacoesEArquivosDosDocumentos } from './docum
 import { exigidasDe } from './documento-que-recebe';
 import { arquivosAnexados, chavesComArquivoRecusado } from './documentos-anexados';
 import { alteracoesPorConsiderar, documentosEmDia } from './documentos-em-dia';
+import { regrasNaOrdemDaTela } from './documentos-por-pessoa';
 import { documentosDaAvaliacao, documentosDaFase, iguaisPorJson } from './documentos-na-avaliacao';
 import {
   type ContagemDosObrigatorios,
@@ -83,10 +84,13 @@ export class DecisoesDaAvaliacao {
     },
     { equal: iguaisPorJson },
   );
+  /** As mesmas regras, na ordem em que a tela as mostra. */
+  private readonly regrasDaTela = computed(() => {
+    const porPessoa = this.documentosDaAvaliacao()?.porPessoa;
+    return porPessoa === undefined ? [] : regrasNaOrdemDaTela(porPessoa);
+  });
   /** As exigências pedidas nesta avaliação, pela chave da exigência e da ocorrência. */
-  readonly exigidasPorChave = computed(() =>
-    exigidasDe(this.documentosDaAvaliacao()?.regras ?? []),
-  );
+  readonly exigidasPorChave = computed(() => exigidasDe(this.regrasDaTela()));
   /** Os documentos da última avaliação concluída; nulos enquanto ela se refaz ou com erro. */
   readonly documentosConferidos = computed<DocumentosConferidos | null>(() => {
     const avaliacao = this.fontes.avaliacao();
@@ -115,7 +119,7 @@ export class DecisoesDaAvaliacao {
   /** Os documentos obrigatórios ainda por enviar; nenhum na tela que não envia arquivo. */
   readonly documentosQueFaltam = computed<readonly DocumentoQueFalta[]>(() => {
     if (this.fontes.envioDeDocumentos() === null) return [];
-    return documentosQueFaltam(this.fontesDaConta(this.documentosDaAvaliacao()?.regras ?? []));
+    return documentosQueFaltam(this.fontesDaConta(this.regrasDaTela()));
   });
   /** Os obrigatórios de cada pessoa, pela ocorrência dela; nenhuma na tela que não envia arquivo. */
   readonly contagemPorPessoa = computed<ReadonlyMap<string, ContagemDosObrigatorios>>(() => {
@@ -133,9 +137,7 @@ export class DecisoesDaAvaliacao {
    * Há documento obrigatório que só o arquivo em verificação pode cumprir: a inscrição só segue depois do
    * resultado (UNI-REQ-0028). Quem hospeda usa para barrar o envio.
    */
-  readonly aguardaVerificacao = computed(
-    () => this.contar(this.documentosDaAvaliacao()?.regras ?? []).emVerificacao > 0,
-  );
+  readonly aguardaVerificacao = computed(() => this.contar(this.regrasDaTela()).emVerificacao > 0);
   /**
    * Algum arquivo da fase, obrigatório ou não, espera o resultado: quem hospeda segue consultando a
    * avaliação enquanto isso, sobre os mesmos documentos que barram o envio.

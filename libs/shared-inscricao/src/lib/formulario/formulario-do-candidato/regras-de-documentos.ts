@@ -1,6 +1,5 @@
 import type { DocumentoExigido } from '../lista-de-documentos/lista-de-documentos';
 import {
-  chaveDaExigencia,
   type DocumentoAvaliado,
   TODOS_OS_ITENS,
   QUANTIDADE_MINIMA_DE_ITENS,
@@ -85,7 +84,7 @@ interface GrupoEmMontagem {
 }
 type ItemEmMontagem = { forma: 'DOCUMENTO'; documento: DocumentoNaTela } | GrupoEmMontagem;
 
-type Ocorrencias = Readonly<Record<string, readonly OcorrenciaSimulada[] | null>>;
+export type Ocorrencias = Readonly<Record<string, readonly OcorrenciaSimulada[] | null>>;
 
 /** A estrutura de regras em montagem e os integrantes já juntados de cada documento que se repete para todos. */
 interface Montagem {
@@ -125,25 +124,6 @@ export function regrasDeDocumentos(
   return montagem.itensPrincipais;
 }
 
-/**
- * O nome de cada documento com a pessoa de quem se pede, na ordem em que a lista os mostra. O item que
- * junta os integrantes guarda, aqui, um nome por integrante.
- */
-export function titulosNaOrdemDaLista(
-  documentos: readonly DocumentoAvaliado[],
-  gruposDoFormulario: readonly GrupoApresentado[],
-  ocorrencias: Ocorrencias,
-): ReadonlyMap<DocumentoAvaliado, string> {
-  const itens = documentosDosItens(regrasDeDocumentos(documentos, gruposDoFormulario, ocorrencias));
-  const posicao = new Map(itens.map((item, i) => [item.chave, i]));
-  const posicaoDe = (d: DocumentoAvaliado): number =>
-    posicao.get(repeteParaTodos(d) ? chaveDeTodos(d) : chaveDaExigencia(d)) ?? itens.length;
-  const titulos = [...documentos]
-    .sort((a, b) => posicaoDe(a) - posicaoDe(b))
-    .flatMap((d) => tituloDoDocumento(d, gruposDoFormulario, ocorrencias));
-  return new Map(titulos);
-}
-
 /** Os documentos de todos os itens, na ordem em que a tela os mostra. */
 export function documentosDosItens(
   regras: readonly ItemDeComprovacao[],
@@ -153,8 +133,8 @@ export function documentosDosItens(
   );
 }
 
-/** Vazio quando a ocorrência do documento já não está no formulário. */
-function tituloDoDocumento(
+/** O documento com o nome e a pessoa dele; vazio quando a ocorrência já não está no formulário. */
+export function tituloDoDocumento(
   documento: DocumentoAvaliado,
   gruposDoFormulario: readonly GrupoApresentado[],
   ocorrencias: Ocorrencias,
@@ -308,7 +288,7 @@ function incluirDeTodos(
 }
 
 /** A chave do item que junta os integrantes de um documento. */
-function chaveDeTodos(documento: DocumentoAvaliado): string {
+export function chaveDeTodos(documento: DocumentoAvaliado): string {
   return `${documento.exigenciaId}:todos`;
 }
 
