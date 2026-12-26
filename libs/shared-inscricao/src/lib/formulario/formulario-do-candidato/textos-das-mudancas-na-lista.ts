@@ -1,4 +1,4 @@
-import type { MudancaNaLista } from './mudancas-na-lista-de-documentos';
+import type { EscolhaPedida, MudancaNaLista } from './mudancas-na-lista-de-documentos';
 
 export const TITULO_DAS_MUDANCAS = 'A lista de documentos mudou';
 
@@ -16,22 +16,47 @@ export function textoDaMudanca(mudanca: MudancaNaLista): string {
 }
 
 function passouASer({ escolha, texto, obrigatorio }: MudancaNaLista): string {
-  const escolhida = escolha ? ', à sua escolha' : '';
-  return `Passou a ser ${etiqueta(obrigatorio)}${escolhida}: ${texto}`;
+  return escolha
+    ? passouAPedirDaEscolha(escolha, obrigatorio)
+    : `Passou a ser ${etiqueta(obrigatorio)}: ${texto}`;
+}
+
+/** A escolha é entre os documentos, não sobre enviar: a frase diz se o envio é obrigatório. */
+function passouAPedirDaEscolha(escolha: EscolhaPedida, obrigatorio: boolean): string {
+  const { alternativas } = escolha;
+  return obrigatorio
+    ? `Passou a ser obrigatório enviar ${quantos(escolha)}, à sua escolha: ${alternativas}`
+    : `Agora você pode enviar, se quiser, ${quantos(escolha)}: ${alternativas}`;
+}
+
+function quantos({ minimo, soDocumentos }: EscolhaPedida): string {
+  const [um, oQue] = soDocumentos ? ['um', 'destes documentos'] : ['uma', 'destas opções'];
+  return `${minimo === 1 ? um : minimo} ${oQue}`;
+}
+
+function mudouAEscolha(escolha: EscolhaPedida, obrigatorio: boolean): string {
+  const { minimo, soDocumentos, alternativas } = escolha;
+  const oQue = soDocumentos
+    ? 'Mudaram os documentos entre os quais'
+    : 'Mudaram as opções entre as quais';
+  const um = soDocumentos ? 'um' : 'uma';
+  const podeEscolher = minimo > 1 ? `você pode escolher ${minimo}` : 'você pode escolher';
+  const voce = obrigatorio ? `você deve escolher ${minimo > 1 ? minimo : um}` : podeEscolher;
+  return `${oQue} ${voce} (${etiqueta(obrigatorio)}): ${alternativas}`;
 }
 
 const FRASES: Record<MudancaNaLista['tipo'], (mudanca: MudancaNaLista) => string> = {
-  // Na escolha, a palavra vem antes: depois das alternativas, pareceria valer só para a última.
   PASSOU: ({ escolha, texto, obrigatorio }) =>
     escolha
-      ? `Passou a ser pedido, à sua escolha (${etiqueta(obrigatorio)}): ${texto}`
+      ? passouAPedirDaEscolha(escolha, obrigatorio)
       : `Passou a ser pedido: ${texto} (${etiqueta(obrigatorio)})`,
   DEIXOU: ({ texto }) => `Deixou de ser pedido: ${texto}`,
   FICOU_OBRIGATORIO: passouASer,
   FICOU_FACULTATIVO: passouASer,
   CONTINUA: ({ texto, obrigatorio }) => `Continua pedido: ${texto} (${etiqueta(obrigatorio)})`,
-  MUDOU_A_ESCOLHA: ({ texto, obrigatorio }) =>
-    `Mudou a escolha (${etiqueta(obrigatorio)}): ${texto}`,
+  // Só a escolha muda de conteúdo e continua a mesma unidade.
+  MUDOU_A_ESCOLHA: ({ escolha, texto, obrigatorio }) =>
+    escolha ? mudouAEscolha(escolha, obrigatorio) : texto,
 };
 
 /** A mesma palavra da etiqueta do documento na lista. */

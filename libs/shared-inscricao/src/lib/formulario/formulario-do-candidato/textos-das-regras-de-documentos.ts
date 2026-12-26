@@ -20,16 +20,22 @@ export function textoDaUnidade(elemento: ItemDeComprovacao): TextoDaUnidade {
   if (elemento.forma === 'DOCUMENTO') return { texto: elemento.documento.rotulo, composto: false };
   const partes = elemento.itens.map(textoDaUnidade);
   if (partes.length === 1) return partes[0];
+  if (!ehEscolha(elemento)) return { texto: enumerar(partes), composto: true };
+  const { minimo } = elemento;
+  const alternativas = textoDasAlternativas(elemento);
+  return { texto: minimo > 1 ? `${minimo} entre ${alternativas}` : alternativas, composto: true };
+}
+
+/** As alternativas de uma escolha, sem a quantidade: "RG ou CNH"; "A, B e C". */
+export function textoDasAlternativas({ itens, minimo }: GrupoDeDocumentos): string {
+  const partes = itens.map(textoDaUnidade);
+  return minimo > 1 ? enumerar(partes) : juntarComOu(partes);
+}
+
+/** Com "e" antes da última parte; entre partes compostas, com ponto e vírgula. */
+function enumerar(partes: readonly TextoDaUnidade[]): string {
   const algumComposto = partes.some((p) => p.composto);
-  const separador = algumComposto ? '; ' : ', ';
-  const ultimo = algumComposto ? '; e ' : ' e ';
-  if (!ehEscolha(elemento)) return { texto: juntar(partes, separador, ultimo), composto: true };
-  if (elemento.minimo > 1)
-    return {
-      texto: `${elemento.minimo} entre ${juntar(partes, separador, ultimo)}`,
-      composto: true,
-    };
-  return { texto: juntarComOu(partes), composto: true };
+  return juntar(partes, algumComposto ? '; ' : ', ', algumComposto ? '; e ' : ' e ');
 }
 
 function juntarComOu(partes: readonly TextoDaUnidade[]): string {
@@ -49,6 +55,11 @@ function juntar(partes: readonly TextoDaUnidade[], separador: string, ultimo: st
     : `${textos.slice(0, -1).join(separador)}${ultimo}${textos.at(-1)}`;
 }
 
+/** Se as alternativas do grupo são documentos, e não conjuntos deles. */
+export function soDeDocumentos({ itens }: GrupoDeDocumentos): boolean {
+  return itens.every((i) => i.forma === 'DOCUMENTO');
+}
+
 /** O que a escolha de um grupo diz ao candidato. */
 export function textoDoGrupo(elemento: GrupoDeDocumentos): string {
   if (elemento.deCadaIntegrante) return 'De cada integrante:';
@@ -61,7 +72,7 @@ function textoDaEscolha(elemento: GrupoDeDocumentos): string {
   if (elemento.forma === TODOS_OS_ITENS || elemento.minimo >= total) {
     return total === 1 ? 'Envie o documento abaixo:' : 'Envie todos estes documentos, juntos:';
   }
-  const soDocumentos = elemento.itens.every((i) => i.forma === 'DOCUMENTO');
+  const soDocumentos = soDeDocumentos(elemento);
   if (elemento.minimo === 1) {
     return soDocumentos
       ? 'Envie um dos documentos abaixo, à sua escolha:'

@@ -19,6 +19,7 @@ import {
   type GrupoDeDocumentos,
   type ItemDeComprovacao,
 } from './regras-de-documentos';
+import { soDeDocumentos } from './textos-das-regras-de-documentos';
 
 /** Um documento obrigatório que a pessoa ainda tem de enviar. */
 export interface DocumentoQueFalta {
@@ -269,7 +270,7 @@ function caminhosDeUmSo(
 
 /** Se um só documento atende a escolha. */
 function bastaUm(escolha: GrupoDeDocumentos): boolean {
-  return escolha.minimo === 1 && escolha.itens.every((i) => i.forma === 'DOCUMENTO');
+  return escolha.minimo === 1 && soDeDocumentos(escolha);
 }
 
 /** Onde enviar o arquivo de cada pessoa de quem o documento obrigatório ainda falta. */

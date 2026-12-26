@@ -210,7 +210,7 @@ describe('o acompanhamento da lista de documentos', () => {
     it('só pede de novo quando nenhuma alternativa tem arquivo', () => {
       avaliar(RG_SOLTO);
       expect(avaliar(alternativa('RG'), alternativa('CNH'))).toBe(
-        'Passou a ser pedido, à sua escolha (obrigatório): RG ou CNH. ' +
+        'Passou a ser obrigatório enviar um destes documentos, à sua escolha: RG ou CNH. ' +
           `${DE_NOVO} Deixou de ser pedido: RG.`,
       );
       expect(lista.mudancas()[0].campo).toBe('documentos.exigencia-RG');

@@ -8,7 +8,12 @@ import {
   type GrupoDeDocumentos,
   type ItemDeComprovacao,
 } from './regras-de-documentos';
-import { ehEscolha, textoDaUnidade } from './textos-das-regras-de-documentos';
+import {
+  ehEscolha,
+  soDeDocumentos,
+  textoDasAlternativas,
+  textoDaUnidade,
+} from './textos-das-regras-de-documentos';
 
 /** O que mudou num documento pedido, ou numa escolha entre documentos, de uma avaliação para outra. */
 export interface MudancaNaLista {
@@ -22,7 +27,8 @@ export interface MudancaNaLista {
     /** O mesmo documento, pedido por outra exigência: só há o que dizer do arquivo. */
     | 'CONTINUA'
     | 'MUDOU_A_ESCOLHA';
-  readonly escolha: boolean;
+  /** Nulo no documento que não é uma escolha entre documentos. */
+  readonly escolha: EscolhaPedida | null;
   /** O nome do documento e o da pessoa; na escolha, as alternativas. */
   readonly texto: string;
   readonly obrigatorio: boolean;
@@ -30,6 +36,15 @@ export interface MudancaNaLista {
   readonly arquivo: 'MANTIDO' | 'ANEXAR_DE_NOVO' | null;
   /** Onde anexar de novo. */
   readonly campo: string | null;
+}
+
+/** O que uma escolha entre documentos pede. */
+export interface EscolhaPedida {
+  readonly minimo: number;
+  /** Falso quando alguma alternativa é um conjunto de documentos. */
+  readonly soDocumentos: boolean;
+  /** As alternativas sem a quantidade, para a frase que já a diz. */
+  readonly alternativas: string;
 }
 
 /** Os documentos em que esta página viu arquivo, pedidos agora ou não, pela chave da exigência e da pessoa. */
@@ -169,7 +184,15 @@ function descrita(
   tipo: MudancaNaLista['tipo'],
   { id, escolha, texto, obrigatorio }: Unidade,
 ): Omit<MudancaNaLista, 'arquivo' | 'campo'> {
-  return { id, tipo, escolha, texto, obrigatorio };
+  return { id, tipo, escolha: escolha && pedidaNa(escolha), texto, obrigatorio };
+}
+
+function pedidaNa(grupo: GrupoDeDocumentos): EscolhaPedida {
+  return {
+    minimo: grupo.minimo,
+    soDocumentos: soDeDocumentos(grupo),
+    alternativas: textoDasAlternativas(grupo),
+  };
 }
 
 type NotaDoArquivo = Pick<MudancaNaLista, 'arquivo' | 'campo'>;
@@ -222,7 +245,8 @@ function chavesPedidas(lista: UnidadesPorId): ReadonlySet<string> {
  */
 interface Unidade {
   readonly id: string;
-  readonly escolha: boolean;
+  /** O grupo, quando a unidade é uma escolha inteira. */
+  readonly escolha: GrupoDeDocumentos | null;
   readonly texto: string;
   readonly conteudo: string;
   readonly obrigatorio: boolean;
@@ -241,7 +265,7 @@ function unidades(elemento: ItemDeComprovacao): readonly Unidade[] {
 function unidadesDoDocumento({ exigidas, obrigatorio }: DocumentoNaTela): readonly Unidade[] {
   return exigidas.map((exigencia) => ({
     id: exigencia.chave,
-    escolha: false,
+    escolha: null,
     texto: exigencia.texto,
     conteudo: exigencia.chave,
     obrigatorio,
@@ -252,7 +276,7 @@ function unidadesDoDocumento({ exigidas, obrigatorio }: DocumentoNaTela): readon
 function unidadeDaEscolha(elemento: GrupoDeDocumentos): Unidade {
   return {
     id: elemento.chave,
-    escolha: true,
+    escolha: elemento,
     texto: textoDaUnidade(elemento).texto,
     conteudo: conteudoDe(elemento),
     obrigatorio: temObrigatorioExigido(elemento),
