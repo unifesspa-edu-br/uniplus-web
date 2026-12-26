@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { AcompanhamentoDaLista } from './acompanhamento-da-lista';
 import type { DocumentoAvaliado, DocumentoEmDia } from './documentos-avaliados';
-import { documento, ou } from './documentos-avaliados.testing';
+import { documento, e, ou } from './documentos-avaliados.testing';
 import { arquivoVerificado } from './documentos-da-inscricao.testing';
 import { COMPOSICAO_FAMILIAR, daPessoa, TRES_PESSOAS } from './documentos-por-pessoa.testing';
 import type { SituacaoDoArquivo } from './envio-de-documentos';
@@ -219,6 +219,41 @@ describe('o acompanhamento da lista de documentos', () => {
       const comCnh = avaliar(alternativa('RG'), alternativa('CNH', com('VERIFICADO', 'a2')));
       expect(comCnh).toContain(MANTIDO);
       expect(comCnh).not.toContain(NAO_VALE);
+    });
+
+    describe('que pede dois', () => {
+      const deDois = (nome: string, ajustes: Ajustes = {}) =>
+        alternativa(nome, { grupos: [ou('g1', 2)], ...ajustes });
+      const CNH_ANEXADA = deDois('CNH', { exigenciaId: 'cnh', ...COM_ARQUIVO });
+
+      it('pede o que falta quando só um arquivo continua valendo', () => {
+        avaliar(RG_SOLTO, CNH_ANEXADA);
+
+        const dito = avaliar(deDois('RG'), CNH_ANEXADA, deDois('Passaporte'));
+
+        expect(dito).toContain(DE_NOVO);
+        expect(lista.mudancas()[0].campo).toBe('documentos.exigencia-RG');
+      });
+
+      it('não pede outro quando os dois arquivos já cumprem a escolha', () => {
+        avaliar(RG_SOLTO, CNH_ANEXADA);
+        const passaporte = deDois('Passaporte', COM_ARQUIVO);
+
+        const dito = avaliar(deDois('RG'), CNH_ANEXADA, passaporte);
+
+        expect(dito).toContain(MANTIDO);
+        expect(dito).not.toContain(NAO_VALE);
+      });
+    });
+
+    it('pede o que falta no conjunto que só tem arquivo em um dos documentos', () => {
+      const noConjunto = (nome: string, ajustes: Ajustes = {}) =>
+        documento(nome, { grupos: [ou('g1'), e('a-e-b')], ...ajustes });
+      const semB = [noConjunto('A', COM_ARQUIVO), alternativa('C')];
+      const bSolto = documento('B', { exigenciaId: 'b-solto', ...COM_ARQUIVO });
+      avaliar(bSolto, ...semB);
+
+      expect(avaliar(...semB, noConjunto('B'))).toContain(DE_NOVO);
     });
 
     it('deixa de pedir o envio quando outra alternativa recebe arquivo', () => {
