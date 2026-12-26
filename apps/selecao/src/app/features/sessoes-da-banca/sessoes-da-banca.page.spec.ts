@@ -50,6 +50,24 @@ describe('agenda das sessões: conteúdo', () => {
     montagem.http.verify();
   });
 
+  it('na lista de quem não tem sessão, mostra o nome junto do número, se vier', async () => {
+    const montagem = await montar();
+    await responder(montagem, {
+      semSessao: [
+        {
+          convocacaoId: 'v4',
+          chamadaId: 'c1',
+          numeroInscricao: '20270000111',
+          nome: 'Pessoa de Exemplo',
+        },
+        { convocacaoId: 'v5', chamadaId: 'c1', numeroInscricao: '20270000222' },
+      ],
+    });
+
+    expect(texto(montagem.tela)).toContain('Marcar 20270000111, Pessoa de Exemplo');
+    expect(texto(montagem.tela)).toContain('Marcar 20270000222');
+  });
+
   it('mostra o local na presencial e, na videoconferência, os links já informados', async () => {
     const montagem = await montar();
     await responder(montagem);

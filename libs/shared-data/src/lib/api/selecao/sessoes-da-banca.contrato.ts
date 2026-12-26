@@ -36,7 +36,7 @@ export interface ParticipanteDaSessaoDto {
   readonly participacaoId: string;
   readonly convocacaoId: string;
   readonly numeroInscricao: string;
-  /** Nome de exibição; só vem para quem lê como banca. */
+  /** Nome de exibição; ausente quando a pessoa não tem nome lido. */
   readonly nome?: string;
 }
 
@@ -80,6 +80,8 @@ export interface ConvocacaoSemSessaoDto {
   readonly convocacaoId: string;
   readonly chamadaId: string;
   readonly numeroInscricao: string;
+  /** Nome de exibição; ausente quando a pessoa não tem nome lido. */
+  readonly nome?: string;
 }
 
 export interface ParticipanteDoPedidoDto {
