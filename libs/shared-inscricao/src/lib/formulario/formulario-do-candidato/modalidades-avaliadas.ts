@@ -1,6 +1,7 @@
 import { codigoComNome } from '@uniplus/shared-utils';
 
 import type { DocumentosAvaliados } from './documentos-avaliados';
+import type { AlteracoesDosArquivos } from './envio-de-documentos';
 import { type DependenciasDaAvaliacao } from './formulario-do-candidato.model';
 import { type PassoDoFormulario } from './passos-do-formulario';
 
@@ -56,6 +57,11 @@ export interface AvaliacaoNaTela {
   /** Os nomes dos cursos escolhidos, para titular as modalidades de cada opção. */
   readonly opcoesDeCurso?: OpcoesDeCursoNaTela | null;
   readonly documentos: DocumentosAvaliados | null;
+  /**
+   * As alterações dos arquivos feitas antes de a avaliação dos documentos ser pedida: são as que ela já
+   * considera. Ausente, nenhuma.
+   */
+  readonly alteracoesConsideradas?: AlteracoesDosArquivos;
   readonly calculando: boolean;
   readonly erro: string | null;
 }

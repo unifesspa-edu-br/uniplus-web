@@ -40,6 +40,7 @@ export class ReavaliacaoDaInscricao {
    */
   acompanhar(formulario: Signal<FormularioParaReavaliar | undefined>): void {
     this.formulario = formulario;
+    this.avaliacao.acompanhar(() => this.gravacao.envioDeDocumentos()?.alteracoes() ?? new Map());
     this.verificacao.acompanhar(() => {
       this.avaliacao.respondidas();
       return formulario()?.haArquivoEmVerificacao() ?? false;

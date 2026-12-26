@@ -1,7 +1,8 @@
-import { signal, type WritableSignal } from '@angular/core';
+import { linkedSignal, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileUploadComponent } from '@uniplus/shared-ui/components';
 import type {
+  AlteracoesDosArquivos,
   AlvoDoEnvio,
   ArquivoEnviado,
   EnvioDeDocumentos,
@@ -56,24 +57,48 @@ function enviarArquivoFalso(
   });
 }
 
-function removerArquivoFalso(arquivos: WritableSignal<readonly ArquivoEnviado[]>) {
+function removerArquivoFalso(
+  arquivos: WritableSignal<readonly ArquivoEnviado[]>,
+  alteracoes: WritableSignal<AlteracoesDosArquivos>,
+) {
   return vi.fn<EnvioDeDocumentos['remover']>().mockImplementation(async (id) => {
     arquivos.update((lista) => lista.filter((a) => a.arquivoId !== id));
+    alteracoes.update((atual) => new Map(atual).set(id, 'RETIRADO'));
     return { ok: true };
   });
 }
 
-function criarEnvioFalso() {
+/** Todo arquivo que o teste põe no envio conta como confirmado, até o teste o retirar. */
+function alteracoesDe(arquivos: WritableSignal<readonly ArquivoEnviado[]>) {
+  return linkedSignal<readonly ArquivoEnviado[], AlteracoesDosArquivos>({
+    source: arquivos,
+    computation: (lista, anterior) =>
+      new Map([
+        ...(anterior?.value ?? []),
+        ...lista.map((a) => [a.arquivoId, 'CONFIRMADO'] as const),
+      ]),
+  });
+}
+
+/** O que o envio guarda na página, ainda sem arquivo algum. */
+function guardadoNoEnvioFalso() {
   const arquivos = signal<readonly ArquivoEnviado[]>([]);
-  const nomesEscolhidos = signal<ReadonlyMap<string, string>>(new Map());
   return {
     arquivos,
-    nomesEscolhidos,
+    nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
+    alteracoes: alteracoesDe(arquivos),
     mudancas: signal(0),
     ocupado: signal(false),
+  };
+}
+
+function criarEnvioFalso() {
+  const guardado = guardadoNoEnvioFalso();
+  return {
+    ...guardado,
     oQueSeEnvia: 'a inscrição' as OQueSeEnvia,
-    enviar: enviarArquivoFalso(arquivos, nomesEscolhidos),
-    remover: removerArquivoFalso(arquivos),
+    enviar: enviarArquivoFalso(guardado.arquivos, guardado.nomesEscolhidos),
+    remover: removerArquivoFalso(guardado.arquivos, guardado.alteracoes),
     baixar: vi.fn<EnvioDeDocumentos['baixar']>().mockResolvedValue({ ok: true }),
   } satisfies EnvioDeDocumentos;
 }

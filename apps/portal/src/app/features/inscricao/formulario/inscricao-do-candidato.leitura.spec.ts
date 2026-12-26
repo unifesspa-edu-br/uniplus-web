@@ -13,6 +13,7 @@ import {
   SELECAO_BASE_PATH,
   SituacaoInscricaoCodigo,
 } from '@uniplus/shared-data/selecao';
+import type { AlteracoesDosArquivos } from '@uniplus/shared-inscricao/formulario';
 import {
   BUSCA_DE_CEP,
   BUSCA_DE_MUNICIPIOS,
@@ -101,6 +102,7 @@ describe('InscricaoDoCandidatoPage: nova tentativa da leitura', () => {
             paraOProcesso: () => ({
               arquivos: signal([]),
               nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
+              alteracoes: signal<AlteracoesDosArquivos>(new Map()),
               mudancas: signal(0),
               ocupado: signal(false),
               enviar: vi.fn(),

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
@@ -5,8 +6,10 @@ import { vi } from 'vitest';
 import { SignedUploadClient, type ProblemValidationError } from '@uniplus/shared-core/http';
 import { InscricoesApi } from '@uniplus/shared-data/selecao';
 import { FileUploadComponent } from '@uniplus/shared-ui/components';
+import type { AlteracoesDosArquivos, ArquivoEnviado } from '@uniplus/shared-inscricao/formulario';
 import { errorResult, mockProblemDetails, passarOTempo } from '@uniplus/shared-testing';
 
+import type { EnvioDeDocumentosDoProcesso } from './envio-com-descarte';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
 
 export const CAUSA_DA_EXIGENCIA: ProblemValidationError = {
@@ -53,5 +56,25 @@ export function alertaECampoDoDocumento(secao: HTMLElement): {
   return {
     alerta: documento.querySelector<HTMLElement>('[role="alert"]'),
     campo: documento.querySelector<HTMLInputElement>('input[type="file"]'),
+  };
+}
+
+/** O que o teste da página controla do envio. */
+type ControladoNoEnvio = Pick<
+  EnvioDeDocumentosDoProcesso,
+  'mudancas' | 'ocupado' | 'remover' | 'descartarAlteracoes'
+>;
+
+/** O envio sem arquivo algum, com o que o teste controla dele. */
+export function envioSimulado(controlado: ControladoNoEnvio): EnvioDeDocumentosDoProcesso {
+  return {
+    arquivos: signal<readonly ArquivoEnviado[]>([]),
+    nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
+    alteracoes: signal<AlteracoesDosArquivos>(new Map()),
+    oQueSeEnvia: 'a inscrição',
+    enviar: vi.fn(),
+    baixar: vi.fn(),
+    esquecerOQueFoiEnviado: vi.fn(),
+    ...controlado,
   };
 }

@@ -64,6 +64,12 @@ export interface ArquivoEnviado {
   readonly tamanhoBytes: number | null;
 }
 
+/**
+ * O que a API confirmou nesta página sobre cada arquivo, pelo id dele: o envio ou a retirada, o que tiver
+ * acontecido por último.
+ */
+export type AlteracoesDosArquivos = ReadonlyMap<string, 'CONFIRMADO' | 'RETIRADO'>;
+
 export type DesfechoDoEnvio =
   | { readonly ok: true; readonly arquivo: ArquivoEnviado }
   /** `podeTentarDeNovo` é falso quando repetir o mesmo arquivo não muda a resposta. */
@@ -91,6 +97,11 @@ export interface EnvioDeDocumentos {
    * ao armazenamento do navegador nem a registro algum. Ao reabrir o formulário, vale o nome da API.
    */
   readonly nomesEscolhidos: Signal<ReadonlyMap<string, string>>;
+  /**
+   * O que este envio confirmou ou retirou. Quem hospeda guarda uma cópia ao pedir cada avaliação, para a
+   * tela saber o que a resposta já considera.
+   */
+  readonly alteracoes: Signal<AlteracoesDosArquivos>;
   /**
    * Quantas vezes o envio confirmou ou removeu um arquivo. Quem hospeda reavalia as exigências a cada
    * mudança, inclusive na remoção de um arquivo que veio da avaliação e nunca esteve em `arquivos`.

@@ -4,6 +4,7 @@ import type {
   AvaliacaoDaInscricaoRequest,
 } from '@uniplus/shared-data/selecao';
 import type {
+  AlteracoesDosArquivos,
   AvaliacaoNaTela,
   DependenciasDaAvaliacao,
   DocumentosAvaliados,
@@ -37,33 +38,45 @@ export interface InicioDaAvaliacao {
 @Injectable()
 export class AvaliacaoDaInscricaoEstado {
   private readonly servico = inject(InscricaoDoCandidatoService);
+  private alteracoesDosArquivos: () => AlteracoesDosArquivos = () => new Map();
 
   private readonly consulta = new ConsultaDaAvaliacao<
     AvaliacaoDaInscricaoRequest,
     AvaliacaoDaInscricaoDto
   >({
     avaliar: (corpo) => this.servico.avaliar(this.processoId, corpo),
-    aplicar: (avaliacao) => this.aplicar(avaliacao),
+    alteracoes: () => this.alteracoesDosArquivos(),
+    aplicar: (avaliacao, consideradas) => {
+      this.aplicar(avaliacao);
+      this.alteracoesConsideradas.set(consideradas);
+    },
   });
   private readonly modalidades = signal<ModalidadesAvaliadas | null>(null);
   private readonly modalidadesSegundaOpcao = signal<ModalidadesAvaliadas | null>(null);
   private readonly documentos = signal<DocumentosAvaliados | null>(null);
+  private readonly alteracoesConsideradas = signal<AlteracoesDosArquivos>(new Map());
   /**
    * Quantas consultas já terminaram, com resultado ou com erro. Quem acompanha a verificação dos arquivos
    * reage a ela: a avaliação não muda quando a consulta falha, e a próxima ainda precisa ser agendada.
    */
   readonly respondidas = this.consulta.respondidas;
 
+  /** O que a última avaliação trouxe, com as alterações dos arquivos que ela considera. */
+  private readonly avaliada = computed(() => ({
+    modalidades: this.modalidades(),
+    modalidadesSegundaOpcao: this.modalidadesSegundaOpcao(),
+    documentos: this.documentos(),
+    alteracoesConsideradas: this.alteracoesConsideradas(),
+  }));
+
   /** O estado que os blocos mostram; nulo antes da primeira avaliação. */
   readonly naTela = computed<AvaliacaoNaTela | null>(() => {
-    const modalidades = this.modalidades();
-    const modalidadesSegundaOpcao = this.modalidadesSegundaOpcao();
-    const documentos = this.documentos();
+    const avaliada = this.avaliada();
     const calculando = this.consulta.calculando();
     const erro = this.consulta.erro();
-    const vazia = modalidades === null && documentos === null;
+    const vazia = avaliada.modalidades === null && avaliada.documentos === null;
     if (vazia && !calculando && erro === null) return null;
-    return { modalidades, modalidadesSegundaOpcao, documentos, calculando, erro };
+    return { ...avaliada, calculando, erro };
   });
 
   private processoId = '';
@@ -71,6 +84,11 @@ export class AvaliacaoDaInscricaoEstado {
   private impressao: string | null = null;
   private oferta: string | null = null;
   private segundaOferta: string | null = null;
+
+  /** De onde se lê, a cada consulta, o que a página já confirmou sobre os arquivos. */
+  acompanhar(alteracoesDosArquivos: () => AlteracoesDosArquivos): void {
+    this.alteracoesDosArquivos = alteracoesDosArquivos;
+  }
 
   /** Parte da avaliação que veio com a inscrição, sem consultar. */
   iniciar(inicio: InicioDaAvaliacao): void {
@@ -81,6 +99,7 @@ export class AvaliacaoDaInscricaoEstado {
     this.dependencias = dependencias ?? null;
     this.impressao = impressaoDasDependencias(simulacao, this.dependencias);
     this.consulta.recomecar();
+    this.alteracoesConsideradas.set(new Map());
     this.aplicar(avaliacao);
   }
 

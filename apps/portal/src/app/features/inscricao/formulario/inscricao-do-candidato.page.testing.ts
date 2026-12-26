@@ -22,7 +22,6 @@ import {
   SituacaoInscricaoCodigo,
   TipoDeCampoCodigo,
 } from '@uniplus/shared-data/selecao';
-import { type ArquivoEnviado } from '@uniplus/shared-inscricao/formulario';
 import {
   BUSCA_DE_CEP,
   BUSCA_DE_MUNICIPIOS,
@@ -37,6 +36,7 @@ import {
   comCampoColetado,
   comFormulario,
 } from './inscricao-do-candidato.testing';
+import { envioSimulado } from './inscricao-do-candidato.page.documentos.testing';
 import { InscricaoDoCandidatoPage } from './inscricao-do-candidato.page';
 import { provedorDaLista } from './minhas-inscricoes.testing';
 import { LeituraDaInscricao } from './leitura-da-inscricao';
@@ -371,16 +371,13 @@ export class CenarioDaInscricao {
     ];
   }
   private provedorDoEnvioDeDocumentos(): Provider {
-    const paraOProcesso = () => ({
-      arquivos: signal<readonly ArquivoEnviado[]>([]),
-      nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
-      mudancas: this.mudancasDoEnvio,
-      ocupado: this.ocupadoDoEnvio,
-      enviar: vi.fn(),
-      remover: this.removerDoEnvio,
-      descartarAlteracoes: this.descartarDoEnvio,
-      esquecerOQueFoiEnviado: vi.fn(),
-    });
+    const paraOProcesso = () =>
+      envioSimulado({
+        mudancas: this.mudancasDoEnvio,
+        ocupado: this.ocupadoDoEnvio,
+        remover: this.removerDoEnvio,
+        descartarAlteracoes: this.descartarDoEnvio,
+      });
     return { provide: EnvioDeDocumentosDaInscricao, useValue: { paraOProcesso } };
   }
   private provedorDaConta(): Provider {

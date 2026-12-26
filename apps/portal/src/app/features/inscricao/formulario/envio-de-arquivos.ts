@@ -15,6 +15,7 @@ import {
 import { CODIGO_ESPERA_ESGOTADA } from '@uniplus/shared-core/idempotency';
 import type { InscricoesApi } from '@uniplus/shared-data/selecao';
 import {
+  type AlteracoesDosArquivos,
   type AlvoDoEnvio,
   type ArquivoEnviado,
   type DesfechoDaRemocao,
@@ -91,6 +92,8 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
   /** Só em memória: o nome do arquivo pode trazer dado pessoal e não sai desta página. */
   private readonly escolhidos = signal<ReadonlyMap<string, string>>(new Map());
   readonly nomesEscolhidos: Signal<ReadonlyMap<string, string>> = this.escolhidos.asReadonly();
+  private readonly alterados = signal<AlteracoesDosArquivos>(new Map());
+  readonly alteracoes: Signal<AlteracoesDosArquivos> = this.alterados.asReadonly();
   private readonly contagemDeMudancas = signal(0);
   private readonly emAndamento = signal(0);
   private readonly contagemDeEncerradas = signal(0);
@@ -135,6 +138,7 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
 
   esquecerOQueFoiEnviado(): void {
     this.confirmados.set([]);
+    this.alterados.set(new Map());
     this.escolhidos.set(new Map());
     this.tentativas = new WeakMap();
     this.comandos.esquecerRemocoesInconclusivas();
@@ -272,11 +276,13 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
 
   private incluirConfirmado(arquivo: ArquivoEnviado): void {
     this.confirmados.update((lista) => [...lista, arquivo]);
+    this.alterados.update((atual) => new Map(atual).set(arquivo.arquivoId, 'CONFIRMADO'));
     this.revisaoAvancou();
   }
 
   private retirarConfirmado(arquivoId: string): void {
     this.confirmados.update((lista) => lista.filter((a) => a.arquivoId !== arquivoId));
+    this.alterados.update((atual) => new Map(atual).set(arquivoId, 'RETIRADO'));
     this.revisaoAvancou();
   }
 
