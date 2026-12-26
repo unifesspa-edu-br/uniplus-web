@@ -13,6 +13,7 @@ import {
   irParaSecao,
   preencherDadosDoCandidato,
   preencherEtapasDaInscricao,
+  revisarEAceitarTermos,
 } from '../support/preenchimento-da-inscricao';
 import {
   comprovante,
@@ -81,6 +82,7 @@ test('retira um arquivo após o envio e emite o comprovante do reenvio', async (
       await irParaSecao(page, 'Documentos');
       await enviarArquivo(page, 'primeiro.pdf', 1);
       await enviarArquivo(page, 'segundo.pdf', 2);
+      await revisarEAceitarTermos(page);
       await enviarPeloTeclado(page);
       await esperarComprovanteDoEnvio(page);
       await expect(comprovante(page)).toContainText('Envio 1 de 1');

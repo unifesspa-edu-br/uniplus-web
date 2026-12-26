@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { criarProcessoComDocumentosNaInscricao } from '@uniplus/shared-e2e';
+import { criarProcessoComDocumentosNaInscricao, PDF_MINIMO } from '@uniplus/shared-e2e';
 import {
   conferirGravacaoDoRascunhoConcluida,
   esperarAGravacaoDoRascunho,
@@ -24,6 +24,7 @@ import {
 } from '../support/envio-simultaneo-do-comprovante-de-residencia';
 import {
   API_URL,
+  CAMILA,
   EDICAO_DO_ENEM,
   MUNICIPIO_DO_FATOR,
   ORGAO_EMISSOR,
@@ -35,6 +36,7 @@ import {
   pergunta,
   preencherDadosDoCandidato,
   preencherEtapasDaInscricao,
+  revisarEAceitarTermos,
 } from '../support/preenchimento-da-inscricao';
 
 let processoId: string;
@@ -50,13 +52,19 @@ test.beforeAll(async () => {
         faseCodigo: 'INSCRICAO',
         formularioCodigo: 'INSCRICAO',
       },
+      {
+        codigoDoTipo: 'CERTIDAO_NASCIMENTO',
+        faseCodigo: 'INSCRICAO',
+        formularioCodigo: 'INSCRICAO',
+        facultativo: true,
+      },
     ],
   });
 });
 
 test.use({ video: 'off', screenshot: 'off', trace: 'off' });
-// Os dois testes usam o processo criado no preparo: em trabalhadores separados, cada um o criaria
-// e os dois disputariam o mesmo aceite de termo.
+// Os testes usam o processo criado no preparo: em trabalhadores separados, cada um o criaria
+// e eles disputariam o mesmo aceite de termo.
 test.describe.configure({ mode: 'default', retries: 0 });
 
 async function segurarGravacaoDoRascunho(page: Page): Promise<() => void> {
@@ -204,6 +212,21 @@ async function preencherRascunhoParaRecusa(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Inscrição' })).toBeVisible();
   await preencherDadosDoCandidato(page, REGINA, false);
   await preencherEtapasDaInscricao(page, true);
+  await salvarRascunhoDaInscricao(page);
+  await anexarComprovante(page);
+  await revisarEAceitarTermos(page);
+}
+
+async function anexarComprovante(page: Page): Promise<void> {
+  const documento = page.locator('insc-envio-do-documento').filter({
+    has: page.getByText('Enviar Comprovante de residência', { exact: true }),
+  });
+  await documento
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'comprovante.pdf', mimeType: 'application/pdf', buffer: PDF_MINIMO });
+  await expect(documento.locator('.uni-uploader__item.is-success')).toHaveCount(1, {
+    timeout: 60_000,
+  });
 }
 
 async function conferirCodigoDaRecusa(respostaDaRecusa: APIResponse): Promise<void> {
@@ -312,7 +335,49 @@ test('conflito no envio permite retomar a inscrição com o comprovante', async 
   const gravacaoDoRascunho = await salvarRascunhoDaInscricao(page);
   const quantidade = await enviarComprovantesEmConflito(request, gravacaoDoRascunho);
   await conferirComprovantesAposConflito(page, quantidade);
+  await revisarEAceitarTermos(page);
   await irParaSecao(page, 'Ensino médio');
   await avancarParaProximaSecao(page);
   await expect(page.getByRole('heading', { level: 3, name: /^Fator de Atenuação/ })).toBeVisible();
+});
+
+async function pararNoDocumentoQueFalta(page: Page): Promise<void> {
+  await avancarParaProximaSecao(page);
+  await expect(page.getByRole('heading', { level: 3, name: /^Documentos/ })).toBeVisible();
+  const oQueFalta = page.getByRole('region', { name: 'Falta enviar 1 documento' });
+  await expect(oQueFalta.getByRole('button')).toHaveText(['Comprovante de residência']);
+  await expect(
+    page.getByRole('heading', { level: 4, name: /^Certidão de nascimento/ }),
+  ).toBeVisible();
+}
+
+async function voltarParaSalvarORascunho(page: Page): Promise<void> {
+  await irParaSecao(page, 'Modalidades de concorrência');
+  await salvarRascunhoDaInscricao(page);
+  await irParaSecao(page, 'Documentos');
+}
+
+async function anexarEAvancarSemOFacultativo(page: Page): Promise<void> {
+  await anexarComprovante(page);
+  await expect(page.getByText('Falta enviar 1 documento', { exact: true })).toHaveCount(0);
+  await expect(page.locator('insc-envio-do-documento .uni-uploader__item.is-success')).toHaveCount(
+    1,
+  );
+  await avancarParaProximaSecao(page);
+}
+
+test('o obrigatório que falta segura a pessoa nos Documentos, e o facultativo não', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.goto(`/inscricao/${processoId}`);
+  await keycloakLogin(page, CAMILA.usuario, CAMILA.senha, {
+    expectRedirectTo: new RegExp(`/inscricao/${processoId}`),
+  });
+  await preencherDadosDoCandidato(page, CAMILA, false);
+  await preencherEtapasDaInscricao(page, true);
+  await pararNoDocumentoQueFalta(page);
+  await voltarParaSalvarORascunho(page);
+  await anexarEAvancarSemOFacultativo(page);
+  await expect(page.getByRole('heading', { level: 3, name: /^Revisão e aceite/ })).toBeVisible();
 });

@@ -61,6 +61,11 @@ test('com obrigatório faltando, «avançar» para na seção, que não fica con
   await expect(tituloDaSecao(page, ULTIMA_SECAO)).toHaveCount(0);
   await expect(page.getByRole('heading', { name: CONTRACHEQUE, exact: true })).toBeFocused();
   await conferirAcessibilidadeELargura(page);
+});
+
+test('o aviso do obrigatório que falta cabe em 320 px e é acessível', async ({ page }) => {
+  await abrirNosDocumentos(page);
+  await avancar(page).click();
   await page.setViewportSize({ width: 320, height: 720 });
   await expect(faltaUm(page)).toBeVisible();
   await conferirAcessibilidadeELargura(page);

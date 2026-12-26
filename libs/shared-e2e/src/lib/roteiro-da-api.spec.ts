@@ -184,6 +184,20 @@ main() { PROCESSO_ID=p1; api PUT /p1/documentos-exigidos '[]'; echo PROCESSO_ID=
     expect(documentos.caminho).toBe('/p1/documentos-exigidos');
   });
 
+  it('só a exigência pedida como facultativa deixa de ser obrigatória e de eliminar', () => {
+    const [documentos] = gravacoes({
+      documentosExigidos: [DOCUMENTO, { ...DOCUMENTO, facultativo: true }],
+    });
+
+    const exigencia = (obrigatorio: boolean, consequenciaDoDescumprimento: string | null) => ({
+      documento: { indeferimento: { obrigatorio, consequenciaDoDescumprimento } },
+    });
+    expect(documentos.corpo).toMatchObject([
+      exigencia(true, 'ELIMINA_DO_PROCESSO'),
+      exigencia(false, null),
+    ]);
+  });
+
   it('leva à regra o grupo por que o documento se repete', () => {
     const [documentos] = gravacoes({ documentosExigidos: [DOCUMENTO] });
 

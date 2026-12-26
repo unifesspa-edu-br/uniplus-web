@@ -82,7 +82,7 @@ async function topoDe(alvo: Locator): Promise<number> {
   return (caixa as { y: number }).y;
 }
 
-test('cada pessoa tem um bloco com a contagem, e o documento sem pessoa vem antes, em 320 px e no computador', async ({
+test('cada pessoa tem um bloco com a contagem, e o documento sem pessoa vem antes, em 320 px', async ({
   page,
 }) => {
   await abrirNosDocumentos(page);
@@ -103,14 +103,26 @@ test('cada pessoa tem um bloco com a contagem, e o documento sem pessoa vem ante
   );
   expect(await topoDe(documento(page, 'Foto'))).toBeLessThan(await topoDe(blocos(page).first()));
   await conferirAcessibilidadeELargura(page);
-
-  for (const titulo of await blocos(page).all()) await titulo.click();
-  await expect(page.locator('insc-envio-do-documento')).toHaveCount(DOCUMENTOS.length);
-  await expect(page.locator('ui-recolhivel').getByText(AVISO_DOS_DOCUMENTOS)).toHaveCount(6);
-  await conferirAcessibilidadeELargura(page);
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await conferirAcessibilidadeELargura(page);
 });
+
+const TELAS = [
+  { onde: 'em 320 px', largura: 320 },
+  { onde: 'no computador', largura: 1280 },
+];
+
+for (const { onde, largura } of TELAS)
+  test(`com todos os blocos abertos, mostra cada documento e o aviso de cada pessoa, ${onde}`, async ({
+    page,
+  }) => {
+    await abrirNosDocumentos(page);
+    await expect(blocos(page)).toHaveCount(SEIS_PESSOAS.length);
+
+    for (const titulo of await blocos(page).all()) await titulo.click();
+    await page.setViewportSize({ width: largura, height: 720 });
+    await expect(page.locator('insc-envio-do-documento')).toHaveCount(DOCUMENTOS.length);
+    await expect(page.locator('ui-recolhivel').getByText(AVISO_DOS_DOCUMENTOS)).toHaveCount(6);
+    await conferirAcessibilidadeELargura(page);
+  });
 
 test('o bloco abre e fecha só pelo teclado e diz se está aberto', async ({ page }) => {
   await abrirNosDocumentos(page);
@@ -160,8 +172,7 @@ test('o item da lista do que falta abre o bloco da pessoa e leva o foco ao docum
   await expect(caio).toHaveAttribute('aria-expanded', 'false');
 
   const item = page.getByRole('button', { name: 'Contracheque — Caio Exemplo', exact: true });
-  await avancarComTabAte(page, item);
-  await page.keyboard.press('Enter');
+  await item.press('Enter');
 
   await expect(caio).toHaveAttribute('aria-expanded', 'true');
   await expect(documento(page, 'Contracheque — Caio Exemplo')).toBeFocused();
