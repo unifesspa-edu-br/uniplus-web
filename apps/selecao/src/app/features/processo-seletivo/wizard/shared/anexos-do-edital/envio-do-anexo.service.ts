@@ -4,9 +4,12 @@ import {
   DocumentosEAtosDoProcessoApi,
   type FinalidadeDoDocumentoCodigo,
 } from '@uniplus/shared-data/selecao';
-
-import { PedidosComChave, type ComandosDoArquivo } from '../pedidos-com-chave';
-import type { PedidosDoArquivo, RotasDoEnvio } from '../rotas-do-envio';
+import {
+  PedidosComChave,
+  type ComandosDoArquivo,
+  type PedidosDoArquivo,
+  type RotasDoEnvio,
+} from '@uniplus/shared-data/envio-de-documentos';
 
 /** As rotas de documentos a publicar de um processo, para os arquivos de uma finalidade. */
 export class RotasDosDocumentosAPublicar implements RotasDoEnvio {

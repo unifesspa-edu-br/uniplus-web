@@ -4,16 +4,11 @@ import {
   StatusArquivoEnviadoCodigo,
   type DocumentoAPublicarDto,
 } from '@uniplus/shared-data/selecao';
+import { avancarAteAConsultaDaVerificacao, emVerificacao } from '@uniplus/shared-testing';
 import { vi } from 'vitest';
 
 export function documentoEmVerificacao(documento: DocumentoAPublicarDto): DocumentoAPublicarDto {
-  return {
-    ...documento,
-    status: { codigo: StatusArquivoEnviadoCodigo.EM_VERIFICACAO, rotulo: 'Em verificação' },
-    hashSha256: null,
-    confirmadoEm: null,
-    mensagem: 'Arquivo em verificação.',
-  };
+  return emVerificacao(documento, StatusArquivoEnviadoCodigo.EM_VERIFICACAO);
 }
 
 export async function verificacaoTermina(
@@ -24,7 +19,7 @@ export async function verificacaoTermina(
   vi.useFakeTimers();
   try {
     confirmacao.flush(documentoEmVerificacao(documento));
-    await executarConsulta();
+    await avancarAteAConsultaDaVerificacao();
     await responderConsulta(controller, documento);
   } finally {
     vi.useRealTimers();
@@ -40,21 +35,4 @@ async function responderConsulta(
     .flush([documento]);
   await vi.advanceTimersByTimeAsync(0);
   TestBed.tick();
-}
-
-async function executarConsulta(): Promise<void> {
-  await vi.advanceTimersByTimeAsync(0);
-  TestBed.tick();
-  await vi.advanceTimersByTimeAsync(1000);
-}
-
-export async function aguardarVerificacao(iniciar: () => void): Promise<void> {
-  vi.useFakeTimers();
-  try {
-    iniciar();
-    await executarConsulta();
-    TestBed.tick();
-  } finally {
-    vi.useRealTimers();
-  }
 }

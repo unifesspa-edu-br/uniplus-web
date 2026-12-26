@@ -1,10 +1,12 @@
 import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
 
+import {
+  TAMANHO_MAXIMO_DO_ASSINANTE_DO_ATO,
+  TAMANHO_MAXIMO_DO_NUMERO_DO_ATO,
+} from '@uniplus/shared-data/envio-de-documentos';
 import { hojeNoFusoInstitucional } from '@uniplus/shared-utils';
 import type { CampoDoFormulario } from './campos-da-publicacao';
 
-const NUMERO_TAMANHO_MAXIMO = 60;
-const ASSINANTE_TAMANHO_MAXIMO = 200;
 const MOTIVO_TAMANHO_MAXIMO = 1000;
 
 /** O que o modo e o tipo escolhido tornam obrigatório no formulário. */
@@ -25,12 +27,12 @@ function textoDoFormulario(
 export function criarFormularioDaPublicacao() {
   return new FormGroup({
     tipoAtoCodigo: textoDoFormulario('', Validators.required),
-    numero: textoDoFormulario('', Validators.maxLength(NUMERO_TAMANHO_MAXIMO)),
+    numero: textoDoFormulario('', Validators.maxLength(TAMANHO_MAXIMO_DO_NUMERO_DO_ATO)),
     dataDoAto: textoDoFormulario(hojeNoFusoInstitucional(), Validators.required),
     assinante: textoDoFormulario(
       '',
       Validators.required,
-      Validators.maxLength(ASSINANTE_TAMANHO_MAXIMO),
+      Validators.maxLength(TAMANHO_MAXIMO_DO_ASSINANTE_DO_ATO),
     ),
     atoCorrigidoId: textoDoFormulario(''),
     motivoDaCorrecao: textoDoFormulario('', Validators.maxLength(MOTIVO_TAMANHO_MAXIMO)),

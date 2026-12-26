@@ -4,11 +4,12 @@ import { signal } from '@angular/core';
 import { apiFailure, apiOk, type ProblemDetails } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 
-import type { PedidosDoArquivo, RotasDoEnvio } from '../wizard/shared/rotas-do-envio';
-import { armazenamentoSimulado } from '../wizard/shared/rotas-do-envio.testing';
-import { documentoEmVerificacao, aguardarVerificacao } from '../wizard/shared/verificacao.testing';
-import { documentoConfirmado } from '../wizard/shared/anexo-edital/anexo-edital.testing';
+import { aguardarVerificacao, armazenamentoSimulado } from '@uniplus/shared-testing';
+
+import { documentoConfirmado, documentoEmVerificacao } from './documentos-a-publicar.testing';
 import { EnviosDeArquivos } from './envios-de-arquivos';
+import type { PedidosDoArquivo, RotasDoEnvio } from './rotas-do-envio';
+import { recusaSimulada } from './documentos-a-publicar.testing';
 
 const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
 const DOCUMENTO_ID = '01960000-0000-7000-0000-0000000005d1';
@@ -52,9 +53,7 @@ function envioControlado() {
       return {
         inconclusiva: false,
         resultado: apiOk(
-          documentoEmVerificacao(
-            documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z'),
-          ),
+          documentoEmVerificacao(documentoConfirmado(DOCUMENTO_ID)),
           200,
           new HttpHeaders(),
         ),
@@ -66,7 +65,7 @@ function envioControlado() {
 }
 
 function rotasSimuladas(envio: PedidosDoArquivo): RotasDoEnvio {
-  const selado = documentoConfirmado(DOCUMENTO_ID, 'a'.repeat(64), '2026-08-20T12:05:00Z');
+  const selado = documentoConfirmado(DOCUMENTO_ID);
   return {
     pedidosDe: () => envio,
     consultarSituacao: async () => apiOk([selado], 200, new HttpHeaders()),
@@ -86,6 +85,7 @@ function lista(
         ...(travada === undefined ? {} : { travada }),
         rotas: () => rotas,
         upload: armazenamentoSimulado('etag-do-arquivo', () => envio.aoEnviar?.()),
+        recusaDaRemocao: recusaSimulada,
         tipoDeMidiaDe: () => 'application/pdf',
         recusaDoFormato: 'Formato não aceito.',
         explicar: (problema: ProblemDetails) => problema.title,
@@ -194,6 +194,7 @@ describe('EnviosDeArquivos', () => {
         new EnviosDeArquivos({
           rotas: () => rotas,
           upload: armazenamentoSimulado(),
+          recusaDaRemocao: recusaSimulada,
           tipoDeMidiaDe: () => 'application/pdf',
           recusaDoFormato: 'Formato não aceito.',
           explicar: (problema) => problema.title,

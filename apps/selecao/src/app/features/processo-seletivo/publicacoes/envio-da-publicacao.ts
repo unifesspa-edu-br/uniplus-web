@@ -7,8 +7,9 @@ import type {
   DocumentosEAtosDoProcessoApi,
   ProdutoPrevistoDto,
 } from '@uniplus/shared-data/selecao';
+import type { AnexoConfirmado } from '@uniplus/shared-data/envio-de-documentos';
 import type { FormularioDaPublicacao } from './formulario-da-publicacao';
-import { pedidoDoAto, pedidoDoItem, type AnexoConfirmado, type DadosDoItem } from './pedido-do-ato';
+import { pedidoDoAto, pedidoDoItem, type DadosDoItem } from './pedido-do-ato';
 
 export interface EnvioDaPublicacao {
   readonly pedido: object;

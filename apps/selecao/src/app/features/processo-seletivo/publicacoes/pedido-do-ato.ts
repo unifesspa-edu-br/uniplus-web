@@ -2,6 +2,11 @@ import type {
   PublicarAtoAvulsoDoProcessoRequest,
   PublicarProdutoDoEditalRequest,
 } from '@uniplus/shared-data/selecao';
+import {
+  corpoComumDoAto,
+  type AnexoConfirmado,
+  type DadosComunsDoAto,
+} from '@uniplus/shared-data/envio-de-documentos';
 
 /** O que o formulário declara do ato, antes de virar o corpo do comando. */
 export interface DadosDoAto extends DadosDoItem {
@@ -9,30 +14,10 @@ export interface DadosDoAto extends DadosDoItem {
 }
 
 /** O que o formulário declara de um item do edital: o tipo não entra, porque vem do próprio item. */
-export interface DadosDoItem {
-  readonly numero: string;
-  readonly dataDoAto: string;
-  readonly assinante: string;
+export interface DadosDoItem extends DadosComunsDoAto {
   /** O ato que este corrige; `null` quando não corrige nenhum. */
   readonly atoCorrigidoId: string | null;
   readonly motivoDaCorrecao: string;
-}
-
-/** Um anexo já confirmado, com o nome com que a pessoa o recebe no download. */
-export interface AnexoConfirmado {
-  readonly documentoAPublicarId: string;
-  readonly nome: string;
-}
-
-/** Lista de anexos vazia vai ausente: é assim que o servidor a trata. */
-function anexosDoCorpo(anexos: readonly AnexoConfirmado[]) {
-  if (anexos.length === 0) return {};
-  return {
-    anexos: anexos.map((anexo) => ({
-      documentoId: anexo.documentoAPublicarId,
-      nome: anexo.nome.trim(),
-    })),
-  };
 }
 
 /** O motivo só existe junto do ato corrigido; sem ele, os dois vão ausentes. */
@@ -41,19 +26,14 @@ function correcaoDoCorpo(dados: DadosDoItem) {
   return { atoCorrigidoId: dados.atoCorrigidoId, motivoDaCorrecao: dados.motivoDaCorrecao.trim() };
 }
 
-/** O que os dois comandos têm em comum; número em branco vai ausente. */
+/** O que os dois comandos têm em comum. */
 function corpoDoAto(
   dados: DadosDoItem,
   documentoPrincipalId: string,
   anexos: readonly AnexoConfirmado[],
 ) {
-  const numero = dados.numero.trim();
   return {
-    numero: numero === '' ? null : numero,
-    dataDoAto: dados.dataDoAto,
-    assinante: dados.assinante.trim(),
-    documentoPrincipalId,
-    ...anexosDoCorpo(anexos),
+    ...corpoComumDoAto(dados, documentoPrincipalId, anexos),
     ...correcaoDoCorpo(dados),
   };
 }
