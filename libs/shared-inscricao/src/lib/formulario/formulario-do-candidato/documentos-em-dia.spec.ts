@@ -15,8 +15,8 @@ type Situacao = ArquivoDoDocumento['situacao'];
 const ID = 'a1';
 const NOME = 'Contracheque';
 const CHAVE = `exigencia-${NOME}:`;
-const CONFIRMADO: AlteracoesDosArquivos = new Map([[ID, 'CONFIRMADO']]);
-const RETIRADO: AlteracoesDosArquivos = new Map([[ID, 'RETIRADO']]);
+const CONFIRMADO: AlteracoesDosArquivos = new Map([[ID, { tipo: 'CONFIRMADO' }]]);
+const RETIRADO: AlteracoesDosArquivos = new Map([[ID, { tipo: 'RETIRADO' }]]);
 const NADA: AlteracoesDosArquivos = new Map();
 
 const arquivo = (situacao: Situacao, outros: Partial<ArquivoDoDocumento> = {}) => ({
@@ -34,7 +34,7 @@ const emDia = (
 ): readonly DocumentoEmDia[] => {
   const confirmado = { ...arquivo('EM_VERIFICACAO'), chave: CHAVE, tamanhoBytes: 7 };
   return documentosEmDia(documentos, {
-    confirmados: alteracoes.get(ID) === 'CONFIRMADO' ? [confirmado] : [],
+    confirmados: alteracoes.get(ID)?.tipo === 'CONFIRMADO' ? [confirmado] : [],
     porConsiderar: alteracoesPorConsiderar(alteracoes, consideradas),
   });
 };
@@ -96,6 +96,15 @@ describe('o arquivo retirado nesta página diante da avaliação', () => {
     const daAvaliacao = atendido();
 
     expect(emDia([daAvaliacao], RETIRADO, RETIRADO)).toEqual([daAvaliacao]);
+  });
+
+  it('a segunda retirada do mesmo arquivo vale, mesmo depois de considerada a primeira', () => {
+    const segunda: AlteracoesDosArquivos = new Map([[ID, { tipo: 'RETIRADO' }]]);
+
+    const emDiaDeNovo = emDia([atendido()], segunda, RETIRADO);
+
+    expect(situacoesDe(emDiaDeNovo)).toEqual(['RETIRADO']);
+    expect(situacoesEArquivosDosDocumentos(emDiaDeNovo).situacoes).toEqual({});
   });
 
   it('a confirmação considerada antes não encobre a retirada feita depois', () => {

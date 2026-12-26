@@ -112,6 +112,25 @@ describe('a seção de documentos da convocação acompanha o arquivo', () => {
     expect(await ficaAoAvancar()).toBe(false);
   });
 
+  it('o envio durante a releitura cancela o pedido anterior, e o arquivo continua na tela', async () => {
+    // O arquivo enviado depois tem identificador próprio: o servidor não reaproveita o de um retirado.
+    const arquivoAnterior = { ...arquivoNaSituacao(VERIFICADO), arquivoId: 'arquivo-anterior' };
+    await abrir(
+      documentosDaFase(documentoPedido(LAUDO, { arquivos: [arquivoAnterior], ...ATENDIDO })),
+    );
+    pagina.botaoDoDocumento(LAUDO, 'Remover')?.click();
+    await pagina.assentar();
+    await pagina.atender(pagina.pedidoA('DELETE', '/documentos/arquivos/arquivo-anterior'), null);
+    const releituraDaRetirada = pagina.pedidoA('GET', '');
+    await anexar();
+
+    expect(releituraDaRetirada.cancelled).toBe(true);
+    expect(await ficaAoAvancar()).toBe(true);
+    expect(secao()).toContain(AGUARDE);
+    await pagina.reler(abertoComDocumentos(4, { documentos: comLaudo(VERIFICADO) }));
+    expect(await ficaAoAvancar()).toBe(false);
+  });
+
   it('durante a releitura, a consulta da verificação espera', async () => {
     await abrir(comLaudo());
     await anexar();

@@ -17,10 +17,10 @@ describe('a confirmação antes de remover um arquivo', () => {
 
   beforeEach(() => {
     arquivos = signal([CONFIRMADO]);
-    alteracoes = signal(new Map([[CONFIRMADO.arquivoId, 'CONFIRMADO']]));
+    alteracoes = signal(new Map([[CONFIRMADO.arquivoId, { tipo: 'CONFIRMADO' }]]));
     remover = vi.fn().mockImplementation(async () => {
       arquivos.set([]);
-      alteracoes.set(new Map([[CONFIRMADO.arquivoId, 'RETIRADO']]));
+      alteracoes.set(new Map([[CONFIRMADO.arquivoId, { tipo: 'RETIRADO' }]]));
       return { ok: true };
     });
   });

@@ -15,7 +15,7 @@ function arquivo(
 
 const envioCom = (...confirmados: ArquivoEnviado[]): ArquivosNestaPagina => ({
   confirmados,
-  porConsiderar: new Map(confirmados.map((a) => [a.arquivoId, 'CONFIRMADO'])),
+  porConsiderar: new Map(confirmados.map((a) => [a.arquivoId, { tipo: 'CONFIRMADO' }])),
 });
 
 const contagem = (

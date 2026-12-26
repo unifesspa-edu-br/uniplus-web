@@ -80,7 +80,7 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     cenario.avaliar([{ ...CONFIRMADO }]);
     cenario.fixture.detectChanges();
     expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
-    envio.alteracoes.set(new Map([[CONFIRMADO.arquivoId, 'RETIRADO']]));
+    envio.alteracoes.set(new Map([[CONFIRMADO.arquivoId, { tipo: 'RETIRADO' }]]));
     concluir({ ok: true });
     await cenario.fixture.whenStable();
     cenario.fixture.detectChanges();

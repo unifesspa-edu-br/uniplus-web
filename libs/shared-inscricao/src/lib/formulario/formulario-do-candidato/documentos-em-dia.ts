@@ -22,7 +22,7 @@ export function alteracoesPorConsiderar(
   alteracoes: AlteracoesDosArquivos,
   consideradas: AlteracoesDosArquivos = new Map(),
 ): AlteracoesDosArquivos {
-  return new Map([...alteracoes].filter(([id, qual]) => consideradas.get(id) !== qual));
+  return new Map([...alteracoes].filter(([id, registro]) => consideradas.get(id) !== registro));
 }
 
 /**
@@ -37,7 +37,7 @@ export function arquivosEmDia<T extends ArquivoDoDocumento>(
   const naAvaliacao = new Set(avaliados.map((a) => a.arquivoId));
   return [
     ...avaliados.map((a) =>
-      porConsiderar.get(a.arquivoId) === 'RETIRADO'
+      porConsiderar.get(a.arquivoId)?.tipo === 'RETIRADO'
         ? retirado(a)
         : comAConfirmacao(a, porId.get(a.arquivoId), porConsiderar.has(a.arquivoId)),
     ),
@@ -79,7 +79,7 @@ function perdeuArquivo(
   { arquivos }: DocumentoAvaliado,
   porConsiderar: AlteracoesDosArquivos,
 ): boolean {
-  return arquivos.some((a) => porConsiderar.get(a.arquivoId) === 'RETIRADO');
+  return arquivos.some((a) => porConsiderar.get(a.arquivoId)?.tipo === 'RETIRADO');
 }
 
 /** A chave do documento que recebe o arquivo: o próprio ou aquele cujo arquivo ele usa. */

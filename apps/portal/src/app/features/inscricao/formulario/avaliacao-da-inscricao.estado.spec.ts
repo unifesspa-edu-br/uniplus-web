@@ -40,6 +40,7 @@ describe('AvaliacaoDaInscricaoEstado', () => {
       simulacao: {},
       oferta: null,
       segundaOferta: null,
+      alteracoesConsideradas: new Map(),
     });
   });
 
@@ -114,13 +115,13 @@ describe('AvaliacaoDaInscricaoEstado', () => {
   });
 
   it('a avaliação que volta do salvar só vale se nenhuma resposta de que ela depende mudou', () => {
-    const revisaoDoSalvar = estado.revisao();
+    const doSalvar = estado.situacaoNoPedido();
     mudar({ respostas: { CONCORRER_EP: true } });
 
-    estado.aplicarDaGravacao(avaliacao('Escola pública'), revisaoDoSalvar);
+    estado.aplicarDaGravacao(avaliacao('Escola pública'), doSalvar);
     expect(nomes()).toEqual(['Ampla concorrência']);
 
-    estado.aplicarDaGravacao(avaliacao('Escola pública'), estado.revisao());
+    estado.aplicarDaGravacao(avaliacao('Escola pública'), estado.situacaoNoPedido());
     expect(nomes()).toEqual(['Escola pública']);
   });
 
@@ -159,11 +160,11 @@ describe('AvaliacaoDaInscricaoEstado', () => {
         ...avaliacao('Ampla concorrência'),
         modalidadesSegundaOpcao: avaliacao('Cotas').modalidades,
       },
-      estado.revisao(),
+      estado.situacaoNoPedido(),
     );
     expect(estado.naTela()?.modalidadesSegundaOpcao?.itens.map((m) => m.nome)).toEqual(['Cotas']);
 
-    estado.aplicarDaGravacao(avaliacao('Ampla concorrência'), estado.revisao());
+    estado.aplicarDaGravacao(avaliacao('Ampla concorrência'), estado.situacaoNoPedido());
     expect(estado.naTela()?.modalidadesSegundaOpcao).toBeNull();
   });
 
@@ -173,7 +174,7 @@ describe('AvaliacaoDaInscricaoEstado', () => {
         ...avaliacao('Ampla concorrência'),
         modalidadesSegundaOpcao: avaliacao('Cotas').modalidades,
       },
-      estado.revisao(),
+      estado.situacaoNoPedido(),
     );
 
     estado.ofertaMudou(null, 'oferta-4', () => ({ respostas: {}, grupos: null }));
@@ -189,7 +190,7 @@ describe('AvaliacaoDaInscricaoEstado', () => {
         ...avaliacao('Ampla concorrência'),
         modalidadesSegundaOpcao: avaliacao('Cotas').modalidades,
       },
-      estado.revisao(),
+      estado.situacaoNoPedido(),
     );
     expect(estado.naTela()?.modalidadesSegundaOpcao).not.toBeNull();
 
@@ -199,14 +200,14 @@ describe('AvaliacaoDaInscricaoEstado', () => {
   });
 
   it('a avaliação que volta do salvar com a oferta anterior é descartada depois da troca', () => {
-    const revisaoDoSalvar = estado.revisao();
+    const doSalvar = estado.situacaoNoPedido();
     estado.ofertaMudou('oferta-2', null, () => ({
       respostas: {},
       grupos: null,
       ofertaCursoId: 'oferta-2',
     }));
 
-    estado.aplicarDaGravacao(avaliacao('Escola pública'), revisaoDoSalvar);
+    estado.aplicarDaGravacao(avaliacao('Escola pública'), doSalvar);
 
     expect(nomes()).toEqual(['Ampla concorrência']);
   });

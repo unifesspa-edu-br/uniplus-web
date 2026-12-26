@@ -75,7 +75,7 @@ describe('GravacaoDaInscricao: recusa sem tratamento próprio com causa geral', 
             limparRecusas: vi.fn(),
           },
         },
-        { provide: AvaliacaoDaInscricaoEstado, useValue: { revisao: () => 0 } },
+        { provide: AvaliacaoDaInscricaoEstado, useValue: { situacaoNoPedido: () => null } },
         {
           provide: EnvioDeDocumentosDaInscricao,
           useValue: { paraOProcesso: () => ({ ocupado: () => false }) },

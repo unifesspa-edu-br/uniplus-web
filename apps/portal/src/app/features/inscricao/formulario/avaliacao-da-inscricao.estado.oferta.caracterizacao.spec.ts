@@ -57,12 +57,12 @@ describe('AvaliacaoDaInscricaoEstado: troca de oferta de uma opção', () => {
   });
 
   it('cada troca avança a revisão, e a avaliação do salvar anterior a ela é descartada', () => {
-    const revisaoDoSalvar = estado.revisao();
+    const doSalvar = estado.situacaoNoPedido();
 
     trocarOfertas(estado, 'oferta-2', null);
-    estado.aplicarDaGravacao(avaliacao('Escola pública'), revisaoDoSalvar);
+    estado.aplicarDaGravacao(avaliacao('Escola pública'), doSalvar);
 
-    expect(estado.revisao()).toBe(revisaoDoSalvar + 1);
+    expect(estado.situacaoNoPedido().revisao).toBe(doSalvar.revisao + 1);
     expect(nomes()).toEqual(['Ampla concorrência']);
   });
 
@@ -89,7 +89,7 @@ describe('AvaliacaoDaInscricaoEstado: troca de oferta com duas opções', () => 
   beforeEach(() => {
     ligarRelogioControlado();
     ({ estado, servico } = criarEstado({ oferta: 'oferta-1', segundaOferta: 'oferta-3' }));
-    estado.aplicarDaGravacao(comSegundaOpcao('Cotas'), estado.revisao());
+    estado.aplicarDaGravacao(comSegundaOpcao('Cotas'), estado.situacaoNoPedido());
   });
   afterEach(() => vi.useRealTimers());
 
@@ -126,13 +126,13 @@ describe('AvaliacaoDaInscricaoEstado: troca de oferta com duas opções', () => 
   });
 
   it('repetir as ofertas da inscrição não consulta, não descarta e não avança a revisão', async () => {
-    const revisao = estado.revisao();
+    const { revisao } = estado.situacaoNoPedido();
 
     trocarOfertas(estado, 'oferta-1', 'oferta-3');
     await passarOTempo(ESPERA_DA_CONSULTA_MS);
 
     expect(servico.consultas).toHaveLength(0);
     expect(nomesDaSegunda()).toEqual(['Cotas']);
-    expect(estado.revisao()).toBe(revisao);
+    expect(estado.situacaoNoPedido().revisao).toBe(revisao);
   });
 });

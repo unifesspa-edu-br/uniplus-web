@@ -276,13 +276,13 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
 
   private incluirConfirmado(arquivo: ArquivoEnviado): void {
     this.confirmados.update((lista) => [...lista, arquivo]);
-    this.alterados.update((atual) => new Map(atual).set(arquivo.arquivoId, 'CONFIRMADO'));
+    this.alterados.update((atual) => new Map(atual).set(arquivo.arquivoId, { tipo: 'CONFIRMADO' }));
     this.revisaoAvancou();
   }
 
   private retirarConfirmado(arquivoId: string): void {
     this.confirmados.update((lista) => lista.filter((a) => a.arquivoId !== arquivoId));
-    this.alterados.update((atual) => new Map(atual).set(arquivoId, 'RETIRADO'));
+    this.alterados.update((atual) => new Map(atual).set(arquivoId, { tipo: 'RETIRADO' }));
     this.revisaoAvancou();
   }
 

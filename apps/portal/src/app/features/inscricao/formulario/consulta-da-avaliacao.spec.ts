@@ -37,7 +37,7 @@ describe('a avaliação e as alterações dos arquivos que ela considera', () =>
 
   it('considera o que foi confirmado durante a espera, antes de o pedido sair', async () => {
     consulta.pedir('respostas');
-    const confirmado = new Map([['a1', 'CONFIRMADO' as const]]);
+    const confirmado = new Map([['a1', { tipo: 'CONFIRMADO' as const }]]);
     alteracoes = confirmado;
     await passarOTempo(ESPERA_DA_CONSULTA_MS);
 
@@ -47,12 +47,12 @@ describe('a avaliação e as alterações dos arquivos que ela considera', () =>
   });
 
   it('não considera a retirada feita depois de o pedido sair', async () => {
-    const antes = new Map([['a1', 'CONFIRMADO' as const]]);
+    const antes = new Map([['a1', { tipo: 'CONFIRMADO' as const }]]);
     alteracoes = antes;
     consulta.pedir('respostas');
     await passarOTempo(ESPERA_DA_CONSULTA_MS);
 
-    alteracoes = new Map([['a1', 'RETIRADO' as const]]);
+    alteracoes = new Map([['a1', { tipo: 'RETIRADO' as const }]]);
     respostas[0].next(okResult('avaliação'));
 
     expect(aplicar).toHaveBeenCalledExactlyOnceWith('avaliação', antes);
@@ -64,7 +64,7 @@ describe('a avaliação e as alterações dos arquivos que ela considera', () =>
     respostas[0].next(errorResult(mockProblemDetails({ status: 503 })));
     expect(aplicar).not.toHaveBeenCalled();
 
-    const retirado = new Map([['a1', 'RETIRADO' as const]]);
+    const retirado = new Map([['a1', { tipo: 'RETIRADO' as const }]]);
     alteracoes = retirado;
     consulta.repetir();
     await passarOTempo(ESPERA_DA_CONSULTA_MS);

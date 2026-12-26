@@ -73,6 +73,7 @@ export {
   regrasDoArquivo,
   rotuloDoFormato,
   tipoDeMidiaDoArquivo,
+  type AlteracaoDoArquivo,
   type AlteracoesDosArquivos,
   type AlvoDoEnvio,
   type DadosDoArquivoEnviado,
