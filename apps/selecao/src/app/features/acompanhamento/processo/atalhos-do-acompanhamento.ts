@@ -71,17 +71,17 @@ function bancasDaDecisao(capacidades: CapacidadesNaBanca): readonly BancaParaEmi
   return podeDecidirAHomologacao(capacidades) ? capacidades.bancasDeHomologacao : [];
 }
 
-/** O que as designações da pessoa em bancas do processo oferecem. */
-export function atalhosDasBancasDaPessoa(
-  capacidades: CapacidadesNaBanca,
-): Omit<
+type PermissoesDasBancas = Omit<
   PermissoesDosAtalhos,
   | 'configurar'
   | 'publicacoes'
   | 'classificacao'
   | 'resultadoPreliminar'
   | 'convocadosDaBiopsicossocial'
-> {
+>;
+
+/** O que as designações da pessoa em bancas do processo oferecem. */
+export function atalhosDasBancasDaPessoa(capacidades: CapacidadesNaBanca): PermissoesDasBancas {
   return {
     notasDoEnem: podeAgirNasNotasDoEnem(capacidades),
     conflitosDoInep: podeResolverConflitoDoInep(capacidades),
