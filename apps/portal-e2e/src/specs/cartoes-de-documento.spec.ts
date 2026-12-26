@@ -7,7 +7,10 @@ import {
 } from '@uniplus/shared-e2e';
 import { conferirBotaoDeAnexar } from '../support/botao-de-anexar';
 import { conferirCardSemCorteHorizontal } from '../support/conferencias-dos-cartoes';
-import { conferirAcessibilidadeELargura } from '../support/formulario-da-convocacao-na-tela';
+import {
+  avancarComTabAte,
+  conferirAcessibilidadeELargura,
+} from '../support/formulario-da-convocacao-na-tela';
 import { keycloakLogin } from '../support/keycloak-login';
 import { REGINA } from '../support/personas-do-comprovante-de-residencia';
 import {
@@ -97,9 +100,14 @@ async function conferirTelasEstreitas(page: Page): Promise<void> {
   await page.setViewportSize(TELAS_ESTREITAS[0]);
 }
 
-async function anexarPeloBotao(page: Page, documento: string): Promise<void> {
+async function acionarPeloTeclado(page: Page, botao: Locator): Promise<void> {
+  await avancarComTabAte(page, botao);
+  await page.keyboard.press('Enter');
+}
+
+async function anexarPeloTeclado(page: Page, documento: string): Promise<void> {
   const seletor = prepararSeletorDeArquivo(page);
-  await botaoDoCartao(page, documento).click();
+  await acionarPeloTeclado(page, botaoDoCartao(page, documento));
   await (
     await seletor
   ).setFiles({ name: 'comprovante.pdf', mimeType: 'application/pdf', buffer: PDF_MINIMO });
@@ -125,13 +133,35 @@ async function conferirEnviadoUmaVez(page: Page, documento: string): Promise<voi
   await expect(cartao(page, documento)).not.toContainText('Satisfeita');
 }
 
-test('os cartões cabem em 320 px com botão de anexar e, em tela larga, aceitam arquivo arrastado', async ({
+/** A opção que o conjunto já atendido dispensa continua aceitando arquivo. */
+async function conferirDispensada(page: Page, documento: string): Promise<void> {
+  await expect(noCartao(page, documento, 'Não é preciso enviar')).toHaveCount(1, {
+    timeout: 60_000,
+  });
+  await expect(noCartao(page, documento, 'Pendente')).toHaveCount(0);
+  await expect(botaoDoCartao(page, documento)).toBeEnabled();
+}
+
+async function removerPeloTeclado(page: Page, documento: string): Promise<void> {
+  const remover = cartao(page, documento).getByRole('button', { name: /^Remover / });
+  await acionarPeloTeclado(page, remover);
+  await expect(remover).toHaveCount(0, { timeout: 60_000 });
+}
+
+async function conferirPendentes(page: Page, documentos: readonly string[]): Promise<void> {
+  for (const documento of documentos) {
+    await expect(noCartao(page, documento, 'Pendente')).toHaveCount(1, { timeout: 60_000 });
+    await expect(noCartao(page, documento, 'Não é preciso enviar')).toHaveCount(0);
+  }
+}
+
+test('os cartões cabem em 320 px, anexam pelo teclado e dizem o que o conjunto dispensa', async ({
   page,
 }) => {
   test.setTimeout(240_000);
   await abrirNosDocumentos(page);
 
-  await test.step('Conferir os cartões e anexar pelo botão em tela estreita', async () => {
+  await test.step('Conferir os cartões e anexar pelo teclado em tela estreita', async () => {
     await page.setViewportSize(TELAS_ESTREITAS[0]);
     await conferirObrigatoriedadeESituacao(page);
     await conferirTelasEstreitas(page);
@@ -139,7 +169,7 @@ test('os cartões cabem em 320 px com botão de anexar e, em tela larga, aceitam
       botaoDoCartao(page, RESIDENCIA),
       new RegExp(`^Enviar ${RESIDENCIA}.*Anexar arquivo`),
     );
-    await anexarPeloBotao(page, RESIDENCIA);
+    await anexarPeloTeclado(page, RESIDENCIA);
     await conferirEnviadoUmaVez(page, RESIDENCIA);
     await conferirTelasEstreitas(page);
   });
@@ -151,5 +181,16 @@ test('os cartões cabem em 320 px com botão de anexar e, em tela larga, aceitam
     await expect(area).not.toHaveAccessibleName(/Anexar arquivo/);
     await soltarArquivo(page, area);
     await conferirEnviadoUmaVez(page, CASAMENTO);
+  });
+
+  await test.step('Dispensar a outra opção do conjunto atendido', async () => {
+    await page.setViewportSize(TELAS_ESTREITAS[0]);
+    await conferirDispensada(page, NASCIMENTO);
+    await conferirTelasEstreitas(page);
+  });
+
+  await test.step('Remover o arquivo pelo teclado devolve as duas opções à pendência', async () => {
+    await removerPeloTeclado(page, CASAMENTO);
+    await conferirPendentes(page, [NASCIMENTO, CASAMENTO]);
   });
 });
