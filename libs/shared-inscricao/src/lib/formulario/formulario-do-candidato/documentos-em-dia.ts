@@ -46,22 +46,36 @@ export function arquivosEmDia<T extends ArquivoDoDocumento>(
 }
 
 /**
- * Os documentos da avaliação com os arquivos em dia. Com uma retirada que ela ainda não considera, a
- * situação que ela deu ao documento e aos que usam o arquivo dele deixa de valer.
+ * Os documentos da avaliação com os arquivos em dia. Com uma retirada que ela ainda não considera, deixa de
+ * valer a situação que ela deu ao documento, aos que usam o arquivo dele e aos dispensados por um conjunto
+ * em que um desses está.
  */
 export function documentosEmDia(
   documentos: readonly DocumentoAvaliado[],
   pagina: ArquivosNestaPagina,
 ): readonly DocumentoEmDia[] {
-  const comRetirada = new Set(
-    documentos.filter((d) => perdeuArquivo(d, pagina.porConsiderar)).map(chaveDaExigencia),
-  );
+  const alcancados = alcancadosPelaRetirada(documentos, pagina.porConsiderar);
   return documentos.map((documento) => {
     const arquivos = arquivosDoDocumentoEmDia(documento, pagina);
-    return comRetirada.has(chaveDeQuemRecebe(documento))
+    return alcancados.has(documento)
       ? { ...documento, arquivos, situacao: null, atendido: false }
       : { ...documento, arquivos };
   });
+}
+
+function alcancadosPelaRetirada(
+  documentos: readonly DocumentoAvaliado[],
+  porConsiderar: AlteracoesDosArquivos,
+): ReadonlySet<DocumentoAvaliado> {
+  const comRetirada = new Set(
+    documentos.filter((d) => perdeuArquivo(d, porConsiderar)).map(chaveDaExigencia),
+  );
+  const semArquivo = documentos.filter((d) => comRetirada.has(chaveDeQuemRecebe(d)));
+  const conjuntos = new Set(semArquivo.flatMap((d) => d.grupos.map((g) => g.grupoId)));
+  const dispensados = documentos.filter(
+    (d) => d.dispensadoPeloGrupo && d.grupos.some((g) => conjuntos.has(g.grupoId)),
+  );
+  return new Set([...semArquivo, ...dispensados]);
 }
 
 function arquivosDoDocumentoEmDia(

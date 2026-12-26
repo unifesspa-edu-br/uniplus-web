@@ -11,6 +11,7 @@ const DOCUMENTO_PADRAO = {
   situacao: { rotulo: 'Exigido pelas suas respostas', variante: 'warning' },
   exigido: true,
   atendido: false,
+  dispensadoPeloGrupo: false,
   grupoCodigo: null,
   ocorrenciaId: null,
   grupos: [],
