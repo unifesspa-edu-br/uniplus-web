@@ -6,6 +6,7 @@ import {
   type DocumentoExigidoAjustado,
 } from '@uniplus/shared-e2e';
 import { conferirBotaoDeAnexar } from '../support/botao-de-anexar';
+import { cartao, conferirNoCartao, noCartao } from '../support/cartao-de-documento';
 import { conferirCardSemCorteHorizontal } from '../support/conferencias-dos-cartoes';
 import {
   avancarComTabAte,
@@ -55,14 +56,8 @@ test.beforeAll(async () => {
 test.use({ video: 'off', screenshot: 'off', trace: 'off' });
 test.describe.configure({ mode: 'serial', retries: 0 });
 
-const cartao = (page: Page, documento: string): Locator =>
-  page.locator('insc-documentos-da-inscricao li.lista-de-documentos__item').filter({
-    has: page.getByRole('heading', { level: 4, name: new RegExp(`^${documento}`) }),
-  });
 const botaoDoCartao = (page: Page, documento: string): Locator =>
   cartao(page, documento).locator('button.uni-uploader__drop');
-const noCartao = (page: Page, documento: string, texto: string): Locator =>
-  cartao(page, documento).getByText(texto, { exact: true });
 
 async function abrirNosDocumentos(page: Page): Promise<void> {
   await page.goto(`/inscricao/${processoId}`);
@@ -80,11 +75,11 @@ async function abrirNosDocumentos(page: Page): Promise<void> {
 async function conferirObrigatoriedadeESituacao(page: Page): Promise<void> {
   await expect(page.getByRole('list', { name: TITULO_DO_CONJUNTO })).toBeVisible();
   for (const opcao of [NASCIMENTO, CASAMENTO]) {
-    await expect(noCartao(page, opcao, 'Uma das opções')).toHaveCount(1);
+    await conferirNoCartao(page, opcao, 'Uma das opções');
     await expect(noCartao(page, opcao, 'Obrigatório')).toHaveCount(0);
   }
-  await expect(noCartao(page, RESIDENCIA, 'Obrigatório')).toHaveCount(1);
-  await expect(noCartao(page, RESIDENCIA, 'Pendente')).toHaveCount(1);
+  await conferirNoCartao(page, RESIDENCIA, 'Obrigatório');
+  await conferirNoCartao(page, RESIDENCIA, 'Pendente');
 }
 
 async function conferirTelasEstreitas(page: Page): Promise<void> {
@@ -128,16 +123,14 @@ async function conferirEnviadoUmaVez(page: Page, documento: string): Promise<voi
   await expect(cartao(page, documento).locator('.uni-uploader__item.is-success')).toHaveCount(1, {
     timeout: 60_000,
   });
-  await expect(noCartao(page, documento, 'Enviado')).toHaveCount(1, { timeout: 60_000 });
+  await conferirNoCartao(page, documento, 'Enviado', 60_000);
   await expect(noCartao(page, documento, 'Pendente')).toHaveCount(0);
   await expect(cartao(page, documento)).not.toContainText('Satisfeita');
 }
 
 /** A opção que o conjunto já atendido dispensa continua aceitando arquivo. */
 async function conferirDispensada(page: Page, documento: string): Promise<void> {
-  await expect(noCartao(page, documento, 'Não é preciso enviar')).toHaveCount(1, {
-    timeout: 60_000,
-  });
+  await conferirNoCartao(page, documento, 'Não é preciso enviar', 60_000);
   await expect(noCartao(page, documento, 'Pendente')).toHaveCount(0);
   await expect(botaoDoCartao(page, documento)).toBeEnabled();
 }
@@ -150,7 +143,7 @@ async function removerPeloTeclado(page: Page, documento: string): Promise<void> 
 
 async function conferirPendentes(page: Page, documentos: readonly string[]): Promise<void> {
   for (const documento of documentos) {
-    await expect(noCartao(page, documento, 'Pendente')).toHaveCount(1, { timeout: 60_000 });
+    await conferirNoCartao(page, documento, 'Pendente', 60_000);
     await expect(noCartao(page, documento, 'Não é preciso enviar')).toHaveCount(0);
   }
 }
