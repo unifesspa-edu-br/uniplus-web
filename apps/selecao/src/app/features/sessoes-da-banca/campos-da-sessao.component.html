@@ -14,17 +14,21 @@
   />
   @if (presencial()) {
     <label class="field form-grid__full" [class.is-error]="erros().local">
-      <span class="field__label is-required">Local</span>
+      <span class="field__label" [class.is-required]="localObrigatorio()">Local</span>
       <input
         type="text"
         class="input"
         [formControl]="formulario().controls.local"
-        aria-required="true"
+        [attr.aria-required]="localObrigatorio() ? 'true' : null"
         [attr.aria-invalid]="erros().local ? 'true' : null"
-        [attr.aria-describedby]="erros().local ? idDoErroDoLocal : null"
+        [attr.aria-describedby]="descricaoDoLocal()"
       />
       @if (erros().local; as erro) {
         <span class="field__error" [id]="idDoErroDoLocal">{{ erro }}</span>
+      } @else if (!localObrigatorio()) {
+        <span class="field__help" [id]="idDaAjudaDoLocal">
+          Em branco, vale o local do cadastro da banca ou o do edital.
+        </span>
       }
     </label>
   }

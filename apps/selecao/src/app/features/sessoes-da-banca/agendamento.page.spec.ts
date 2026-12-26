@@ -103,14 +103,25 @@ describe('agenda das sessões: agendar', () => {
     expect(request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
   });
 
-  it('não envia sem início, término e local, e diz o que falta', async () => {
+  it('não envia sem início e término, e diz o que falta', async () => {
     const montagem = await abrirAgendamento();
 
     await enviarAgendamento(montagem);
 
     expect(texto(montagem.tela)).toContain('Informe o início.');
-    expect(texto(montagem.tela)).toContain('Informe o local.');
+    expect(texto(montagem.tela)).not.toContain('Informe o local.');
     montagem.http.expectNone((req) => req.method === 'POST');
+  });
+
+  it('na presencial, com o local em branco, envia o pedido sem o campo', async () => {
+    const montagem = await abrirAgendamento();
+    preencher(montagem.tela, 'Início', '2027-02-03T09:00');
+    preencher(montagem.tela, 'Término', '2027-02-03T09:30');
+
+    expect(texto(montagem.tela)).toContain('Em branco, vale o local do cadastro da banca');
+    await enviarAgendamento(montagem);
+
+    expect(pedidoDeAgendar(montagem).request.body).not.toHaveProperty('local');
   });
 
   it('na videoconferência envia só o período e a convocação, sem pedir link', async () => {
