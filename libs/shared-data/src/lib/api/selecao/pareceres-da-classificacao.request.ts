@@ -40,7 +40,7 @@ export function pareceresDaClassificacaoRequest(
   };
 }
 
-function paramsDosPareceres({ calculoId, filtro }: ConsultaDosPareceres): HttpParams {
+export function paramsDosPareceres({ calculoId, filtro }: ConsultaDosPareceres): HttpParams {
   return Object.entries(filtro).reduce(
     (params, [nome, valor]) => (valor === null ? params : params.set(nome, valor)),
     new HttpParams().set('calculoId', calculoId),
