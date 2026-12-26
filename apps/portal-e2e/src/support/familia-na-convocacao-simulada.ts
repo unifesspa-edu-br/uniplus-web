@@ -34,6 +34,8 @@ export interface DocumentoDaFamilia {
   /** Quantos arquivos ele já tem quando a página abre. */
   readonly arquivos?: number;
   readonly facultativo?: boolean;
+  /** O que se anexar a ele fica em verificação até o fim do cenário. */
+  readonly verificacaoDemorada?: boolean;
 }
 
 interface Envio {
@@ -59,6 +61,11 @@ const ARQUIVO_VERIFICADO = {
     codigo: 'VERIFICADO' as SituacaoDoArquivoDoCandidatoCodigo,
     rotulo: 'Verificado',
   },
+};
+
+const EM_VERIFICACAO = {
+  codigo: 'EM_VERIFICACAO' as SituacaoDoArquivoDoCandidatoCodigo,
+  rotulo: 'Em verificação',
 };
 
 function arquivo(envio: Envio, id: string): ArquivoDaApresentacaoDto {
@@ -211,7 +218,8 @@ export class FormularioDaFamilia extends FormularioComDocumentos {
     const arquivos = this.arquivos.filter(
       (a) => a.exigenciaId === documento.exigenciaId && a.ocorrenciaId === documento.ocorrenciaId,
     );
-    if (arquivos.length === 0) return documento;
+    if (!arquivos.some((a) => a.situacao.codigo === 'VERIFICADO'))
+      return { ...documento, arquivos };
     const codigo = 'SATISFEITA' as Documento['situacao']['codigo'];
     return { ...documento, arquivos, situacao: { codigo, rotulo: 'Atendido' } };
   }
@@ -229,9 +237,22 @@ export class FormularioDaFamilia extends FormularioComDocumentos {
   }
 
   private confirmarOEnvio(): RespostaDaApi {
-    const novo = arquivo(this.pendente as Envio, `enviado-${this.enviados}`);
+    const envio = this.pendente as Envio;
+    const verificado = arquivo(envio, `enviado-${this.enviados}`);
+    const novo = this.demora(envio) ? { ...verificado, situacao: EM_VERIFICACAO } : verificado;
     this.arquivos = [...this.arquivos, novo];
     return json(200, novo);
+  }
+
+  private demora({ exigenciaId, ocorrenciaId }: Envio): boolean {
+    return this.pedidos
+      .map((d) => ({ d, envio: envioDe(pedido(d)) }))
+      .some(
+        ({ d, envio }) =>
+          d.verificacaoDemorada === true &&
+          envio.exigenciaId === exigenciaId &&
+          envio.ocorrenciaId === ocorrenciaId,
+      );
   }
 
   private retirarOArquivo(url: string): RespostaDaApi {
