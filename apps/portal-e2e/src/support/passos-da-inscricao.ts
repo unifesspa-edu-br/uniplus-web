@@ -62,7 +62,13 @@ export async function enviarPeloTeclado(
  */
 export async function abrirVitrineDo(page: Page, processo: string): Promise<void> {
   await page.goto('/processos');
+  // O título já está na lista sem filtro. Sem esperar a busca, o resultado dela chega depois,
+  // redesenha a lista e fecha o que estiver aberto.
+  const busca = page.waitForResponse(
+    (resposta) => new URL(resposta.url()).searchParams.get('q') === processo,
+  );
   await page.getByRole('searchbox', { name: 'Buscar por edital ou título' }).fill(processo);
+  await busca;
   await expect(page.getByRole('heading', { level: 3, name: processo }).first()).toBeVisible();
 }
 
