@@ -48,6 +48,10 @@ function pedidoDe(montagem: Montagem, caminho: string) {
   return montagem.http.expectOne((req) => req.url === `${URL_DA_BANCA}/${caminho}`);
 }
 
+function indisponivel(caixa: HTMLInputElement): boolean {
+  return caixa.getAttribute('aria-disabled') === 'true';
+}
+
 describe('agenda das sessões: alterar', () => {
   it('devolve o período que não mudou como veio e o local, com a versão no If-Match', async () => {
     const montagem = await abrirAlteracao(sessaoPresencial({ versaoDaSessao: 5, acoes: ACOES }));
@@ -145,7 +149,9 @@ describe('agenda das sessões: passar de sessão', () => {
     );
 
     const caixas = document.querySelectorAll<HTMLInputElement>('sel-participantes-da-sessao input');
-    expect([...caixas].map((caixa) => caixa.disabled)).toEqual([true, true]);
+    expect([...caixas].map(indisponivel)).toEqual([true, true]);
+    caixas[0].click();
+    expect(caixas[0].checked).toBe(false);
     expect(texto(montagem.tela)).toContain(MOTIVO);
   });
 

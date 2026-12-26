@@ -31,8 +31,11 @@
                   <input
                     type="checkbox"
                     [checked]="marcacao.marcada(linha.pessoa.convocacaoId)"
-                    [disabled]="marcacao.cheia() && !marcacao.marcada(linha.pessoa.convocacaoId)"
-                    [attr.aria-describedby]="marcacao.cheia() ? 'sessoes-limite' : null"
+                    [attr.aria-disabled]="foraDoLimite(linha.pessoa.convocacaoId) || null"
+                    [attr.aria-describedby]="
+                      foraDoLimite(linha.pessoa.convocacaoId) ? 'sessoes-limite' : null
+                    "
+                    (click)="conferirLimite($event, linha.pessoa.convocacaoId)"
                     (change)="marcacao.alternar(linha.pessoa)"
                   />
                   <span class="checkbox__box" aria-hidden="true"></span>
