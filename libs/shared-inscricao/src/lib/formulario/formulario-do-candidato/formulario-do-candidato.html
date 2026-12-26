@@ -117,6 +117,8 @@
           [permissao]="permissao()"
           [municipiosGravados]="municipiosGravados()"
           [envio]="envio()"
+          [documentosAnexados]="documentosAnexados()"
+          [oQueSeEnvia]="envioDeDocumentos()?.oQueSeEnvia ?? 'o formulário'"
         />
         @if (passo.bloco === BLOCO_REVISAO_E_ACEITE) { @for (item of revisao.resumosDosPrefixados();
         track item.chave) {

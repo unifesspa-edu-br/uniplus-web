@@ -124,7 +124,7 @@ function prefixoDaSituacao(
 /** O integrante sem nome é chamado pelo número, que pede o artigo: "do Integrante 1". */
 const TITULO_PELO_NUMERO = /^Integrante \d+$/;
 
-function comPreposicao(titulos: readonly string[]): string {
+export function comPreposicao(titulos: readonly string[]): string {
   const comDe = titulos.map((t) => (TITULO_PELO_NUMERO.test(t) ? `do ${t}` : `de ${t}`));
   return comDe.length === 1 ? comDe[0] : `${comDe.slice(0, -1).join(', ')} e ${comDe.at(-1)}`;
 }

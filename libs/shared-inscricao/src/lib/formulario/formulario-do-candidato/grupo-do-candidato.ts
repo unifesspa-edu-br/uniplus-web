@@ -3,6 +3,7 @@ import { IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
+import type { OQueSeEnvia } from './envio-de-documentos';
 import { type CampoNoPasso, type GrupoNoPasso } from './passos-do-formulario';
 import {
   type OcorrenciaNaTela,
@@ -12,6 +13,7 @@ import {
 } from './ocorrencias-na-tela';
 import { ocorrenciasSemMotivoVisivel } from './pendencias-do-passo';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
+import { RemocaoDaOcorrenciaComponent } from './remocao-da-ocorrencia';
 import { dadoDaUf } from './regras-do-campo';
 import { type ErroDoServidor, mensagemDosErros } from './formulario-do-candidato.model';
 import { type EstadoDaConfirmacao } from './confirmacao-do-campo';
@@ -36,11 +38,16 @@ import {
 @Component({
   selector: 'insc-grupo-do-candidato',
   standalone: true,
-  imports: [CampoDoCandidatoComponent, IndisponivelPeloMotivoDirective],
+  imports: [
+    CampoDoCandidatoComponent,
+    IndisponivelPeloMotivoDirective,
+    RemocaoDaOcorrenciaComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <fieldset class="formulario-candidato__grupo" [attr.aria-describedby]="descritoPor()">
       <legend
+        #legenda
         class="field__label"
         [class.is-required]="obrigatorio() && !somenteLeitura()"
         tabindex="-1"
@@ -138,13 +145,13 @@ import {
             />
           }
           @if (!ocorrencia.doCandidato && !somenteLeitura()) {
-            <button
-              type="button"
-              class="btn btn--tertiary btn--sm btn--quebrar-linha"
-              (click)="remover(i)"
-            >
-              Remover {{ ocorrencia.titulo }}
-            </button>
+            <insc-remocao-da-ocorrencia
+              [titulo]="ocorrencia.titulo"
+              [documentosAnexados]="documentosAnexados().get(ocorrencia.id) ?? 0"
+              [oQueSeEnvia]="oQueSeEnvia()"
+              [destinoDoFoco]="legenda"
+              (confirmada)="remover(i)"
+            />
           }
         </section>
       }
@@ -211,6 +218,9 @@ export class GrupoDoCandidatoComponent {
   readonly confirmacoes = input<ReadonlyMap<string, EstadoDaConfirmacao>>(new Map());
   /** O que se pode mudar; sem ela, o grupo se edita como sempre. */
   readonly permissao = input<PermissaoDeEdicao | null>(null);
+  /** Quantos documentos de cada pessoa têm arquivo anexado, pela chave dela. */
+  readonly documentosAnexados = input.required<ReadonlyMap<string, number>>();
+  readonly oQueSeEnvia = input.required<OQueSeEnvia>();
 
   readonly ocorrenciasChange = output<readonly OcorrenciaSimulada[] | undefined>();
   /** O candidato digitou a confirmação de um subitem; o grupo não a guarda. */
@@ -264,13 +274,9 @@ export class GrupoDoCandidatoComponent {
   protected readonly problemas = computed(() => [
     ...this.problemasDoPreenchimento(),
     ...this.errosDoServidor()
-      .filter((erro) => this.recusaDoGrupo(erro))
+      .filter((erro) => erro.destino.tipo === 'grupo')
       .map((e) => e.mensagem),
   ]);
-
-  private recusaDoGrupo(erro: ErroDoServidor): boolean {
-    return erro.destino.tipo === 'grupo';
-  }
 
   protected readonly mensagemDosErros = mensagemDosErros;
 

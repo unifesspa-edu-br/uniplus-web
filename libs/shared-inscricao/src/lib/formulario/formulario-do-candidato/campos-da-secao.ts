@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
 import { type ConferenciaDasSecoes } from './conferencia-das-secoes';
+import type { OQueSeEnvia } from './envio-de-documentos';
 import { mensagemDosErros, type RespostaFixa } from './formulario-do-candidato.model';
 import { GrupoDoCandidatoComponent } from './grupo-do-candidato';
 import { lerEnvio } from './interpretador/interpretador';
@@ -36,6 +37,8 @@ export class CamposDaSecaoComponent {
   readonly permissao = input.required<PermissaoDeEdicao | null>();
   readonly municipiosGravados = input.required<MunicipiosGravados>();
   readonly envio = input.required<EnvioDasRespostas | null>();
+  readonly documentosAnexados = input.required<ReadonlyMap<string, number>>();
+  readonly oQueSeEnvia = input.required<OQueSeEnvia>();
 
   protected readonly mensagemDosErros = mensagemDosErros;
   /** O dia do envio, que os campos de data usam para dizer os limites; nulo sem envio que valha. */

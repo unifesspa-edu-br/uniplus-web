@@ -31,6 +31,7 @@ import {
   type AvisosDaTela,
   tituloDasPerguntasQueFaltam,
 } from './conferencia-das-secoes';
+import { documentosAnexadosPorOcorrencia } from './documentos-anexados';
 import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import { cartaoDoDocumento, tituloDoCartao } from './documento-que-recebe';
 import { DocumentosDaInscricaoComponent } from './documentos-da-inscricao';
@@ -299,6 +300,10 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     noProcesso: this.noProcesso,
     grupos: () => this.dados.grupos(),
   });
+  /** O que a retirada de cada pessoa da lista deixaria de enviar. */
+  protected readonly documentosAnexados = computed(() =>
+    documentosAnexadosPorOcorrencia(this.decisoes.arquivos(), this.envioDeDocumentos()),
+  );
   /**
    * Há documento obrigatório com o arquivo em verificação: a inscrição só segue depois do resultado
    * (UNI-REQ-0028). Quem hospeda usa para barrar o envio.
