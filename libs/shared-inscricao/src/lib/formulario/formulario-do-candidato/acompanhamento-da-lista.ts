@@ -65,8 +65,9 @@ export class AcompanhamentoDaLista {
   readonly mudancas = computed<readonly MudancaNaLista[]>(
     () => {
       const ultima = this.ultimaMudanca();
-      const { alterados } = this.acompanhada();
-      return ultima === null ? [] : mudancasNaLista(ultima, this.fontes.emRegras, alterados);
+      const { comArquivo, alterados } = this.acompanhada();
+      const agora = { comArquivo, alterados };
+      return ultima === null ? [] : mudancasNaLista(ultima, this.fontes.emRegras, agora);
     },
     { equal: iguaisPorJson },
   );
