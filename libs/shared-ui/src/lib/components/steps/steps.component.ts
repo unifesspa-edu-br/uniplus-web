@@ -15,8 +15,11 @@ export interface StepItem {
    * de erro (borda e cor) aparece nas três.
    */
   readonly comErro?: boolean;
-  /** Com `comErro`: o passo tem pergunta sem resposta, não resposta recusada; o nome acessível diz isso. */
-  readonly semResposta?: boolean;
+  /**
+   * Com `comErro`: o que o nome acessível diz do passo, sem parênteses, quando o erro não é uma resposta
+   * recusada.
+   */
+  readonly descricaoDoErro?: string;
 }
 
 /**

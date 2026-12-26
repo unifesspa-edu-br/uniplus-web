@@ -95,13 +95,14 @@ describe('StepsComponent', () => {
     expect(texto).not.toContain('(concluída)');
   });
 
-  it('o passo com pergunta sem resposta se anuncia assim, e não como recusado', () => {
+  it('o passo com o erro descrito se anuncia assim, e não como recusado', () => {
+    const descricaoDoErro = 'com documento por enviar';
     const { itensDaLista } = montar([
-      { rotulo: 'Dados', status: 'active', comErro: true, semResposta: true },
+      { rotulo: 'Dados', status: 'active', comErro: true, descricaoDoErro },
     ]);
 
     const texto = itensDaLista[0].querySelector('button')?.textContent;
-    expect(texto).toContain('(com pergunta sem resposta)');
+    expect(texto).toContain('(com documento por enviar)');
     expect(texto).not.toContain('com resposta recusada');
   });
 
