@@ -18,6 +18,7 @@ const DA_PESSOA = {
   modalidade: 'Modalidade da pessoa candidata',
   declarado: 'Rua das Mangueiras, 10',
   comprovado: 'Renda de 1.234,00',
+  respondido: 'Conta encerrada em 2020',
 } as const;
 
 export const DADOS_DA_PESSOA: readonly string[] = [
@@ -51,6 +52,20 @@ const PESSOAIS: Partial<CadastroAbertoDto> = {
       titulo: 'Endereço',
       itens: [dado('Logradouro', DA_PESSOA.declarado)],
       grupos: [],
+    },
+  ],
+  respostasQueDispensaram: [
+    {
+      pessoa: {
+        grupoCodigo: 'MEMBROS',
+        ocorrenciaId: 'membro-2',
+        rotulo: 'Integrante 1',
+        nome: DA_PESSOA.familiar,
+      },
+      resposta: dado('Situação da conta', DA_PESSOA.respondido),
+      documentos: [
+        { exigencia: { id: 'x9', nome: 'Extrato' }, outraRespostaTambemDispensou: false },
+      ],
     },
   ],
   itens: [
