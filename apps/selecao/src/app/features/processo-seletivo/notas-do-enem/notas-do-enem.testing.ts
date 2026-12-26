@@ -43,6 +43,7 @@ export const TODAS_AS_CAPACIDADES: CapacidadesNaBanca = {
   bancasDeAvaliacao: [],
   emitirParecerDaClassificacao: false,
   bancasDaClassificacao: [],
+  bancasComSessoes: [],
 };
 export const capacidadesDaTela = signal<CapacidadesNaBanca>(TODAS_AS_CAPACIDADES);
 

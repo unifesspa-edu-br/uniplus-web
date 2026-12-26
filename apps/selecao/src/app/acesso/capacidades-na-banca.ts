@@ -23,6 +23,7 @@ export const SEM_CAPACIDADES: CapacidadesNaBanca = {
   bancasDeAvaliacao: [],
   emitirParecerDaClassificacao: false,
   bancasDaClassificacao: [],
+  bancasComSessoes: [],
 };
 
 /** A entrada nas notas do ENEM é oferecida a quem gera o envio ou importa o retorno. */
