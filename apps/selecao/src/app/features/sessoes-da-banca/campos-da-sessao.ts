@@ -31,9 +31,9 @@ function faltaNoInstante(controle: FormControl<string>, ausente: string): string
 /** O que falta preencher; o resto é conferido pelo servidor. */
 export function errosDePreenchimento(
   { controls }: FormularioDaSessao,
-  presencial: boolean,
+  localObrigatorio: boolean,
 ): ErrosDaSessao {
-  const semLocal = presencial && controls.local.value.trim() === '';
+  const semLocal = localObrigatorio && controls.local.value.trim() === '';
   const erros: ErrosDaSessao = {
     inicio: faltaNoInstante(controls.inicio, 'Informe o início.'),
     termino: faltaNoInstante(controls.termino, 'Informe o término.'),
@@ -46,10 +46,11 @@ export function periodoELocal(
   valores: ValoresDaSessao,
   presencial: boolean,
 ): PeriodoELocalDaSessaoDto {
+  const local = valores.local.trim();
   return {
     inicio: instanteDoCampo(valores.inicio) ?? '',
     termino: instanteDoCampo(valores.termino) ?? '',
-    ...(presencial ? { local: valores.local.trim() } : {}),
+    ...(presencial && local ? { local } : {}),
   };
 }
 

@@ -18,7 +18,16 @@ export class CamposDaSessaoComponent {
   readonly formulario = input.required<FormularioDaSessao>();
   readonly presencial = input.required<boolean>();
   readonly erros = input<ErrosDaSessao>({});
+  /** Ao agendar, o local em branco deixa valer o que já está definido para a banca. */
+  readonly localObrigatorio = input(true);
   readonly ajudaDoInicio = input('Hora de Belém.');
 
-  protected readonly idDoErroDoLocal = `sel-erro-do-local-${++semente}`;
+  private readonly numero = ++semente;
+  protected readonly idDoErroDoLocal = `sel-erro-do-local-${this.numero}`;
+  protected readonly idDaAjudaDoLocal = `sel-ajuda-do-local-${this.numero}`;
+
+  protected descricaoDoLocal(): string | null {
+    if (this.erros().local) return this.idDoErroDoLocal;
+    return this.localObrigatorio() ? null : this.idDaAjudaDoLocal;
+  }
 }

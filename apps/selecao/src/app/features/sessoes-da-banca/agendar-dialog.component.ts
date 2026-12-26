@@ -86,7 +86,7 @@ export class AgendarDialogComponent {
 
   /** A recusa do servidor vence a de preenchimento, que só vale depois de uma tentativa. */
   protected erros(): ErrosDaSessao {
-    const locais = this.conferido() ? errosDePreenchimento(this.formulario, this.presencial()) : {};
+    const locais = this.conferido() ? errosDePreenchimento(this.formulario, false) : {};
     return { ...locais, ...this.recusa().campos };
   }
 
@@ -100,7 +100,7 @@ export class AgendarDialogComponent {
     const retido = this.pedidoIncerto.retido();
     if (retido) return this.enviar(retido);
     this.conferido.set(true);
-    if (Object.keys(errosDePreenchimento(this.formulario, this.presencial())).length > 0) {
+    if (Object.keys(errosDePreenchimento(this.formulario, false)).length > 0) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
