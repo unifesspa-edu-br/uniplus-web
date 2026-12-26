@@ -169,9 +169,11 @@ describe('as mudanças na lista de documentos', () => {
     ];
     const soCandidato = [deCada('A', 'o1'), deCada('B', 'o1'), c()];
 
-    expect(anuncio(comMae, soCandidato)).toBe('Mudou a escolha: A — Você e B — Você, ou C.');
+    expect(anuncio(comMae, soCandidato)).toBe(
+      'Mudou a escolha (obrigatório): A — Você e B — Você, ou C.',
+    );
     expect(anuncio(soCandidato, comMae)).toBe(
-      'Mudou a escolha: A — Você e B — Você; e A — Integrante 1 e B — Integrante 1, ou C.',
+      'Mudou a escolha (obrigatório): A — Você e B — Você; e A — Integrante 1 e B — Integrante 1, ou C.',
     );
   });
 
@@ -181,7 +183,9 @@ describe('as mudanças na lista de documentos', () => {
         [juntada('RG', 'o1'), juntada('CNH', 'o1')],
         [juntada('RG', 'o1'), juntada('CNH', 'o1'), juntada('RG', 'o2'), juntada('CNH', 'o2')],
       ),
-    ).toBe('Mudou a escolha: RG — de Você e do Integrante 1 ou CNH — de Você e do Integrante 1.');
+    ).toBe(
+      'Mudou a escolha (obrigatório): RG — de Você e do Integrante 1 ou CNH — de Você e do Integrante 1.',
+    );
   });
 
   it('o item juntado fora de escolha anuncia o integrante novo', () => {
@@ -196,6 +200,26 @@ describe('as mudanças na lista de documentos', () => {
     expect(anuncio([renda('o1')], [renda('o1'), renda('o3')])).toBe(
       'Passou a ser pedido: Comprovante de renda — Integrante 2 (obrigatório).',
     );
+  });
+
+  describe('a obrigatoriedade da escolha', () => {
+    const facultativa = documento('CNH', { obrigatorio: false, grupos: [ou('id')] });
+    const rg = (situacao: string) => naEscolha('RG', situacao);
+
+    it('muda quando passa a ser pedida, ou deixa de ser, uma alternativa obrigatória', () => {
+      expect(anuncio([facultativa, rg(P)], [facultativa, rg('PENDENTE')])).toBe(
+        'Passou a ser obrigatório, à sua escolha: CNH ou RG.',
+      );
+      expect(anuncio([facultativa, rg('PENDENTE')], [facultativa, rg(P)])).toBe(
+        'Passou a ser facultativo, à sua escolha: CNH ou RG.',
+      );
+    });
+
+    it('é dita junto quando as alternativas também mudam', () => {
+      expect(
+        anuncio([facultativa, rg('PENDENTE')], [facultativa, naEscolha('Passaporte', P)]),
+      ).toBe('Mudou a escolha (facultativo): CNH ou Passaporte.');
+    });
   });
 
   describe('o mesmo documento pedido por outra exigência', () => {

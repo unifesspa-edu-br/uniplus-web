@@ -15,6 +15,11 @@ export function textoDaMudanca(mudanca: MudancaNaLista): string {
   return FRASES[mudanca.tipo](mudanca);
 }
 
+function passouASer({ escolha, texto, obrigatorio }: MudancaNaLista): string {
+  const escolhida = escolha ? ', à sua escolha' : '';
+  return `Passou a ser ${etiqueta(obrigatorio)}${escolhida}: ${texto}`;
+}
+
 const FRASES: Record<MudancaNaLista['tipo'], (mudanca: MudancaNaLista) => string> = {
   // Na escolha, a palavra vem antes: depois das alternativas, pareceria valer só para a última.
   PASSOU: ({ escolha, texto, obrigatorio }) =>
@@ -22,10 +27,11 @@ const FRASES: Record<MudancaNaLista['tipo'], (mudanca: MudancaNaLista) => string
       ? `Passou a ser pedido, à sua escolha (${etiqueta(obrigatorio)}): ${texto}`
       : `Passou a ser pedido: ${texto} (${etiqueta(obrigatorio)})`,
   DEIXOU: ({ texto }) => `Deixou de ser pedido: ${texto}`,
-  FICOU_OBRIGATORIO: ({ texto }) => `Passou a ser obrigatório: ${texto}`,
-  FICOU_FACULTATIVO: ({ texto }) => `Passou a ser facultativo: ${texto}`,
+  FICOU_OBRIGATORIO: passouASer,
+  FICOU_FACULTATIVO: passouASer,
   CONTINUA: ({ texto, obrigatorio }) => `Continua pedido: ${texto} (${etiqueta(obrigatorio)})`,
-  MUDOU_A_ESCOLHA: ({ texto }) => `Mudou a escolha: ${texto}`,
+  MUDOU_A_ESCOLHA: ({ texto, obrigatorio }) =>
+    `Mudou a escolha (${etiqueta(obrigatorio)}): ${texto}`,
 };
 
 /** A mesma palavra da etiqueta do documento na lista. */
