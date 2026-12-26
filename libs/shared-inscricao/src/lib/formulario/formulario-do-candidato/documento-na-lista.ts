@@ -10,22 +10,18 @@ export interface IntegranteDoItem {
   readonly exigido: boolean;
   readonly atendido: boolean;
   readonly rotuloDaSituacao: string;
+  readonly varianteDaSituacao: DocumentoAvaliado['situacao']['variante'];
   readonly acoes: DocumentoAvaliado['acoes'];
 }
 
 function situacaoDosIntegrantes(
-  documento: DocumentoAvaliado,
   integrantes: readonly IntegranteDoItem[],
 ): Pick<DocumentoNaTela, 'exigido' | 'semDecisao' | 'situacao'> & { readonly unica: boolean } {
-  const situacoes = new Set(integrantes.map((i) => (i.exigido ? '' : i.rotuloDaSituacao)));
-  const pendente = integrantes
-    .filter((integrante) => integrante.exigido && !integrante.atendido)
-    .map((integrante) => integrante.rotuloDaSituacao)
-    .sort()[0];
+  const unica = new Set(integrantes.map((i) => (i.exigido ? '' : i.rotuloDaSituacao))).size === 1;
   return {
-    situacao: rotulosDosIntegrantes(integrantes, pendente) || documento.situacao.rotulo,
+    situacao: situacaoNaEtiqueta(integrantes, !unica && !semSaberQuais(integrantes)),
     ...decisaoDosIntegrantes(integrantes),
-    unica: situacoes.size === 1,
+    unica,
   };
 }
 
@@ -38,14 +34,40 @@ function decisaoDosIntegrantes(
   };
 }
 
-function rotulosDosIntegrantes(
+/**
+ * O integrante que dá o texto e a cor da etiqueta: entre os que ainda têm o que enviar, o que está em alerta.
+ * Sem pedido de ninguém, não há.
+ */
+function emDestaque(integrantes: readonly IntegranteDoItem[]): IntegranteDoItem | undefined {
+  const pedidos = integrantes.filter((i) => i.exigido);
+  const pendentes = pedidos.filter((i) => !i.atendido);
+  const emAlerta = (i: IntegranteDoItem) => Number(i.varianteDaSituacao === 'warning');
+  return [...(pendentes.length > 0 ? pendentes : pedidos)].sort(
+    (a, b) => emAlerta(b) - emAlerta(a) || a.rotuloDaSituacao.localeCompare(b.rotuloDaSituacao),
+  )[0];
+}
+
+/**
+ * A situação de quem o documento é pedido: a dos demais está no título do cartão. Sem pedido de
+ * ninguém, é a de todos, a menos que o título já diga cada uma.
+ */
+function situacaoNaEtiqueta(
   integrantes: readonly IntegranteDoItem[],
-  pendente?: string,
-): string {
-  const rotulos = integrantes.map((integrante) =>
-    integrante.exigido ? (pendente ?? integrante.rotuloDaSituacao) : integrante.rotuloDaSituacao,
-  );
+  tituloDizCadaSituacao: boolean,
+): string | null {
+  const destaque = emDestaque(integrantes);
+  if (destaque) return destaque.rotuloDaSituacao;
+  return tituloDizCadaSituacao ? null : rotulosDistintos(integrantes);
+}
+
+function rotulosDistintos(integrantes: readonly IntegranteDoItem[]): string {
+  const rotulos = integrantes.map((i) => i.rotuloDaSituacao);
   return [...new Set(rotulos)].sort().join(' / ');
+}
+
+/** Enquanto os integrantes não são conhecidos, o título não diz de quem é nem a situação de cada um. */
+function semSaberQuais(integrantes: readonly IntegranteDoItem[]): boolean {
+  return integrantes.some((i) => i.ocorrenciaId === null || i.titulo === null);
 }
 
 export function documentoJuntado(
@@ -54,10 +76,21 @@ export function documentoJuntado(
   grupo: GrupoApresentado | undefined,
   integrantes: readonly IntegranteDoItem[],
 ): DocumentoNaTela {
-  const { unica, ...situacao } = situacaoDosIntegrantes(documento, integrantes);
+  const { unica, ...situacao } = situacaoDosIntegrantes(integrantes);
   const rotulo = `${documento.nome} — ${deQuem(integrantes, unica, grupo)}`;
   const exigidas = exigidasDosIntegrantes(documento, integrantes);
-  return { ...paraALista(documento, rotulo), ...situacao, chave, juntado: true, exigidas };
+  const juntos = { ...situacao, ...etiquetaDosIntegrantes(integrantes), chave, exigidas };
+  return { ...paraALista(documento, rotulo), ...juntos, juntado: true };
+}
+
+/** Pedido de mais de uma pessoa, a situação é de cada uma. */
+function etiquetaDosIntegrantes(
+  integrantes: readonly IntegranteDoItem[],
+): Pick<DocumentoNaTela, 'varianteDaSituacao' | 'situacaoPorPessoa'> {
+  return {
+    varianteDaSituacao: (emDestaque(integrantes) ?? integrantes[0]).varianteDaSituacao,
+    situacaoPorPessoa: integrantes.filter((i) => i.exigido).length > 1,
+  };
 }
 
 function exigidasDosIntegrantes(
@@ -110,8 +143,7 @@ function deQuem(
   situacaoUnica: boolean,
   grupo: GrupoApresentado | undefined,
 ): string {
-  if (integrantes.some((i) => i.ocorrenciaId === null || i.titulo === null))
-    return deCadaIntegrante(grupo);
+  if (semSaberQuais(integrantes)) return deCadaIntegrante(grupo);
   const porSituacao = titulosPorSituacao(integrantes);
   return [...porSituacao.keys()]
     .sort((a, b) => Number(b === '') - Number(a === ''))
@@ -141,11 +173,12 @@ export function comPreposicao(titulos: readonly string[]): string {
 
 function situacaoNaLista(
   documento: DocumentoAvaliado,
-): Pick<DocumentoNaTela, 'exigido' | 'semDecisao' | 'situacao'> {
+): Pick<DocumentoNaTela, 'exigido' | 'semDecisao' | 'situacao' | 'varianteDaSituacao'> {
   return {
     exigido: documento.exigido,
     semDecisao: !documento.exigido,
     situacao: documento.situacao.rotulo,
+    varianteDaSituacao: documento.situacao.variante,
   };
 }
 

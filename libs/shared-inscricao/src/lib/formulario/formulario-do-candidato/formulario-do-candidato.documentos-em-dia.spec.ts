@@ -84,15 +84,20 @@ describe('a seção dos documentos logo depois de a API confirmar um envio ou um
     expect(tela.textContent).toContain('O arquivo foi retirado.');
   });
 
+  const etiquetasDaSituacao = (): string[] =>
+    [...tela.querySelectorAll('.lista-de-documentos__situacao')].map(
+      (etiqueta) => etiqueta.textContent?.trim() ?? '',
+    );
+
   it('a etiqueta da situação antiga some até a nova avaliação', async () => {
     montar(atendido(NOME, 'a1'));
-    expect(tela.querySelector('.envio-do-documento__cabeca ui-tag')).not.toBeNull();
+    expect(etiquetasDaSituacao()).toEqual(['Exigido pelas suas respostas']);
 
     await remover();
-    expect(tela.querySelector('.envio-do-documento__cabeca ui-tag')).toBeNull();
+    expect(etiquetasDaSituacao()).toEqual([]);
 
     avaliar(documento(NOME));
-    expect(tela.querySelector('.envio-do-documento__cabeca ui-tag')).not.toBeNull();
+    expect(etiquetasDaSituacao()).toEqual(['Exigido pelas suas respostas']);
   });
 
   it('retirado um de dois arquivos aceitos, não fica pendência', async () => {
@@ -169,17 +174,18 @@ describe('a seção dos documentos logo depois de a API confirmar um envio ou um
 
     it('retirado o arquivo, nem quem o recebe nem quem o usa dizem a situação antiga', async () => {
       montar(satisfeito(atendido(NOME, 'a1')), satisfeito(peloArquivoDeOutro()));
-      const antes = detalhes();
-      expect(antes.every((texto) => texto.startsWith('Satisfeita · '))).toBe(true);
-      const formatos = antes.map((texto) => texto.replace('Satisfeita · ', ''));
+      const formatos = detalhes();
+      expect(etiquetasDaSituacao()).toEqual(['Satisfeita', 'Satisfeita']);
 
       await remover();
+      expect(etiquetasDaSituacao()).toEqual([]);
       expect(detalhes()).toEqual(formatos);
 
       avaliar(documento(NOME), documento(HISTORICO, { exigenciaDeEnvioId: `exigencia-${NOME}` }));
-      expect(detalhes().every((texto) => texto.startsWith('Exigido pelas suas respostas · '))).toBe(
-        true,
-      );
+      expect(etiquetasDaSituacao()).toEqual([
+        'Exigido pelas suas respostas',
+        'Exigido pelas suas respostas',
+      ]);
     });
   });
 

@@ -306,6 +306,7 @@ function integranteDoItem(documento: DocumentoAvaliado, titulo: string | null): 
     exigido: documento.exigido,
     atendido: documento.atendido,
     rotuloDaSituacao: documento.situacao.rotulo,
+    varianteDaSituacao: documento.situacao.variante,
     acoes: documento.acoes,
   };
 }

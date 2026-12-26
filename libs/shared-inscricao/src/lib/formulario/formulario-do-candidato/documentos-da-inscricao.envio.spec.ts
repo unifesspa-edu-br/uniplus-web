@@ -90,17 +90,16 @@ describe('Bloco de documentos da inscrição — envio do arquivo exigido', () =
       );
 
       const [laudo, atestado] = [...bloco(tela).querySelectorAll('insc-envio-do-documento')];
-      expect(laudo.querySelector('ui-tag')?.textContent?.trim()).toBe(
-        'Exigido pelas suas respostas',
-      );
-      expect(atestado.querySelector('ui-tag')?.textContent?.trim()).toBe(
-        'Exigido pelas suas respostas',
-      );
+      for (const envio of [laudo, atestado]) {
+        const situacao = envio.closest('li')?.querySelector('.lista-de-documentos__situacao');
+        expect(situacao?.textContent?.trim()).toBe('Exigido pelas suas respostas');
+        expect(envio.querySelector('ui-tag')).toBeNull();
+      }
       expect(laudo.querySelector('.uni-uploader__item-name')?.textContent).toContain('Arquivo 1');
       expect(laudo.textContent).toContain('Envie 2 arquivos');
       expect(laudo.textContent).toContain('PDF, JPG - tamanho máximo: 3MB');
       expect(laudo.closest('li')?.querySelector('.lista-de-documentos__meta')?.textContent).toMatch(
-        /·\s*PDF, JPG\s*$/u,
+        /^\s*PDF, JPG\s*$/u,
       );
     });
 
