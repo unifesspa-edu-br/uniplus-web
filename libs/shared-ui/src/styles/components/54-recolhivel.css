@@ -21,10 +21,12 @@
   font: inherit;
   font-weight: var(--weight-semibold);
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 .recolhivel__alternar:focus-visible {
-  outline: 0;
+  /* O contorno transparente aparece no contraste forçado, em que a sombra some. */
+  outline: 2px solid transparent;
   box-shadow: var(--focus-ring);
   border-radius: var(--radius-xs, 4px);
 }

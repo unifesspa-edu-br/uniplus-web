@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
 let sementeDoRecolhivel = 0;
 
@@ -13,19 +13,19 @@ let sementeDoRecolhivel = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="recolhivel" [attr.aria-labelledby]="tituloId">
-      <h3 class="recolhivel__titulo" [id]="tituloId">
+      <h3 class="recolhivel__titulo" [id]="tituloId" [attr.aria-level]="nivel()">
         <button
           type="button"
           class="recolhivel__alternar"
-          [attr.aria-expanded]="estaAberto()"
+          [attr.aria-expanded]="aberto()"
           [attr.aria-controls]="corpoId"
-          (click)="estaAberto.set(!estaAberto())"
+          (click)="aberto.set(!aberto())"
         >
           <span class="recolhivel__seta" aria-hidden="true"></span>
           <span>{{ titulo() }}</span>
         </button>
       </h3>
-      <div class="recolhivel__corpo" [id]="corpoId" [hidden]="!estaAberto()">
+      <div class="recolhivel__corpo" [id]="corpoId" [hidden]="!aberto()">
         <ng-content />
       </div>
     </section>
@@ -35,10 +35,11 @@ export class RecolhivelComponent {
   private readonly semente = (sementeDoRecolhivel += 1);
 
   readonly titulo = input.required<string>();
-  /** Se o bloco chega aberto; depois, quem abre e fecha é o usuário. */
-  readonly aberto = input(false);
+  /** Se o bloco está aberto: o título o alterna, e quem hospeda também pode abri-lo depois. */
+  readonly aberto = model(false);
+  /** O nível de título anunciado; nulo, o do próprio elemento (3). */
+  readonly nivel = input<number | null>(null);
 
   protected readonly tituloId = `ui-recolhivel-${this.semente}`;
   protected readonly corpoId = `ui-recolhivel-${this.semente}-corpo`;
-  protected readonly estaAberto = linkedSignal(() => this.aberto());
 }
