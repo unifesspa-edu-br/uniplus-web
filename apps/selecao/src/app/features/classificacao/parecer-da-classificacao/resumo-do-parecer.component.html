@@ -1,0 +1,54 @@
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar a situação da classificação"
+  [leitura]="leitura"
+/>
+@if (estado.situacao.isLoading() && !estado.resultado()) {
+  <p role="status">
+    <ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando a situação da classificação
+  </p>
+}
+@if (estado.calculoRefeito()) {
+  <ui-alert variant="warning" heading="A classificação foi calculada de novo">
+    A lista foi lida outra vez. Confira a situação de cada parecer antes de continuar.
+  </ui-alert>
+}
+@if (semResultado()) {
+  <ui-empty-state heading="Esta fase não tem resultado de classificação" />
+}
+@if (estado.resultado(); as resultado) {
+  @if (estado.resultados().length > 1) {
+    <ui-select
+      fieldLabel="Resultado da classificação"
+      [choices]="opcoesDeResultado()"
+      [formControl]="produto"
+      (escolhido)="estado.escolherResultado(produto.value)"
+    />
+  }
+  <h2 tabindex="-1">{{ resultado.nome }}</h2>
+  <p>
+    {{ resultado.situacao.rotulo }}.
+    @if (resultado.calculo; as calculo) {
+      Cálculo nº {{ calculo.numeroDoCalculo }}, de {{ calculo.calculadoEm | dateBr: 'datetime' }}.
+    }
+  </p>
+  @if (!resultado.calculo) {
+    <ui-alert variant="warning" heading="Ainda não há o que avaliar">
+      {{ resultado.situacao.rotulo }}. Os pareceres são dados depois de a classificação ser
+      calculada.
+    </ui-alert>
+  } @else if (!resultado.aceitaParecer && !resultado.resultadoPublicado) {
+    <ui-alert variant="warning" heading="Este cálculo não aceita parecer" [id]="idDoImpedimento()">
+      {{ resultado.motivoDeNaoAceitar?.mensagem ?? resultado.situacao.rotulo }}
+    </ui-alert>
+  }
+  @if (resultado.totais; as totais) {
+    <ui-lista-de-dados variante="em-linha">
+      <ng-template uiDado rotulo="Inscrições">{{ totais.inscricoes }}</ng-template>
+      <ng-template uiDado rotulo="Com parecer que vale">{{ totais.comParecerQueVale }}</ng-template>
+      <ng-template uiDado rotulo="Sem parecer">{{ totais.semParecer }}</ng-template>
+      <ng-template uiDado rotulo="Parecer deixou de valer">
+        {{ totais.parecerDeixouDeValer }}
+      </ng-template>
+    </ui-lista-de-dados>
+  }
+}

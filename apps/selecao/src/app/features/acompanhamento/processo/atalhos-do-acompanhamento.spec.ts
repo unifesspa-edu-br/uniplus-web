@@ -28,6 +28,7 @@ const NADA: PermissoesDosAtalhos = {
   decisoesDaHomologacao: [],
   analisesDocumentais: [],
   agendas: [],
+  pareceresDaClassificacao: [],
 };
 const BANCA_DE_AVALIACAO = {
   faseId: 'f',
@@ -76,6 +77,24 @@ describe('atalhosDoAcompanhamento', () => {
         destino: ['/processo-seletivo', 'p1', 'fases', 'f', 'bancas', 'outra', 'recursos'],
       },
     ]);
+  });
+  it('só oferece a banca da classificação a quem pode emitir parecer', () => {
+    const bancas = [{ faseId: 'f1', bancaId: 'b1', nome: 'Banca avaliadora' }];
+    const capacidades = { ...SEM_CAPACIDADES, bancasDaClassificacao: bancas };
+    expect(atalhosDasBancasDaPessoa(capacidades).pareceresDaClassificacao).toEqual([]);
+    expect(
+      atalhosDasBancasDaPessoa({ ...capacidades, emitirParecerDaClassificacao: true })
+        .pareceresDaClassificacao,
+    ).toEqual(bancas);
+  });
+  it('oferece o parecer da classificação após a publicação', () => {
+    const bancas = [{ faseId: 'f1', bancaId: 'b1', nome: 'Banca avaliadora' }];
+    const pode = { ...NADA, pareceresDaClassificacao: bancas };
+    const base = ['/processo-seletivo', 'p1', 'fases', 'f1', 'bancas', 'b1'];
+    expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
+      { rotulo: 'Parecer da classificação', destino: [...base, 'parecer-da-classificacao'] },
+    ]);
+    expect(rotulos('RASCUNHO', pode)).toEqual([]);
   });
   it('oferece conflitos somente quando não age nas notas', () => {
     const pode = { ...NADA, conflitosDoInep: true };

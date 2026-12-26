@@ -18,6 +18,7 @@ import {
   podeAbrirSessoes,
   podeAnalisarDocumentos,
   podeDecidirAHomologacao,
+  podeEmitirParecerDaClassificacao,
   podeEntrarNasNotasDoEnem,
   podePreAnalisar,
   podeVotarNaBanca,
@@ -145,6 +146,16 @@ export const appRoutes: Routes = [
             (m) => m.DecisaoDasInscricoesPage,
           ),
         data: { breadcrumb: 'Decisão das inscrições' },
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/bancas/:bancaId/parecer-da-classificacao',
+        canActivate: [capacidadeNaBancaGuard(podeEmitirParecerDaClassificacao)],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import(
+            './features/classificacao/parecer-da-classificacao/parecer-da-classificacao.page'
+          ).then((m) => m.ParecerDaClassificacaoPage),
+        data: { breadcrumb: 'Parecer da classificação' },
       },
       {
         // Antes de `processo-seletivo`: quem consulta a classificação não precisa poder configurar

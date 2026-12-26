@@ -9,6 +9,7 @@ import type {
 import {
   podeAgirNasNotasDoEnem,
   podeDecidirAHomologacao,
+  podeEmitirParecerDaClassificacao,
   podeResolverConflitoDoInep,
   rotaDosRecursos,
   type CapacidadesNaBanca,
@@ -67,12 +68,17 @@ export interface PermissoesDosAtalhos {
   readonly conflitosDoInep: boolean;
   readonly decisoesDaHomologacao: readonly BancaParaEmitirParecerDto[];
   readonly analisesDocumentais: readonly BancaDeAvaliacaoDto[];
+  readonly pareceresDaClassificacao: readonly BancaParaEmitirParecerDto[];
   readonly agendas: readonly BancaComSessoesDto[];
   readonly recursos?: readonly BancaDeRecursoDto[];
 }
 
 function bancasDaDecisao(capacidades: CapacidadesNaBanca): readonly BancaParaEmitirParecerDto[] {
   return podeDecidirAHomologacao(capacidades) ? capacidades.bancasDeHomologacao : [];
+}
+
+function bancasDoParecer(capacidades: CapacidadesNaBanca): readonly BancaParaEmitirParecerDto[] {
+  return podeEmitirParecerDaClassificacao(capacidades) ? capacidades.bancasDaClassificacao : [];
 }
 
 type PermissoesDasBancas = Omit<
@@ -90,6 +96,7 @@ export function atalhosDasBancasDaPessoa(capacidades: CapacidadesNaBanca): Permi
     notasDoEnem: podeAgirNasNotasDoEnem(capacidades),
     conflitosDoInep: podeResolverConflitoDoInep(capacidades),
     decisoesDaHomologacao: bancasDaDecisao(capacidades),
+    pareceresDaClassificacao: bancasDoParecer(capacidades),
     analisesDocumentais: capacidades.bancasDeAvaliacao,
     agendas: capacidades.bancasComSessoes,
     recursos: capacidades.bancasDeRecurso ?? [],
@@ -105,6 +112,13 @@ function atalhoDaDecisao(base: string[], banca: BancaParaEmitirParecerDto, multi
 
 function atalhosDasDecisoes(base: string[], bancas: readonly BancaParaEmitirParecerDto[]) {
   return bancas.map((banca) => atalhoDaDecisao(base, banca, bancas.length > 1));
+}
+
+function atalhosDosPareceres(base: string[], bancas: readonly BancaParaEmitirParecerDto[]) {
+  return bancas.map((banca) => ({
+    rotulo: `Parecer da classificação${bancas.length > 1 ? ` — ${banca.nome}` : ''}`,
+    destino: [...base, 'fases', banca.faseId, 'bancas', banca.bancaId, 'parecer-da-classificacao'],
+  }));
 }
 
 function atalhosDosRecursos(processoId: string, bancas: readonly BancaDeRecursoDto[]) {
@@ -208,6 +222,7 @@ function atalhosDaPublicacaoEDaBanca(
     ...atalhosDoResultadoPreliminar(base, pode),
     ...(pode.convocadosDaBiopsicossocial ? [atalhoDosConvocados(processo.id)] : []),
     ...atalhosDasDecisoes(base, pode.decisoesDaHomologacao),
+    ...atalhosDosPareceres(base, pode.pareceresDaClassificacao),
     ...atalhosDosRecursos(processo.id, pode.recursos ?? []),
     ...atalhosDasAnalises(base, pode.analisesDocumentais),
     ...atalhosDasAgendas(processo, pode.agendas),

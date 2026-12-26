@@ -1,0 +1,65 @@
+<sel-pagina-do-parecer
+  [estado]="estado"
+  [processoId]="local()?.processoId ?? null"
+  [idDoEstado]="idDoEstado"
+  [(anuncio)]="anuncio"
+>
+  <ng-template #avisos>
+    <sel-resumo-do-parecer [idDoImpedimento]="idDoImpedimento" />
+  </ng-template>
+  <ng-template #filtros>
+    @if (estado.calculoId()) {
+    <sel-filtros-do-parecer
+      [filtro]="estado.filtro()"
+      [grupos]="estado.resultado()?.gruposDeCausas ?? []"
+      (filtroMudou)="estado.aplicarFiltro($event)"
+    />
+    }
+  </ng-template>
+  <ng-template #acoes>
+    @if (estado.mostraAcoes()) {
+    <sel-acoes-do-parecer
+      [linhas]="estado.linhas()"
+      [impedimento]="impedimento()"
+      [carregando]="estado.lista.carregando()"
+      [idDoEstado]="idDoEstado"
+      [filtro]="estado.filtro()"
+      [totalDoFiltro]="estado.total()"
+      (pedir)="abrirDaPagina($event)"
+      (pedirTodas)="abrirDoFiltro()"
+    />
+    }
+  </ng-template>
+  <ng-template #tabela>
+    @if (estado.calculoId()) {
+    <sel-tabela-do-parecer
+      [linhas]="estado.linhas()"
+      [carregando]="estado.lista.carregando()"
+      [lida]="estado.lista.situacao().estado === 'lido'"
+      [filtrada]="filtrada()"
+      [mostraAcoes]="estado.mostraAcoes()"
+      [impedimento]="impedimento()"
+      [idDoEstado]="idDoEstado"
+      (darParecer)="abrirDaLinha($event)"
+      (mostrarTodas)="mostrarTodas()"
+    />
+    }
+  </ng-template>
+</sel-pagina-do-parecer>
+@if (local(); as local) { @if (alvo(); as alvo) {
+<sel-parecer-em-conjunto-dialog
+  [local]="local"
+  [escopo]="alvo.escopo"
+  [descricaoDoEscopo]="alvo.descricao"
+  [quantidade]="alvo.quantidade"
+  [impedimento]="impedimentoDosCampos()"
+  [aberto]="dialogoAberto()"
+  (abertoChange)="mudarODialogo($event)"
+  (decidido)="concluido($event)"
+  (mudouAConfiguracao)="atualizarConfiguracao()"
+  (recusado)="tratarRecusa($event)"
+>
+  <sel-contexto-do-parecer selContextoDoParecer />
+  <sel-campos-do-parecer selCamposDoParecer />
+</sel-parecer-em-conjunto-dialog>
+} }

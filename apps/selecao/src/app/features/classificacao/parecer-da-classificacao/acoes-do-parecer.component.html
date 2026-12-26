@@ -1,0 +1,49 @@
+<div class="botoes">
+  @if (favoraveis() > 0) {
+    <button
+      type="button"
+      class="btn"
+      [attr.aria-disabled]="bloqueio() ? 'true' : null"
+      [attr.aria-describedby]="bloqueio()"
+      (click)="pedirParecer('FAVORAVEL', bloqueio())"
+    >
+      Parecer favorável nesta página ({{ favoraveis() }})
+    </button>
+  }
+  @if (desfavoraveis() > 0) {
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [attr.aria-disabled]="bloqueioDoDesfavoravel() ? 'true' : null"
+      [attr.aria-describedby]="bloqueioDoDesfavoravel()"
+      (click)="pedirParecer('DESFAVORAVEL', bloqueioDoDesfavoravel())"
+    >
+      Parecer desfavorável nesta página ({{ desfavoraveis() }})
+    </button>
+  }
+  @if (sentidoDoFiltro(); as sentido) {
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [attr.aria-disabled]="bloqueio() ? 'true' : null"
+      [attr.aria-describedby]="bloqueio()"
+      (click)="pedirParecerEmTodas()"
+    >
+      Parecer {{ sentido === 'FAVORAVEL' ? 'favorável' : 'desfavorável' }} em todas do filtro ({{
+        quantidadeDoFiltro()
+      }})
+    </button>
+  }
+</div>
+@if (totalDoFiltro() && !sentidoDoFiltro()) {
+  <p>
+    Para dar o parecer a todas as inscrições do filtro de uma vez, filtre as que precisam de parecer
+    pelo sentido favorável ou por uma causa da eliminação.
+  </p>
+}
+@if (desfavoraveis() > 0 && causasDiferentes()) {
+  <p [id]="idDasCausas">
+    Para dar o parecer desfavorável em conjunto, as inscrições precisam ter as mesmas causas. Filtre
+    por uma causa da eliminação.
+  </p>
+}

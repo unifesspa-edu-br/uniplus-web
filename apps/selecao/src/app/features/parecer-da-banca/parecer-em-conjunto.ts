@@ -35,6 +35,19 @@ function verificarPublicacao(resultado: ApiResult<readonly IdentificadorDaInscri
   if (resultado.ok && resultado.headers.get('X-Resultado-Publicado') === 'true')
     throw new ResultadoPublicado();
 }
+
+function recusaDaLeitura(problema: ProblemDetails): boolean {
+  if (problema.status === 409) return true;
+  if (problema.status === 404)
+    return problema.code === 'uniplus.selecao.classificacao.calculo_nao_encontrado';
+  return (
+    [400, 410].includes(problema.status) &&
+    (['uniplus.paginacao.cursor_invalido', 'uniplus.paginacao.cursor_expirado'].includes(
+      problema.code,
+    ) ||
+      mudouConfiguracao({ problema, incerta: false }))
+  );
+}
 interface InscricaoRecusada {
   inscricaoId: string;
   numero: string | null;
@@ -178,13 +191,7 @@ export class ParecerEmConjunto {
   }
 
   private falhaDaLeitura(problema: ProblemDetails): null {
-    if (
-      [400, 409, 410].includes(problema.status) &&
-      (['uniplus.paginacao.cursor_invalido', 'uniplus.paginacao.cursor_expirado'].includes(
-        problema.code,
-      ) ||
-        mudouConfiguracao({ problema, incerta: false }))
-    ) {
+    if (recusaDaLeitura(problema)) {
       this.recusa.set({ problema, incerta: false });
       this.etapa.set('interrompido');
     } else this.etapa.set('falha-na-leitura');
