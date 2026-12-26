@@ -126,9 +126,9 @@ describe('datas do documento aceito', () => {
     const confirmar = vi.spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar');
     confirmar.mockReturnValue(false);
     await tela.abrir(pedindo(true, false));
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
     await tela.decidir(RENDA, 'Aceito');
     expect(campo(EMISSAO)?.getAttribute('aria-required')).toBe('true');
-    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
 
     await informar(EMISSAO, '2027-01-10');
 

@@ -94,7 +94,7 @@ export function motivoFavoravel(page: Page): Locator {
 }
 
 export function botaoDeRegistrar(page: Page): Locator {
-  return page.getByRole('button', { name: 'Registrar parecer' });
+  return page.getByRole('button', { name: /^(Registrar|Alterar) parecer$/ });
 }
 
 /** Parecer válido com o contracheque não aceito. */

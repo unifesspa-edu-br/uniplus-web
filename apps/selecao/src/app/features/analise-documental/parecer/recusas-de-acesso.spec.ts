@@ -12,7 +12,7 @@ const ABRIR = 'Abrir Arquivo 1 de Comprovante de renda (abre em nova aba)';
 const DIGITADO = 'O comprovante está sem a assinatura.';
 const ENDERECO = 'https://armazenamento.invalid/q1';
 const NAO_REGISTRADO = 'O parecer não foi registrado';
-const SEM_CONFIRMACAO = 'Não foi possível confirmar o registro';
+const AINDA_NAO_SABEMOS = 'Ainda não sabemos se o parecer foi registrado';
 const SAIU = 'Este cadastro saiu da tela';
 const TERMINOU = 'Seu acesso a este cadastro terminou';
 const SEM_ACESSO =
@@ -162,49 +162,66 @@ describe('recusas no cadastro da análise documental', () => {
     expect(guardados()).toEqual([]);
   });
 
-  async function perderAResposta(): Promise<void> {
+  /** A consulta não traz parecer novo, e a pessoa envia de novo. */
+  async function repetirOEnvio(): Promise<void> {
     await preencher();
     await tela.registrar();
     tela.pedidoDoParecer().error(new ProgressEvent('error'));
     await tela.assentar();
-    expect(tela.texto()).toContain(SEM_CONFIRMACAO);
+    expect(tela.texto()).toContain(AINDA_NAO_SABEMOS);
     expect(tela.texto()).not.toMatch(AFIRMA_QUE_NAO_GRAVOU);
-    await tela.clicar('Repetir envio');
+    await tela.responder(cadastroAberto(cadastroDaPessoa()));
+    await tela.responder(cadastroAberto(cadastroDaPessoa()));
+    await tela.registrar();
   }
 
-  it('a repetição recusada não afirma que o parecer deixou de ser registrado', async () => {
-    await perderAResposta();
+  it('a repetição recusada não afirma nada antes de a consulta responder', async () => {
+    await repetirOEnvio();
 
     await tela.recusar(tela.pedidoDoParecer(), 422, { detail: 'Envio não aceito.' });
 
-    expect(tela.um('sel-formulario-do-parecer ui-alert').textContent).toContain(SEM_CONFIRMACAO);
+    expect(tela.texto()).toContain(AINDA_NAO_SABEMOS);
     expect(tela.texto()).not.toMatch(AFIRMA_QUE_NAO_GRAVOU);
+    await tela.responder(cadastroAberto(cadastroDaPessoa()));
+    await tela.responder(cadastroAberto(cadastroDaPessoa()));
+    expect(tela.um('sel-formulario-do-parecer').textContent).toContain('Envio não aceito.');
+    expect(tela.um('sel-situacao-do-envio').textContent).toContain(
+      'O parecer ainda não aparece como registrado.',
+    );
   });
 
-  it('a repetição que tira o cadastro conserva o texto sem afirmar que ele se perdeu', async () => {
-    await perderAResposta();
+  it('a repetição recusada pela publicação tira o cadastro depois da consulta', async () => {
+    await repetirOEnvio();
 
     await tela.recusar(tela.pedidoDoParecer(), 409, {
       code: 'uniplus.selecao.avaliacao.resultado_publicado',
     });
-
-    expect(tela.um('sel-cadastro-retirado').textContent).toContain(SEM_CONFIRMACAO);
-    expect(tela.um('sel-texto-nao-registrado').textContent).toContain(DIGITADO);
     expect(tela.texto()).not.toMatch(AFIRMA_QUE_NAO_GRAVOU);
+    await tela.responder(cadastroAberto(cadastroDaPessoa()));
+
+    expect(tela.um('sel-cadastro-retirado').textContent).toContain(
+      'O resultado foi publicado, e este cadastro não recebe mais alterações.',
+    );
+    expect(tela.um('sel-texto-nao-registrado').textContent).toContain(DIGITADO);
   });
 
-  it('o acesso perdido com um envio sem resposta não afirma que ele se perdeu', async () => {
+  it('o acesso perdido com a consulta em curso não afirma que o envio se perdeu', async () => {
     await preencher();
     await tela.registrar();
     tela.pedidoDoParecer().error(new ProgressEvent('error'));
     await tela.assentar();
+    const consulta = tela.pedidoDoCadastro();
 
     await tela.clicar('Mostrar CPF');
     await tela.recusar(pedidoDe('/cpf/revelacao'), 404, {
       code: 'uniplus.selecao.avaliacao.nao_encontrada',
     });
+    await tela.recusar(consulta, 404, {});
 
     expect(tela.um('sel-texto-nao-registrado').textContent).toContain(DIGITADO);
+    expect(tela.um('sel-cadastro-retirado').textContent).toContain(
+      'Não foi possível confirmar se o parecer foi registrado',
+    );
     expect(tela.texto()).not.toMatch(AFIRMA_QUE_NAO_GRAVOU);
   });
 

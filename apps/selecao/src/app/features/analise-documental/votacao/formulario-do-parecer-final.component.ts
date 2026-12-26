@@ -92,7 +92,7 @@ export class FormularioDoParecerFinalComponent {
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-parecer-final-da-votacao';
   protected readonly tituloDaRecusa = computed(() =>
-    tituloDoRegistro(this.atos.parecer, TITULO_DA_RECUSA),
+    tituloDoRegistro(this.atos.parecer.semDesfecho(), TITULO_DA_RECUSA),
   );
   private readonly ato = envioDoAto({
     envio: this.atos.parecer,

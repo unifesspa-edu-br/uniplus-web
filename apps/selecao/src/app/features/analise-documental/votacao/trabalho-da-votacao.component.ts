@@ -40,7 +40,7 @@ export class TrabalhoDaVotacaoComponent {
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-trabalho-da-votacao';
   protected readonly tituloDaRecusa = computed(() =>
-    tituloDoRegistro(this.atos.voto, TITULO_DA_RECUSA_DO_VOTO),
+    tituloDoRegistro(this.atos.voto.semDesfecho(), TITULO_DA_RECUSA_DO_VOTO),
   );
   protected readonly votacao = this.leitura.votacao;
   protected readonly aberta = computed(

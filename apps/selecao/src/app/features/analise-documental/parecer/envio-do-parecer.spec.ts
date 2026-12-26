@@ -149,30 +149,6 @@ describe('envio do parecer', () => {
     await tela.responder(cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }));
   });
 
-  it('na queda de rede trava o preenchimento e repete o mesmo pedido com a mesma chave', async () => {
-    await tela.abrir();
-    await tela.aceitarTudo();
-    await tela.registrar();
-    const primeiro = tela.pedidoDoParecer();
-    primeiro.error(new ProgressEvent('error'));
-    await tela.assentar();
-
-    expect(tela.texto()).toContain('não sabemos se o parecer foi registrado');
-    expect(tela.opcao('Comprovante de renda', 'Aceito').disabled).toBe(true);
-    await tela.clicar('Repetir envio');
-
-    expect(tela.botao('Repetir envio').getAttribute('aria-busy')).toBe('true');
-    expect(tela.texto()).toContain('não sabemos se o parecer foi registrado');
-    const repetido = tela.pedidoDoParecer();
-    expect(repetido.request.body).toEqual(primeiro.request.body);
-    expect(repetido.request.headers.get('Idempotency-Key')).toBe(
-      primeiro.request.headers.get('Idempotency-Key'),
-    );
-    repetido.flush(REGISTRADO, CRIADO);
-    await tela.assentar();
-    await tela.responder(cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }));
-  });
-
   it('mostra todas as recusas, cada uma no seu campo, e no resumo as sem campo', async () => {
     await tela.abrir(
       cadastroAberto({ itensDeConferencia: [{ chave: 'legivel', texto: 'Arquivo legível' }] }),

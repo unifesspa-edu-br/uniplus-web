@@ -61,7 +61,7 @@ function reagirARecusa<T, R>(
 ): boolean {
   const problema = envio.recusa()?.problema;
   const providencia = problema ? providenciaDaRecusa(problema) : 'nenhuma';
-  const titulo = tituloDoRegistro(envio, tituloDaRecusa);
+  const titulo = tituloDoRegistro(envio.semDesfecho(), tituloDaRecusa);
   if (problema && providencia === 'retirar') {
     contexto.cadastro.retirar(retiradaPelaRecusaDoAto(problema, titulo, TABELA_DA_VOTACAO));
     return false;
