@@ -10,7 +10,7 @@ import { TITULOS_DAS_SECOES } from '../support/inscricao-para-refluxo';
 import {
   abrirFormularioComVinculoPendente,
   abrirFormularioComVinculoVerificado,
-  abrirFormularioSemDocumentoEComVinculoPendente,
+  abrirFormularioComRecusaDoLaudoEVinculoPendente,
   DETALHE_DA_RECUSA,
   DOCUMENTO_QUE_FALTA,
   REQUERIMENTO,
@@ -77,66 +77,79 @@ test('sem vínculo desde o início, não fala em vínculo nem pede a verificaç�
   expect(guardado.consultas).toBe(0);
 });
 
+const verificarDeNovoNoAviso = (page: Page): Locator =>
+  aviso(page).getByRole('button', { name: 'Verificar de novo' });
+
+/** O envio tentado com a verificação pendente leva ao resultado com a recusa. */
+async function salvarETentarEnviar(page: Page): Promise<void> {
+  await responderNaUltimaSecao(page, 'Resposta de exemplo');
+  await botao(page, 'Salvar rascunho').click();
+  await expect(page.getByText('Rascunho salvo', { exact: true })).toBeVisible();
+  await botao(page, 'Enviar formulário').click();
+  await expect(resultadoDoEnvio(page)).toBeFocused();
+  await expect(resultadoDoEnvio(page)).toContainText(TITULO_DA_RECUSA);
+  await expect(resultadoDoEnvio(page)).toContainText(DETALHE_DA_RECUSA);
+}
+
+/** Muda uma resposta sem salvar e pede a verificação só pelo teclado. */
+async function digitarEVerificarPeloTeclado(page: Page): Promise<void> {
+  await respostaFinal(page).fill('Resposta ainda não salva');
+  await voltarComShiftTabAte(page, verificarDeNovoNoAviso(page));
+  await page.keyboard.press('Enter');
+}
+
+/** O resultado aparece no lugar da pendência, com o foco, e a resposta não salva continua. */
+async function conferirResultadoSemPerderODigitado(page: Page): Promise<void> {
+  await expect(aviso(page)).toContainText(SEM_VINCULO);
+  await expect(verificarDeNovoNoAviso(page)).toHaveCount(0);
+  await expect(aviso(page)).toBeFocused();
+  await expect(respostaFinal(page)).toHaveValue('Resposta ainda não salva');
+}
+
+async function enviarEConferirORecebimento(page: Page, enviados: unknown[]): Promise<void> {
+  await botao(page, 'Enviar formulário').click();
+  await expect(resultadoDoEnvio(page)).toContainText('Recebemos o seu formulário');
+  expect(enviados).toMatchObject([{ respostas: { RESPOSTA_FINAL: 'Resposta ainda não salva' } }]);
+}
+
 test('pendente, recusa o envio até verificar de novo, sem perder o que foi digitado, em 320 px', async ({
   page,
 }) => {
   await prepararAparelho(page, DURANTE_O_PRAZO);
   const guardado = await abrirFormularioComVinculoPendente(page);
-  const verificarDeNovo = aviso(page).getByRole('button', { name: 'Verificar de novo' });
-
   await expect(aviso(page)).toContainText(PENDENTE);
-  await expect(verificarDeNovo).toBeVisible();
-  expect(guardado.consultas).toBe(1);
+  await conferirAcessibilidadeELargura(page);
+  await salvarETentarEnviar(page);
+  expect(guardado).toMatchObject({ enviados: [], consultas: 1 });
   await conferirAcessibilidadeELargura(page);
 
-  await responderNaUltimaSecao(page, 'Resposta de exemplo');
-  await botao(page, 'Salvar rascunho').click();
-  await expect(page.getByText('Rascunho salvo', { exact: true })).toBeVisible();
-  await botao(page, 'Enviar formulário').click();
-
-  await expect(resultadoDoEnvio(page)).toBeFocused();
-  await expect(resultadoDoEnvio(page)).toContainText(TITULO_DA_RECUSA);
-  await expect(resultadoDoEnvio(page)).toContainText(DETALHE_DA_RECUSA);
-  expect(guardado.enviados).toEqual([]);
-  expect(guardado.consultas).toBe(1);
-  await conferirAcessibilidadeELargura(page);
-
-  await respostaFinal(page).fill('Resposta ainda não salva');
   guardado.situacao = 'SEM_VINCULO';
-  await voltarComShiftTabAte(page, verificarDeNovo);
-  await page.keyboard.press('Enter');
-
-  await expect(aviso(page)).toContainText(SEM_VINCULO);
-  await expect(verificarDeNovo).toHaveCount(0);
-  await expect(aviso(page)).toBeFocused();
-  await expect(respostaFinal(page)).toHaveValue('Resposta ainda não salva');
+  await digitarEVerificarPeloTeclado(page);
+  await conferirResultadoSemPerderODigitado(page);
   expect(guardado.consultas).toBe(2);
-
-  await botao(page, 'Enviar formulário').click();
-  await expect(resultadoDoEnvio(page)).toContainText('Recebemos o seu formulário');
-  expect(guardado.enviados).toMatchObject([
-    { respostas: { RESPOSTA_FINAL: 'Resposta ainda não salva' } },
-  ]);
+  await enviarEConferirORecebimento(page, guardado.enviados);
 });
 
-test('pendente e sem um documento, mostra as duas recusas e ainda deixa verificar de novo', async ({
-  page,
-}) => {
-  await prepararAparelho(page, DURANTE_O_PRAZO);
-  const guardado = await abrirFormularioSemDocumentoEComVinculoPendente(page);
-  const verificarDeNovo = aviso(page).getByRole('button', { name: 'Verificar de novo' });
-  await expect(aviso(page)).toContainText(PENDENTE);
-
+async function tentarEnviarComODocumentoRecusado(page: Page): Promise<void> {
   await responderNaUltimaSecao(page, 'Resposta de exemplo');
   await botao(page, 'Enviar formulário').click();
-
   await expect(resultadoDoEnvio(page)).toBeFocused();
   await expect(resultadoDoEnvio(page)).toContainText('O formulário não foi enviado');
   await expect(resultadoDoEnvio(page)).toContainText(DETALHE_DA_RECUSA);
   await expect(resultadoDoEnvio(page)).toContainText(`${LAUDO}: ${DOCUMENTO_QUE_FALTA}`);
-  expect(guardado.consultas).toBe(1);
+}
 
-  await verificarDeNovo.click();
-  await expect.poll(() => guardado.consultas).toBe(2);
+test('pendente e com o laudo recusado, mostra as duas recusas e ainda deixa verificar de novo', async ({
+  page,
+}) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO);
+  const guardado = await abrirFormularioComRecusaDoLaudoEVinculoPendente(page);
+  await expect(aviso(page)).toContainText(PENDENTE);
+  await tentarEnviarComODocumentoRecusado(page);
+  // Uma ao abrir e outra ao passar pelos documentos.
+  expect(guardado.consultas).toBe(2);
+
+  await verificarDeNovoNoAviso(page).click();
+  await expect.poll(() => guardado.consultas).toBe(3);
   await expect(aviso(page)).toContainText(PENDENTE);
 });

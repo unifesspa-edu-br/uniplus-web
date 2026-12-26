@@ -20,6 +20,7 @@ import {
   abertoComFamilia,
   semEspacos,
 } from './formulario-da-convocacao.page.testing';
+import { abertoComDocumentos } from './documentos-da-convocacao.testing';
 
 const VERIFICANDO = 'Verificando se você tem vínculo ativo de graduação na Unifesspa…';
 const PENDENTE =
@@ -303,6 +304,37 @@ describe('o vínculo de graduação na página da convocação', () => {
 
     expect(texto()).toBe(PENDENTE);
     expect(pagina.botao(BOTAO)).toBeDefined();
+  });
+
+  it('a cada entrada nos documentos com a verificação pendente, pede outra sem clique', () => {
+    const consulta = consultaDeVinculo(Situacao.PENDENTE);
+    pagina.abrir(abertoComDocumentos(1, { consultaDeVinculo: consulta }));
+    responderPedido(pagina.cenario.pedidoDeVerificar(), Situacao.PENDENTE);
+
+    for (const passo of ['Documentos', 'Documentos']) {
+      pagina.irAoPasso(passo);
+      responderPedido(pagina.cenario.pedidoDeVerificar(), Situacao.PENDENTE);
+      pagina.irAoPasso('Dados pessoais');
+    }
+
+    expect(verificacoes()).toBe(3);
+  });
+
+  it.each([
+    ['continua pendente, pede outra', Situacao.PENDENTE, 2],
+    ['resolve, não pede outra', Situacao.SEM_VINCULO, 1],
+  ])('entrou nos documentos durante a verificação: se ela %s', (_, codigo, pedidos) => {
+    pagina.abrir(
+      abertoComDocumentos(1, { consultaDeVinculo: consultaDeVinculo(Situacao.PENDENTE) }),
+    );
+    const primeira = pagina.cenario.pedidoDeVerificar();
+    pagina.irAoPasso('Documentos');
+    expect(verificacoes()).toBe(1);
+
+    responderPedido(primeira, codigo);
+    if (pedidos > 1) responderPedido(pagina.cenario.pedidoDeVerificar(), Situacao.PENDENTE);
+
+    expect(verificacoes()).toBe(pedidos);
   });
 
   it('ir para outra convocação abandona a verificação, e a nova tem a sua', () => {

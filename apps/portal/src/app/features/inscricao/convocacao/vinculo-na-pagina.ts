@@ -24,6 +24,11 @@ export const VINCULO_NAO_LIDO: VinculoNaPagina = {
   documentosSemOResultado: false,
 };
 
+/** A recusa vale até a página ser aberta de novo: repetir o pedido não muda a resposta. */
+export function cabeVerificar({ consulta, recusa }: VinculoNaPagina): boolean {
+  return consulta?.podeVerificar === true && recusa === null;
+}
+
 /** O vínculo com a consulta que veio com o formulário, junto da lista de documentos. */
 export function vinculoDoFormulario(
   atual: VinculoNaPagina,

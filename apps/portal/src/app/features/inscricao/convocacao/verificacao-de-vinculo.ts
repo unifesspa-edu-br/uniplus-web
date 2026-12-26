@@ -2,6 +2,7 @@ import {
   DestroyRef,
   ErrorHandler,
   Injectable,
+  type Signal,
   computed,
   effect,
   inject,
@@ -14,6 +15,8 @@ import {
   type Observable,
   type Subscription,
   catchError,
+  concatWith,
+  defer,
   finalize,
   switchMap,
   timeout,
@@ -24,13 +27,18 @@ import {
   ConvocacoesApi,
   SituacaoDoVinculoAtivoCodigo,
 } from '@uniplus/shared-data/selecao';
+import {
+  BLOCO_COMPROVACAO_DOCUMENTAL,
+  type FormularioDoCandidatoComponent,
+} from '@uniplus/shared-inscricao/formulario';
 import { AnunciadorAoLeitorDeTela } from '@uniplus/shared-ui/components';
 
 import { type AvisoDeVinculo, avisoDaRecusa, avisoDeVinculo } from './aviso-de-vinculo';
-import { LeituraDaConvocacao } from './leitura-da-convocacao';
+import { type ConvocacaoCarregada, LeituraDaConvocacao } from './leitura-da-convocacao';
 import { PreviaDosDocumentos } from './previa-dos-documentos';
 import { situacaoDesatualizada } from './recusa-da-gravacao';
 import { ehRecusaDaVerificacao } from './textos-do-aviso-de-vinculo';
+import { cabeVerificar } from './vinculo-na-pagina';
 
 /** A API espera até 12 segundos pelo sistema acadêmico antes de responder. */
 const TEMPO_LIMITE_MS = 20_000;
@@ -38,8 +46,8 @@ const TEMPO_LIMITE_MS = 20_000;
 const SITUACOES: ReadonlySet<string> = new Set(Object.values(SituacaoDoVinculoAtivoCodigo));
 
 /**
- * Pede à API que verifique o vínculo de graduação da pessoa: uma vez sozinha a cada abertura do
- * formulário e, depois, só quando a pessoa pede. O pedido que não dá certo deixa a verificação
+ * Pede à API que verifique o vínculo de graduação da pessoa: sozinha a cada abertura do formulário e
+ * a cada entrada nos documentos, e quando a pessoa pede. O pedido que não dá certo deixa a verificação
  * pendente, e nunca diz que não há vínculo. Provida pela página.
  */
 @Injectable()
@@ -51,6 +59,7 @@ export class VerificacaoDeVinculo {
   private readonly destroyRef = inject(DestroyRef);
   private readonly verificando = signal(false);
   private emCurso: Subscription | null = null;
+  private entrouNosDocumentosDurante = false;
 
   private readonly vinculo = computed(() => this.leitura.carregada()?.vinculo);
   readonly aviso = computed<AvisoDeVinculo | null>(() => {
@@ -76,19 +85,55 @@ export class VerificacaoDeVinculo {
   }
 
   verificar(): void {
-    const carga = this.leitura.carregada();
-    if (!carga?.vinculo.consulta?.podeVerificar || this.verificando()) return;
+    const carga = this.aVerificar();
+    if (!carga || this.verificando()) return;
     this.verificando.set(true);
-    this.emCurso = this.api
-      .consultarVinculo(carga.identificacao)
+    this.entrouNosDocumentosDurante = false;
+    this.emCurso = this.tentativa(carga)
       .pipe(
-        timeout({ first: TEMPO_LIMITE_MS, with: () => EMPTY }),
-        switchMap((resposta) => this.tratar(resposta)),
-        catchError(() => this.respostaIlegivel()),
+        concatWith(defer(() => this.tentativaDaEntrada())),
         finalize(() => this.verificando.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+  }
+
+  /** Ao entrar nos documentos com a verificação pendente, pede outra sem esperar o clique. */
+  verificarAoEntrarNosDocumentos(
+    formulario: Signal<FormularioDoCandidatoComponent | undefined>,
+  ): void {
+    const nosDocumentos = computed(
+      () => formulario()?.navegacao.passoAtual()?.bloco === BLOCO_COMPROVACAO_DOCUMENTAL,
+    );
+    effect(() => {
+      if (nosDocumentos()) untracked(() => this.entrarNosDocumentos());
+    });
+  }
+
+  private entrarNosDocumentos(): void {
+    if (this.verificando()) this.entrouNosDocumentosDurante = true;
+    else this.verificar();
+  }
+
+  private aVerificar(): ConvocacaoCarregada | null {
+    const carga = this.leitura.carregada();
+    return carga && cabeVerificar(carga.vinculo) ? carga : null;
+  }
+
+  private tentativa({ identificacao }: ConvocacaoCarregada): Observable<void> {
+    return this.api.consultarVinculo(identificacao).pipe(
+      timeout({ first: TEMPO_LIMITE_MS, with: () => EMPTY }),
+      switchMap((resposta) => this.tratar(resposta)),
+      catchError(() => this.respostaIlegivel()),
+    );
+  }
+
+  /** A entrada feita durante a verificação vale uma tentativa a mais, se ela terminar pendente. */
+  private tentativaDaEntrada(): Observable<void> {
+    const carga = this.aVerificar();
+    if (!this.entrouNosDocumentosDurante || !carga) return EMPTY;
+    this.entrouNosDocumentosDurante = false;
+    return this.tentativa(carga);
   }
 
   /**

@@ -333,6 +333,7 @@ export class FormularioDaConvocacaoPage {
     this.previa.acompanhar(this.naTela);
     inject(AberturaPeloPedido).acompanhar(this.item, this.naTela);
     this.vinculo.acompanharOsDocumentos();
+    this.vinculo.verificarAoEntrarNosDocumentos(this.naTela);
     guardarOFocoSemOEnvio(this.aceitaEnvio, this.cabecalho, this.avisoDeVinculo);
     this.acompanharODesfazer();
   }
