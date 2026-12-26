@@ -1,36 +1,30 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { ComprovanteDaInscricaoDto } from '@uniplus/shared-data/selecao';
-import {
-  CodigoDeVerificacaoComponent,
-  DadoDirective,
-  ListaDeDadosComponent,
-  SecaoDeDocumentoComponent,
-} from '@uniplus/shared-ui/components';
+import { SecaoDeDocumentoComponent } from '@uniplus/shared-ui/components';
 import { formatarDataBr } from '@uniplus/shared-utils';
 
 import { documentosExibidos } from './documentos-do-comprovante';
+import { CodigoDoComprovanteComponent } from './codigo-do-comprovante.component';
+import { DocumentosDoComprovanteComponent } from './documentos-do-comprovante.component';
 import { ItensDoComprovanteComponent } from './itens-do-comprovante.component';
+import { SecoesDoComprovanteComponent } from './secoes-do-comprovante.component';
+import { TermosDoComprovanteComponent } from './termos-do-comprovante.component';
 
 /** As respostas, os documentos e os termos de um envio, com o código que prova que não mudaram. */
 @Component({
   selector: 'insc-conteudo-do-envio',
   standalone: true,
   imports: [
-    CodigoDeVerificacaoComponent,
-    DadoDirective,
+    CodigoDoComprovanteComponent,
+    DocumentosDoComprovanteComponent,
     ItensDoComprovanteComponent,
-    ListaDeDadosComponent,
     SecaoDeDocumentoComponent,
+    SecoesDoComprovanteComponent,
+    TermosDoComprovanteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'documento__fragmento' },
   templateUrl: './conteudo-do-envio.component.html',
-  /* O código do arquivo não tem espaço onde quebrar e alargava a lista em tela estreita. */
-  styles: `
-    code {
-      overflow-wrap: anywhere;
-    }
-  `,
 })
 export class ConteudoDoEnvioComponent {
   readonly formulario = input.required<ComprovanteDaInscricaoDto['formulario']>();
