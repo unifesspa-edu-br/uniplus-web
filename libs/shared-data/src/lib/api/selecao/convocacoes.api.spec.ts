@@ -9,6 +9,8 @@ import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { ConvocacoesApi } from './convocacoes.api';
 import {
   SituacaoDoPrazoDeEnvioCodigo,
+  SituacaoDoVinculoAtivoCodigo,
+  type ConsultaDeVinculoDto,
   type AvaliacaoDaConvocacaoRequest,
   type ConvocacaoDaInscricaoDto,
   type IdentificacaoDoFormularioDaConvocacao,
@@ -253,6 +255,24 @@ describe('ConvocacoesApi', () => {
       req.flush(null, { status: 204, statusText: 'No Content' });
       expect((await promessa).ok).toBe(true);
     });
+  });
+
+  it('verifica o vínculo por POST sem corpo, sem If-Match e sem chave de idempotência', async () => {
+    const consulta: ConsultaDeVinculoDto = {
+      situacao: { codigo: SituacaoDoVinculoAtivoCodigo.COM_VINCULO, rotulo: 'Com vínculo' },
+      consultadaEm: '2027-01-29T15:03:10+00:00',
+      podeVerificar: false,
+    };
+    const promessa = firstValueFrom(api.consultarVinculo(FORMULARIO));
+
+    const req = controller.expectOne(`${ROTA}/${FORMULARIO.convocacaoId}/consulta-de-vinculo`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toBeNull();
+    expect(req.request.headers.has('If-Match')).toBe(false);
+    expect(req.request.headers.has('Idempotency-Key')).toBe(false);
+    expect(req.request.headers.get('Accept')).toBe(buildVendorMimeAccept('consulta-de-vinculo', 1));
+    req.flush(consulta);
+    expect(await promessa).toMatchObject({ ok: true, data: consulta });
   });
 
   it('codifica no endereço cada identificador recebido', async () => {

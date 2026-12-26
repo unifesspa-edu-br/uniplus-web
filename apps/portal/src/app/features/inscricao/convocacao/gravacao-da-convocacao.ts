@@ -102,7 +102,7 @@ export class GravacaoDaConvocacao {
 
   /** Envia pela primeira vez ou de novo: o pedido é o mesmo. */
   enviar(rascunho: RascunhoNaTela): void {
-    if (!this.leitura.carregada()?.situacao.mostraFormulario) return;
+    if (!this.leitura.carregada()?.aceitaEnvio) return;
     this.gravar<ReciboDaConvocacaoDto>({
       operacao: 'enviando',
       rascunho,
@@ -167,7 +167,9 @@ export class GravacaoDaConvocacao {
     const semConfirmacao = gravacao.semConfirmacao(resultado);
     if (CONFLITOS.has(resultado.problem.code)) return this.relerComOQueNaoFoiGravado(gravacao);
     this.recusar(resultado, gravacao, semConfirmacao);
-    return situacaoDesatualizada(resultado.problem) ? this.relerASituacao() : of(false);
+    return situacaoDesatualizada(resultado.problem)
+      ? this.leitura.relerSituacao().pipe(map(() => false))
+      : of(false);
   }
 
   private concluirOSalvamento(aberto: FormularioDaConvocacaoDto): void {
@@ -214,15 +216,6 @@ export class GravacaoDaConvocacao {
   ): void {
     const avisos = this.leitura.recomecarCom(relido, rascunho.edicao);
     this.conflito.set({ avisos, operacao });
-  }
-
-  private relerASituacao(): Observable<boolean> {
-    return this.leitura.reler().pipe(
-      map((relido) => {
-        if (relido.ok) this.leitura.adotarSituacao(relido.data);
-        return false;
-      }),
-    );
   }
 
   private recusar<T>({ problem }: ApiFailure, gravacao: Gravacao<T>, semConfirmacao = false): void {

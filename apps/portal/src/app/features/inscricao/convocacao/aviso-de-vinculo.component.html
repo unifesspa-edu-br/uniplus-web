@@ -1,0 +1,27 @@
+@if (aviso(); as atual) {
+  <div #quadro role="group" tabindex="-1" [attr.aria-label]="TEXTOS.nomeDoAviso">
+    <ui-alert [variant]="atual.variante" [dynamic]="false">
+      <p id="convocacao-vinculo">{{ atual.texto }}</p>
+      <ng-content />
+      @if (atual.verificacao !== 'sem-oferta') {
+        <div alertaAcoes class="list-state__retry">
+          <button
+            #botao
+            type="button"
+            class="btn btn--secondary btn--sm"
+            [uiIndisponivelPeloMotivo]="
+              atual.verificacao === 'em-curso' ? 'convocacao-vinculo' : null
+            "
+            [attr.aria-busy]="atual.verificacao === 'em-curso' ? 'true' : null"
+            (click)="pedirVerificacao()"
+          >
+            @if (atual.verificacao === 'em-curso') {
+              <span class="spinner spinner--sm" aria-hidden="true"></span>
+            }
+            {{ TEXTOS.verificarDeNovo }}
+          </button>
+        </div>
+      }
+    </ui-alert>
+  </div>
+}

@@ -30,6 +30,8 @@ export type ReciboDaConvocacaoDto = Schemas['ReciboDaConvocacaoDto'];
 
 export type ComprovanteDaConvocacaoDto = Schemas['ComprovanteDaConvocacaoDto'];
 
+export type ConsultaDeVinculoDto = Schemas['ConsultaDeVinculoDto'];
+
 export type FormularioDaConvocacaoDto = Omit<
   Schemas['FormularioDaConvocacaoDto'],
   'respostas' | 'grupos' | 'dadosConhecidos'
