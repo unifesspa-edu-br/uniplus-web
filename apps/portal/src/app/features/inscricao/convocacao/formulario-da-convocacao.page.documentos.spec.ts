@@ -13,6 +13,7 @@ import { ESPERA_DA_CONSULTA_MS } from '../formulario/consulta-da-avaliacao';
 import { falhaDoArmazenamento } from '../formulario/envio-de-documentos-da-inscricao.testing';
 import { ABERTO, CONVOCACAO, ENCERRADO, recusaDaApi } from './convocacao.testing';
 import {
+  ATENDIDO,
   LAUDO,
   PaginaComDocumentos,
   RENDA,
@@ -57,6 +58,20 @@ describe('os documentos do formulário da convocação', () => {
       }),
     );
     expect(pagina.documentos()).toEqual([LAUDO, RENDA]);
+  });
+
+  it('com o documento enviado, segue avisando que o formulário não foi enviado', async () => {
+    const documentos = documentosDaFase(
+      documentoPedido(LAUDO, { ...ATENDIDO, arquivos: [arquivoNaSituacao(VERIFICADO)] }),
+    );
+    await abrir(abertoComDocumentos(1, { documentos }));
+
+    pagina.responder(pagina.salvar(), abertoComDocumentos(2, { documentos }));
+    await pagina.assentar();
+
+    const situacao = pagina.tela.querySelector('.lista-de-documentos__situacao');
+    expect(situacao?.textContent?.trim()).toBe('Enviado');
+    expect(semEspacos(pagina.tela)).toContain('mas o formulário ainda não foi enviado');
   });
 
   it('sem documento pedido, diz que nada é pedido', async () => {
