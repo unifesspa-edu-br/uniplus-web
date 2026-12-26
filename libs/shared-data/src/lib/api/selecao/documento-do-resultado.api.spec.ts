@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor, buildVendorMimeAccept } from '@uniplus/shared-core/http';
+import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -30,15 +31,48 @@ describe('DocumentoDoResultadoApi', () => {
 
   afterEach(() => controller.verify());
 
-  it('consulta o que impede publicar o item', async () => {
-    const resposta = firstValueFrom(api.consultarImpedimentos(ITEM));
+  async function lido(
+    pedido: Parameters<typeof firstValueFrom>[0],
+    url: string,
+    mime: string,
+  ): Promise<void> {
+    const resposta = firstValueFrom(pedido);
+    const requisicao = controller.expectOne(url);
+    expect(requisicao.request.method).toBe('GET');
+    expect(requisicao.request.headers.get('Accept')).toBe(buildVendorMimeAccept(mime, 1));
+    requisicao.flush({});
+    await resposta;
+  }
 
-    const pedido = controller.expectOne(`${DO_ITEM}/impedimentos-da-publicacao`);
-    expect(pedido.request.method).toBe('GET');
-    expect(pedido.request.headers.get('Accept')).toBe(
-      buildVendorMimeAccept('impedimentos-da-publicacao-do-resultado', 1),
+  it('consulta o que impede publicar o item', async () => {
+    await lido(
+      api.consultarImpedimentos(ITEM),
+      `${DO_ITEM}/impedimentos-da-publicacao`,
+      'impedimentos-da-publicacao-do-resultado',
     );
-    pedido.flush({});
+  });
+
+  it('consulta um documento e pede o acesso a um arquivo dele', async () => {
+    await lido(
+      api.consultar(ITEM, 'documento-1'),
+      `${DO_ITEM}/documentos-do-resultado/documento-1`,
+      'documento-do-resultado',
+    );
+    await lido(
+      api.acessarArquivo(ITEM, 'documento-1', 'arquivo-1'),
+      `${DO_ITEM}/documentos-do-resultado/documento-1/arquivos/arquivo-1/acesso`,
+      'acesso-documento-a-publicar',
+    );
+  });
+
+  it('pede a geração sem corpo, com a chave do pedido', async () => {
+    const resposta = firstValueFrom(api.pedirGeracao(ITEM, withIdempotencyKey('chave-1')));
+
+    const requisicao = controller.expectOne(`${DO_ITEM}/documentos-do-resultado`);
+    expect(requisicao.request.method).toBe('POST');
+    expect(requisicao.request.body).toBeNull();
+    expect(requisicao.request.headers.get('Idempotency-Key')).toBe('chave-1');
+    requisicao.flush({}, { status: 202, statusText: 'Accepted' });
     await resposta;
   });
 });
