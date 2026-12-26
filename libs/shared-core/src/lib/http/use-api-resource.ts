@@ -109,6 +109,11 @@ export interface UseApiResourceRef<T> {
    * andamento, mantém o valor atual até a resposta chegar.
    */
   reler(): void;
+  /**
+   * Esquece o que foi lido e abandona a leitura em andamento. Chame antes de o pedido passar a
+   * `undefined`: só assim o recurso do Angular não conserva a resposta anterior na memória.
+   */
+  descartar(): void;
   /** Cleanup manual; o `DestroyRef` do contexto de injeção faz isto sozinho. */
   destroy(): void;
 }
@@ -211,6 +216,7 @@ function repasseDoResource<T>(
     error: resource.error,
     hasValue: () => resource.hasValue(),
     reload: () => resource.reload(),
+    descartar: () => resource.set(undefined),
     destroy: () => resource.destroy(),
   };
 }
