@@ -18,16 +18,15 @@ import {
 import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 
 import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
-import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { LeituraDoCadastro, type CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
 import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { AtosDaVotacao } from './atos-da-votacao';
+import { conclusaoDoEncerramento } from './conclusao-da-votacao';
 import { envioDoAto } from './envio-do-ato';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import { PreenchimentoDoVoto } from './preenchimento-do-voto';
 import { TABELA_DA_VOTACAO } from './recusas-da-votacao';
-import { avisoDoEncerramento, quantosNaoVotaram } from './textos-da-votacao';
-
-const TITULO_DA_RECUSA = 'Não foi possível encerrar a votação';
+import { TITULO_DA_RECUSA_DO_ENCERRAMENTO, quantosNaoVotaram } from './textos-da-votacao';
 
 /** A contagem dos votos por quem conduz a banca, quando a API a aceita. */
 @Component({
@@ -51,38 +50,32 @@ export class EncerramentoDaVotacaoComponent {
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-encerramento-da-votacao';
   protected readonly tituloDaRecusa = computed(() =>
-    tituloDoRegistro(this.atos.encerramento.semDesfecho(), TITULO_DA_RECUSA),
+    tituloDoRegistro(
+      this.atos.encerramento.podeTerSidoRegistrado(),
+      TITULO_DA_RECUSA_DO_ENCERRAMENTO,
+    ),
   );
-  private readonly ato = envioDoAto({
-    envio: this.atos.encerramento,
-    tituloDaRecusa: TITULO_DA_RECUSA,
-    idDaSecao: () => this.idDaSecao,
-    aoAceitar: avisoDoEncerramento,
-  });
+  private readonly ato = envioDoAto(this.atos.encerramento, () => this.idDaSecao);
   protected readonly confirmando = signal(false);
-  /** Sem confirmar o acesso, o diálogo cobriria o aviso e a nova tentativa. */
-  protected readonly esperaOAcesso = computed(
-    () =>
-      this.leituraDoCadastro.acessoNaoConfirmado() &&
-      this.atos.encerramento.semConfirmacao() === null,
-  );
-  protected readonly motivoDaIndisponibilidade = computed(() => {
-    if (this.atos.encerramento.enviando()) return `${this.idDaSecao}-enviando`;
-    return this.esperaOAcesso() ? `${this.idDaSecao}-sem-acesso` : null;
-  });
   /** A votação sobre a qual o diálogo perguntou: é ela, e só ela, que se encerra. */
   private numeroPerguntado: number | null = null;
   protected readonly mudouNaConfirmacao = signal(false);
   private readonly aberta = computed(
     () => this.leitura.votacao()?.situacao.codigo === SituacaoDaVotacaoCodigo.ABERTA,
   );
-  /** Enquanto o envio não se resolve, o botão fica para ele ser repetido. */
+  /** Enquanto o resultado do envio não é conhecido, o botão fica. */
   protected readonly oferecido = computed(
     () =>
-      this.atos.encerramento.enviando() ||
-      this.atos.encerramento.semConfirmacao() !== null ||
+      this.atos.encerramento.emAndamento() ||
       (this.aberta() && this.leitura.votacao()?.minhaParticipacao.podeEncerrar === true),
   );
+  /** `id` do texto que explica por que não se pode enviar agora. */
+  protected readonly idDoMotivo = computed(() => {
+    if (this.atos.encerramento.situacao() === 'enviando') return `${this.idDaSecao}-enviando`;
+    if (this.atos.encerramento.emAndamento()) return `${this.idDaSecao}-sem-resultado`;
+    // Sem confirmar o acesso, o diálogo cobriria o aviso e a nova tentativa.
+    return this.leituraDoCadastro.acessoNaoConfirmado() ? `${this.idDaSecao}-sem-acesso` : null;
+  });
   /** Só quem conduz lê por que não pode encerrar. */
   protected readonly impedimentos = computed(() => {
     const participacao = this.leitura.votacao()?.minhaParticipacao;
@@ -119,17 +112,21 @@ export class EncerramentoDaVotacaoComponent {
   }
 
   protected acionar(): void {
-    if (this.atos.encerramento.enviando()) return;
-    const pendente = this.atos.encerramento.semConfirmacao();
-    if (pendente) void this.ato.enviar(pendente);
-    else if (!this.esperaOAcesso()) this.perguntar();
+    if (this.idDoMotivo() === null) this.perguntar();
   }
 
   protected encerrar(): void {
     const local = this.leituraDoCadastro.emTela();
     const numeroDaVotacao = this.numeroPerguntado;
     if (!local || numeroDaVotacao === null) return;
-    void this.ato.enviar({ ...local, pedido: { numeroDaVotacao } });
+    const comando = { ...local, pedido: { numeroDaVotacao } };
+    void this.ato.enviar(comando, this.consultaDe(local, numeroDaVotacao));
+  }
+
+  private consultaDe(local: CadastroAAbrir, numeroDaVotacao: number) {
+    const leitura = this.leitura;
+    const reconhecer = conclusaoDoEncerramento(numeroDaVotacao);
+    return () => leitura.consultarSituacao(local, reconhecer);
   }
 
   private perguntar(): void {

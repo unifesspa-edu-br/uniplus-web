@@ -156,20 +156,30 @@ describe('recusas no cadastro da votação', () => {
     expect(guardados()).toEqual(antes);
   });
 
-  async function perderAResposta(): Promise<void> {
-    await enviarOVoto();
+  /** A consulta mostra a votação sem o voto, e a tela relê a votação e o cadastro. */
+  async function consultarSemOVoto(votacao = comParticipacao({})): Promise<void> {
+    await tela.responderVotacao(votacao);
+    await tela.responder(cadastroDoTeste());
+    await tela.responderVotacao(votacao);
+  }
+
+  async function perderAResposta(votacao = comParticipacao({})): Promise<void> {
+    await enviarOVoto(votacao);
     pedidoDe('/votos').error(new ProgressEvent('error'));
     await tela.assentar();
-    expect(tela.texto()).toContain(SEM_CONFIRMACAO);
-    expect(tela.texto()).not.toContain(NAO_VOTOU);
-    await tela.clicar('Repetir envio');
+  }
+
+  async function repetirSemResposta(): Promise<void> {
+    await perderAResposta();
+    await consultarSemOVoto();
+    await tela.clicar('Registrar voto');
   }
 
   it('a repetição do voto recusada não afirma que ele deixou de ser registrado', async () => {
-    await perderAResposta();
+    await repetirSemResposta();
 
     await tela.recusar(pedidoDe('/votos'), 422, { detail: 'Envio não aceito.' });
-    await tela.responderVotacao(comParticipacao({}));
+    await consultarSemOVoto();
 
     expect(tela.texto()).toContain(SEM_CONFIRMACAO);
     expect(tela.texto()).not.toContain(NAO_VOTOU);
@@ -177,9 +187,8 @@ describe('recusas no cadastro da votação', () => {
   });
 
   it('com o voto sem resposta, o pedido de encerrar não diz que ele não foi enviado', async () => {
-    await enviarOVoto(PODE_ENCERRAR);
-    pedidoDe('/votos').error(new ProgressEvent('error'));
-    await tela.assentar();
+    await perderAResposta(PODE_ENCERRAR);
+    await consultarSemOVoto(PODE_ENCERRAR);
 
     await tela.clicar('Encerrar votação');
 
@@ -188,9 +197,10 @@ describe('recusas no cadastro da votação', () => {
   });
 
   it('a repetição que tira o cadastro conserva o texto sem afirmar que ele se perdeu', async () => {
-    await perderAResposta();
+    await repetirSemResposta();
 
     await tela.recusar(pedidoDe('/votos'), 409, PUBLICADO);
+    await tela.responderVotacao(comParticipacao({}));
 
     expect(tela.um('sel-cadastro-retirado').textContent).toContain(SEM_CONFIRMACAO);
     expect(tela.um('sel-escritos-nao-enviados').textContent).toContain(DIGITADO);

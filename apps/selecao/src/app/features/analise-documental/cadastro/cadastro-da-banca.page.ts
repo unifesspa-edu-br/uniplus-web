@@ -10,7 +10,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '@uniplus/shared-ui/components';
 
-import { avisoDeSaida, confirmacaoDeSaidaCom } from '../../comum-das-bancas/confirmacao-de-saida';
+import {
+  ESCOLHAS_PERDIDAS,
+  avisoDeSaida,
+  confirmacaoDeSaidaCom,
+} from '../../comum-das-bancas/confirmacao-de-saida';
 import { SituacaoDoEnvioComponent } from '../../comum-das-bancas/situacao-do-envio.component';
 import {
   DEVOLUCAO_TALVEZ_REGISTRADA,
@@ -30,8 +34,6 @@ import { RegistroDoParecerComponent } from '../parecer/registro-do-parecer.compo
 import { TextoNaoRegistradoComponent } from '../parecer/texto-nao-registrado.component';
 import { rotaDaAnaliseDocumental } from '../rota-da-analise-documental';
 import { CadastroAbertoComponent } from './cadastro-aberto.component';
-
-const ESCOLHAS_PERDIDAS = 'As escolhas e os textos que você não enviou serão perdidos.';
 
 @Component({
   selector: 'sel-cadastro-da-banca-page',

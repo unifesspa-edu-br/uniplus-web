@@ -1,5 +1,4 @@
 import type { TestRequest } from '@angular/common/http/testing';
-import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import {
   ResultadoDaAnaliseCodigo,
   type ParecerVigenteDto,
@@ -167,23 +166,6 @@ describe('CadastroDaVotacaoPage: parecer final', () => {
     await tela.responderVotacao(AGUARDA);
 
     expect(doFormulario('ui-campo-de-etiquetas').textContent).toContain('9.14: Item repetido.');
-  });
-
-  it('sem confirmação, trava os campos e repete o envio com a mesma chave', async () => {
-    await tela.abrirCom(AGUARDA);
-    const primeiro = await enviarPreenchido();
-    await tela.recusar(primeiro, 500, {});
-
-    expect(justificativa().disabled).toBe(true);
-    expect(motivo().disabled).toBe(true);
-    await tela.clicar('Repetir envio');
-
-    const repetido = tela.http.expectOne(URL_DOS_PARECERES);
-    expect(repetido.request.body).toEqual(primeiro.request.body);
-    expect(repetido.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(
-      primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
-    );
-    await aceitar(repetido);
   });
 
   it('outro parecer registrado no meio: conserva o escrito e mostra o registrado', async () => {

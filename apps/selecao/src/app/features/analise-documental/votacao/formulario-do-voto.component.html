@@ -63,8 +63,12 @@
       </ui-alert>
     </div>
   }
-  @if (atos.voto.enviando()) {
+  @if (atos.voto.situacao() === 'enviando') {
     <p role="status" [id]="id + '-enviando'">Enviando. Aguarde.</p>
+  } @else if (travado()) {
+    <p [id]="id + '-sem-resultado'">
+      Antes de enviar de novo, é preciso saber se o voto foi registrado.
+    </p>
   } @else if (semVersao()) {
     <p [id]="id + '-sem-versao'">
       Não foi possível conferir a versão do cadastro que você está vendo. Recarregue a página para
@@ -76,10 +80,10 @@
       type="button"
       class="btn btn--primary"
       [uiIndisponivelPeloMotivo]="idDoMotivo()"
-      [attr.aria-busy]="atos.voto.enviando() ? 'true' : null"
+      [attr.aria-busy]="atos.voto.situacao() === 'enviando' ? 'true' : null"
       (click)="acionar()"
     >
-      @if (atos.voto.enviando()) {
+      @if (atos.voto.situacao() === 'enviando') {
         <ui-spinner spinnerSize="sm" [decorativo]="true" />
       }
       {{ rotulo() }}
