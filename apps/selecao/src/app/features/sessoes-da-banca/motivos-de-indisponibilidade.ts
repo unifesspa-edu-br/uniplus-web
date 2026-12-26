@@ -20,9 +20,16 @@ export function motivoParaAgendar(
     return 'Marque só pessoas da mesma chamada.';
   }
   if (!chamadas) return 'As chamadas da banca ainda não foram carregadas.';
-  const forma = chamadas.find(({ id }) => id === chamadaId)?.formaDaSessao;
+  const chamada = chamadas.find(({ id }) => id === chamadaId);
+  return motivoDaForma(chamada?.formaDaSessao, pessoas.length);
+}
+
+function motivoDaForma(
+  forma: ChamadaDaAgendaDto['formaDaSessao'] | undefined,
+  pessoas: number,
+): string | null {
   if (!forma) return 'A forma da sessão não está declarada nesta chamada: nela não se agenda.';
-  return forma.codigo === FormaDaSessaoCodigo.VIDEOCONFERENCIA && pessoas.length > 1
+  return forma.codigo === FormaDaSessaoCodigo.VIDEOCONFERENCIA && pessoas > 1
     ? UMA_POR_VIDEO
     : null;
 }
@@ -58,7 +65,5 @@ function motivoDasMarcadas(
   if (pessoas.some((pessoa) => pessoa.sessaoDeOrigemId === sessao.id)) {
     return 'Há pessoa marcada que já está nesta sessão.';
   }
-  return sessao.forma.codigo === FormaDaSessaoCodigo.VIDEOCONFERENCIA && pessoas.length > 1
-    ? UMA_POR_VIDEO
-    : null;
+  return motivoDaForma(sessao.forma, pessoas.length);
 }
