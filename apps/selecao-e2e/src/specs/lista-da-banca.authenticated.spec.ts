@@ -175,7 +175,11 @@ test.describe('Cadastros da banca: assumir um cadastro', () => {
 
     await botaoDeAssumir(page).click();
 
-    await expect(mensagensDaRecusa(page)).toHaveText(causas.map((causa) => causa.message));
+    await expect(mensagensDaRecusa(page)).toHaveText([
+      causas[0].message,
+      'Nesta banca quem avalia não escolhe os cadastros. Peça a atribuição à presidência.',
+      causas[2].message,
+    ]);
     await expect(codigosDaRecusa(page)).toHaveText(causas.map((causa) => causa.code));
     await expect(celula(page, 1, 3)).toHaveText('Disponível');
   });

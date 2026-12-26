@@ -35,6 +35,9 @@ export interface OpcoesDoParecer {
   readonly contrachequeComDatas?: boolean;
   /** Dia futuro em que a análise começa; antes dele ninguém assume. */
   readonly analiseComecaEm?: string;
+  /** A banca em que quem avalia não escolhe os cadastros. */
+  readonly semEscolha?: boolean;
+  readonly porVotacao?: boolean;
 }
 
 export interface Resposta {
@@ -73,6 +76,8 @@ export class ServidorDoParecer {
   assumidoPorOutraPessoa = false;
   /** Quantos pedidos de acesso a arquivo ainda falham no registro do acesso. */
   acessosComFalha = 0;
+  /** Quantas leituras do cadastro ainda falham depois de uma assunção aceita. */
+  leiturasComFalhaDepoisDeAssumir = 0;
   private recusaPendente: Resposta | null = null;
 
   constructor(private readonly opcoes: OpcoesDoParecer = {}) {
@@ -165,10 +170,12 @@ export class ServidorDoParecer {
 
   private resumo() {
     const comecaEm = this.opcoes.analiseComecaEm;
+    // Sem escolha, a tela só diz isso com a análise já começada; antes, o motivo é a data.
+    const jaComecada = this.opcoes.semEscolha ? '2026-01-05' : '2027-02-01';
     const regras = {
       limite: this.opcoes.limite ?? 5,
-      analiseComecaEm: comecaEm ?? '2027-02-01',
-      permiteAssumir: comecaEm === undefined,
+      analiseComecaEm: comecaEm ?? jaComecada,
+      permiteAssumir: comecaEm === undefined && this.opcoes.semEscolha !== true,
     };
     const minhas = this.cadastros.filter((c) => c.meu && c.situacao === 'EM_ANALISE').length;
     return resumoDaBanca(regras, minhas, this.opcoes.podeConduzir === true);
@@ -180,6 +187,10 @@ export class ServidorDoParecer {
   }
 
   private leitura(cadastro: CadastroSimulado): Resposta {
+    if (cadastro.meu && this.leiturasComFalhaDepoisDeAssumir > 0) {
+      this.leiturasComFalhaDepoisDeAssumir -= 1;
+      return problema(500, 'uniplus.falha.simulada', 'Falha ao ler o cadastro.');
+    }
     const corpo = aberto(cadastro, this.opcoes);
     return { corpo, cabecalhos: { ETag: `"${cadastro.versao}"` } };
   }
