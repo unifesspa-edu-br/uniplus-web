@@ -67,8 +67,8 @@
     }
     @case ('falta') {
       <ul>
-        @for (causa of dados.impedimentosDaPrimeiraPublicacao; track causa.codigo) {
-          <li>{{ causa.mensagem }}</li>
+        @for (mensagem of pendencias(); track mensagem) {
+          <li>{{ mensagem }}</li>
         }
       </ul>
     }
