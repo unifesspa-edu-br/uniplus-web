@@ -1,12 +1,23 @@
-import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { A11yMenuComponent } from '../a11y-menu/a11y-menu';
 import { BackToTopComponent } from '../back-to-top/back-to-top';
+import { devolverOFocoDoMenu } from '../drawer/devolver-o-foco-do-menu';
 import { DrawerComponent } from '../drawer/drawer';
 import { InstitutionalBarComponent } from '../institutional-bar/institutional-bar';
 import { MarcaInstitucionalComponent } from '../marca-institucional/marca-institucional';
-import { SkipLinkComponent } from '../skip-link/skip-link';
+import { levarAoConteudo, SkipLinkComponent } from '../skip-link/skip-link';
 import { VlibrasLoaderComponent } from '../vlibras-loader/vlibras-loader';
 
 export interface UiShellNavItem {
@@ -113,6 +124,7 @@ let shellIdSeed = 0;
         <div class="admin-main">
           <header class="admin-topbar u-no-print" role="banner">
             <button
+              #botaoDoMenu
               type="button"
               class="sidebar-toggle sidebar-toggle--compacto"
               [attr.aria-label]="mobileMenuOpen() ? 'Fechar menu' : 'Abrir menu'"
@@ -242,33 +254,33 @@ export class AppShellComponent {
   protected readonly mainId = `${this.shellId}-main`;
   protected readonly mobileDrawerId = `${this.shellId}-drawer`;
 
-  private readonly document = inject(DOCUMENT);
-  private lastFocusedElement: HTMLElement | null = null;
-
-  constructor() {
-    // Foco volta ao botão do menu ao fechar a gaveta mobile.
-    effect(() => {
-      if (this.mobileMenuOpen()) {
-        this.lastFocusedElement =
-          this.document.activeElement instanceof HTMLElement ? this.document.activeElement : null;
-        return;
-      }
-      if (this.lastFocusedElement !== null) {
-        this.lastFocusedElement.focus();
-        this.lastFocusedElement = null;
-      }
-    });
-  }
+  private readonly injector = inject(Injector);
+  private readonly botaoDoMenu = viewChild.required<ElementRef<HTMLButtonElement>>('botaoDoMenu');
+  private readonly conteudo = viewChild.required<ElementRef<HTMLElement>>('conteudoPrincipal');
 
   protected toggleMobileMenu(): void {
-    this.mobileMenuOpen.update((open) => !open);
+    if (this.mobileMenuOpen()) {
+      this.closeMobileMenu();
+      return;
+    }
+    // No Safari o clique não foca o botão, e o diálogo, ao fechar, devolve o foco a quem o tinha.
+    this.botaoDoMenu().nativeElement.focus();
+    this.mobileMenuOpen.set(true);
   }
 
   protected toggleDesktopSidebar(): void {
     this.sidebarDesktopOpen.update((open) => !open);
   }
 
+  /** O foco só se devolve depois de a gaveta sair da página: aberta, ela não o deixa sair. */
   protected closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
+    afterNextRender(
+      () =>
+        devolverOFocoDoMenu(this.botaoDoMenu().nativeElement, () =>
+          levarAoConteudo(this.conteudo().nativeElement),
+        ),
+      { injector: this.injector },
+    );
   }
 }

@@ -9,7 +9,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { DrawerComponent, levarAoConteudo } from '@uniplus/shared-ui/components';
+import {
+  devolverOFocoDoMenu,
+  DrawerComponent,
+  levarAoConteudo,
+} from '@uniplus/shared-ui/components';
 import { ItemDaNavegacao } from './navegacao-do-portal';
 
 /**
@@ -34,18 +38,19 @@ import { ItemDaNavegacao } from './navegacao-do-portal';
       aria-haspopup="dialog"
       [attr.aria-controls]="idDaGaveta"
       [attr.aria-expanded]="aberto()"
-      (click)="aberto.set(true)"
+      (click)="abrir()"
     >
       <i class="pi pi-bars" aria-hidden="true"></i>
     </button>
 
     <ui-drawer
+      #gaveta
       [id]="idDaGaveta"
       [(visible)]="aberto"
       heading="Menu"
       ariaLabel="Menu de navegação"
       position="left"
-      (closed)="naoDeixarOFocoSemLugar()"
+      (closed)="devolverOFoco()"
     >
       @if (aberto()) {
         <nav aria-label="Navegação principal">
@@ -82,18 +87,22 @@ export class MenuPrincipalComponent {
   protected readonly aberto = signal(false);
   protected readonly idDaGaveta = 'menu-principal';
   private readonly botao = viewChild.required<ElementRef<HTMLButtonElement>>('botao');
-  private readonly elemento: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly gaveta = viewChild.required('gaveta', { read: ElementRef });
   private readonly documento = inject(DOCUMENT);
 
-  /**
-   * Com o menu aberto, a tela pode passar de 1024 px, e o botão que receberia o foco de volta fica
-   * escondido: o foco vai então ao conteúdo. Se a página já o levou a outro lugar, fica onde está.
-   */
-  protected naoDeixarOFocoSemLugar(): void {
-    const ativo = this.documento.activeElement;
-    if (ativo === this.botao().nativeElement) return;
-    const semLugar = ativo === this.documento.body || this.elemento.nativeElement.contains(ativo);
+  protected abrir(): void {
+    // No Safari o clique não foca o botão, e o diálogo, ao fechar, devolve o foco a quem o tinha.
+    this.botao().nativeElement.focus();
+    this.aberto.set(true);
+  }
+
+  protected devolverOFoco(): void {
     const conteudo = this.documento.getElementById('portal-main');
-    if (semLugar && conteudo) levarAoConteudo(conteudo);
+    if (!conteudo) return;
+    devolverOFocoDoMenu(
+      this.botao().nativeElement,
+      () => levarAoConteudo(conteudo),
+      this.gaveta().nativeElement,
+    );
   }
 }
