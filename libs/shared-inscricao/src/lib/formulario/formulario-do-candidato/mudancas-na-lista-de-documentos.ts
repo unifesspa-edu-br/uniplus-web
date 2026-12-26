@@ -1,58 +1,59 @@
 import type { DocumentoNaTela, ItemDeComprovacao } from './regras-de-documentos';
 import { ehEscolha, textoDaUnidade } from './textos-das-regras-de-documentos';
 
+/** O que mudou num documento pedido, ou numa escolha entre documentos, de uma avaliação para outra. */
+export interface MudancaNaLista {
+  /** A exigência e a pessoa ou, na escolha, o grupo dela. */
+  readonly id: string;
+  readonly tipo: 'PASSOU' | 'DEIXOU' | 'MUDOU_A_ESCOLHA';
+  readonly escolha: boolean;
+  /** O nome do documento e o da pessoa; na escolha, as alternativas. */
+  readonly texto: string;
+}
+
 /**
- * O que dizer quando os documentos exigidos mudam, uma frase por unidade: cada documento fora de
- * escolha, por integrante quando se repete, e cada escolha inteira. A escolha que continua só é
- * anunciada quando o conteúdo dela muda — as exigências e os integrantes, não o nome que eles têm na
- * tela, que muda quando outro integrante sai. O que sai porque o candidato tirou o integrante do
- * formulário não é anunciado: foi ele quem tirou, e o título antigo já pode ser o de outro integrante.
- * A primeira avaliação não é mudança.
+ * O que mudou entre duas listas de documentos: cada documento fora de escolha, por integrante quando se
+ * repete, e cada escolha inteira. A escolha que continua só muda quando muda o conteúdo dela — as
+ * exigências e os integrantes, não o nome que eles têm na tela, que muda quando outro integrante sai. O
+ * que sai porque o candidato tirou o integrante do formulário não é mudança a dizer: foi ele quem tirou,
+ * e o título antigo já pode ser o de outro integrante. A primeira avaliação não é mudança.
  *
  * @param integrantesNoFormulario As ocorrências que os grupos do formulário têm agora.
  */
-export function anunciarMudancaDosDocumentos(
+export function mudancasNaLista(
   anteriores: readonly ItemDeComprovacao[] | null,
   atuais: readonly ItemDeComprovacao[] | null,
   integrantesNoFormulario: ReadonlySet<string>,
-): string {
-  if (anteriores === null || atuais === null) return '';
+): readonly MudancaNaLista[] {
+  if (anteriores === null || atuais === null) return [];
   const antes = new Map(anteriores.flatMap(unidades).map((u) => [u.id, u]));
   const depois = new Map(atuais.flatMap(unidades).map((u) => [u.id, u]));
-  return [
-    ...frasesDoQueEntrou(antes, depois),
-    ...frasesDoQueSaiu(antes, depois, integrantesNoFormulario),
-  ].join(' ');
+  return [...oQueEntrou(antes, depois), ...oQueSaiu(antes, depois, integrantesNoFormulario)];
 }
 
-function frasesDoQueEntrou(
+function oQueEntrou(
   antes: ReadonlyMap<string, Unidade>,
   depois: ReadonlyMap<string, Unidade>,
-): string[] {
-  const frases: string[] = [];
-  for (const [id, atual] of depois) {
-    const anterior = antes.get(id);
-    if (!anterior) {
-      frases.push(`Passou a ser exigido${atual.escolha ? ', à sua escolha' : ''}: ${atual.texto}.`);
-    } else if (atual.escolha && anterior.conteudo !== atual.conteudo) {
-      frases.push(`Mudou a escolha: ${atual.texto}.`);
-    }
-  }
-  return frases;
+): readonly MudancaNaLista[] {
+  return [...depois.values()].flatMap((atual) => {
+    const anterior = antes.get(atual.id);
+    if (!anterior) return [mudanca('PASSOU', atual)];
+    return anterior.conteudo === atual.conteudo ? [] : [mudanca('MUDOU_A_ESCOLHA', atual)];
+  });
 }
 
-function frasesDoQueSaiu(
+function oQueSaiu(
   antes: ReadonlyMap<string, Unidade>,
   depois: ReadonlyMap<string, Unidade>,
   integrantesNoFormulario: ReadonlySet<string>,
-): string[] {
-  const frases: string[] = [];
-  for (const [id, anterior] of antes) {
-    if (!depois.has(id) && !integranteFoiRemovido(anterior, integrantesNoFormulario)) {
-      frases.push(`Deixou de ser exigido: ${anterior.texto}.`);
-    }
-  }
-  return frases;
+): readonly MudancaNaLista[] {
+  return [...antes.values()]
+    .filter((u) => !depois.has(u.id) && !integranteFoiRemovido(u, integrantesNoFormulario))
+    .map((u) => mudanca('DEIXOU', u));
+}
+
+function mudanca(tipo: MudancaNaLista['tipo'], { id, escolha, texto }: Unidade): MudancaNaLista {
+  return { id, tipo, escolha, texto };
 }
 
 function integranteFoiRemovido(unidade: Unidade, integrantes: ReadonlySet<string>): boolean {
@@ -60,7 +61,7 @@ function integranteFoiRemovido(unidade: Unidade, integrantes: ReadonlySet<string
 }
 
 /**
- * O que se anuncia: um documento pedido, ou uma escolha em que algo já é pedido. O conteúdo identifica
+ * O que se compara: um documento pedido, ou uma escolha em que algo já é pedido. O conteúdo identifica
  * a estrutura e as exigências de cada integrante, sem o texto.
  */
 interface Unidade {
