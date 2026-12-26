@@ -17,6 +17,11 @@
       Julga as categorias de documento: {{ banca().recorte.join(', ') }}.
     </p>
   }
+  @if (destinoDasSessoes(); as destino) {
+    <a class="btn btn--secondary self-start" [routerLink]="destino">
+      Sessões<span class="sr-only"> da banca {{ banca().nome }}</span>
+    </a>
+  }
   <div [id]="idBase() + '-conteudo'" class="banca__conteudo" [hidden]="!aberta()">
     <ui-falha-de-leitura titulo="Não foi possível carregar a composição" [leitura]="leitura" />
     @switch (situacao.estado) {

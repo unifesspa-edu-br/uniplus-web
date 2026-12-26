@@ -1,13 +1,19 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
-import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import {
+  AceitesPendentes,
+  PermissoesService,
+  UserContextService,
+} from '@uniplus/shared-auth/bootstrap';
+import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
+import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
 import {
@@ -17,6 +23,14 @@ import {
 import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { TrilhaContextual } from '../../../trilha-contextual';
+import {
+  BANCA_DA_ETAPA,
+  ETAPA,
+  FASE,
+  PROCESSO,
+  processoComBancas,
+  responderAnalises,
+} from '../bancas/bancas.testing';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
 
 const ID = '11111111-1111-4111-8111-111111111111';
@@ -46,6 +60,11 @@ describe('AcompanhamentoDoProcessoPage', () => {
           useValue: { isAuthenticated: () => true, user: () => ({ id: 'u1' }) },
         },
         CAPACIDADES_DO_TESTE,
+        { provide: AceitesPendentes, useValue: { aceitesRegistrados: signal(0) } },
+        {
+          provide: TiposDeFaseApi,
+          useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },
+        },
         {
           provide: PermissoesService,
           useValue: {
@@ -130,6 +149,29 @@ describe('AcompanhamentoDoProcessoPage', () => {
     await responder('Vestibular', 'publicado');
 
     expect(texto()).not.toContain('Notas do ENEM');
+  });
+
+  it('oferece o resultado preliminar e a agenda da banca no acompanhamento', async () => {
+    const banca = { faseId: FASE, etapaId: ETAPA, bancaId: BANCA_DA_ETAPA, nome: 'Análise' };
+    const comSessoes = { ...banca, podeAgendar: true, podeAbrirLinks: false, encerrada: false };
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasComSessoes: [comSessoes] });
+    configurar.set(true);
+    await harness.navigateByUrl(`/acompanhamento/processos/${ID}?aba=bancas`);
+    TestBed.tick();
+    http.expectOne(`/api/selecao/processos-seletivos/${ID}`).flush(processoComBancas());
+    await Promise.resolve();
+    harness.detectChanges();
+    responderAnalises(http);
+    await harness.fixture.whenStable();
+
+    const nomes = Array.from((harness.routeNativeElement as HTMLElement).querySelectorAll('a'))
+      .filter((link) => link.getAttribute('href')?.endsWith('/sessoes'))
+      .map((link) => link.textContent?.trim());
+    expect(nomes).toEqual(['Sessões — Análise', 'Sessões da banca Banca de análise documental']);
+    const resultado = (harness.routeNativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      `a[href="/processo-seletivo/${PROCESSO}/resultados-preliminares"]`,
+    );
+    expect(resultado?.textContent).toContain('Resultado preliminar');
   });
 
   it('não oferece as notas do ENEM enquanto o processo está em rascunho', async () => {

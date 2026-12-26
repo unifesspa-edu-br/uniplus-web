@@ -53,7 +53,11 @@
             <div class="panel-body bancas__conteudo">
               <p class="bancas__unidade">Unidade responsável: {{ grupo.unidade }}</p>
               @for (banca of grupo.bancas; track banca.local.bancaId) {
-                <sel-banca-do-processo [banca]="banca" [idBase]="'banca-' + banca.local.bancaId" />
+                <sel-banca-do-processo
+                  [banca]="banca"
+                  [idBase]="'banca-' + banca.local.bancaId"
+                  [destinoDasSessoes]="destinosDasSessoes().get(banca.local.bancaId) ?? null"
+                />
               }
             </div>
           </section>

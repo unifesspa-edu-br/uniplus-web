@@ -99,6 +99,13 @@ describe('CapacidadesNaBancaDoProcesso', () => {
     expect(await servico.ler(PROCESSO)).toEqual({ estado: 'lida', capacidades: DTO });
   });
 
+  it('trata a ausência das bancas com sessões, na API que não as informa, como lista vazia', async () => {
+    const { bancasComSessoes, ...antigo } = DTO;
+    expect(bancasComSessoes).toEqual([]);
+    obter.mockReturnValue(of(apiOk(antigo, 200, CABECALHOS)));
+    expect(await servico.ler(PROCESSO)).toEqual({ estado: 'lida', capacidades: DTO });
+  });
+
   it('lê de novo a cada chamada de ler, porque a API não guarda cache', async () => {
     obter.mockReturnValue(of(ok(DTO)));
     await servico.ler(PROCESSO);

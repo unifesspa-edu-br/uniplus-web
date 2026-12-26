@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AceitesPendentes, PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -12,9 +13,13 @@ import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testi
 import { EnviosDasBancas } from './envios-das-bancas';
 import { BancasDoProcessoComponent } from './bancas-do-processo.component';
 import {
+  BANCA_DA_ETAPA,
   composicao,
   designacao,
+  ETAPA,
+  FASE,
   PRESIDENCIA,
+  PROCESSO,
   processoComBancas,
   ROTA_DA_BANCA_DA_ETAPA,
   ROTA_DA_BANCA_DA_FASE,
@@ -60,6 +65,7 @@ describe('BancasDoProcessoComponent', () => {
       providers: [
         EnviosDasBancas,
         CAPACIDADES_DO_TESTE,
+        provideRouter([]),
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
@@ -89,6 +95,22 @@ describe('BancasDoProcessoComponent', () => {
     expect(texto()).toContain('Unidade responsável: CEPS — Centro de Processos Seletivos');
     expect(texto()).toContain('Julga as categorias de documento: RENDA, ETNICO_RACIAL.');
     http.expectNone(() => true);
+  });
+
+  it('oferece «Sessões» só na banca cuja agenda a pessoa pode abrir', async () => {
+    await montar();
+    const banca = { faseId: FASE, etapaId: ETAPA, bancaId: BANCA_DA_ETAPA, nome: 'Análise' };
+    fixture.componentRef.setInput('bancasComSessoes', [
+      { ...banca, podeAgendar: true, podeAbrirLinks: false, encerrada: false },
+    ]);
+    await assentar();
+
+    const links = (fixture.nativeElement as HTMLElement).querySelectorAll('a');
+    expect(links).toHaveLength(1);
+    expect(links[0].textContent?.trim()).toBe('Sessões da banca Banca de análise documental');
+    expect(links[0].getAttribute('href')).toBe(
+      `/processo-seletivo/${PROCESSO}/fases/${FASE}/etapas/${ETAPA}/bancas/${BANCA_DA_ETAPA}/sessoes`,
+    );
   });
 
   it('diz que o acesso foi negado a quem não pode consultar as bancas, sem consultar nada', async () => {

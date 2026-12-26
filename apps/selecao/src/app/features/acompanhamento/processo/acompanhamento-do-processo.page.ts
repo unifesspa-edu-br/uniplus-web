@@ -100,7 +100,11 @@ const ROTA_DO_PAINEL = '/dashboard';
         <sel-inscricoes-do-processo conteudoDasInscricoes [processoId]="processoId" />
       }
       @if (processoDasBancas(); as processo) {
-        <sel-bancas-do-processo conteudoDasBancas [processo]="processo" />
+        <sel-bancas-do-processo
+          conteudoDasBancas
+          [processo]="processo"
+          [bancasComSessoes]="capacidadesLidas().bancasComSessoes"
+        />
       }
     </sel-acompanhamento-do-processo>
   `,
@@ -176,6 +180,11 @@ export class AcompanhamentoDoProcessoPage {
   protected readonly acessoSemConfirmacao = computed(
     () => this.capacidadesIndisponiveis() || this.convocados.falhou(),
   );
+  /** Sem leitura concluída, nada é oferecido pelas bancas. */
+  protected readonly capacidadesLidas = computed(() => {
+    const leitura = this.leituraDasCapacidades();
+    return leitura?.estado === 'lida' ? leitura.capacidades : SEM_CAPACIDADES;
+  });
 
   protected readonly atalhos = computed(() => {
     const situacao = this.consulta.situacao();
@@ -184,15 +193,13 @@ export class AcompanhamentoDoProcessoPage {
   });
 
   private permissoesDosAtalhos(): PermissoesDosAtalhos {
-    const leitura = this.leituraDasCapacidades();
-    const capacidades = leitura?.estado === 'lida' ? leitura.capacidades : SEM_CAPACIDADES;
     return {
       configurar: this.concedidaAlguma(PERMISSOES_DO_ATALHO_DE_EDITAR),
       publicacoes: this.concedidaAlguma(PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO),
       classificacao: this.concedidaAlguma([PERMISSAO.selecao.classificacaoConsultar]),
       resultadoPreliminar: this.concedidaAlguma(PERMISSOES_DO_RESULTADO_PRELIMINAR),
       convocadosDaBiopsicossocial: this.convocados.disponivel(),
-      ...atalhosDasBancasDaPessoa(capacidades),
+      ...atalhosDasBancasDaPessoa(this.capacidadesLidas()),
     };
   }
 
