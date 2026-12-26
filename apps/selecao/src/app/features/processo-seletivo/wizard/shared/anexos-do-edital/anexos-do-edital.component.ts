@@ -29,6 +29,7 @@ import {
   LIMITE_DE_ANEXOS,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
   nomeNoDownload,
+  campoDoAnexo,
   tipoDeMidiaDoAnexo,
 } from '@uniplus/shared-data/envio-de-documentos';
 import { idsDeDescricao } from '@uniplus/shared-utils';
@@ -46,12 +47,7 @@ import {
 } from './motivo-do-bloqueio-dos-anexos';
 import { ListaDeAnexosDoRascunho } from './lista-de-anexos-do-rascunho.service';
 import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
-import {
-  estadoDoNomeDoAnexo,
-  campoDoAnexo,
-  envioEmAndamento,
-  faseDoItem,
-} from './anexos-do-edital';
+import { estadoDoNomeDoAnexo, envioEmAndamento, faseDoItem } from './anexos-do-edital';
 import { AnexosDoEdital } from './envio-do-anexo.service';
 import { OrdemDoAnexoComponent } from './ordem-do-anexo.component';
 import { detalheDoItem, formatoESituacao, mensagemDoItem } from './apresentacao-do-anexo';

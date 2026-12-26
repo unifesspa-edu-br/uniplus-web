@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AnexoDoEdital } from '../../processo-seletivo.models';
-import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { separarRecusasDosAnexos } from './recusas-dos-anexos';
 
-function recusa(campo: string): RecusaOrdenada {
+function recusa(campo: string) {
   return {
     campo,
     codigo: 'INVALIDO',
@@ -17,7 +15,7 @@ function recusa(campo: string): RecusaOrdenada {
   };
 }
 
-function anexo(id: string): AnexoDoEdital {
+function anexo(id: string) {
   return {
     id,
     documentoAPublicarId: id,

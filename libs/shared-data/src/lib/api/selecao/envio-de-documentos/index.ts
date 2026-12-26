@@ -23,6 +23,7 @@ export {
   type ItemDaListaDeEnvio,
 } from './envios-de-arquivos';
 export { ArquivosDaPublicacao } from './arquivos-da-publicacao';
+export { campoDoAnexo, separarRecusasDosAnexos } from './recusas-dos-anexos';
 export * from './regras-dos-anexos';
 export {
   TAMANHO_MAXIMO_DO_ASSINANTE_DO_ATO,

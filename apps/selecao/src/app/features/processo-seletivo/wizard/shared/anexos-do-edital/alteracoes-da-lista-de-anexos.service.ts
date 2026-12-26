@@ -23,7 +23,7 @@ import {
   pedidoDaListaDeAnexos,
 } from './reconciliar-anexos';
 import { TrocaDeOrdemDosAnexos } from './troca-de-ordem-dos-anexos.service';
-import { separarRecusasDosAnexos } from './recusas-dos-anexos';
+import { separarRecusasDosAnexos } from '@uniplus/shared-data/envio-de-documentos';
 
 type Registro = {
   geracao: number;

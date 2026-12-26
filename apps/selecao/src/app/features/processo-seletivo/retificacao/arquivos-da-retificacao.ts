@@ -14,12 +14,12 @@ import {
   type ArquivoDoAto,
   nomeInicialDoAnexo,
   recusaDoNomeDoAnexo,
+  separarRecusasDosAnexos,
   tipoDeMidiaDoAnexo,
   tipoDeMidiaDoPdf,
 } from '@uniplus/shared-data/envio-de-documentos';
 
 import { excessoDeAnexos } from '../wizard/shared/anexos-do-edital/anexos-do-edital';
-import { separarRecusasDosAnexos } from '../wizard/shared/anexos-do-edital/recusas-dos-anexos';
 import { AnexosDoEdital } from '../wizard/shared/anexos-do-edital/envio-do-anexo.service';
 import type { AnexoEmConsulta } from '../wizard/shared/anexos-do-edital/leitura-dos-anexos-publicados';
 import type { FaltaDoCampo } from './falta-do-campo';

@@ -1,4 +1,4 @@
-import { campoDoAnexo } from '../../shared/anexos-do-edital/anexos-do-edital';
+import { campoDoAnexo } from '@uniplus/shared-data/envio-de-documentos';
 
 /** O que a tela diz de um campo do pedido de publicação. */
 interface CampoDoPedido {
