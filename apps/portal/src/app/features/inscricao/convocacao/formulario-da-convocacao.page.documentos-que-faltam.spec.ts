@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import type { FormularioDaConvocacaoResumoDto } from '@uniplus/shared-data/selecao';
 
+import { ABERTO, comEnvio } from './convocacao.testing';
 import {
   abertoComDocumentos,
   ATENDIDO,
@@ -57,5 +59,43 @@ describe('documento obrigatório que falta na convocação', () => {
 
     expect(passoDosDocumentos()?.classList).toContain('is-done');
     await pagina.atender(pedido, {}, { status: 422, statusText: 'Recusado' });
+  });
+});
+
+const ENVIADO: FormularioDaConvocacaoResumoDto = { ...comEnvio(ABERTO), aceitaEnvio: true };
+const SO_A_ESCOLA = { nome: 'Escola', dado: { codigo: 'ESCOLA' } };
+const SO_O_LAUDO = { nome: LAUDO, documento: { exigenciaId: `exigencia-${LAUDO}` } };
+
+describe('documento que falta no formulário já enviado, aberto só em parte', () => {
+  let pagina: PaginaComDocumentos;
+
+  afterEach(() => pagina.encerrar());
+
+  const avancarDosDocumentos = async (resumo: FormularioDaConvocacaoResumoDto): Promise<void> => {
+    pagina = await PaginaComDocumentos.abrir(abertoComDocumentos(1, { resumo }));
+    await pagina.irAosDocumentos();
+    pagina.clicar('Avançar para Endereço');
+    await pagina.assentar();
+  };
+  const secaoDaTela = (): string =>
+    [...pagina.tela.querySelectorAll('h1, h2, h3')]
+      .map((titulo) => semEspacos(titulo))
+      .find((titulo) => titulo.includes(', seção ')) ?? '';
+
+  it.each([
+    ['só com uma resposta liberada', { ...ENVIADO, itensLiberados: [SO_A_ESCOLA] }],
+    ['com o envio não aceito', { ...ENVIADO, aceitaEnvio: false }],
+  ])('%s, o documento que não se pode anexar não segura a seção', async (_, resumo) => {
+    await avancarDosDocumentos(resumo);
+
+    expect(secaoDaTela()).toContain('Endereço');
+    expect(pagina.alerta('Falta enviar 1 documento')).toBeUndefined();
+  });
+
+  it('com o documento liberado, ele segue obrigatório', async () => {
+    await avancarDosDocumentos({ ...ENVIADO, itensLiberados: [SO_O_LAUDO] });
+
+    expect(secaoDaTela()).toContain('Documentos');
+    expect(pagina.alerta('Falta enviar 1 documento')).toBeDefined();
   });
 });

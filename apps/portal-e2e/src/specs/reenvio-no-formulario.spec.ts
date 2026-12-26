@@ -4,12 +4,16 @@ import type {
   FormularioDaConvocacaoResumoDto,
   PedidoDeReenvioDto,
 } from '@uniplus/shared-data/selecao';
+import { conferirNoCartao } from '../support/cartao-de-documento';
 import { comEnvio, COM_PRAZO_ABERTO } from '../support/convocacao-simulada';
 import {
   abrirFormularioComDocumentos,
+  anexar,
+  faltaUmDocumento,
   FormularioComDocumentos,
   LAUDO,
   SECAO_DE_DOCUMENTOS,
+  tituloDaSecao,
 } from '../support/documentos-da-convocacao-simulados';
 import {
   conferirAcessibilidadeELargura,
@@ -79,6 +83,16 @@ async function irAUltimaSecaoDepoisDosDocumentos(page: Page): Promise<void> {
   const desde = TITULOS_DAS_SECOES.indexOf(SECAO_DE_DOCUMENTOS) + 1;
   for (const secao of TITULOS_DAS_SECOES.slice(desde))
     await page.getByRole('button', { name: `Avançar para ${secao}` }).click();
+  await expect(
+    tituloDaSecao(page, TITULOS_DAS_SECOES[TITULOS_DAS_SECOES.length - 1]),
+  ).toBeVisible();
+}
+
+async function conferirQueOLaudoPedidoSegura(page: Page): Promise<void> {
+  const seguinte = TITULOS_DAS_SECOES[TITULOS_DAS_SECOES.indexOf(SECAO_DE_DOCUMENTOS) + 1];
+  await page.getByRole('button', { name: `Avançar para ${seguinte}` }).click();
+  await expect(faltaUmDocumento(page)).toBeVisible();
+  await expect(tituloDaSecao(page, SECAO_DE_DOCUMENTOS)).toBeVisible();
 }
 
 async function abrir(page: Page, guardado: FormularioComDocumentos): Promise<void> {
@@ -97,6 +111,12 @@ test('com itens liberados, só o documento pedido se envia, em 320 px', async ({
   await expect(enviarOLaudo(page)).toBeEnabled();
   await expect(page.getByText('Correção pedida', { exact: true })).toBeVisible();
   await conferirAcessibilidadeELargura(page);
+
+  await conferirQueOLaudoPedidoSegura(page);
+  await anexar(page, LAUDO, 'laudo.pdf');
+  // A seção só libera depois que a verificação do arquivo termina.
+  await conferirNoCartao(page, LAUDO, 'Enviado');
+  await expect(faltaUmDocumento(page)).toHaveCount(0);
 
   await irAUltimaSecaoDepoisDosDocumentos(page);
   await expect(respostaFinal(page)).toHaveCount(0);
