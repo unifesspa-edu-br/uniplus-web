@@ -103,7 +103,7 @@ function arquivoDoLaudo(situacao: Situacao): ArquivoDaApresentacaoDto {
   return { ...LAUDO_ENVIADO, situacao };
 }
 
-function documentoPedido(nome: string, arquivos: Documento['arquivos'] = []): Documento {
+export function documentoPedido(nome: string, arquivos: Documento['arquivos'] = []): Documento {
   return { ...PEDIDO_EM_PDF, exigenciaId: `exigencia-${nome}`, nome, arquivos };
 }
 
@@ -124,6 +124,12 @@ function comSecaoDeDocumentos(
 /** O formulário com documentos que a API guarda: iniciar, confirmar e remover também criam revisão. */
 export class FormularioComDocumentos extends FormularioGuardado {
   private situacaoDoLaudo: Situacao | null = null;
+
+  /** Para o teste que passa da seção dos documentos sem tratar do envio do laudo. */
+  comOLaudoEnviado(): this {
+    this.situacaoDoLaudo = VERIFICADO;
+    return this;
+  }
 
   protected override conteudo(): FormularioDaConvocacaoDto {
     const conteudo = super.conteudo();
