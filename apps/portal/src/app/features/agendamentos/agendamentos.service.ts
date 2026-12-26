@@ -18,6 +18,8 @@ export interface AgendaDaPessoa {
   readonly sessoes: readonly SessaoNaAgenda[];
   /** Nomes dos processos cujas sessões não puderam ser consultadas. */
   readonly processosSemResposta: readonly string[];
+  /** A API recusou a lista de inscrições: o que foi lido antes sai da tela. */
+  readonly recusada?: boolean;
 }
 
 interface LeituraDoProcesso {
@@ -39,15 +41,30 @@ export class AgendamentosService {
   consultar(): Observable<AgendaDaPessoa | null> {
     return this.api.minhas().pipe(
       timeout(PRAZO_DA_CONSULTA_EM_MS),
-      switchMap((resultado) => (resultado.ok ? this.agendaDas(resultado.data) : of(null))),
+      switchMap((resultado) => this.agendaDaResposta(resultado)),
       catchError(() => of(null)),
     );
+  }
+
+  private agendaDaResposta(
+    resultado: ApiResult<readonly MinhaInscricaoDto[]>,
+  ): Observable<AgendaDaPessoa | null> {
+    if (resultado.ok) return this.agendaDas(resultado.data);
+    if (!ehRecusaDefinitiva(resultado.problem)) return of(null);
+    this.jaLidas.clear();
+    return of({ ...agendaDe([]), recusada: true });
+  }
+
+  private esquecerOsQueSairam(enviadas: readonly MinhaInscricaoDto[]): void {
+    const vigentes = new Set(enviadas.map(({ processoSeletivoId }) => processoSeletivoId));
+    for (const id of this.jaLidas.keys()) if (!vigentes.has(id)) this.jaLidas.delete(id);
   }
 
   private agendaDas(inscricoes: readonly MinhaInscricaoDto[]): Observable<AgendaDaPessoa> {
     const enviadas = inscricoes.filter(
       ({ situacao }) => situacao.codigo === SituacaoInscricaoCodigo.ENVIADA,
     );
+    this.esquecerOsQueSairam(enviadas);
     // `forkJoin` de lista vazia termina sem emitir nada.
     if (enviadas.length === 0) return of(agendaDe([]));
     return forkJoin(enviadas.map((inscricao) => this.lerProcesso(inscricao))).pipe(map(agendaDe));
@@ -60,8 +77,8 @@ export class AgendamentosService {
       timeout(PRAZO_DA_CONSULTA_EM_MS),
       tap((resultado) => this.esquecerSeRecusado(id, resultado)),
       map((resultado) =>
-        sessoesRecebidas(resultado)?.map((sessao, indice) =>
-          sessaoNaAgenda(sessao, processo, `${id}:${indice}`),
+        sessoesRecebidas(resultado)?.map((sessao) =>
+          sessaoNaAgenda(sessao, processo, `${id}:${sessao.nomeDaEtapa}:${sessao.inicio}`),
         ),
       ),
       catchError(() => of(undefined)),

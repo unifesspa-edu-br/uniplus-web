@@ -20,11 +20,25 @@ function consultar(api: Partial<Record<keyof InscricoesApi, unknown>>) {
     providers: [AgendamentosService, { provide: InscricoesApi, useValue: api }],
   });
   const respostas: (AgendaDaPessoa | null)[] = [];
+  repetir(respostas);
+  return respostas;
+}
+
+function repetir(respostas: (AgendaDaPessoa | null)[]): void {
   TestBed.inject(AgendamentosService)
     .consultar()
     .subscribe((agenda) => respostas.push(agenda));
-  return respostas;
 }
+
+const sessao = (etapa: string, inicio: string) => ({
+  nomeDaEtapa: etapa,
+  inicio,
+  termino: inicio,
+  forma: { codigo: 'PRESENCIAL', rotulo: 'Presencial' },
+});
+const PRIMEIRA = sessao('Heteroidentificação', '2027-02-01T12:00:00+00:00');
+const SEGUNDA = sessao('Avaliação biopsicossocial', '2027-02-02T12:00:00+00:00');
+const FALHA = { ok: false, status: 500, problem: { status: 500, code: 'uniplus.erro_interno' } };
 
 describe('consulta dos agendamentos sem resposta', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -49,5 +63,46 @@ describe('consulta dos agendamentos sem resposta', () => {
     vi.advanceTimersByTime(PRAZO_DA_CONSULTA_EM_MS);
 
     expect(respostas).toEqual([null]);
+  });
+});
+
+describe('o que a consulta anterior deixa na agenda', () => {
+  it('a recusa da lista de inscrições tira da agenda o que foi lido', () => {
+    const minhas = vi.fn(() => of({ ok: true, data: [enviada('a')] }) as unknown);
+    const sessoesDaBanca = () => of({ ok: true, data: [PRIMEIRA] });
+    const respostas = consultar({ minhas, sessoesDaBanca });
+
+    minhas.mockReturnValue(of({ ok: false, status: 403, problem: { status: 403 } }));
+    repetir(respostas);
+
+    expect(respostas.at(-1)).toEqual({ sessoes: [], processosSemResposta: [], recusada: true });
+  });
+
+  it('o processo que saiu da lista não volta com o que foi lido antes', () => {
+    const minhas = vi.fn(() => of({ ok: true, data: [enviada('a')] }));
+    const sessoesDaBanca = vi.fn(() => of({ ok: true, data: [PRIMEIRA] }) as unknown);
+    const respostas = consultar({ minhas, sessoesDaBanca });
+
+    minhas.mockReturnValue(of({ ok: true, data: [] }));
+    repetir(respostas);
+    minhas.mockReturnValue(of({ ok: true, data: [enviada('a')] }));
+    sessoesDaBanca.mockReturnValue(of(FALHA));
+    repetir(respostas);
+
+    expect(respostas.at(-1)).toEqual({ sessoes: [], processosSemResposta: ['Processo A'] });
+  });
+
+  it('cada sessão mantém a identidade quando a ordem da resposta muda', () => {
+    const sessoesDaBanca = vi.fn(() => of({ ok: true, data: [PRIMEIRA, SEGUNDA] }));
+    const respostas = consultar({
+      minhas: () => of({ ok: true, data: [enviada('a')] }),
+      sessoesDaBanca,
+    });
+
+    sessoesDaBanca.mockReturnValue(of({ ok: true, data: [SEGUNDA, PRIMEIRA] }));
+    repetir(respostas);
+
+    const chaves = respostas.map((agenda) => agenda?.sessoes.map(({ chave }) => chave));
+    expect(chaves[1]).toEqual(chaves[0]);
   });
 });

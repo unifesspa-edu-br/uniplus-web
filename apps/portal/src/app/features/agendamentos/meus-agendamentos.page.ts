@@ -65,6 +65,7 @@ export class MeusAgendamentosPage {
 function mensagemDaFalha(consulta: AgendaDaPessoa | null | undefined): string | null {
   if (consulta === undefined) return null;
   if (consulta === null) return 'Não recebemos a resposta sobre os seus agendamentos.';
+  if (consulta.recusada) return 'Não foi possível consultar os seus agendamentos.';
   const processos = consulta.processosSemResposta;
   if (processos.length === 0) return null;
   const nomes = new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(processos);
