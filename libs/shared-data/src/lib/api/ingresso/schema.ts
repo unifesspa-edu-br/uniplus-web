@@ -72,6 +72,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/ingresso/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/proposta/convocados/vinculo-ativo": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ConsultarVinculosDaProposta"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/ingresso/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}": {
         readonly parameters: {
             readonly query?: never;
@@ -225,6 +241,7 @@ export interface components {
             readonly posicao: number;
             readonly situacao: components["schemas"]["StatusConvocacao"];
             readonly tipo: components["schemas"]["TipoDaConvocacao"];
+            readonly vinculoAtivo?: null | components["schemas"]["SituacaoDoVinculoAtivo"];
         };
         readonly ConvocadoDaPropostaDto: {
             readonly numeroInscricao?: string;
@@ -359,6 +376,18 @@ export interface components {
             readonly resumoDaProposta: string;
             readonly ato: components["schemas"]["AtoDaChamadaRequest"];
         };
+        readonly SituacaoDoVinculoAtivo: {
+            readonly codigo: components["schemas"]["SituacaoDoVinculoAtivoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `NAO_SE_APLICA`: Não se aplica
+         *     - `PENDENTE`: Ainda não verificado
+         *     - `COM_VINCULO`: Com vínculo
+         *     - `SEM_VINCULO`: Sem vínculo
+         * @enum {string}
+         */
+        readonly SituacaoDoVinculoAtivoCodigo: SituacaoDoVinculoAtivoCodigo;
         readonly StatusConvocacao: {
             readonly codigo: components["schemas"]["StatusConvocacaoCodigo"];
             readonly rotulo: string;
@@ -406,6 +435,14 @@ export interface components {
             readonly perfis: readonly components["schemas"]["PerfilConcedidoResponse"][];
             /** Format: date-time */
             readonly timestamp: string;
+        };
+        readonly VinculoDoConvocadoDto: {
+            readonly numeroInscricao?: string;
+            readonly vinculoAtivo?: components["schemas"]["SituacaoDoVinculoAtivo"];
+        };
+        readonly VinculosDaPropostaDto: {
+            readonly resumoDaProposta: string;
+            readonly convocados: readonly components["schemas"]["VinculoDoConvocadoDto"][];
         };
     };
     responses: never;
@@ -812,6 +849,104 @@ export interface operations {
             };
         };
     };
+    readonly ConsultarVinculosDaProposta: {
+        readonly parameters: {
+            readonly query?: {
+                readonly numero?: number;
+                readonly ofertaCursoId?: string;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.vinculos-da-proposta.v1+json": components["schemas"]["VinculosDaPropostaDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ObterChamada: {
         readonly parameters: {
             readonly query?: never;
@@ -1097,6 +1232,12 @@ export interface operations {
 export enum PathsApiIngressoProcessosSeletivosProcessoSeletivoIdFasesFaseIdChamadasChamadaIdConvocacoesGetParametersQueryDirection {
     next = "next",
     prev = "prev"
+}
+export enum SituacaoDoVinculoAtivoCodigo {
+    NAO_SE_APLICA = "NAO_SE_APLICA",
+    PENDENTE = "PENDENTE",
+    COM_VINCULO = "COM_VINCULO",
+    SEM_VINCULO = "SEM_VINCULO"
 }
 export enum StatusConvocacaoCodigo {
     PENDENTE = "PENDENTE",

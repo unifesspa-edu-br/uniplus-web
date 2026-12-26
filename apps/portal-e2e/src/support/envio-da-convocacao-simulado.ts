@@ -14,6 +14,7 @@ import {
   type RespostaDaApi,
   responder,
   VERSAO_ANTIGA,
+  VINCULO_NAO_SE_APLICA,
 } from './convocacao-simulada';
 import { CONVOCACAO_SIMULADA } from './minhas-inscricoes-simuladas';
 import { comprovante as comprovanteDaInscricao } from './lista-de-espera-simulada';
@@ -116,6 +117,7 @@ const COMPROVANTE: Omit<ComprovanteDaConvocacaoDto, 'inscricao'> = {
     modalidadeCodigo: CONVOCACAO_SIMULADA.modalidadeCodigo,
     modalidadeNome: CONVOCACAO_SIMULADA.modalidadeNome,
   },
+  consultaDeVinculo: VINCULO_NAO_SE_APLICA,
 };
 
 function envioNoComprovante(numero: number, total: number): InscricaoNoComprovante {
