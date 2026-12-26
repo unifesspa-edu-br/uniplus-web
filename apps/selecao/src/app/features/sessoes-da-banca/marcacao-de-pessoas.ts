@@ -1,0 +1,48 @@
+import { Injectable, computed, inject, linkedSignal } from '@angular/core';
+import type { ParticipanteDoPedidoDto } from '@uniplus/shared-data/selecao';
+
+import { EstadoDaAgenda } from './estado-da-agenda';
+import type { PessoaConvocada } from './identificacao-da-pessoa';
+
+export const PARTICIPANTES_POR_PEDIDO = 100;
+
+export interface PessoaMarcada extends PessoaConvocada {
+  readonly convocacaoId: string;
+  readonly chamadaId: string;
+}
+
+export function participanteDoPedido({ convocacaoId }: PessoaMarcada): ParticipanteDoPedidoDto {
+  return { convocacaoId };
+}
+
+/**
+ * Quem a pessoa marcou para uma sessão, pela convocação. Vale entre as páginas das listas e acaba
+ * quando a banca ou a chamada em vista muda.
+ */
+@Injectable()
+export class MarcacaoDePessoas {
+  private readonly estado = inject(EstadoDaAgenda);
+  private readonly marcadas = linkedSignal<string | null, ReadonlyMap<string, PessoaMarcada>>({
+    source: this.estado.escopo,
+    computation: () => new Map(),
+  });
+  readonly pessoas = computed(() => [...this.marcadas().values()]);
+  readonly cheia = computed(() => this.marcadas().size >= PARTICIPANTES_POR_PEDIDO);
+
+  marcada(convocacaoId: string): boolean {
+    return this.marcadas().has(convocacaoId);
+  }
+
+  alternar(pessoa: PessoaMarcada): void {
+    const novas = new Map(this.marcadas());
+    if (!novas.delete(pessoa.convocacaoId)) {
+      if (this.cheia()) return;
+      novas.set(pessoa.convocacaoId, pessoa);
+    }
+    this.marcadas.set(novas);
+  }
+
+  limpar(): void {
+    this.marcadas.set(new Map());
+  }
+}

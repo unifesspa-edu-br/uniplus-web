@@ -1,0 +1,58 @@
+import { Injectable } from '@angular/core';
+import { PedidoIncerto } from '@uniplus/shared-core/http';
+import type {
+  FormaDaSessaoDto,
+  LocalDaBancaDeAvaliacao,
+  PedidoDeAgendamentoDto,
+  PedidoDeInclusaoDto,
+  SessaoAgendadaDto,
+} from '@uniplus/shared-data/selecao';
+
+import { descricaoDaPessoa } from './identificacao-da-pessoa';
+import type { PessoaMarcada } from './marcacao-de-pessoas';
+
+export interface AlvoDoAgendamento {
+  readonly chamada: number;
+  readonly chamadaId: string;
+  readonly forma: FormaDaSessaoDto;
+  readonly primeiroDiaPermitido?: string;
+  readonly pessoas: readonly PessoaMarcada[];
+}
+
+export interface AgendamentoEnviado {
+  readonly local: LocalDaBancaDeAvaliacao;
+  readonly alvo: AlvoDoAgendamento;
+  readonly pedido: PedidoDeAgendamentoDto;
+}
+
+export interface AlvoDaInclusao {
+  readonly sessao: SessaoAgendadaDto;
+  readonly periodo: string;
+  readonly pessoas: readonly PessoaMarcada[];
+}
+
+export interface InclusaoEnviada {
+  readonly local: LocalDaBancaDeAvaliacao;
+  readonly alvo: AlvoDaInclusao;
+  readonly pedido: PedidoDeInclusaoDto;
+}
+
+function pessoasDoEnvio(pessoas: readonly PessoaMarcada[]): string {
+  return pessoas.map(descricaoDaPessoa).join(', ');
+}
+
+/** Um envio por tipo de gravação, repetido com a mesma chave enquanto não houver confirmação. */
+@Injectable()
+export class EnviosDaAgenda {
+  readonly agendamento = new PedidoIncerto<AgendamentoEnviado>(({ alvo }) =>
+    pessoasDoEnvio(alvo.pessoas),
+  );
+  readonly inclusao = new PedidoIncerto<InclusaoEnviada>(({ alvo }) =>
+    pessoasDoEnvio(alvo.pessoas),
+  );
+
+  descartar(): void {
+    this.agendamento.descartar();
+    this.inclusao.descartar();
+  }
+}

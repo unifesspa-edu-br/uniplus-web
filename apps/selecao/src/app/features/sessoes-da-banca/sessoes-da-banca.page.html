@@ -32,7 +32,11 @@
   heading="Você não pode ver as sessões desta banca"
   description="Quem tem inscrição no processo seletivo não atua nas bancas dele."
 />
-} @case ('permitido') { @if (estado.lista.recomecou()) {
+} @case ('permitido') { @if (comandos.outraPessoaMudou()) {
+<ui-alert variant="warning" heading="Outra pessoa mudou a sessão" tabindex="-1" data-mudou>
+  As listas foram lidas de novo. Confira antes de repetir.
+</ui-alert>
+} @if (estado.lista.recomecou()) {
 <ui-alert variant="info" heading="A lista voltou à primeira página">
   A lista mudou e a página anterior deixou de estar disponível.
 </ui-alert>
@@ -51,6 +55,9 @@
   [chamadas]="estado.chamadasEmVista()"
   [podeAgendar]="estado.banca()?.podeAgendar === true"
 />
+} @if (estado.banca()?.podeAgendar) {
+<sel-pessoas-sem-sessao />
+<h2>Sessões agendadas</h2>
 }
 <p class="sr-only" role="status">{{ situacaoDaLista() }}</p>
 <ui-falha-de-leitura titulo="Não foi possível carregar as sessões" [leitura]="leituraDaLista" />
@@ -59,6 +66,7 @@
   [linhas]="estado.linhas()"
   [local]="estado.local()"
   [podeAbrirLinks]="estado.banca()?.podeAbrirLinks === true"
+  [podeAgendar]="estado.banca()?.podeAgendar === true"
   (releituraPedida)="estado.lista.reler()"
 />
 } @else if (estado.lista.situacao().estado === 'lendo') {
@@ -82,4 +90,7 @@
   (previous)="estado.lista.paginaAnterior()"
   (next)="estado.lista.proximaPagina()"
 />
-} }
+@if (estado.banca()?.podeAgendar) {
+<sel-agendar-dialog />
+<sel-incluir-dialog />
+} } }

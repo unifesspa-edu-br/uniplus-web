@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+
+import { motivoParaAgendar, motivoParaIncluir } from './motivos-de-indisponibilidade';
+import { ACOES, RESUMO, sessaoPorVideo, sessaoPresencial } from './sessoes-da-banca.testing';
+
+const pessoa = (convocacaoId: string, chamadaId: string) => ({
+  convocacaoId,
+  chamadaId,
+  numeroInscricao: `2027000${convocacaoId}`,
+});
+
+describe('por que não se agenda', () => {
+  it.each([
+    [[pessoa('a', 'c1'), pessoa('b', 'c1')], RESUMO.chamadas, null],
+    [[pessoa('a', 'c2')], RESUMO.chamadas, null],
+    [[pessoa('a', 'c2'), pessoa('b', 'c2')], RESUMO.chamadas, 'videoconferência'],
+    [[pessoa('a', 'c1')], [{ id: 'c1', numero: 1 }], 'não está declarada'],
+    [[pessoa('a', 'c1')], undefined, 'ainda não foram carregadas'],
+  ])('com %o', (pessoas, chamadas, trecho) => {
+    const motivo = motivoParaAgendar(pessoas, chamadas);
+
+    if (trecho === null) expect(motivo).toBeNull();
+    else expect(motivo).toContain(trecho);
+  });
+});
+
+describe('por que as pessoas marcadas não entram na sessão', () => {
+  const presencial = sessaoPresencial({ acoes: ACOES });
+
+  it('o que a API não permite vem com o motivo dela', () => {
+    const incluirParticipantes = { permitida: false, motivo: 'Texto do servidor.' };
+    const sessao = sessaoPresencial({ acoes: { ...ACOES, incluirParticipantes } });
+
+    expect(motivoParaIncluir([pessoa('a', 'c1')], sessao)).toBe('Texto do servidor.');
+  });
+
+  it('sem ações, não se inclui', () => {
+    expect(motivoParaIncluir([pessoa('a', 'c1')], sessaoPresencial())).not.toBeNull();
+  });
+
+  it.each([
+    [[], 'Marque antes'],
+    [[pessoa('a', 'c2')], 'outra chamada'],
+  ])('com %o marcadas', (pessoas, trecho) => {
+    expect(motivoParaIncluir(pessoas, presencial)).toContain(trecho);
+  });
+
+  it('na videoconferência, uma pessoa por sessão', () => {
+    const sessao = sessaoPorVideo({ acoes: ACOES });
+    const duas = [pessoa('a', 'c2'), pessoa('b', 'c2')];
+
+    expect(motivoParaIncluir(duas, sessao)).toContain('videoconferência');
+    expect(motivoParaIncluir([duas[0]], sessao)).toBeNull();
+  });
+});

@@ -11,17 +11,23 @@ export interface LinhaDaSessao {
   readonly chamada: number | string;
 }
 
+export function numeroDaChamada(
+  chamadaId: string,
+  chamadas: readonly ChamadaDaAgendaDto[],
+): number | string {
+  return chamadas.find(({ id }) => id === chamadaId)?.numero ?? 'Não informada';
+}
+
 export function linhaDaSessao(
   sessao: SessaoAgendadaDto,
   chamadas: readonly ChamadaDaAgendaDto[],
 ): LinhaDaSessao {
-  const chamada = chamadas.find(({ id }) => id === sessao.chamadaId);
   const periodo = periodoDaSessao(sessao.inicio, sessao.termino);
   return {
     sessao,
     periodo,
     nome: nomeDaSessao(periodo, sessao),
-    chamada: chamada?.numero ?? 'Não informada',
+    chamada: numeroDaChamada(sessao.chamadaId, chamadas),
   };
 }
 

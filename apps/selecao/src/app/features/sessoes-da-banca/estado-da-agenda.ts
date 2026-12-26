@@ -1,12 +1,4 @@
-import {
-  Injectable,
-  computed,
-  effect,
-  inject,
-  linkedSignal,
-  signal,
-  untracked,
-} from '@angular/core';
+import { Injectable, computed, effect, inject, linkedSignal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -19,9 +11,11 @@ import {
 } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
+  convocacoesSemSessaoRequest,
   resumoDasSessoesDaBancaRequest,
   sessoesDaBancaRequest,
   type BancaComSessoesDto,
+  type ConvocacaoSemSessaoDto,
   type LocalDaBancaDeAvaliacao,
   type ResumoDasSessoesDaBancaDto,
   type SessaoAgendadaDto,
@@ -97,8 +91,10 @@ export class EstadoDaAgenda {
   private readonly localPermitido = computed(() =>
     this.designacao().acesso === 'permitido' ? this.local() : null,
   );
+  /** O que está em vista: a banca, já confirmada, e a chamada. */
+  readonly escopo = computed(() => this.escopoDaLista());
   readonly lista = new ListaPorCursor<SessaoAgendadaDto>({
-    escopo: computed(() => this.escopoDaLista()),
+    escopo: this.escopo,
     pedido: (pagina) => {
       const local = this.localPermitido();
       return local
@@ -106,9 +102,17 @@ export class EstadoDaAgenda {
         : undefined;
     },
   });
-  private readonly releiturasDoResumo = signal(0);
+  /** Só quem agenda lê as pessoas que ainda não têm sessão. */
+  readonly semSessao = new ListaPorCursor<ConvocacaoSemSessaoDto>({
+    escopo: computed(() => (this.banca()?.podeAgendar ? this.escopo() : null)),
+    pedido: (pagina) => {
+      const local = this.localPermitido();
+      return local
+        ? convocacoesSemSessaoRequest(this.basePath, local, this.chamadaId(), pagina)
+        : undefined;
+    },
+  });
   private readonly leituraDoResumo = useApiResource<ResumoDasSessoesDaBancaDto>(() => {
-    this.releiturasDoResumo();
     const local = this.localPermitido();
     return local ? resumoDasSessoesDaBancaRequest(this.basePath, local) : undefined;
   });
@@ -126,7 +130,12 @@ export class EstadoDaAgenda {
   });
   /** A recusa de qualquer leitura vale sobre a designação: os dados saem da tela. */
   readonly acesso = computed<AcessoAAgenda>(() => {
-    const recusa = [this.lista.problem(), this.leituraDoResumo.problem()].find(ehRecusaDeAcesso);
+    const problemas = [
+      this.lista.problem(),
+      this.semSessao.problem(),
+      this.leituraDoResumo.problem(),
+    ];
+    const recusa = problemas.find(ehRecusaDeAcesso);
     return recusa ? acessoRecusado(recusa) : this.designacao().acesso;
   });
 
@@ -137,12 +146,23 @@ export class EstadoDaAgenda {
     });
   }
 
+  /** Depois de uma gravação ou de uma recusa que mostrou a tela desatualizada. */
+  reler(): void {
+    this.lista.reler();
+    this.semSessao.reler();
+  }
+
   tentarDeNovo(): void {
     void this.lerDesignacao(this.local());
   }
 
   recarregarResumo(): boolean {
     return this.leituraDoResumo.reload();
+  }
+
+  /** Depois de uma recusa: a leitura em curso pode ter partido antes dela e não serve. */
+  relerResumo(): void {
+    this.leituraDoResumo.reler();
   }
 
   private escopoDaLista(): string | null {
