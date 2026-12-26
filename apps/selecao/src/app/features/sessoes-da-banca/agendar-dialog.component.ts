@@ -9,7 +9,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { SessoesDaBancaApi, type PedidoDeAgendamentoDto } from '@uniplus/shared-data/selecao';
+import {
+  FormaDaSessaoCodigo,
+  SessoesDaBancaApi,
+  type PedidoDeAgendamentoDto,
+} from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
   IndisponivelPeloMotivoDirective,
@@ -69,7 +73,9 @@ export class AgendarDialogComponent {
   protected readonly envio = this.pedidoIncerto.envio;
   protected readonly aberto = computed(() => this.comandos.aberto()?.tipo === 'agendar');
   protected readonly alvo = signal<AlvoDoAgendamento | null>(null);
-  protected readonly presencial = computed(() => this.alvo()?.forma.codigo === 'PRESENCIAL');
+  protected readonly presencial = computed(
+    () => this.alvo()?.forma.codigo === FormaDaSessaoCodigo.PRESENCIAL,
+  );
   protected readonly recusa = computed(() => recusaDaAgenda(this.envio.recusa()));
   protected readonly porPessoa = computed(() => recusasPorPessoa(this.envio.recusa()));
   protected readonly ajudaDoInicio = computed(() => this.textoDaAjudaDoInicio());

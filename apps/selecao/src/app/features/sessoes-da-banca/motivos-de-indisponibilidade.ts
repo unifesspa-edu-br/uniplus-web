@@ -1,4 +1,8 @@
-import type { ChamadaDaAgendaDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
+import {
+  FormaDaSessaoCodigo,
+  type ChamadaDaAgendaDto,
+  type SessaoAgendadaDto,
+} from '@uniplus/shared-data/selecao';
 
 import type { PessoaMarcada } from './marcacao-de-pessoas';
 
@@ -18,7 +22,9 @@ export function motivoParaAgendar(
   if (!chamadas) return 'As chamadas da banca ainda não foram carregadas.';
   const forma = chamadas.find(({ id }) => id === chamadaId)?.formaDaSessao;
   if (!forma) return 'A forma da sessão não está declarada nesta chamada: nela não se agenda.';
-  return forma.codigo === 'VIDEOCONFERENCIA' && pessoas.length > 1 ? UMA_POR_VIDEO : null;
+  return forma.codigo === FormaDaSessaoCodigo.VIDEOCONFERENCIA && pessoas.length > 1
+    ? UMA_POR_VIDEO
+    : null;
 }
 
 /** Por que a sessão não pode ser alterada; nulo quando se pode. */
@@ -52,5 +58,7 @@ function motivoDasMarcadas(
   if (pessoas.some((pessoa) => pessoa.sessaoDeOrigemId === sessao.id)) {
     return 'Há pessoa marcada que já está nesta sessão.';
   }
-  return sessao.forma.codigo === 'VIDEOCONFERENCIA' && pessoas.length > 1 ? UMA_POR_VIDEO : null;
+  return sessao.forma.codigo === FormaDaSessaoCodigo.VIDEOCONFERENCIA && pessoas.length > 1
+    ? UMA_POR_VIDEO
+    : null;
 }

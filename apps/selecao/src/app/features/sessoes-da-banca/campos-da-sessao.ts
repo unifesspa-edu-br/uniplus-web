@@ -1,5 +1,9 @@
 import { FormControl, FormGroup } from '@angular/forms';
-import type { PeriodoELocalDaSessaoDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
+import {
+  FormaDaSessaoCodigo,
+  type PeriodoELocalDaSessaoDto,
+  type SessaoAgendadaDto,
+} from '@uniplus/shared-data/selecao';
 import { MENSAGEM_DE_DATA_INCOMPLETA } from '@uniplus/shared-ui/components';
 import { campoDoInstante, instanteDoCampo } from '@uniplus/shared-utils';
 
@@ -63,7 +67,7 @@ export function periodoELocalAlterados(
   valores: ValoresDaSessao,
   { inicio, termino, forma }: SessaoAgendadaDto,
 ): PeriodoELocalDaSessaoDto {
-  const novo = periodoELocal(valores, forma.codigo === 'PRESENCIAL');
+  const novo = periodoELocal(valores, forma.codigo === FormaDaSessaoCodigo.PRESENCIAL);
   return {
     ...novo,
     inicio: instanteMantido(valores.inicio, inicio, novo.inicio),
