@@ -104,11 +104,12 @@ function identificacaoDe(item: ItemDoCadastroDto) {
 }
 
 function entregaPorEscrito(item: ItemDoCadastroDto): string {
-  const { situacao, envio, dispensada, indefinida } = item;
+  const { situacao, envio, obrigatoria, dispensada, indefinida } = item;
   const naoEntregue = situacao.codigo === SituacaoDaEntregaCodigo.NAO_ENTREGUE;
   const entrega = naoEntregue ? 'Não apresentado' : situacao.rotulo;
   const enviado = envio ? `, enviado em ${formatarDataBr(envio.enviadoEm, 'datetime')}` : '';
   const ressalvas = [
+    obrigatoria ? '' : ' (documento facultativo)',
     dispensada ? ' (exigência dispensada)' : '',
     indefinida ? ' (ainda não se sabe se a exigência vale)' : '',
   ];

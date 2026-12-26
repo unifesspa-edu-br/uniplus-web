@@ -32,7 +32,7 @@ test.describe('Cadastro da banca: dados e documentos', () => {
     await expect(page.getByRole('article')).toHaveCount(4);
     await expect(documento(page, 'Comprovante de residência')).toContainText(ENVIADO);
     await expect(documento(page, 'Histórico escolar')).toContainText(
-      'Situação da entrega: Não apresentado (ainda não se sabe se a exigência vale)',
+      'Situação da entrega: Não apresentado (documento facultativo) (ainda não se sabe se a exigência vale)',
     );
     await expect(documento(page, 'Contracheque')).toContainText('(exigência dispensada)');
     await expect(documento(page, 'Laudo médico')).toContainText('Entregue, sem acesso');

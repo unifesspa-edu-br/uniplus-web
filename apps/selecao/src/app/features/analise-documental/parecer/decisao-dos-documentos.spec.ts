@@ -100,6 +100,22 @@ describe('decisão dos documentos', () => {
     expect(tela.opcao('Comprovante de renda', 'Não aceito').checked).toBe(false);
   });
 
+  it.each([
+    [SituacaoDaEntregaCodigo.ENTREGUE, 'Entregue', 'Entregue (documento facultativo)'],
+    [
+      SituacaoDaEntregaCodigo.NAO_ENTREGUE,
+      'Não entregue',
+      'Não apresentado (documento facultativo)',
+    ],
+  ])('no cartão de decisão, o facultativo %s é dito', async (codigo, rotulo, esperado) => {
+    const facultativo = item({ obrigatoria: false, situacao: { codigo, rotulo } });
+
+    await tela.abrir(cadastroAberto({ itens: [facultativo] }));
+
+    const cartao = tela.documento('Comprovante de renda');
+    expect(cartao.textContent).toContain(`Situação da entrega: ${esperado}`);
+  });
+
   it('o documento sem acesso não se decide e impede o registro, com o motivo escrito', async () => {
     const semAcesso = item({
       situacao: {
