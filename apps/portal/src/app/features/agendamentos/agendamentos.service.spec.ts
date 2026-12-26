@@ -92,14 +92,15 @@ describe('o que a consulta anterior deixa na agenda', () => {
     expect(respostas.at(-1)).toEqual({ sessoes: [], processosSemResposta: ['Processo A'] });
   });
 
-  it('cada sessão mantém a identidade quando a ordem da resposta muda', () => {
+  it('cada sessão mantém a identidade quando o horário ou a ordem da resposta mudam', () => {
     const sessoesDaBanca = vi.fn(() => of({ ok: true, data: [PRIMEIRA, SEGUNDA] }));
     const respostas = consultar({
       minhas: () => of({ ok: true, data: [enviada('a')] }),
       sessoesDaBanca,
     });
 
-    sessoesDaBanca.mockReturnValue(of({ ok: true, data: [SEGUNDA, PRIMEIRA] }));
+    const adiada = sessao('Heteroidentificação', '2027-02-01T15:00:00+00:00');
+    sessoesDaBanca.mockReturnValue(of({ ok: true, data: [SEGUNDA, adiada] }));
     repetir(respostas);
 
     const chaves = respostas.map((agenda) => agenda?.sessoes.map(({ chave }) => chave));

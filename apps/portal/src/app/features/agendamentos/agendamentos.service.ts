@@ -76,11 +76,7 @@ export class AgendamentosService {
     return this.api.sessoesDaBanca(id).pipe(
       timeout(PRAZO_DA_CONSULTA_EM_MS),
       tap((resultado) => this.esquecerSeRecusado(id, resultado)),
-      map((resultado) =>
-        sessoesRecebidas(resultado)?.map((sessao) =>
-          sessaoNaAgenda(sessao, processo, `${id}:${sessao.nomeDaEtapa}:${sessao.inicio}`),
-        ),
-      ),
+      map((resultado) => sessoesNaAgenda(sessoesRecebidas(resultado), processo, id)),
       catchError(() => of(undefined)),
       map((sessoes) => this.leituraDe(id, processo, sessoes)),
     );
@@ -114,6 +110,20 @@ function sessoesRecebidas(
     resultado.status === STATUS_HTTP.NAO_ENCONTRADO &&
     resultado.problem.code === INSCRICAO_NAO_ENCONTRADA;
   return semInscricao ? [] : undefined;
+}
+
+/** A API não identifica a sessão: vale a etapa, numerada se repetir, que não muda com o horário. */
+function sessoesNaAgenda(
+  recebidas: readonly SessaoDaInscricaoDto[] | undefined,
+  processo: string,
+  processoId: string,
+): readonly SessaoNaAgenda[] | undefined {
+  const vezes = new Map<string, number>();
+  return recebidas?.map((sessao) => {
+    const vez = (vezes.get(sessao.nomeDaEtapa) ?? 0) + 1;
+    vezes.set(sessao.nomeDaEtapa, vez);
+    return sessaoNaAgenda(sessao, processo, `${processoId}:${sessao.nomeDaEtapa}:${vez}`);
+  });
 }
 
 function agendaDe(leituras: readonly LeituraDoProcesso[]): AgendaDaPessoa {
