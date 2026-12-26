@@ -48,6 +48,7 @@ import {
   RecusaNoDialogoComponent,
 } from '@uniplus/shared-ui/components';
 
+import { ehRecusaDeAcesso } from '../../acesso/recusa-de-acesso';
 import { AtribuicaoDeCadastros, type PedidoDaAtribuicao } from './atribuicao-de-cadastros';
 import { contadorDoTexto, erroAVistaDaJustificativa, erroDaJustificativa } from './justificativa';
 import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
@@ -149,6 +150,10 @@ export class AtribuirCadastrosDialogComponent {
   constructor() {
     effect(() => {
       if (this.aberto()) untracked(() => this.iniciar());
+    });
+    // A recusa das pessoas não diz se o acesso à banca terminou: a releitura da lista decide.
+    effect(() => {
+      if (ehRecusaDeAcesso(this.pessoas.problem())) untracked(() => this.recusado.emit());
     });
   }
 

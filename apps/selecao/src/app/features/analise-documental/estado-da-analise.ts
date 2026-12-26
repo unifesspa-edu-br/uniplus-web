@@ -9,27 +9,16 @@ import {
   SELECAO_BASE_PATH,
   cadastrosDaBancaRequest,
   resumoDosCadastrosDaBancaRequest,
-  type BancaDeAvaliacaoDto,
   type CadastroDaBancaDto,
   type FiltroDosCadastros,
-  type LocalDaBancaDeAvaliacao,
   type ResumoDosCadastrosDaBancaDto,
 } from '@uniplus/shared-data/selecao';
 
-import { bancaDeAvaliacao } from '../../acesso/capacidades-na-banca';
-import { CapacidadesNaBancaDoProcesso } from '../../acesso/capacidades-na-banca.service';
-import { ehImpedimentoPorInscricao, ehRecusaDeAcesso } from '../../acesso/recusa-de-acesso';
+import { ehRecusaDeAcesso } from '../../acesso/recusa-de-acesso';
+import { AcessoAAnalise } from './acesso-a-analise';
 import { BuscaNosCadastros } from './busca-nos-cadastros';
 import { linhaDoCadastro } from './linha-do-cadastro';
 import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
-
-/** `sem-acesso` cobre a banca inexistente e a sem acesso: a API responde o mesmo às duas. */
-export type AcessoAAnalise =
-  | 'verificando'
-  | 'permitido'
-  | 'sem-acesso'
-  | 'inscrito'
-  | 'indisponivel';
 
 export const SEM_FILTRO: FiltroDosCadastros = {
   situacao: null,
@@ -43,17 +32,13 @@ export const OPCOES_DE_CADASTROS_POR_PAGINA = [CADASTROS_POR_PAGINA, 50, 100];
 
 @Injectable()
 export class EstadoDaAnalise {
-  private readonly capacidades = inject(CapacidadesNaBancaDoProcesso);
+  private readonly acesso = inject(AcessoAAnalise);
   private readonly trabalho = inject(TRABALHO_DA_BANCA);
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
-  private readonly local = signal<LocalDaBancaDeAvaliacao | null>(null);
-  private readonly acessoPelaDesignacao = signal<AcessoAAnalise>('verificando');
-  private geracao = 0;
-  readonly banca = signal<BancaDeAvaliacaoDto | null>(null);
   readonly filtro = signal<FiltroDosCadastros>(SEM_FILTRO);
   private readonly localPermitido = computed(() =>
-    this.acessoPelaDesignacao() === 'permitido' ? this.local() : null,
+    this.acesso.situacao() === 'permitido' ? this.acesso.local() : null,
   );
   readonly lista = new ListaPorCursor<CadastroDaBancaDto>({
     escopo: computed(() => this.escopoDaLista()),
@@ -97,27 +82,14 @@ export class EstadoDaAnalise {
     const leitura = { resumo: this.resumo(), agora: new Date(), trabalho: this.trabalho };
     return this.cadastros().map((item) => linhaDoCadastro(item, leitura));
   });
-  readonly acesso = computed<AcessoAAnalise>(() => {
+  /** A recusa de acesso que a lista, a busca ou o resumo receberam. */
+  readonly recusaDaLeitura = computed(() => {
     const problemas = [this.lista.problem(), this.busca.problem(), this.leituraDoResumo.problem()];
-    const recusa = problemas.find(ehRecusaDeAcesso);
-    if (!recusa) return this.acessoPelaDesignacao();
-    return ehImpedimentoPorInscricao(recusa) ? 'inscrito' : 'sem-acesso';
+    return problemas.find(ehRecusaDeAcesso) ?? null;
   });
 
   constructor() {
     this.lista.limite.set(CADASTROS_POR_PAGINA);
-  }
-
-  iniciar(local: LocalDaBancaDeAvaliacao): void {
-    this.filtro.set(SEM_FILTRO);
-    this.busca.limpar();
-    this.local.set(local);
-    void this.lerDesignacao(local);
-  }
-
-  tentarDeNovo(): void {
-    const local = this.local();
-    if (local) void this.lerDesignacao(local);
   }
 
   filtrar(mudanca: Partial<FiltroDosCadastros>): void {
@@ -138,26 +110,5 @@ export class EstadoDaAnalise {
   private escopoDaLista(): string | null {
     const local = this.localPermitido();
     return local ? JSON.stringify([local, this.filtro()]) : null;
-  }
-
-  private async lerDesignacao(local: LocalDaBancaDeAvaliacao): Promise<void> {
-    const geracao = ++this.geracao;
-    this.acessoPelaDesignacao.set('verificando');
-    this.banca.set(null);
-    const leitura = await this.capacidades.ler(local.processoId, true);
-    if (geracao !== this.geracao) return;
-    if (leitura.estado !== 'lida') {
-      const semResposta = leitura.estado === 'indisponivel';
-      this.acessoPelaDesignacao.set(semResposta ? 'indisponivel' : 'sem-acesso');
-      return;
-    }
-    this.admitir(bancaDeAvaliacao(leitura.capacidades, local));
-  }
-
-  /** A banca da rota só vale se for do trabalho desta tela. */
-  private admitir(daRota: BancaDeAvaliacaoDto | null): void {
-    const banca = daRota && this.trabalho.atende(daRota) ? daRota : null;
-    this.banca.set(banca);
-    this.acessoPelaDesignacao.set(banca ? 'permitido' : 'sem-acesso');
   }
 }

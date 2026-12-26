@@ -244,7 +244,7 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
     pedidoDoResumo(http).flush(resumo());
     await assentar(fixture);
 
-    expect(texto(fixture)).toContain('Quem tem inscrição no processo seletivo não atua');
+    expect(texto(fixture)).toContain('Você tem inscrição neste processo');
   });
 
   it('se a releitura recusa o acesso, o foco sai do botão removido e vai para o título', async () => {
