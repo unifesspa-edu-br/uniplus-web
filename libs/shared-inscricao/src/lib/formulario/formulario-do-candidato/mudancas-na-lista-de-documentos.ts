@@ -150,9 +150,10 @@ function tipoDaMudanca(
   anterior: Unidade | undefined,
   trocada: Unidade | undefined,
 ): MudancaNaLista['tipo'] | null {
-  if (anterior) return anterior.conteudo === atual.conteudo ? null : 'MUDOU_A_ESCOLHA';
-  if (!trocada) return 'PASSOU';
-  if (trocada.obrigatorio === atual.obrigatorio) return 'CONTINUA';
+  const antes = anterior ?? trocada;
+  if (!antes) return 'PASSOU';
+  if (anterior && anterior.conteudo !== atual.conteudo) return 'MUDOU_A_ESCOLHA';
+  if (antes.obrigatorio === atual.obrigatorio) return anterior ? null : 'CONTINUA';
   return atual.obrigatorio ? 'FICOU_OBRIGATORIO' : 'FICOU_FACULTATIVO';
 }
 
