@@ -101,6 +101,8 @@ describe('a lista de documentos depois da verificação do vínculo', () => {
   it('não é pedida quando a verificação continua pendente, e segue na tela', async () => {
     await pagina.irAosDocumentos();
     await responderVerificacao(PENDENTE);
+    // A entrada nos documentos durante a primeira verificação vale outra.
+    await responderVerificacao(PENDENTE);
 
     await pagina.assentar(10_000);
     expect(avaliacoes()).toBe(0);
