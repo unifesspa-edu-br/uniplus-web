@@ -120,6 +120,44 @@ describe('StepsResponsivoComponent', () => {
     tela.remove();
   });
 
+  it('foca a barra antes de abrir o diálogo, mesmo com um campo focado', () => {
+    const { fixture, tela } = montar();
+    const campo = document.body.appendChild(document.createElement('input'));
+    document.body.append(tela);
+    campo.focus();
+    const barra = tela.querySelector<HTMLButtonElement>('.step-bar') as HTMLButtonElement;
+    const dialogo = tela.querySelector('dialog') as HTMLDialogElement;
+    let quemTinhaOFoco: Element | null = null;
+    dialogo.showModal = vi.fn(() => (quemTinhaOFoco = document.activeElement));
+
+    fixture.componentInstance.abrir();
+
+    expect(quemTinhaOFoco).toBe(barra);
+    campo.remove();
+    tela.remove();
+  });
+
+  it.each([
+    ['fechada a lista', (tela: HTMLElement) => tela.querySelector('.steps-overlay__close')],
+    ['escolhido um passo', (tela: HTMLElement) => tela.querySelectorAll('dialog li button')[1]],
+  ])('%s com a barra já escondida, leva o foco ao passo atual da coluna', async (_caso, onde) => {
+    const { fixture, tela } = montar();
+    document.body.append(tela);
+    fixture.componentInstance.abrir();
+    await Promise.resolve();
+    const barra = tela.querySelector<HTMLButtonElement>('.step-bar') as HTMLButtonElement;
+    // Escondida pelo CSS, a barra ignora o pedido de foco.
+    vi.spyOn(barra, 'focus').mockImplementation(() => undefined);
+
+    (onde(tela) as HTMLButtonElement).click();
+    TestBed.inject(ApplicationRef).tick();
+    await fixture.whenStable();
+
+    const atual = tela.querySelector('.ui-steps-responsivo__coluna [aria-current="step"]');
+    await vi.waitFor(() => expect(document.activeElement).toBe(atual));
+    tela.remove();
+  });
+
   it('avisa quando o passo atual é escolhido de novo na lista em diálogo', () => {
     const { fixture, tela } = montar();
     const atuais: number[] = [];

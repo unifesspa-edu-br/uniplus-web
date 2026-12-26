@@ -1,8 +1,7 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  type ElementRef,
+  ElementRef,
   Injector,
   afterNextRender,
   effect,
@@ -13,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { devolverOFocoDoMenu } from '../drawer/devolver-o-foco-do-menu';
 import { type StepItem, StepsComponent } from '../steps/steps.component';
 import { OverlayScrollService } from './overlay-scroll.service';
 import { ReservaDeRolagem } from './reserva-de-rolagem';
@@ -24,8 +24,9 @@ let proximoId = 0;
  * a barra do passo atual que abre a lista como diálogo modal (`sobreposicao`). O host não gera caixa:
  * a coluna e a barra entram direto no layout de quem consome, que a põe ao lado do conteúdo.
  *
- * O diálogo leva o foco ao botão de fechar ao abrir e o devolve à barra ao fechar. Quando a lista fecha
- * por uma escolha, o foco é de quem consome, que o leva ao título do passo.
+ * O diálogo leva o foco ao botão de fechar ao abrir e o devolve à barra ao fechar; se ela já não
+ * aparece, ao passo atual da coluna. Quando a lista fecha por uma escolha, o foco é de quem consome,
+ * que o leva ao título do passo.
  */
 @Component({
   selector: 'ui-steps-responsivo',
@@ -99,6 +100,7 @@ let proximoId = 0;
       />
     </dialog>
     <ui-steps
+      #coluna
       class="ui-steps-responsivo__coluna"
       variante="lateral"
       [rotuloDaNavegacao]="rotuloDaNavegacao()"
@@ -133,7 +135,6 @@ export class StepsResponsivoComponent {
   readonly aberto = signal(false);
   private readonly rolagem = inject(OverlayScrollService);
   private readonly injector = inject(Injector);
-  private readonly documento = inject(DOCUMENT);
 
   constructor() {
     effect((aoLimpar) => {
@@ -154,6 +155,7 @@ export class StepsResponsivoComponent {
   readonly barra = viewChild<ElementRef<HTMLButtonElement>>('barra');
   private readonly dialogo = viewChild<ElementRef<HTMLDialogElement>>('dialogo');
   private readonly fecharBotao = viewChild<ElementRef<HTMLButtonElement>>('fecharBotao');
+  private readonly coluna = viewChild.required('coluna', { read: ElementRef });
 
   protected readonly idDoDialogo = `ui-steps-dialogo-${proximoId++}`;
   /** O fechamento por escolha deixa o foco com quem consome; os demais o devolvem à barra. */
@@ -166,6 +168,8 @@ export class StepsResponsivoComponent {
   abrir(): void {
     const dialogo = this.dialogo()?.nativeElement;
     if (!dialogo || this.aberto()) return;
+    // No Safari o clique não foca a barra, e o diálogo, ao fechar, devolve o foco a quem o tinha.
+    this.barra()?.nativeElement.focus();
     dialogo.showModal();
     this.aberto.set(true);
     queueMicrotask(() => this.fecharBotao()?.nativeElement.focus());
@@ -185,7 +189,7 @@ export class StepsResponsivoComponent {
     if (!this.aberto()) return;
     this.aberto.set(false);
     if (this.focoComQuemConsome) this.focoComQuemConsome = false;
-    else queueMicrotask(() => this.barra()?.nativeElement.focus());
+    else queueMicrotask(() => this.devolverOFoco());
   }
 
   protected escolherNoDialogo(indice: number): void {
@@ -194,12 +198,18 @@ export class StepsResponsivoComponent {
     if (this.items()[indice]?.status === 'active') this.atualEscolhido.emit(indice);
     this.selecionado.emit(indice);
     // Se ninguém levou o foco a outro lugar, ele não pode ficar perdido no documento.
-    afterNextRender(
-      () => {
-        const ativo = this.documento.activeElement;
-        if (!ativo || ativo === this.documento.body) this.barra()?.nativeElement.focus();
-      },
-      { injector: this.injector },
+    afterNextRender(() => this.devolverOFoco(), { injector: this.injector });
+  }
+
+  /** À barra; escondida, como em tela alargada, ao passo atual da coluna. */
+  private devolverOFoco(): void {
+    const barra = this.barra()?.nativeElement;
+    if (!barra) return;
+    const coluna = this.coluna().nativeElement as HTMLElement;
+    devolverOFocoDoMenu(
+      barra,
+      () => coluna.querySelector<HTMLElement>('[aria-current="step"]')?.focus(),
+      this.dialogo()?.nativeElement,
     );
   }
 }
