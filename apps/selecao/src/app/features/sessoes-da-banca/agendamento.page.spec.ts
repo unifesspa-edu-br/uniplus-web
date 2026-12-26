@@ -298,9 +298,9 @@ describe('agenda das sessões: recusa do agendamento', () => {
     const segundo = pedidoDeAgendar(montagem).request;
 
     expect(segundo.body).toEqual(primeiro.request.body);
-    expect(segundo.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(
-      primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
-    );
+    const chave = primeiro.request.headers.get('Idempotency-Key');
+    expect(chave).toBeTruthy();
+    expect(segundo.headers.get('Idempotency-Key')).toBe(chave);
   });
 });
 
