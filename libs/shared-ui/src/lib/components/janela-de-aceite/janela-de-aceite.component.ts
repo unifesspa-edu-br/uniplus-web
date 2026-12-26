@@ -70,11 +70,6 @@ export type EstadoDaJanelaDeAceite =
       gap: var(--space-2);
       min-width: 0;
     }
-    .acoes-do-aceite .btn {
-      max-width: 100%;
-      white-space: normal;
-      text-align: center;
-    }
   `,
 })
 export class JanelaDeAceiteComponent {
