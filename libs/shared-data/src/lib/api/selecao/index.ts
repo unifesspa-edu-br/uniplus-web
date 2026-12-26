@@ -333,3 +333,5 @@ export * from './resultado-preliminar';
 export * from './julgamento-do-recurso.contrato';
 export * from './julgamento-do-recurso.request';
 export * from './julgamento-do-recurso.api';
+export { CadastroDasBancasApi } from './cadastro-das-bancas.api';
+export * from './cadastro-das-bancas.contrato';
