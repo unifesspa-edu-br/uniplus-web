@@ -11,6 +11,11 @@
   @for (sessao of lida.sessoes; track sessao.chave) {
   <li class="card">
     <h2 class="card__title">{{ sessao.etapa }}</h2>
+    @if (sessao.naoConfirmada || semResposta()) {
+    <p class="field__hint">
+      Não foi possível confirmar agora. Esta é a última consulta, e a sessão pode ter mudado.
+    </p>
+    }
     <ui-lista-de-dados>
       <ng-template uiDado rotulo="Processo seletivo" [valor]="sessao.processo" />
       <ng-template uiDado rotulo="Data e horário" [valor]="sessao.periodo" />

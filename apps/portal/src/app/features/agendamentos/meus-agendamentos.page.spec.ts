@@ -371,6 +371,7 @@ describe('Meus agendamentos', () => {
     expect(tela.cartoes()).toHaveLength(1);
     expect(tela.elemento.querySelector('li a')?.getAttribute('href')).toBe(SALA);
     expect(tela.texto()).toContain('Não foi possível consultar as sessões em Processo A.');
+    expect(tela.texto()).toContain('a sessão pode ter mudado');
   });
 
   it('se a nova tentativa não listar as inscrições, as sessões lidas continuam na tela', async () => {
@@ -382,6 +383,7 @@ describe('Meus agendamentos', () => {
 
     expect(tela.cartoes()).toHaveLength(1);
     expect(tela.texto()).toContain('Não recebemos a resposta sobre os seus agendamentos.');
+    expect(tela.texto()).toContain('a sessão pode ter mudado');
   });
 
   it('a inscrição de outra conta num processo não leva à página de acesso negado', async () => {

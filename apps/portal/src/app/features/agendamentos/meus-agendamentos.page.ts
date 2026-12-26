@@ -57,6 +57,8 @@ export class MeusAgendamentosPage {
     recarregar: () => this.consulta.reload(),
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
+  /** Sem a lista de inscrições, nada do que está em vista foi confirmado. */
+  protected readonly semResposta = computed(() => this.consulta.value() === null);
   protected readonly resumo = computed(() => resumoDaLista(this.agenda()?.sessoes.length ?? 0));
 }
 
