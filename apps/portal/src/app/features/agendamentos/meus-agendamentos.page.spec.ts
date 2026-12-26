@@ -199,10 +199,10 @@ describe('Meus agendamentos', () => {
     expect(tela.texto()).not.toContain('salas.example.org');
   });
 
-  it('diz que o link da sala ainda não foi informado', async () => {
+  it('sem link, mostra a forma e não oferece a sala', async () => {
     const tela = await abrirCom([porVideo('Heteroidentificação')]);
 
-    expect(tela.texto()).toContain('O link da sala ainda não foi informado.');
+    expect(tela.texto()).not.toContain('link');
     expect(tela.elemento.querySelector('li a')).toBeNull();
   });
 
