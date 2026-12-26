@@ -1,30 +1,20 @@
 import { computed, linkedSignal, type Signal, untracked, type WritableSignal } from '@angular/core';
 
-import { arquivosAnexados, chavesComArquivoRecusado } from './documentos-anexados';
 import {
   type DocumentosDaPessoa,
   type DocumentosPorPessoa,
   temODocumento,
   tituloDoGrupoDaPessoa,
 } from './documentos-por-pessoa';
-import {
-  type ContagemDosObrigatorios,
-  contarObrigatorios,
-  contarRecusados,
-  type FontesDosDocumentosQueFaltam,
-} from './documentos-que-faltam';
-import type { ArquivoEnviado, EnvioDeDocumentos, SituacaoDaExigencia } from './envio-de-documentos';
+import type { ContagemDosObrigatorios } from './documentos-que-faltam';
 import type { ErroDoServidor } from './formulario-do-candidato.model';
-import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { type ExigenciaPedida, exigenciasPedidas } from './regras-de-documentos';
 
 /** O que os grupos por pessoa leem da lista de documentos. */
 export interface FontesDosGrupos {
   readonly porPessoa: Signal<DocumentosPorPessoa | null>;
-  readonly situacoes: Signal<Readonly<Partial<Record<string, SituacaoDaExigencia>>>>;
-  readonly arquivosEnviados: Signal<readonly ArquivoEnviado[]>;
-  readonly envioDeDocumentos: Signal<EnvioDeDocumentos | null>;
-  readonly permissao: Signal<PermissaoDeEdicao | null>;
+  /** A contagem de cada pessoa, pela ocorrência dela; vazia na tela que não envia arquivo. */
+  readonly contagemPorPessoa: Signal<ReadonlyMap<string, ContagemDosObrigatorios>>;
   readonly errosDoServidor: Signal<readonly ErroDoServidor[]>;
   /** O documento a que se pediu para ir; um objeto a cada pedido. */
   readonly documentoProcurado: Signal<{ readonly campo: string } | null>;
@@ -37,14 +27,10 @@ export interface FontesDosGrupos {
  * abertos. É a única dona do que a pessoa abriu e fechou.
  */
 export class GruposPorPessoa {
-  private readonly anexados = computed(() => arquivosAnexados(this.fontes.arquivosEnviados()));
-  private readonly recusadas = computed(() =>
-    chavesComArquivoRecusado(this.fontes.arquivosEnviados()),
-  );
   readonly grupos = computed(() =>
     (this.fontes.porPessoa()?.pessoas ?? []).map((pessoa) => ({
       ...pessoa,
-      titulo: tituloDoGrupoDaPessoa(pessoa.titulo, this.contagemDe(pessoa)),
+      titulo: tituloDoGrupoDaPessoa(pessoa.titulo, this.contagemDe(pessoa) ?? null),
     })),
   );
   private readonly quePedemSerAbertos = computed(() =>
@@ -90,24 +76,14 @@ export class GruposPorPessoa {
     return new Map([...escolhas, ...donos.map((p) => [p.ocorrenciaId, true] as const)]);
   }
 
-  private contagemDe(pessoa: DocumentosDaPessoa): ContagemDosObrigatorios | null {
-    if (this.fontes.envioDeDocumentos() === null) return null;
-    return contarObrigatorios(this.fontesDe(pessoa), this.recusadas());
-  }
-
-  private fontesDe({ regras }: DocumentosDaPessoa): FontesDosDocumentosQueFaltam {
-    return {
-      regras,
-      situacoes: this.fontes.situacoes(),
-      arquivos: this.anexados(),
-      permissao: this.fontes.permissao(),
-    };
+  private contagemDe({ ocorrenciaId }: DocumentosDaPessoa): ContagemDosObrigatorios | undefined {
+    return this.fontes.contagemPorPessoa().get(ocorrenciaId);
   }
 
   /** Há no grupo o que resolver: arquivo recusado, recusa do servidor ou correção pedida. */
   private pedeAtencao(pessoa: DocumentosDaPessoa): boolean {
     return (
-      contarRecusados(this.fontesDe(pessoa), this.recusadas()) > 0 ||
+      (this.contagemDe(pessoa)?.recusados ?? 0) > 0 ||
       this.fontes.errosDoServidor().some((erro) => temODocumento(pessoa, erro.campo)) ||
       exigenciasPedidas(pessoa.regras).some(this.fontes.pedeCorrecao)
     );

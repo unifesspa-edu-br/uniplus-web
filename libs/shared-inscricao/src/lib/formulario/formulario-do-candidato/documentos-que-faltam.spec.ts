@@ -11,6 +11,7 @@ import {
   PAI,
 } from './documentos-avaliados.testing';
 import { type DocumentoAvaliado, situacoesEArquivosDosDocumentos } from './documentos-avaliados';
+import { exigidasDe } from './documento-que-recebe';
 import { contarObrigatorios, documentosQueFaltam } from './documentos-que-faltam';
 import type { ArquivoEnviado, SituacaoDoArquivo } from './envio-de-documentos';
 import { CONFIRMADO } from './envio-do-documento.testing';
@@ -55,6 +56,7 @@ function faltas(documentos: readonly DocumentoAvaliado[], outros: Outros = {}) {
   const regras = regrasDeDocumentos(documentos, [{ ...FAMILIA, subitens }], PESSOAS);
   return documentosQueFaltam({
     regras,
+    exigidas: exigidasDe(regras),
     situacoes: situacoesEArquivosDosDocumentos(documentos).situacoes,
     arquivos: outros.arquivos ?? [],
     permissao: outros.permissao ?? null,
@@ -256,8 +258,10 @@ describe('contagem dos documentos obrigatórios', () => {
   }
 
   function contar(documentos: readonly DocumentoAvaliado[], envios: Envios = {}) {
+    const regras = regrasDeDocumentos(documentos, [FAMILIA], PESSOAS);
     const fontes = {
-      regras: regrasDeDocumentos(documentos, [FAMILIA], PESSOAS),
+      regras,
+      exigidas: exigidasDe(regras),
       situacoes: situacoesEArquivosDosDocumentos(documentos).situacoes,
       arquivos: envios.arquivos ?? [],
       permissao: envios.permissao ?? null,
@@ -317,6 +321,21 @@ describe('contagem dos documentos obrigatórios', () => {
       emVerificacao: 1,
       recusados: 0,
     });
+  });
+
+  it('do mesmo arquivo, o que ainda espera a verificação prevalece sobre o cumprido', () => {
+    const doisArquivos = daMarina('Prova de idade', {
+      exigenciaDeEnvioId: 'exigencia-Identidade',
+      quantidadeMinima: 2,
+    });
+    const arquivos = [
+      arquivoDe('exigencia-Identidade:o2', 'VERIFICADO', 'frente'),
+      arquivoDe('exigencia-Identidade:o2', 'EM_VERIFICACAO', 'outra'),
+    ];
+
+    const contagem = contar([doisArquivos, daMarina('Identidade', atendido)], { arquivos });
+
+    expect(contagem).toMatchObject({ total: 1, enviados: 1, emVerificacao: 1 });
   });
 
   it('o recusado sem outro no lugar falta e é apontado; com outro, não', () => {

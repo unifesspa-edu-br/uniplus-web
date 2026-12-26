@@ -12,6 +12,7 @@ import {
 
 import { AlertComponent, RecolhivelComponent, TagComponent } from '@uniplus/shared-ui/components';
 import type { DocumentosPorPessoa } from './documentos-por-pessoa';
+import type { ContagemDosObrigatorios } from './documentos-que-faltam';
 import { GruposPorPessoa } from './grupos-por-pessoa';
 import { EnvioDoDocumentoComponent } from './envio-do-documento';
 import { type PedidoDeCorrecao, PedidoDeCorrecaoComponent } from './pedido-de-correcao';
@@ -27,6 +28,7 @@ import {
   cartaoDoDocumento,
   comOMesmoArquivo,
   dentroDeGrupoFechado,
+  exigidasDe,
   focarOCartao,
   queRecebeOArquivo,
   soParaLeitura,
@@ -36,7 +38,6 @@ import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
 import {
   type DocumentoNaTela,
   type ExigenciaPedida,
-  exigenciasPedidas,
   type ItemDeComprovacao,
 } from './regras-de-documentos';
 import { recusasSemEnvio } from './recusas-sem-envio';
@@ -233,6 +234,8 @@ export class DocumentosDaInscricaoComponent {
   readonly regras = input.required<readonly ItemDeComprovacao[] | null>();
   /** Os mesmos documentos separados por pessoa; nulo, a lista é uma só. */
   readonly porPessoa = input<DocumentosPorPessoa | null>(null);
+  /** Os obrigatórios de cada pessoa, pela ocorrência dela; vazia na tela que não envia arquivo. */
+  readonly contagemPorPessoa = input<ReadonlyMap<string, ContagemDosObrigatorios>>(new Map());
   /** O aviso da página, que se repete no grupo de cada pessoa. */
   readonly aviso = input<string | null>(null);
   /** O documento a que se pediu para ir: o grupo que o tem abre. */
@@ -293,9 +296,7 @@ export class DocumentosDaInscricaoComponent {
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  private readonly exigidasPorChave = computed(
-    () => new Map(exigenciasPedidas(this.regras() ?? []).map((e) => [e.chave, e])),
-  );
+  private readonly exigidasPorChave = computed(() => exigidasDe(this.regras() ?? []));
 
   /** Os arquivos já registrados, agrupados pela exigência e ocorrência a que pertencem. */
   protected readonly arquivosPorExigencia = computed(() => {
@@ -316,10 +317,7 @@ export class DocumentosDaInscricaoComponent {
   );
   protected readonly gruposPorPessoa = new GruposPorPessoa({
     porPessoa: this.porPessoa,
-    situacoes: this.situacoes,
-    arquivosEnviados: this.arquivosEnviados,
-    envioDeDocumentos: this.envioDeDocumentos,
-    permissao: this.permissao,
+    contagemPorPessoa: this.contagemPorPessoa,
     errosDoServidor: this.errosDoServidor,
     documentoProcurado: this.documentoProcurado,
     pedeCorrecao: (exigida) =>

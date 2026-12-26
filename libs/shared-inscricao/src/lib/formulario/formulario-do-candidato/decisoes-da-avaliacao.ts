@@ -2,20 +2,23 @@ import { computed, linkedSignal, type Signal } from '@angular/core';
 
 import { proximoAviso, type AvisoAoLeitorDeTela } from '@uniplus/shared-ui/components';
 import { anunciarMudancaDaAvaliacao, type DecisaoDaAvaliacao } from './anuncios-do-formulario';
-import {
-  aguardaVerificacaoDeObrigatorio,
-  haArquivoEmVerificacao,
-  situacoesEArquivosDosDocumentos,
-} from './documentos-avaliados';
-import { arquivosAnexados } from './documentos-anexados';
+import { haArquivoEmVerificacao, situacoesEArquivosDosDocumentos } from './documentos-avaliados';
+import { exigidasDe } from './documento-que-recebe';
+import { arquivosAnexados, chavesComArquivoRecusado } from './documentos-anexados';
 import { alteracoesPorConsiderar, documentosEmDia } from './documentos-em-dia';
 import { documentosDaAvaliacao, documentosDaFase, iguaisPorJson } from './documentos-na-avaliacao';
-import { type DocumentoQueFalta, documentosQueFaltam } from './documentos-que-faltam';
+import {
+  type ContagemDosObrigatorios,
+  contarObrigatorios,
+  type DocumentoQueFalta,
+  documentosQueFaltam,
+  type FontesDosDocumentosQueFaltam,
+} from './documentos-que-faltam';
 import type { EnvioDeDocumentos } from './envio-de-documentos';
 import type { FormularioDoCandidato, FormularioNoProcesso } from './formulario-do-candidato.model';
 import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
-import { exigenciasPedidas } from './regras-de-documentos';
+import type { ItemDeComprovacao } from './regras-de-documentos';
 import {
   type AvaliacaoNaTela,
   conhecidas,
@@ -81,11 +84,8 @@ export class DecisoesDaAvaliacao {
     { equal: iguaisPorJson },
   );
   /** As exigências pedidas nesta avaliação, pela chave da exigência e da ocorrência. */
-  readonly exigidasPorChave = computed(
-    () =>
-      new Map(
-        exigenciasPedidas(this.documentosDaAvaliacao()?.regras ?? []).map((e) => [e.chave, e]),
-      ),
+  readonly exigidasPorChave = computed(() =>
+    exigidasDe(this.documentosDaAvaliacao()?.regras ?? []),
   );
   /** Os documentos da última avaliação concluída; nulos enquanto ela se refaz ou com erro. */
   readonly documentosConferidos = computed<DocumentosConferidos | null>(() => {
@@ -110,15 +110,18 @@ export class DecisoesDaAvaliacao {
   );
   readonly situacoes = computed(() => this.situacaoEArquivos().situacoes);
   readonly arquivos = computed(() => this.situacaoEArquivos().arquivos);
+  private readonly anexados = computed(() => arquivosAnexados(this.arquivos()));
+  private readonly recusadas = computed(() => chavesComArquivoRecusado(this.arquivos()));
   /** Os documentos obrigatórios ainda por enviar; nenhum na tela que não envia arquivo. */
   readonly documentosQueFaltam = computed<readonly DocumentoQueFalta[]>(() => {
     if (this.fontes.envioDeDocumentos() === null) return [];
-    return documentosQueFaltam({
-      regras: this.documentosDaAvaliacao()?.regras ?? [],
-      situacoes: this.situacoes(),
-      arquivos: arquivosAnexados(this.arquivos()),
-      permissao: this.fontes.permissao(),
-    });
+    return documentosQueFaltam(this.fontesDaConta(this.documentosDaAvaliacao()?.regras ?? []));
+  });
+  /** Os obrigatórios de cada pessoa, pela ocorrência dela; nenhuma na tela que não envia arquivo. */
+  readonly contagemPorPessoa = computed<ReadonlyMap<string, ContagemDosObrigatorios>>(() => {
+    if (this.fontes.envioDeDocumentos() === null) return new Map();
+    const pessoas = this.documentosDaAvaliacao()?.porPessoa.pessoas ?? [];
+    return new Map(pessoas.map((p) => [p.ocorrenciaId, this.contar(p.regras)]));
   });
   /** Antes da primeira avaliação e na tela que não envia arquivo não há o que contar. */
   private readonly quantidadeQueFalta = computed(() =>
@@ -127,11 +130,11 @@ export class DecisoesDaAvaliacao {
       : this.documentosQueFaltam().length,
   );
   /**
-   * Há documento obrigatório com o arquivo em verificação: a inscrição só segue depois do resultado
-   * (UNI-REQ-0028). Quem hospeda usa para barrar o envio.
+   * Há documento obrigatório que só o arquivo em verificação pode cumprir: a inscrição só segue depois do
+   * resultado (UNI-REQ-0028). Quem hospeda usa para barrar o envio.
    */
-  readonly aguardaVerificacao = computed(() =>
-    aguardaVerificacaoDeObrigatorio(this.documentosEmDia()),
+  readonly aguardaVerificacao = computed(
+    () => this.contar(this.documentosDaAvaliacao()?.regras ?? []).emVerificacao > 0,
   );
   /**
    * Algum arquivo da fase, obrigatório ou não, espera o resultado: quem hospeda segue consultando a
@@ -161,4 +164,18 @@ export class DecisoesDaAvaliacao {
   });
 
   constructor(private readonly fontes: FontesDasDecisoes) {}
+
+  private contar(regras: readonly ItemDeComprovacao[]): ContagemDosObrigatorios {
+    return contarObrigatorios(this.fontesDaConta(regras), this.recusadas());
+  }
+
+  private fontesDaConta(regras: readonly ItemDeComprovacao[]): FontesDosDocumentosQueFaltam {
+    return {
+      regras,
+      exigidas: this.exigidasPorChave(),
+      situacoes: this.situacoes(),
+      arquivos: this.anexados(),
+      permissao: this.fontes.permissao(),
+    };
+  }
 }
