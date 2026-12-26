@@ -44,7 +44,7 @@ function avisoDos(nomes: readonly string[]): AvisoDeDocumentosSemPessoa {
 }
 
 /**
- * Os documentos ainda pendentes de pessoa que o formulário não tem, como a declarada só num formulário
+ * Os documentos ainda por enviar de pessoa que o formulário não tem, como a declarada só num formulário
  * anterior: a lista de envio não os mostra, por não saber de quem são.
  */
 function documentosSemPessoa(fontes: FontesDoAviso): Signal<readonly string[]> {
@@ -52,7 +52,7 @@ function documentosSemPessoa(fontes: FontesDoAviso): Signal<readonly string[]> {
   return computed(() => {
     const gravadas = fontes.gravadas();
     const semPessoa = documentosDoFormularioAberto(fontes)
-      .filter(({ exigido, atendido }) => exigido && !atendido)
+      .filter((d) => d.exigido && !d.atendido && !d.dispensadoPeloGrupo)
       .filter(({ ocorrenciaId: id }) => id !== null && !gravadas.has(id) && !daTela().has(id));
     return [...new Set(semPessoa.map(({ nome }) => nome))];
   });
