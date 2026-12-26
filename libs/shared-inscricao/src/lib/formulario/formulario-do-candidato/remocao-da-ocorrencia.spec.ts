@@ -40,6 +40,20 @@ describe('retirada de uma pessoa da lista', () => {
     await fixture.whenStable();
   }
 
+  /** Como o Firefox trata uma legenda: o foco só pega com a página recalculada sem o diálogo. */
+  function exigirRecalculoAntesDoFoco(destino: HTMLElement): void {
+    const medir = destino.getBoundingClientRect.bind(destino);
+    const focar = destino.focus.bind(destino);
+    let recalculada = false;
+    vi.spyOn(destino, 'getBoundingClientRect').mockImplementation(() => {
+      recalculada = dialogo() === null;
+      return medir();
+    });
+    vi.spyOn(destino, 'focus').mockImplementation(() => {
+      if (recalculada) focar();
+    });
+  }
+
   it('sem documento anexado, sai sem pergunta e leva o foco ao destino', async () => {
     montar(0);
     await pedir();
@@ -92,6 +106,16 @@ describe('retirada de uma pessoa da lista', () => {
 
     expect(dialogo()).toBeNull();
     expect(confirmada).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(legenda);
+  });
+
+  it('ao confirmar, o foco chega também ao destino que só o aceita depois do recálculo', async () => {
+    montar(3);
+    exigirRecalculoAntesDoFoco(legenda);
+    await pedir();
+    doDialogo('confirm').click();
+    await fixture.whenStable();
+
     expect(document.activeElement).toBe(legenda);
   });
 });
