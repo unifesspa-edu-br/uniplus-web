@@ -223,15 +223,28 @@ export interface CondicoesDoCadastro {
   readonly contrachequeComDatas?: boolean;
   /** Quem lê conduz a banca e recebe o que a devolução pede. */
   readonly podeConduzir?: boolean;
+  /** A banca decide por votação: a consulta não traz os motivos do parecer. */
+  readonly porVotacao?: boolean;
 }
 
-function itens(comDatas: boolean): readonly ItemSimulado[] {
+export const MOTIVO_DE_OUTRA_PESSOA =
+  'O cadastro está com outra pessoa ou voltou para a lista da banca.';
+
+function registroDoParecer({ meu }: CadastroSimulado, porVotacao: boolean) {
+  if (porVotacao) return { podeRegistrarParecer: false };
+  const codigo = 'uniplus.selecao.avaliacao.nao_atribuida_a_voce';
+  const impedimentos = meu ? [] : [{ codigo, mensagem: MOTIVO_DE_OUTRA_PESSOA }];
+  return { podeRegistrarParecer: meu, impedimentosDoParecer: impedimentos };
+}
+
+function itens(comDatas = false): readonly ItemSimulado[] {
   const datas = { pedeDataDeEmissao: comDatas, pedeDataDeVencimento: comDatas };
   return DOCUMENTOS.map((item) => (item.itemId === 'i2' ? { ...item, ...datas } : item));
 }
 
-function acoes(cadastro: CadastroSimulado, podeConduzir: boolean) {
-  const registro = { podeRegistrarParecer: cadastro.meu, impedimentosDoParecer: [] };
+function acoes(cadastro: CadastroSimulado, condicoes: CondicoesDoCadastro) {
+  const { podeConduzir = false, porVotacao = false } = condicoes;
+  const registro = registroDoParecer(cadastro, porVotacao);
   if (!podeConduzir) return registro;
   const podeDevolver = cadastro.situacao === 'CONCLUIDA';
   return { ...registro, podeDevolver, impedimentosDaDevolucao: [] };
@@ -252,15 +265,15 @@ const CONTEUDO = {
 
 export function aberto(
   cadastro: CadastroSimulado,
-  { contrachequeComDatas = false, podeConduzir = false }: CondicoesDoCadastro,
+  condicoes: CondicoesDoCadastro,
 ): CadastroAbertoSimulado {
   return {
     ...naLista(cadastro),
     atribuidaA: undefined,
     ...CONTEUDO,
-    itens: itens(contrachequeComDatas),
+    itens: itens(condicoes.contrachequeComDatas),
     itensDeConferencia: comAsMarcacoes(cadastro),
-    ...acoes(cadastro, podeConduzir),
+    ...acoes(cadastro, condicoes),
     ...parecerVigente(cadastro),
     ...ultimaDevolucao(cadastro),
   };
