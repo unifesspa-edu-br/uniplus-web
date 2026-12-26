@@ -17,11 +17,11 @@ import {
   SpinnerComponent,
   levarOFocoARecusa,
 } from '@uniplus/shared-ui/components';
+import { formatarPeriodoBr } from '@uniplus/shared-utils';
 
 import { ComandosDaAgenda } from './comandos-da-agenda';
 import { EnviosDaAgenda, type AlvoDaInclusao, type InclusaoEnviada } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
-import { periodoDaSessao } from './linha-da-sessao';
 import { MarcacaoDePessoas, participanteDoPedido } from './marcacao-de-pessoas';
 import { PessoasDoEnvioComponent } from './pessoas-do-envio.component';
 import { recusaDaAgenda, recusasPorPessoa } from './recusas-da-agenda';
@@ -104,7 +104,7 @@ export class IncluirDialogComponent {
   private alvoDasMarcadas(): AlvoDaInclusao | null {
     const sessao = this.sessao();
     if (!sessao) return null;
-    const periodo = periodoDaSessao(sessao.inicio, sessao.termino);
+    const periodo = formatarPeriodoBr(sessao.inicio, sessao.termino);
     return { sessao, periodo, pessoas: this.marcacao.pessoas() };
   }
 }

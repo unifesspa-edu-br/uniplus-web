@@ -1,5 +1,5 @@
 import type { ChamadaDaAgendaDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
-import { formatarDataBr } from '@uniplus/shared-utils';
+import { formatarPeriodoBr } from '@uniplus/shared-utils';
 
 import { descricaoDaPessoa } from './identificacao-da-pessoa';
 
@@ -22,7 +22,7 @@ export function linhaDaSessao(
   sessao: SessaoAgendadaDto,
   chamadas: readonly ChamadaDaAgendaDto[],
 ): LinhaDaSessao {
-  const periodo = periodoDaSessao(sessao.inicio, sessao.termino);
+  const periodo = formatarPeriodoBr(sessao.inicio, sessao.termino);
   return {
     sessao,
     periodo,
@@ -36,13 +36,4 @@ function nomeDaSessao(periodo: string, { participantes }: SessaoAgendadaDto): st
   const [unica, ...demais] = participantes;
   const pessoa = unica && demais.length === 0 ? `, ${descricaoDaPessoa(unica)}` : '';
   return `sessão de ${periodo}${pessoa}`;
-}
-
-/** Início e término no fuso de Belém; o dia só se repete quando a sessão passa da meia-noite. */
-export function periodoDaSessao(inicio: string, termino: string): string {
-  const dia = formatarDataBr(inicio);
-  if (dia === formatarDataBr(termino)) {
-    return `${dia}, das ${formatarDataBr(inicio, 'hora')} às ${formatarDataBr(termino, 'hora')}`;
-  }
-  return `de ${formatarDataBr(inicio, 'datetime')} até ${formatarDataBr(termino, 'datetime')}`;
 }

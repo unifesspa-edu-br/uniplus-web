@@ -1,3 +1,4 @@
+import { enderecoHttps } from './endereco-https';
 import type { ProblemDetails } from './problem-details';
 
 type IdentidadeDoProblema = Pick<ProblemDetails, 'type'> & Partial<Pick<ProblemDetails, 'code'>>;
@@ -24,14 +25,12 @@ function ehSegmentoSimples(codigo: string): boolean {
   return SEGMENTO_DE_CODIGO.test(codigo) && !codigo.includes('..');
 }
 
-export function paginaHttps(pagina: string | null): string | null {
-  const url = pagina === null ? null : lerUrl(pagina);
-  return url?.protocol === 'https:' ? pagina : null;
-}
-
 function ehTypeMontadoComOCodigo(tipo: URL | null, code: string): tipo is URL {
   return (
-    tipo !== null && paginaHttps(tipo.href) !== null && code !== '' && ultimoSegmento(tipo) === code
+    tipo !== null &&
+    enderecoHttps(tipo.href) !== null &&
+    code !== '' &&
+    ultimoSegmento(tipo) === code
   );
 }
 
