@@ -1,6 +1,7 @@
 import { computed, effect, inject, signal, untracked, type Signal } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { PedidoIncerto } from '@uniplus/shared-core/http';
+import { PedidoIncerto, recusasDoProblema, type RecusaDoProblema } from '@uniplus/shared-core/http';
+import { separarRecusasDosAnexos } from '@uniplus/shared-data/envio-de-documentos';
 import {
   ChamadasApi,
   type ChamadaPublicadaDto,
@@ -53,6 +54,7 @@ export class PublicacaoDaChamada {
   }
   /** O pedido em confirmação; nulo com a confirmação fechada. */
   readonly aConfirmar = signal<PedidoConfirmado | null>(null);
+  readonly recusasDosAnexos = signal<ReadonlyMap<string, readonly RecusaDoProblema[]>>(new Map());
   readonly recusa = computed(() =>
     recusaVista(this.pedido.envio.recusa(), CAMPO_DO_CODIGO, TEXTOS_DA_PUBLICACAO),
   );
@@ -93,8 +95,28 @@ export class PublicacaoDaChamada {
     this.travar();
     const publicada = await this.enviarPedido(pedido, confirmado);
     if (pedido !== this.pedido) return undefined;
+    this.guardarRecusasDosAnexos(confirmado);
     this.concluir();
     return publicada;
+  }
+
+  private guardarRecusasDosAnexos(confirmado: PedidoConfirmado): void {
+    const problema = this.pedido.envio.recusa()?.problema;
+    const causas = problema ? recusasDoProblema(problema).deCampo : [];
+    const nomes = causas.filter((item) => /^ato\.anexos\[\d+\]\.nome$/.test(item.campo));
+    const recusas = nomes.map((item) => ({ ...item, campo: item.campo.slice(4) }));
+    const anexos = (confirmado.corpo.ato.anexos ?? []).map((item) => ({
+      documentoAPublicarId: item.documentoId,
+    }));
+    this.recusasDosAnexos.set(separarRecusasDosAnexos(recusas, anexos).porDocumento);
+  }
+
+  esquecerRecusaDoAnexo(id: string): void {
+    this.recusasDosAnexos.update((anteriores) => {
+      const restantes = new Map(anteriores);
+      restantes.delete(id);
+      return restantes;
+    });
   }
 
   private async enviarPedido(
@@ -127,6 +149,7 @@ export class PublicacaoDaChamada {
   }
 
   limpar(): void {
+    this.recusasDosAnexos.set(new Map());
     this.pedido.descartar();
     this.pedidoAtual.set(new PedidoIncerto<PedidoConfirmado>(identificacaoDoPedido));
     this.aConfirmar.set(null);
