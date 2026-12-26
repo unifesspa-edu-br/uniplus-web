@@ -95,7 +95,7 @@ describe('o aviso da mudança na lista de documentos', () => {
     expect(aviso()).toBeNull();
   });
 
-  it('aparece sem tirar o foco do campo, e o leitor de tela ouve o mesmo uma vez só', () => {
+  it('aparece sem tirar o foco do campo, com o texto numa única região de avisos', () => {
     montar();
     const campo = tela.querySelector<HTMLInputElement>('[data-campo="PCD"] input');
     campo?.focus();
@@ -132,8 +132,8 @@ describe('o aviso da mudança na lista de documentos', () => {
 
     avaliar(comprovante('e2', ANEXADO));
 
-    expect(itens()).toEqual([]);
-    expect(aviso()).toBeNull();
+    expect(itens()).toEqual([`Continua pedido: ${DA_MARINA} (obrigatório).`]);
+    expect(aviso()?.querySelector('li button')).toBeNull();
     expect(anunciado()).toBe(antes);
   });
 
