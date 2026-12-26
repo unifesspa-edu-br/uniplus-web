@@ -1,3 +1,4 @@
+import type { DocumentoAvaliado } from './documentos-avaliados';
 import type { DocumentoNaTela, ItemDeComprovacao } from './regras-de-documentos';
 import { ehEscolha, textoDaUnidade } from './textos-das-regras-de-documentos';
 
@@ -11,24 +12,33 @@ export interface MudancaNaLista {
   readonly texto: string;
 }
 
+/** Monta a estrutura de regras dos documentos com os integrantes que o formulário tem agora. */
+export type MontagemDasRegras = (
+  documentos: readonly DocumentoAvaliado[],
+) => readonly ItemDeComprovacao[];
+
 /**
  * O que mudou entre duas listas de documentos: cada documento fora de escolha, por integrante quando se
  * repete, e cada escolha inteira. A escolha que continua só muda quando muda o conteúdo dela — as
- * exigências e os integrantes, não o nome que eles têm na tela, que muda quando outro integrante sai. O
- * que sai porque o candidato tirou o integrante do formulário não é mudança a dizer: foi ele quem tirou,
- * e o título antigo já pode ser o de outro integrante. A primeira avaliação não é mudança.
+ * exigências e os integrantes, não o nome que eles têm na tela, que muda quando outro integrante sai. A
+ * primeira avaliação não é mudança.
  *
- * @param integrantesNoFormulario As ocorrências que os grupos do formulário têm agora.
+ * As duas listas são montadas com os integrantes de agora. Assim, o que era de quem a pessoa tirou do
+ * formulário fica fora das duas: foi ela quem tirou, e não há o que lhe dizer.
  */
 export function mudancasNaLista(
-  anteriores: readonly ItemDeComprovacao[] | null,
-  atuais: readonly ItemDeComprovacao[] | null,
-  integrantesNoFormulario: ReadonlySet<string>,
+  anteriores: readonly DocumentoAvaliado[] | null,
+  atuais: readonly DocumentoAvaliado[] | null,
+  emRegras: MontagemDasRegras,
 ): readonly MudancaNaLista[] {
   if (anteriores === null || atuais === null) return [];
-  const antes = new Map(anteriores.flatMap(unidades).map((u) => [u.id, u]));
-  const depois = new Map(atuais.flatMap(unidades).map((u) => [u.id, u]));
-  return [...oQueEntrou(antes, depois), ...oQueSaiu(antes, depois, integrantesNoFormulario)];
+  const antes = unidadesPorId(emRegras(anteriores));
+  const depois = unidadesPorId(emRegras(atuais));
+  return [...oQueEntrou(antes, depois), ...oQueSaiu(antes, depois)];
+}
+
+function unidadesPorId(regras: readonly ItemDeComprovacao[]): ReadonlyMap<string, Unidade> {
+  return new Map(regras.flatMap(unidades).map((u) => [u.id, u]));
 }
 
 function oQueEntrou(
@@ -45,19 +55,12 @@ function oQueEntrou(
 function oQueSaiu(
   antes: ReadonlyMap<string, Unidade>,
   depois: ReadonlyMap<string, Unidade>,
-  integrantesNoFormulario: ReadonlySet<string>,
 ): readonly MudancaNaLista[] {
-  return [...antes.values()]
-    .filter((u) => !depois.has(u.id) && !integranteFoiRemovido(u, integrantesNoFormulario))
-    .map((u) => mudanca('DEIXOU', u));
+  return [...antes.values()].filter((u) => !depois.has(u.id)).map((u) => mudanca('DEIXOU', u));
 }
 
 function mudanca(tipo: MudancaNaLista['tipo'], { id, escolha, texto }: Unidade): MudancaNaLista {
   return { id, tipo, escolha, texto };
-}
-
-function integranteFoiRemovido(unidade: Unidade, integrantes: ReadonlySet<string>): boolean {
-  return unidade.integrantes.length > 0 && unidade.integrantes.every((id) => !integrantes.has(id));
 }
 
 /**
@@ -69,8 +72,6 @@ interface Unidade {
   readonly escolha: boolean;
   readonly texto: string;
   readonly conteudo: string;
-  /** As ocorrências dos integrantes a que a unidade se liga; vazia fora de repetição. */
-  readonly integrantes: readonly string[];
 }
 
 function unidades(elemento: ItemDeComprovacao): readonly Unidade[] {
@@ -85,7 +86,6 @@ function unidadesDoDocumento(documento: DocumentoNaTela): readonly Unidade[] {
     escolha: false,
     texto: exigencia.texto,
     conteudo: exigencia.chave,
-    integrantes: integrantesDe([exigencia.chave]),
   }));
 }
 
@@ -95,7 +95,6 @@ function unidadeDaEscolha(elemento: Exclude<ItemDeComprovacao, { forma: 'DOCUMEN
     escolha: true,
     texto: textoDaUnidade(elemento).texto,
     conteudo: conteudoDe(elemento),
-    integrantes: integrantesDe(chavesDe(elemento)),
   };
 }
 
@@ -105,20 +104,9 @@ function conteudoDe(elemento: ItemDeComprovacao): string {
   return `${elemento.forma}${elemento.minimo}(${elemento.itens.map(conteudoDe).join(',')})`;
 }
 
-function chavesDe(elemento: ItemDeComprovacao): readonly string[] {
-  return elemento.forma === 'DOCUMENTO'
-    ? chavesDoDocumento(elemento.documento)
-    : elemento.itens.flatMap(chavesDe);
-}
-
 /** As chaves `exigência:ocorrência` da regra de documento: as do item juntado, ou a dela. */
 function chavesDoDocumento(documento: DocumentoNaTela): readonly string[] {
   return documento.juntado ? documento.exigidas.map((e) => e.chave) : [documento.chave];
-}
-
-/** As ocorrências de integrante nas chaves `exigência:ocorrência`. */
-function integrantesDe(chaves: readonly string[]): readonly string[] {
-  return [...new Set(chaves.map((c) => c.slice(c.indexOf(':') + 1)).filter((o) => o !== ''))];
 }
 
 function algoPedido(elemento: ItemDeComprovacao): boolean {
