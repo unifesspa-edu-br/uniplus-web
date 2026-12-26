@@ -12,7 +12,10 @@ import { PageHeaderComponent } from '@uniplus/shared-ui/components';
 
 import { avisoDeSaida, confirmacaoDeSaidaCom } from '../../comum-das-bancas/confirmacao-de-saida';
 import { SituacaoDoEnvioComponent } from '../../comum-das-bancas/situacao-do-envio.component';
-import { DevolucaoDoCadastro } from '../devolucao/devolucao-do-cadastro';
+import {
+  DEVOLUCAO_TALVEZ_REGISTRADA,
+  DevolucaoDoCadastro,
+} from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
 import { localDaRota } from '../local-da-rota';
@@ -106,13 +109,18 @@ export class CadastroDaBancaPage {
   }
 
   private talvezRegistrados(): readonly string[] {
-    return this.envio.emAndamento() ? [PARECER_TALVEZ_REGISTRADO] : [];
+    return [
+      ...(this.envio.emAndamento() ? [PARECER_TALVEZ_REGISTRADO] : []),
+      ...(this.devolucao.envio.emAndamento() ? [DEVOLUCAO_TALVEZ_REGISTRADA] : []),
+    ];
   }
 
   /** O que está a caminho da API não se conta como perdido. */
   private perdidos(): readonly string[] {
     const doParecer = !this.envio.emAndamento() && this.estado.temEscolhaPorEnviar();
-    const perde = doParecer || this.devolucao.temJustificativaDigitada();
+    const daDevolucao =
+      !this.devolucao.envio.emAndamento() && this.devolucao.temJustificativaDigitada();
+    const perde = doParecer || daDevolucao;
     return perde ? [ESCOLHAS_PERDIDAS] : [];
   }
 }

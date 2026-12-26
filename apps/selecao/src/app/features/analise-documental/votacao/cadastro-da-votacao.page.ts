@@ -4,17 +4,20 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '@uniplus/shared-ui/components';
 
-import { avisarAoFecharAJanelaEnquanto } from '../../processo-seletivo/wizard/shared/aviso-ao-fechar-a-janela';
-import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
+import { avisoDeSaida, confirmacaoDeSaidaCom } from '../../comum-das-bancas/confirmacao-de-saida';
 import { CadastroAbertoComponent } from '../cadastro/cadastro-aberto.component';
 import type { CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
-import { DevolucaoDoCadastro } from '../devolucao/devolucao-do-cadastro';
+import {
+  DEVOLUCAO_TALVEZ_REGISTRADA,
+  DevolucaoDoCadastro,
+} from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
 import { localDaRota } from '../local-da-rota';
@@ -83,18 +86,20 @@ export class CadastroDaVotacaoPage {
   private readonly preenchimento = inject(PreenchimentoDoVoto);
   private readonly parecer = inject(PreenchimentoDoParecerFinal);
   private readonly atos = inject(AtosDaVotacao);
-  private readonly confirmacao = inject(ConfirmacaoDeSaida);
   private readonly devolucao = inject(DevolucaoDoCadastro);
   protected readonly local = computed(() => localDaRota(this.parametros()));
   protected readonly avaliacaoId = computed(() => this.parametros().get('avaliacaoId') ?? '');
   protected readonly rotaDaLista = computed(() => rotaDaVotacao(this.local()));
+  private readonly semAcesso = linkedSignal({ source: this.parametros, computation: () => false });
   /** O que se perde ao sair: o que ainda se pode enviar, o texto escrito e o envio sem desfecho. */
   private readonly semRegistro = computed(
-    () =>
-      this.votoPorEnviar() ||
-      this.parecerPorEnviar() ||
-      this.devolucao.temJustificativaDigitada() ||
-      this.envioSemDesfecho(),
+    () => this.votacaoPorEnviar() || this.devolucaoPorEnviar() || this.envioSemDesfecho(),
+  );
+  private readonly votacaoPorEnviar = computed(
+    () => this.votoPorEnviar() || this.parecerPorEnviar(),
+  );
+  private readonly devolucaoPorEnviar = computed(
+    () => !this.devolucao.envio.emAndamento() && this.devolucao.temJustificativaDigitada(),
   );
   private readonly votoPorEnviar = computed(
     () => this.preenchimento.observacaoNaoEnviada() !== '' || this.preenchimento.porEnviar(),
@@ -106,21 +111,22 @@ export class CadastroDaVotacaoPage {
   );
   /** Em curso ou sem confirmação: sair perderia o desfecho e a chave da repetição. */
   private readonly envioSemDesfecho = computed(() =>
-    [this.atos.voto, this.atos.encerramento, this.atos.parecer, this.devolucao.envio].some(
+    [this.atos.voto, this.atos.encerramento, this.atos.parecer].some(
       (envio) => envio.enviando() || envio.semConfirmacao() !== null,
     ),
   );
+  private readonly aviso = computed(() => {
+    const devolvendo = !this.semAcesso() && this.devolucao.envio.emAndamento();
+    if (devolvendo) return this.avisoDaDevolucaoEmAndamento();
+    return this.semRegistro() ? AVISO_DE_SAIDA_DA_VOTACAO : '';
+  });
+  readonly confirmarSaida = confirmacaoDeSaidaCom(this.aviso);
 
   constructor() {
-    avisarAoFecharAJanelaEnquanto(this.semRegistro);
     effect(() => {
       const pedido = { local: this.local(), avaliacaoId: this.avaliacaoId() };
       untracked(() => this.abrir(pedido));
     });
-  }
-
-  confirmarSaida(): boolean {
-    return !this.semRegistro() || this.confirmacao.confirmar(AVISO_DE_SAIDA_DA_VOTACAO);
   }
 
   /** A devolução muda a votação junto com o cadastro. */
@@ -130,10 +136,17 @@ export class CadastroDaVotacaoPage {
 
   /** O acesso ao cadastro terminou: fica só o que a pessoa escreveu, para copiar. */
   protected descartarOsDados(): void {
+    this.semAcesso.set(true);
     this.preenchimento.descartarOsDados();
     this.parecer.descartarOsDados();
     this.atos.descartarOsDados();
     this.votacao.descartar();
+  }
+
+  private avisoDaDevolucaoEmAndamento(): string {
+    const outros = this.votacaoPorEnviar() || this.envioSemDesfecho();
+    const perdidos = outros ? ['O que não foi enviado se perde.'] : [];
+    return avisoDeSaida([DEVOLUCAO_TALVEZ_REGISTRADA], perdidos);
   }
 
   /** O que foi preenchido para um cadastro não passa para outro. */

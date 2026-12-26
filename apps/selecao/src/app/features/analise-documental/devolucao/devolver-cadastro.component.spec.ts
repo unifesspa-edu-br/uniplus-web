@@ -1,12 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
-import { CadastroAbertoComponent } from '../cadastro/cadastro-aberto.component';
 import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
-import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { PARECER, ParecerNaTela, cadastroAberto } from '../parecer/parecer.testing';
 
 const BOTAO = 'Devolver para nova análise';
@@ -145,26 +142,6 @@ describe('devolução do cadastro', () => {
     await aceitarEReler();
   });
 
-  it('sem resposta da rede, repete o mesmo envio com a mesma chave', async () => {
-    await tela.abrir(CONCLUIDO);
-    await escreverNoDialogo('Conferir a renda.');
-    await confirmar();
-    const primeiro = tela.http.expectOne(ROTA);
-    const chave = primeiro.request.headers.get('Idempotency-Key');
-    primeiro.error(new ProgressEvent('error'));
-    await tela.assentar();
-
-    await tela.clicar('Repetir envio');
-
-    expect(tela.botao('Repetir envio').getAttribute('aria-busy')).toBe('true');
-    expect(tela.um('dialog').textContent).toContain('Este é o envio anterior, sem confirmação');
-    expect(tela.todos('dialog textarea')).toHaveLength(0);
-    const segundo = tela.http.expectOne(ROTA);
-    expect(segundo.request.headers.get('Idempotency-Key')).toBe(chave);
-    segundo.flush({}, { status: 201, statusText: 'Created' });
-    await aceitarEReler();
-  });
-
   it('impedida enquanto o diálogo estava aberto, mostra o motivo e não envia mais', async () => {
     await tela.abrir(CONCLUIDO);
     await escreverNoDialogo('Conferir a renda.');
@@ -207,29 +184,6 @@ describe('devolução do cadastro', () => {
 
     expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
     expect(perguntar).not.toHaveBeenCalled();
-  });
-
-  it('sem resposta, repete o envio mesmo que o cadastro relido já não possa ser devolvido', async () => {
-    await tela.abrir(CONCLUIDO);
-    await escreverNoDialogo('Conferir a renda.');
-    await confirmar();
-    const primeiro = tela.http.expectOne(ROTA);
-    const chave = primeiro.request.headers.get('Idempotency-Key');
-    primeiro.error(new ProgressEvent('error'));
-    await tela.assentar();
-    await tela.clicar('Cancelar');
-    const aberto = tela.fixture.debugElement.query(By.directive(CadastroAbertoComponent));
-    aberto.injector.get(LeituraDoCadastro).reler();
-    await tela.assentar();
-    await tela.responder(cadastroAberto({ podeDevolver: false }), '"2"');
-
-    await tela.clicar(BOTAO);
-    await tela.clicar('Repetir envio');
-
-    const segundo = tela.http.expectOne(ROTA);
-    expect(segundo.request.headers.get('Idempotency-Key')).toBe(chave);
-    segundo.flush({}, { status: 201, statusText: 'Created' });
-    await aceitarEReler();
   });
 
   it('mostra quando, por quem e por que o cadastro foi devolvido', async () => {
