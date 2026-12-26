@@ -24,13 +24,23 @@ test.describe('Sessões da banca: conteúdo e filtro', () => {
 
   test('a chamada escolhida vai para o endereço e para a consulta', async ({ page }) => {
     const servidor = await abrirAgenda(page);
-    await expect(page.getByText('Primeiro dia em que se pode agendar: 03/02/2027')).toBeVisible();
+    const chamada1 = page.getByText(
+      'Chamada 1. Forma da sessão: Presencial. Primeiro dia em que se pode agendar: 03/02/2027.',
+      { exact: true },
+    );
+    const chamada2 = page.getByText(
+      'Chamada 2. Forma da sessão: Videoconferência. Primeiro dia em que se pode agendar: 03/02/2027.',
+      { exact: true },
+    );
+    await expect(chamada1).toBeVisible();
+    await expect(chamada2).toBeVisible();
 
     await filtro(page, 'Chamada').selectOption({ label: 'Chamada 2' });
 
     await expect(page).toHaveURL(/\?chamada=c2$/);
     await expect(page.getByRole('row')).toHaveCount(2);
-    await expect(page.getByText('Primeiro dia em que se pode agendar')).toHaveCount(0);
+    await expect(chamada1).toHaveCount(0);
+    await expect(chamada2).toBeVisible();
     expect(servidor.consultasDasSessoes().at(-1)?.searchParams.get('chamadaId')).toBe('c2');
   });
 
