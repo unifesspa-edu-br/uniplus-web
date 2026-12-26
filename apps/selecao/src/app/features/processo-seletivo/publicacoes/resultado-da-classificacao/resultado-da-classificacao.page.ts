@@ -3,9 +3,11 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -82,11 +84,14 @@ export class ResultadoDaClassificacaoPage {
     const pronto = documento?.situacao.codigo === SituacaoDoDocumentoDoResultadoCodigo.PRONTO;
     return pronto && documento.arquivos.length > 0 ? documento : null;
   });
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly avisoDaRecusa = viewChild<ElementRef<HTMLElement>>('recusa');
   protected readonly leitura = acompanharLeitura({
     falha: this.situacao.falhaDaConferencia,
     pendente: this.situacao.conferindo,
     recarregar: () => void this.situacao.conferir(),
-    destino: () => document.getElementById('resultado-falta-titulo'),
+    destino: () => this.tituloEmTela(),
+    recusada: computed(() => this.situacao.recusaDaConferencia() !== null),
   });
   protected readonly leituraDoDocumento = acompanharLeitura({
     falha: this.gerado.falhaDoDocumento,
@@ -98,16 +103,31 @@ export class ResultadoDaClassificacaoPage {
     falha: this.itemLido.falha,
     pendente: this.itemLido.lendo,
     recarregar: () => void this.itemLido.reler(),
-    destino: () => document.getElementById('resultado-falta-titulo'),
+    destino: () => this.tituloEmTela(),
   });
 
   constructor() {
+    this.focarARecusa();
     effect(() => {
       const item = { processoSeletivoId: this.id(), produtoId: this.produtoId() };
       untracked(() => {
         void this.situacao.abrir(item);
         void this.itemLido.abrir(item);
       });
+    });
+  }
+
+  /** O título da conferência; sem ela, o da página. */
+  private tituloEmTela(): HTMLElement | null {
+    const conferencia = document.getElementById('resultado-falta-titulo');
+    return conferencia ?? this.host.nativeElement.querySelector('h1');
+  }
+
+  /** A recusa tira da tela o botão que a pediu: o foco vai a ela, se não foi para outro lugar. */
+  private focarARecusa(): void {
+    effect(() => {
+      const aviso = this.avisoDaRecusa()?.nativeElement;
+      if (aviso && document.activeElement === document.body) aviso.focus();
     });
   }
 }
