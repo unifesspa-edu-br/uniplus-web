@@ -62,6 +62,32 @@ export function regrasNaOrdemDaTela({
 }
 
 /**
+ * As mesmas listas, sem o texto da situação no documento de que alguma exigência não tem situação
+ * conhecida: é o caso da retirada de um arquivo que a avaliação ainda não considera.
+ */
+export function semSituacaoDesconhecida(
+  { semPessoa, pessoas }: DocumentosPorPessoa,
+  situacoes: Readonly<Record<string, unknown>>,
+): DocumentosPorPessoa {
+  const conhecida = (item: ItemDeComprovacao) => comSituacaoConhecida(item, situacoes);
+  return {
+    semPessoa: semPessoa.map(conhecida),
+    pessoas: pessoas.map((pessoa) => ({ ...pessoa, regras: pessoa.regras.map(conhecida) })),
+  };
+}
+
+function comSituacaoConhecida(
+  item: ItemDeComprovacao,
+  situacoes: Readonly<Record<string, unknown>>,
+): ItemDeComprovacao {
+  if (item.forma !== 'DOCUMENTO') {
+    return { ...item, itens: item.itens.map((i) => comSituacaoConhecida(i, situacoes)) };
+  }
+  const desconhecida = item.documento.exigidas.some(({ chave }) => !(chave in situacoes));
+  return desconhecida ? { ...item, documento: { ...item.documento, situacao: null } } : item;
+}
+
+/**
  * O nome de cada documento com a pessoa de quem se pede, na ordem em que a tela os mostra. O item que
  * junta os integrantes guarda, aqui, um nome por integrante.
  */

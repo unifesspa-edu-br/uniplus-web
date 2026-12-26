@@ -92,7 +92,7 @@
         <insc-documentos-da-inscricao
           [avaliacao]="avaliacao"
           [regras]="decisoes.documentosDaAvaliacao()?.regras ?? null"
-          [porPessoa]="decisoes.documentosDaAvaliacao()?.porPessoa ?? null"
+          [porPessoa]="decisoes.porPessoaNaTela()"
           [contagemPorPessoa]="decisoes.contagemPorPessoa()"
           [pendencias]="decisoes.documentosDaAvaliacao()?.pendencias ?? []"
           [semDocumentos]="semDocumentos()"

@@ -17,9 +17,9 @@ export interface DocumentoExigido {
   readonly aplicabilidade?: string;
   /**
    * Como a exigência vale para o candidato, quando as respostas dele já foram avaliadas: no lugar de
-   * dizer a quem ela se aplica.
+   * dizer a quem ela se aplica. Nula enquanto ainda não se sabe: nada se diz.
    */
-  readonly situacao?: string;
+  readonly situacao?: string | null;
   readonly obrigatorio: boolean;
   /** Os formatos que o envio aceita para o documento. */
   readonly formatosAceitos?: readonly string[];
@@ -100,7 +100,7 @@ export interface DocumentoExigido {
               </ui-tag>
             </div>
             <p class="lista-de-documentos__meta">
-              {{ aQuemSeAplica(documento) }} · {{ formatos(documento) }}
+              {{ detalhes(documento) }}
             </p>
             @if (documento.modelo; as modelo) {
               <insc-arquivos-do-modelo
@@ -130,14 +130,21 @@ export class ListaDeDocumentosComponent {
   /** O nível de título anunciado no nome de cada documento; nulo, o do próprio elemento. */
   readonly nivelDoNome = input<number | null>(null);
 
-  protected aQuemSeAplica(documento: DocumentoExigido): string {
+  protected detalhes(documento: DocumentoExigido): string {
+    const formatos = this.formatos(documento);
+    return documento.situacao === null
+      ? formatos
+      : `${this.aQuemSeAplica(documento)} · ${formatos}`;
+  }
+
+  private aQuemSeAplica(documento: DocumentoExigido): string {
     if (documento.situacao) return documento.situacao;
     return documento.aplicabilidade === APLICABILIDADE_CONDICIONAL
       ? 'Só para quem está na situação descrita no edital'
       : 'Todo candidato';
   }
 
-  protected formatos(documento: DocumentoExigido): string {
+  private formatos(documento: DocumentoExigido): string {
     const lista = documento.formatos.lista ?? [];
     return documento.formatos.qualquer || lista.length === 0
       ? 'Qualquer formato'

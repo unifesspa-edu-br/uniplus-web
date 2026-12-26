@@ -36,8 +36,8 @@ export interface FontesDosDocumentosQueFaltam {
   /** As regras do que se conta: as do formulário todo ou as de uma pessoa. */
   readonly regras: readonly ItemDeComprovacao[];
   /**
-   * As exigências de todo o formulário, na ordem em que a tela as mostra, ainda que se conte uma pessoa só: o documento dela pode usar o
-   * arquivo de outro que está fora do grupo.
+   * As exigências de todo o formulário, na ordem em que a tela as mostra, ainda que se conte uma
+   * pessoa só: o documento dela pode usar o arquivo de outro que está fora do grupo.
    */
   readonly exigidas: ExigidasPorChave;
   /** A situação de cada exigência, pela chave dela, quando conhecida. */
