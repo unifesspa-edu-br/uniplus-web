@@ -14,6 +14,7 @@ import {
 import type { GrupoApresentado } from './formulario-do-candidato.model';
 import { titulosDasOcorrencias } from './interpretador/ocorrencia-do-candidato';
 import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
+import type { LugarNaEscolha } from './lugar-na-escolha';
 
 /** Um documento na forma da lista, com o que as respostas já decidiram dele. */
 export interface DocumentoNaTela extends DocumentoExigido {
@@ -64,6 +65,10 @@ export type ItemDeComprovacao =
       /** Junta as escolhas de cada integrante de um grupo que se repete: todas são pedidas. */
       readonly deCadaIntegrante: boolean;
       readonly itens: readonly ItemDeComprovacao[];
+      /** Na escolha que não está dentro de outra, se o que se escolhe nela é obrigatório. */
+      readonly obrigatorio?: boolean;
+      /** O que o grupo é na escolha que o contém. */
+      readonly lugarNaEscolha?: LugarNaEscolha;
     };
 
 /** Todas as exigências já pedidas na estrutura de regras, as dos grupos inclusive. */

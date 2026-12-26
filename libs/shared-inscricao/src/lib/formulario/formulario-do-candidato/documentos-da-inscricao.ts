@@ -135,7 +135,7 @@ import type { PermissaoDeEdicao } from './permissao-de-edicao';
                 ocorrenciaId: exigida.ocorrenciaId,
                 nome: exigida.texto,
               }"
-              [obrigatorio]="documento.obrigatorio"
+              [obrigatorio]="documento.obrigatorio && !documento.lugarNaEscolha"
               [formatos]="documento.formatos"
               [tamanhoMaximoBytes]="documento.tamanhoMaximoBytes"
               [quantidadeMinima]="documento.quantidadeMinima"
