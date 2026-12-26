@@ -147,20 +147,3 @@ export function haArquivoEmVerificacao(documentos: readonly DocumentoEmDia[]): b
     documento.arquivos.some((arquivo) => emVerificacao(arquivo.situacao)),
   );
 }
-
-/**
- * Se algum documento obrigatório tem arquivo em verificação e nenhum verificado: a API só deixa enviar a
- * inscrição depois do resultado. Uma apresentação conta uma vez, qualquer que seja o número de arquivos
- * (frente e verso), e basta um arquivo verificado para ela deixar de esperar.
- */
-export function aguardaVerificacaoDeObrigatorio(documentos: readonly DocumentoEmDia[]): boolean {
-  return documentos.some((documento) => {
-    if (!documento.obrigatorio) return false;
-    const verificadas = new Set(
-      documento.arquivos.filter((a) => a.situacao === 'VERIFICADO').map((a) => a.apresentacaoId),
-    );
-    return documento.arquivos.some(
-      (a) => emVerificacao(a.situacao) && !verificadas.has(a.apresentacaoId),
-    );
-  });
-}

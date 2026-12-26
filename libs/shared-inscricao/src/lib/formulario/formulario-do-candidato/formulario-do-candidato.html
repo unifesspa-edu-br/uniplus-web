@@ -93,6 +93,7 @@
           [avaliacao]="avaliacao"
           [regras]="decisoes.documentosDaAvaliacao()?.regras ?? null"
           [porPessoa]="decisoes.documentosDaAvaliacao()?.porPessoa ?? null"
+          [contagemPorPessoa]="decisoes.contagemPorPessoa()"
           [pendencias]="decisoes.documentosDaAvaliacao()?.pendencias ?? []"
           [semDocumentos]="semDocumentos()"
           [envioDeDocumentos]="envioDeDocumentos()"

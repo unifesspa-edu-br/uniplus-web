@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { DocumentoAvaliado } from './documentos-avaliados';
 import { documento, documentoRepetido, e, ou } from './documentos-avaliados.testing';
 import { situacoesEArquivosDosDocumentos } from './documentos-avaliados';
+import { exigidasDe } from './documento-que-recebe';
 import { contarObrigatorios } from './documentos-que-faltam';
 import { arquivoVerificado } from './documentos-da-inscricao.testing';
 import { documentosPorPessoa, temODocumento, tituloDoGrupoDaPessoa } from './documentos-por-pessoa';
@@ -150,7 +151,7 @@ describe('contagem da escolha única da família com um documento também pedido
     const { semPessoa, pessoas } = separar(documentos);
     const regras = [...semPessoa, ...pessoas.flatMap((pessoa) => pessoa.regras)];
     const { situacoes, arquivos } = situacoesEArquivosDosDocumentos(documentos);
-    const fontes = { regras, situacoes, arquivos, permissao: null };
+    const fontes = { regras, exigidas: exigidasDe(regras), situacoes, arquivos, permissao: null };
 
     expect(contarObrigatorios(fontes, new Set())).toMatchObject({
       total: 2,

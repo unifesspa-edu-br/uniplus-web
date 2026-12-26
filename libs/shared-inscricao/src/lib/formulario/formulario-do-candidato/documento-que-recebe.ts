@@ -2,9 +2,17 @@
 import { chaveDaExigencia } from './documentos-avaliados';
 import { campoDaExigencia } from './envio-de-documentos';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
-import { type ExigenciaPedida } from './regras-de-documentos';
+import {
+  type ExigenciaPedida,
+  exigenciasPedidas,
+  type ItemDeComprovacao,
+} from './regras-de-documentos';
 
 export type ExigidasPorChave = ReadonlyMap<string, ExigenciaPedida>;
+
+export function exigidasDe(regras: readonly ItemDeComprovacao[]): ExigidasPorChave {
+  return new Map(exigenciasPedidas(regras).map((e) => [e.chave, e]));
+}
 
 /** A exigência que recebe o arquivo usado por esta, quando a lista a mostra e ela o recebe. */
 export function queRecebeOArquivo(
