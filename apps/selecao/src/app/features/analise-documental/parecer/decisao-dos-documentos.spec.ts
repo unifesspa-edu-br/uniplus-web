@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
 import { IDENTIDADE, RENDA, item } from '../cadastro/cadastro.testing';
+import { cadastroDaPessoa } from '../cadastro/dados-da-pessoa.testing';
 import { ParecerNaTela, cadastroAberto } from './parecer.testing';
 
 describe('decisão dos documentos', () => {
@@ -85,6 +86,13 @@ describe('decisão dos documentos', () => {
     await tela.decidir('Documento de identidade', 'Aceito');
     expect(tela.texto()).not.toContain('Falta decidir');
     expect(tela.texto()).not.toMatch(/deferida/i);
+  });
+
+  it('não conta documentos não pedidos entre os que faltam decidir', async () => {
+    await tela.abrir(cadastroDaPessoa());
+
+    expect(tela.texto()).toContain('Falta decidir 2 documentos.');
+    expect(grupos()).toEqual(['Ainda não analisados (2)', 'Aceitos (0)', 'Não aceitos (0)']);
   });
 
   it('o obrigatório não entregue aparece como não apresentado, e quem avalia decide', async () => {

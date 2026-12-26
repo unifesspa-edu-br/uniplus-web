@@ -13,6 +13,8 @@ export {
 export type ArquivoDoDocumentoDto = Schemas['ArquivoDoItemDto'];
 export type ItemDoCadastroDto = Schemas['ItemDoCadastroDto'];
 export type DadoDeclaradoDto = Schemas['DadoAnalisadoDto'];
+export type DocumentoDispensadoDto = Schemas['DocumentoDispensadoDto'];
+export type RespostaQueDispensouDto = Schemas['RespostaQueDispensouDto'];
 export type SecaoDeDadosDeclaradosDto = Schemas['SecaoDeclaradaDto'];
 /** Valores que o sistema calcula, como idade e maioridade; ninguém os declarou. */
 export type DadosCalculadosDaPessoaDto = Schemas['DadosCalculadosDaPessoaDto'];

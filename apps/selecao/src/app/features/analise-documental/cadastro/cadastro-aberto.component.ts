@@ -31,6 +31,7 @@ import { DadosCalculadosComponent } from './dados-calculados.component';
 import { DadosDeclaradosComponent } from './dados-declarados.component';
 import { DocumentosDoCadastroComponent } from './documentos-do-cadastro.component';
 import { DocumentosDoCadastroPipe } from './documentos-do-cadastro.pipe';
+import { DocumentosNaoPedidosComponent } from './documentos-nao-pedidos.component';
 import { LeituraDoCadastro, type AcaoConcluida, type CadastroAAbrir } from './leitura-do-cadastro';
 import { NOME_NAO_DISPONIVEL } from '../linha-do-cadastro';
 
@@ -59,6 +60,7 @@ const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu a
     DadosDeclaradosComponent,
     DocumentosDoCadastroComponent,
     DocumentosDoCadastroPipe,
+    DocumentosNaoPedidosComponent,
   ],
   providers: [AberturaDoArquivo, LeituraDoCadastro],
   changeDetection: ChangeDetectionStrategy.OnPush,
