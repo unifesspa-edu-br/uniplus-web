@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
+import { CatalogoDeAtos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-atos.service';
 import { fornecerVocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.testing';
 import { CatalogoDasRegrasDoPreenchimento } from '../../wizard/shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
@@ -25,8 +26,10 @@ const falhar = () =>
 describe('OpcoesDoResumo', () => {
   const listar = vi.fn();
   const obterVersao = vi.fn();
+  const erroDosAtos = signal<string | null>(null);
 
   beforeEach(() => {
+    erroDosAtos.set(null);
     listar
       .mockReset()
       .mockImplementation(({ tipo }: { tipo: string }) =>
@@ -41,6 +44,15 @@ describe('OpcoesDoResumo', () => {
         OpcoesDoResumo,
         RetificacaoEmEdicao,
         CatalogoDasConsequenciasDeIndeferimento,
+        {
+          provide: CatalogoDeAtos,
+          useValue: {
+            atos: signal([{ codigo: 'RENDA', nome: 'Ato' }]),
+            carregando: signal(false),
+            erro: erroDosAtos,
+            carregar: vi.fn(),
+          },
+        },
         CatalogoDasRegrasDoPreenchimento,
         fornecerVocabulariosDaRegra(),
         {
@@ -88,8 +100,15 @@ describe('OpcoesDoResumo', () => {
         { codigo: 'MAIORIA_SIMPLES', rotulo: 'Maioria simples' },
         expect.objectContaining({ codigo: 'ELIMINA', rotulo: 'Eliminação do processo' }),
         { codigo: 'categoria:RENDA', rotulo: 'Renda' },
+        { codigo: 'ato:RENDA', rotulo: 'Ato' },
       ]),
     );
+  });
+
+  it('não trava o resumo quando a lista de tipos de ato falha', () => {
+    erroDosAtos.set('Fora do ar');
+
+    expect(criar().erro()).toBeNull();
   });
 
   it('avisa a falha e lê de novo só o que faltou', () => {
