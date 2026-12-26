@@ -56,6 +56,13 @@ describe('o acompanhamento da lista de documentos', () => {
     expect(lista.ultimaMudanca()).toBeNull();
   });
 
+  it('a dispensa pelo conjunto, sozinha, não é mudança', () => {
+    avaliar(comprovante('e1'));
+
+    expect(avaliar(comprovante('e1', { dispensadoPeloGrupo: true }))).toBe('');
+    expect(lista.ultimaMudanca()).toBeNull();
+  });
+
   describe('o arquivo já anexado', () => {
     it('não vale para a outra exigência do mesmo documento, e o aviso guarda o campo dela', () => {
       avaliar(comprovante('e1', COM_ARQUIVO));

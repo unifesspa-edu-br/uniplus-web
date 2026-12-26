@@ -51,6 +51,8 @@ export interface DocumentoAvaliado {
   readonly situacao: Pick<SituacaoDaExigencia, 'rotulo' | 'variante'>;
   readonly exigido: boolean;
   readonly atendido: boolean;
+  /** Se o conjunto de que o documento faz parte já foi atendido por outro documento. */
+  readonly dispensadoPeloGrupo: boolean;
   /** O grupo pelo qual a exigência se repete, uma vez por integrante; nulo fora de repetição. */
   readonly grupoCodigo: string | null;
   /** A ocorrência do grupo a que a exigência se liga; nula enquanto não se sabe quais integrantes há. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { arquivoVerificado, documento } from './documentos-da-inscricao.testing';
+import { ou } from './documentos-avaliados.testing';
 import {
   type ArquivoDoDocumento,
   chaveDaExigencia,
@@ -123,5 +124,37 @@ describe('o arquivo retirado nesta página diante da avaliação', () => {
     );
 
     expect(Object.keys(situacoes)).toEqual([chaveDaExigencia(outro)]);
+  });
+});
+
+describe('o documento dispensado pelo conjunto diante da retirada', () => {
+  const noConjunto = (grupoId: string) => ({ grupos: [ou(grupoId)] });
+  const dispensado = (nome: string, grupoId = 'c1') =>
+    documento(nome, { ...noConjunto(grupoId), dispensadoPeloGrupo: true });
+  const enviado = (outros: Partial<DocumentoAvaliado> = noConjunto('c1')) =>
+    documento(NOME, { arquivos: [arquivo('VERIFICADO')], ...outros, situacao: 'SATISFEITA' });
+  const semSituacao = (documentos: readonly DocumentoAvaliado[]) =>
+    emDia(documentos, RETIRADO).map((d) => d.situacao === null);
+
+  it('deixa de afirmar a dispensa no mesmo conjunto, e só nele', () => {
+    const documentos = [enviado(), dispensado('Identidade'), dispensado('Diploma', 'c2')];
+
+    expect(semSituacao(documentos)).toEqual([true, true, false]);
+  });
+
+  it('vale também quando o conjunto foi atendido pelo arquivo de outro documento', () => {
+    const usa = documento('Comprovante de matrícula', {
+      ...noConjunto('c1'),
+      exigenciaDeEnvioId: `exigencia-${NOME}`,
+      situacao: 'SATISFEITA',
+    });
+
+    expect(semSituacao([enviado({}), usa, dispensado('Identidade')])).toEqual([true, true, true]);
+  });
+
+  it('volta ao que a API diz quando a avaliação considera a retirada', () => {
+    const daAvaliacao = [enviado(), dispensado('Identidade')];
+
+    expect(emDia(daAvaliacao, RETIRADO, RETIRADO)).toEqual(daAvaliacao);
   });
 });
