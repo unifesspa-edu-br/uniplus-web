@@ -89,6 +89,9 @@ export class OQueFaltaParaPublicarComponent {
     },
   });
   protected readonly anuncio = computed(() => {
+    if (this.ocupado() && !this.conferindo()) {
+      return 'Aguarde o pedido do documento terminar.';
+    }
     if (!this.conferindo() && this.vencida()) {
       return 'Esta conferência pode estar desatualizada. Confira de novo.';
     }

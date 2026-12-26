@@ -48,6 +48,13 @@ describe('ResultadoDaClassificacaoPage', () => {
 
     await clicar('Conferir de novo');
     expect(texto()).toContain('Conferindo de novo…');
+    const botao = tela.botao('Conferir de novo');
+    const descricao = botao?.getAttribute('aria-describedby');
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
+    expect(descricao).toBeTruthy();
+    expect(tela.host().querySelector(`#${descricao}`)?.textContent).toContain(
+      'Conferindo de novo…',
+    );
     expect(texto()).toContain('O documento do resultado não foi gerado.');
     await clicar('Conferir de novo');
     await responder(IMPEDIMENTOS, { ...SEM_DOCUMENTO, impedimentosDaPrimeiraPublicacao: [] });

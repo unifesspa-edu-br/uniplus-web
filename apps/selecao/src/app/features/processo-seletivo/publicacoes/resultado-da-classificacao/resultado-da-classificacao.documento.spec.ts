@@ -81,7 +81,7 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
     expect(texto()).toContain('Gerar documento');
   });
 
-  it('mostra o título da API na recusa de uma causa só', async () => {
+  it('mostra a orientação da API na recusa sem lista de causas', async () => {
     await abrir(SEM_DOCUMENTO);
     await clicar('Gerar documento');
 
@@ -98,8 +98,7 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
       422,
     );
 
-    expect(texto()).toContain('Cálculo desatualizado');
-    expect(texto()).not.toContain('Calcule de novo antes de gerar.');
+    expect(texto()).toContain('Calcule de novo antes de gerar.');
   });
 
   it('lê o documento já pedido e oferece gerar de novo o que ficou desatualizado', async () => {
@@ -139,6 +138,13 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
     await abrir(SEM_DOCUMENTO);
     await clicar('Gerar documento');
     expect(document.activeElement?.id).toBe('resultado-documento-titulo');
+    const botao = tela.botao('Conferir de novo');
+    const descricao = botao?.getAttribute('aria-describedby');
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
+    expect(descricao).toBeTruthy();
+    expect(tela.host().querySelector(`#${descricao}`)?.textContent).toContain(
+      'Aguarde o pedido do documento terminar.',
+    );
 
     await clicar('Conferir de novo');
 
