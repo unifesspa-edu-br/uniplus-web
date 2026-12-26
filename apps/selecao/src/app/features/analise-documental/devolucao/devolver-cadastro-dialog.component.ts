@@ -8,13 +8,11 @@ import {
   inject,
   input,
   model,
-  output,
   signal,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import type { ComandoSobreOCadastro, PedidoDeDevolucaoDto } from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
   IndisponivelPeloMotivoDirective,
@@ -26,9 +24,16 @@ import {
   erroDoCampo,
 } from '@uniplus/shared-ui/components';
 
+import { SituacaoDoEnvioComponent } from '../../comum-das-bancas/situacao-do-envio.component';
 import type { CadastroDosArquivos } from '../cadastro/arquivos-do-documento.component';
+import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { contadorDoTexto, erroAVistaDaJustificativa, erroDaJustificativa } from '../justificativa';
-import { DevolucaoDoCadastro } from './devolucao-do-cadastro';
+import { antesDaDevolucao, conclusaoDaDevolucao } from './conclusao-da-devolucao';
+import {
+  DevolucaoDoCadastro,
+  MENSAGENS_DA_DEVOLUCAO,
+  type DevolucaoAEnviar,
+} from './devolucao-do-cadastro';
 
 let semente = 0;
 
@@ -40,6 +45,7 @@ let semente = 0;
     DialogComponent,
     IndisponivelPeloMotivoDirective,
     RecusaNoDialogoComponent,
+    SituacaoDoEnvioComponent,
     SpinnerComponent,
     TextareaComponent,
     ValorEmConsultaComponent,
@@ -54,31 +60,35 @@ export class DevolverCadastroDialogComponent {
   /** Por que o cadastro não pode ser devolvido agora; nulo quando pode. */
   readonly impedimentos = input.required<readonly string[] | null>();
   readonly aberto = model(false);
-  readonly devolvido = output<void>();
-  readonly recusado = output<void>();
 
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly leitura = inject(LeituraDoCadastro);
   protected readonly devolucao = inject(DevolucaoDoCadastro);
 
   protected readonly id = `sel-devolver-${++semente}`;
-  protected readonly fraseDaOperacao = 'Aguarde a devolução do cadastro terminar.';
+  protected readonly mensagens = MENSAGENS_DA_DEVOLUCAO;
   protected readonly justificativa = new FormControl('', { nonNullable: true });
   private readonly conferido = signal(false);
   protected readonly restaurarFoco = signal(true);
   protected readonly contador = computed(() => contadorDoTexto(this.devolucao.rascunho()));
-  /** O envio sem confirmação se repete mesmo impedido: ele pode já ter sido gravado. */
-  protected readonly impedidaPor = computed(() =>
-    this.devolucao.envio.semConfirmacao() ? null : this.impedimentos(),
+  protected readonly situacao = this.devolucao.envio.situacao;
+  /** Enquanto o resultado do envio não é conhecido, a justificativa não muda. */
+  protected readonly travado = this.devolucao.envio.emAndamento;
+  protected readonly justificativaEnviada = computed(() =>
+    this.travado() ? this.devolucao.envio.enviado()?.pedido.justificativa : undefined,
   );
+  /** O que impede fechar o diálogo, dito enquanto se espera a API. */
+  protected readonly operacaoEmCurso = computed(() => {
+    if (this.situacao() === 'enviando') return 'Aguarde a devolução do cadastro terminar.';
+    return this.situacao() === 'consultando' ? 'Aguarde a consulta da situação terminar.' : null;
+  });
+  protected readonly impedidaPor = computed(() => (this.travado() ? null : this.impedimentos()));
   protected readonly idDoImpedimento = computed(() => {
-    if (this.devolucao.envio.semConfirmacao()) return null;
+    if (this.travado()) return `${this.id}-sem-resultado`;
     if (this.carregando()) return `${this.id}-carregando`;
     return this.impedimentos() ? `${this.id}-impedida` : null;
   });
-  protected readonly textoIncerto = computed(
-    () => `${this.devolucao.envio.aviso()} O sistema não devolve duas vezes o mesmo cadastro.`,
-  );
 
   constructor() {
     this.justificativa.valueChanges
@@ -90,47 +100,58 @@ export class DevolverCadastroDialogComponent {
     });
   }
 
+  /** O botão que abriu o diálogo sai da tela: a página leva o foco ao que houve. */
+  fecharSemDevolverOFoco(): void {
+    this.restaurarFoco.set(false);
+    this.aberto.set(false);
+  }
+
   protected erroExibido(): string {
     const aVista = erroAVistaDaJustificativa(this.devolucao.rascunho(), this.conferido());
     return erroDoCampo(this.devolucao.recusa(), 'justificativa', aVista);
   }
 
   protected cancelar(): void {
-    if (!this.devolucao.envio.enviando()) this.aberto.set(false);
+    if (!this.operacaoEmCurso()) this.aberto.set(false);
   }
 
   protected async enviar(): Promise<void> {
-    if (this.devolucao.envio.enviando() || this.idDoImpedimento() !== null) return;
-    const pedido = this.devolucao.envio.semConfirmacao() ?? this.pedidoPreenchido();
+    if (this.idDoImpedimento() !== null) return;
+    const pedido = this.pedidoPreenchido();
     if (!pedido) {
       levarOFocoARecusa(this.injector, this.id);
       return;
     }
-    const desfecho = await this.devolucao.envio.enviar(pedido);
-    if (desfecho === null || this.destroyRef.destroyed) return;
-    if (desfecho === 'aceito') this.concluir();
-    else {
-      if (desfecho === 'recusado') this.recusado.emit();
+    this.devolucao.registrarEnvio(pedido.pedido.justificativa);
+    const resultado = await this.devolucao.envio.enviar(pedido, this.consultaDe(pedido));
+    if (resultado === 'recusado' && !this.destroyRef.destroyed) {
       levarOFocoARecusa(this.injector, this.id);
     }
   }
 
-  private concluir(): void {
-    // O botão que abriu o diálogo sai da tela: a página leva o foco ao aviso.
-    this.restaurarFoco.set(false);
-    this.aberto.set(false);
-    this.justificativa.reset();
-    this.devolvido.emit();
+  /** A consulta que reconhece a devolução enviada, a partir do que o cadastro tinha antes. */
+  private consultaDe(comando: DevolucaoAEnviar) {
+    const antes = antesDaDevolucao(this.leitura.cadastro());
+    const reconhecer = conclusaoDaDevolucao(antes, comando.pedido.justificativa);
+    const leitura = this.leitura;
+    return () => leitura.consultarSituacao(comando, reconhecer);
   }
 
   private iniciar(): void {
     this.restaurarFoco.set(true);
     this.conferido.set(false);
-    const pendente = this.devolucao.envio.semConfirmacao();
-    this.justificativa.reset(pendente?.pedido.justificativa ?? this.devolucao.rascunho());
+    const enviada =
+      this.situacao() === 'livre'
+        ? undefined
+        : this.devolucao.envio.enviado()?.pedido.justificativa;
+    // Primeiro o que se escrevia, quando o diálogo volta à tela; depois o texto guardado; por
+    // último o enviado. Sem saber o resultado, a tela mostra o enviado, qualquer que seja o campo.
+    this.justificativa.reset(
+      this.devolucao.rascunho() || this.devolucao.textoGuardado() || (enviada ?? ''),
+    );
   }
 
-  private pedidoPreenchido(): ComandoSobreOCadastro<PedidoDeDevolucaoDto> | null {
+  private pedidoPreenchido(): DevolucaoAEnviar | null {
     this.conferido.set(true);
     if (erroDaJustificativa(this.justificativa.value) !== '') return null;
     const justificativa = this.justificativa.value.trim();

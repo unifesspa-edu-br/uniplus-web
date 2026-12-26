@@ -1,4 +1,14 @@
 @if (leitura.cadastro(); as cadastro) {
+  @if (!aberto()) {
+    <sel-situacao-do-envio
+      [situacao]="devolucao.envio.situacao()"
+      [mensagens]="mensagens"
+      (consultar)="devolucao.envio.consultarDeNovo()"
+    />
+  }
+  @if (paraCopiar().length > 0) {
+    <sel-escritos-por-copiar [escritos]="paraCopiar()" [semDesfecho]="true" />
+  }
   @if (oferecida()) {
     <div>
       <button
@@ -21,13 +31,12 @@
   @if (leitura.emTela(); as emTela) {
     @if (conhecida()) {
       <sel-devolver-cadastro-dialog
-        [(aberto)]="aberto"
+        [aberto]="aberto()"
+        (abertoChange)="mudarAbertura($event)"
         [cadastro]="emTela"
         [etag]="leitura.etag()"
         [carregando]="leitura.carregando()"
         [impedimentos]="impedimentos()"
-        (devolvido)="concluir()"
-        (recusado)="reagirARecusa()"
       />
     }
   }

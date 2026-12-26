@@ -48,7 +48,7 @@ test.describe('Análise documental: devolução', () => {
     expect(envio.cabecalhos['if-match']).toBe('"1"');
   });
 
-  test('a queda da rede deixa repetir o mesmo envio', async ({ page }) => {
+  test('sem resposta, consulta o cadastro e repete o mesmo envio', async ({ page }) => {
     const servidor = await abrirConcluido(page);
     const chaves: string[] = [];
     await page.route(/\/devolucoes$/, async (route) => {
@@ -60,7 +60,8 @@ test.describe('Análise documental: devolução', () => {
     await campo.fill(JUSTIFICATIVA);
     await confirmar.click();
 
-    await dialogo.getByRole('button', { name: 'Repetir envio' }).click();
+    await expect(dialogo.getByText(/O cadastro ainda não aparece como devolvido\./)).toBeVisible();
+    await confirmar.click();
 
     await expect(dialogo).toBeHidden();
     expect(chaves).toHaveLength(2);

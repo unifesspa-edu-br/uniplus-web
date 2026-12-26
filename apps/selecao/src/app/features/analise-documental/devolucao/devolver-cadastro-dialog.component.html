@@ -3,13 +3,18 @@
   [(visible)]="aberto"
   heading="Devolver para nova análise"
   [restoreFocus]="restaurarFoco()"
-  [operacaoEmCurso]="devolucao.envio.enviando() ? fraseDaOperacao : null"
+  [operacaoEmCurso]="operacaoEmCurso()"
 >
   <div class="form-grid form-grid--1col" [id]="id">
-    <ui-recusa-no-dialogo [recusa]="devolucao.recusa()" [textoIncerto]="textoIncerto()" />
+    <ui-recusa-no-dialogo [recusa]="devolucao.recusa()" />
+    <sel-situacao-do-envio
+      [situacao]="situacao()"
+      [mensagens]="mensagens"
+      (consultar)="devolucao.envio.consultarDeNovo()"
+    />
     <p>O cadastro volta para análise e precisa ser avaliado de novo.</p>
-    @if (devolucao.envio.semConfirmacao(); as pendente) {
-      <ui-valor-em-consulta rotulo="Justificativa" [valor]="pendente.pedido.justificativa" />
+    @if (justificativaEnviada(); as enviada) {
+      <ui-valor-em-consulta rotulo="Justificativa" [valor]="enviada" />
     } @else {
       <ui-textarea
         fieldLabel="Justificativa"
@@ -20,7 +25,11 @@
         [errorMessage]="erroExibido()"
       />
     }
-    @if (idDoImpedimento() === id + '-carregando') {
+    @if (travado() && situacao() !== 'enviando') {
+      <p [id]="id + '-sem-resultado'">
+        Antes de tentar de novo, é preciso saber se o cadastro foi devolvido.
+      </p>
+    } @else if (idDoImpedimento() === id + '-carregando') {
       <p [id]="id + '-carregando'">Aguarde o cadastro terminar de carregar.</p>
     } @else if (impedidaPor(); as motivos) {
       <ul class="u-list" [id]="id + '-impedida'">
@@ -34,7 +43,7 @@
     <button
       type="button"
       class="btn btn--tertiary"
-      [uiIndisponivelPeloMotivo]="devolucao.envio.enviando() ? dialogo.idDaOperacao : null"
+      [uiIndisponivelPeloMotivo]="operacaoEmCurso() ? dialogo.idDaOperacao : null"
       (click)="cancelar()"
     >
       Cancelar
@@ -42,16 +51,14 @@
     <button
       type="button"
       class="btn btn--primary"
-      [uiIndisponivelPeloMotivo]="
-        devolucao.envio.enviando() ? dialogo.idDaOperacao : idDoImpedimento()
-      "
-      [attr.aria-busy]="devolucao.envio.enviando() ? 'true' : null"
+      [uiIndisponivelPeloMotivo]="operacaoEmCurso() ? dialogo.idDaOperacao : idDoImpedimento()"
+      [attr.aria-busy]="situacao() === 'enviando' ? 'true' : null"
       (click)="enviar()"
     >
-      @if (devolucao.envio.enviando()) {
+      @if (situacao() === 'enviando') {
         <ui-spinner spinnerSize="sm" [decorativo]="true" />
       }
-      {{ devolucao.envio.semConfirmacao() ? 'Repetir envio' : 'Confirmar devolução' }}
+      Confirmar devolução
     </button>
   </ng-container>
 </ui-dialog>
