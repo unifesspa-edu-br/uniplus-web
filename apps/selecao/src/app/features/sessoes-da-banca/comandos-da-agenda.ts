@@ -24,7 +24,8 @@ import {
 export type ComandoDaAgenda =
   | { readonly tipo: 'agendar' }
   | { readonly tipo: 'incluir'; readonly sessao: SessaoAgendadaDto }
-  | { readonly tipo: 'alterar'; readonly sessao: SessaoAgendadaDto };
+  | { readonly tipo: 'alterar'; readonly sessao: SessaoAgendadaDto }
+  | { readonly tipo: 'registrar'; readonly sessao: SessaoAgendadaDto };
 
 /** O que a página diz quando a tela por trás já não era a que a pessoa via. */
 export interface AvisoDeMudanca {
@@ -109,6 +110,12 @@ export class ComandosDaAgenda {
     this.fechar();
     this.estado.reler();
     this.notificacoes.success('Sessão alterada');
+  }
+
+  concluirRegistro(): void {
+    this.fechar();
+    this.estado.reler();
+    this.notificacoes.success('Frequência registrada.');
   }
 
   /** Só a lista de sessões é lida de novo: quem está marcado continua marcado. */
