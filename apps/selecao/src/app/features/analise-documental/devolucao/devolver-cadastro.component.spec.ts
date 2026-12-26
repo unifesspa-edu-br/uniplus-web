@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
 import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
+import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { DevolverCadastroComponent } from './devolver-cadastro.component';
 import { PARECER, ParecerNaTela, cadastroAberto } from '../parecer/parecer.testing';
 
 const BOTAO = 'Devolver para nova análise';
@@ -111,6 +114,79 @@ describe('devolução do cadastro', () => {
     pedido.flush({}, { status: 201, statusText: 'Created' });
     await aceitarEReler();
     expect(tela.texto()).toContain('Cadastro devolvido para nova análise.');
+  });
+
+  it('o 403 sem confirmação do acesso fecha o diálogo, guarda o texto e leva ao aviso', async () => {
+    await tela.abrir(CONCLUIDO);
+    await escreverNoDialogo('Conferir a renda.');
+    await confirmar();
+
+    await tela.recusar(tela.http.expectOne(ROTA), 403, {});
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+
+    expect(tela.um<HTMLDialogElement>('dialog').open).toBe(false);
+    expect(document.activeElement?.textContent).toContain('Não foi possível confirmar se você');
+    expect(tela.um('sel-escritos-por-copiar').textContent).toContain('Conferir a renda.');
+  });
+
+  it('o diálogo se fecha também quando outra ação não confirma o acesso', async () => {
+    await tela.abrir(CONCLUIDO);
+    await escreverNoDialogo('Conferir a renda.');
+
+    const devolucao = tela.fixture.debugElement.query(By.directive(DevolverCadastroComponent));
+    void devolucao.injector.get(LeituraDoCadastro).conferirAcesso();
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+
+    expect(tela.um<HTMLDialogElement>('dialog').open).toBe(false);
+    expect(tela.um('sel-escritos-por-copiar').textContent).toContain('Conferir a renda.');
+  });
+
+  async function perderAConfirmacaoComOTextoEscrito(): Promise<void> {
+    await tela.abrir(CONCLUIDO);
+    await escreverNoDialogo('Conferir a renda.');
+    await confirmar();
+    await tela.recusar(tela.http.expectOne(ROTA), 403, {});
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+  }
+
+  it('sem confirmar o acesso, a devolução fica indisponível e diz o motivo', async () => {
+    await perderAConfirmacaoComOTextoEscrito();
+
+    const botao = tela.botao(BOTAO);
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(tela.motivoDo(botao)).toBe('Confirme o seu acesso a este cadastro antes de devolver.');
+    await tela.clicar(BOTAO);
+    expect(tela.um<HTMLDialogElement>('dialog').open).toBe(false);
+    expect(tela.um('sel-escritos-por-copiar').textContent).toContain('Conferir a renda.');
+  });
+
+  it('confirmado o acesso, o diálogo reabre com o texto que a pessoa escreveu', async () => {
+    await perderAConfirmacaoComOTextoEscrito();
+    await tela.clicar('Confirmar o acesso de novo');
+    await tela.responder(CONCLUIDO);
+
+    await tela.clicar(BOTAO);
+
+    expect(tela.um<HTMLTextAreaElement>('dialog textarea').value).toBe('Conferir a renda.');
+    expect(tela.todos('sel-escritos-por-copiar')).toHaveLength(0);
+    await tela.clicar('Cancelar');
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
+  });
+
+  it('com o texto guardado para copiar, sair pergunta antes, até o acesso terminar', async () => {
+    const perguntar = vi
+      .spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar')
+      .mockReturnValue(false);
+    await perderAConfirmacaoComOTextoEscrito();
+
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(false);
+    expect(perguntar).toHaveBeenCalledOnce();
+
+    await tela.clicar('Confirmar o acesso de novo');
+    await tela.recusar(tela.pedidoDoCadastro(), 404, {});
+
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
+    expect(perguntar).toHaveBeenCalledOnce();
   });
 
   it('a recusa da justificativa pela API aparece no campo', async () => {

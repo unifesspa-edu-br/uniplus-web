@@ -74,6 +74,17 @@ export class LeituraDoCadastro {
   private readonly pedido = signal<CadastroAAbrir | null>(null);
   private readonly retiradaPorRecusa = signal<RetiradaDoCadastro | null>(null);
   private readonly acao = signal<{ readonly aviso: string } | null>(null);
+  /** A leitura que estava em tela quando uma confirmação de acesso falhou. */
+  private readonly semConfirmacao = signal<{ readonly naTela: unknown } | null>(null);
+  private conferencias = 0;
+  /**
+   * Uma ação foi negada, e a consulta que diria se o acesso terminou não respondeu. Deixa de valer
+   * quando uma consulta ou uma nova leitura responde.
+   */
+  readonly acessoNaoConfirmado = computed(() => {
+    const falha = this.semConfirmacao();
+    return falha !== null && falha.naTela === this.leitura.value();
+  });
   /** De que cadastro é a leitura; nulo antes da primeira. */
   readonly emTela = this.pedido.asReadonly();
   /** A última ação concluída sobre o cadastro em tela, para anunciar. */
@@ -100,34 +111,53 @@ export class LeituraDoCadastro {
   abrir(pedido: CadastroAAbrir): void {
     this.retiradaPorRecusa.set(null);
     this.acao.set(null);
+    this.semConfirmacao.set(null);
     this.pedido.set(pedido);
   }
 
   /** Uma ação mudou o cadastro: avisa e lê de novo. */
   concluirAcao(aviso: string): void {
-    this.acao.set({ aviso });
+    this.avisar(aviso);
     this.reler();
+  }
+
+  /** Anuncia o que se concluiu sem mudar o cadastro, e por isso sem ler de novo. */
+  avisar(aviso: string): void {
+    this.acao.set({ aviso });
   }
 
   /** O cadastro lido deixa de existir, e não é lido de novo até ser aberto outra vez. */
   retirar(retirada: RetiradaDoCadastro): void {
     this.leitura.descartar();
+    this.semConfirmacao.set(null);
+    this.acao.set(null);
     this.retiradaPorRecusa.set(retirada);
   }
 
   /**
    * A permissão negada numa ação não diz se o acesso terminou: uma consulta à parte decide, sem
-   * mexer no que está em tela. `true` quando a pessoa ainda lê o cadastro; sem resposta, fica tudo.
+   * mexer no que está em tela. `true` quando a pessoa ainda lê o cadastro; quando a consulta
+   * falha, fica tudo, e `acessoNaoConfirmado` passa a dizer que não houve confirmação.
    */
   async conferirAcesso(titulo?: string): Promise<boolean> {
     const pedido = this.pedido();
     if (!pedido) return false;
+    const vez = ++this.conferencias;
+    const naTela = this.leitura.value();
     const resposta = await this.consultar(pedido);
-    if (!resposta || this.pedido() !== pedido || this.retiradaPorRecusa()) return false;
-    if (resposta.ok) return true;
-    const retirada = retiradaPorFaltaDeAcesso(resposta.problem, titulo);
+    if (this.pedido() !== pedido || this.retiradaPorRecusa()) return false;
+    const recusa = resposta && !resposta.ok ? resposta.problem : null;
+    const retirada = retiradaPorFaltaDeAcesso(recusa, titulo);
     if (retirada) this.retirar(retirada);
-    return false;
+    else if (vez === this.conferencias) this.anotarConfirmacao(resposta?.ok === true, naTela);
+    return resposta?.ok === true;
+  }
+
+  /** Só a consulta mais recente diz se o acesso ficou confirmado. */
+  private anotarConfirmacao(confirmado: boolean, naTela: unknown): void {
+    this.semConfirmacao.set(confirmado ? null : { naTela });
+    // O aviso de uma ação anterior não fica ao lado do de acesso não confirmado.
+    if (!confirmado) this.acao.set(null);
   }
 
   /** A situação do cadastro na API agora, para quem pediu; o que está em tela não muda. */

@@ -10,6 +10,16 @@
     <ng-content select="[aposARetirada]" />
   } @else {
     <ui-falha-de-leitura titulo="Não foi possível carregar o cadastro" [leitura]="acompanhamento" />
+    <div #semConfirmacao tabindex="-1">
+      @if (leitura.acessoNaoConfirmado()) {
+        <ui-alert variant="warning">
+          Não foi possível confirmar se você ainda tem acesso a este cadastro.
+          <button alertaAcoes type="button" class="btn btn--secondary" (click)="confirmarAcesso()">
+            Confirmar o acesso de novo
+          </button>
+        </ui-alert>
+      }
+    </div>
     @if (leitura.cadastro(); as cadastro) {
       <ui-valor-em-consulta rotulo="Número da inscrição" [valor]="cadastro.numeroInscricao" />
       <ui-valor-em-consulta rotulo="Nome" [seVazio]="nomeNaoDisponivel" [valor]="cadastro.nome" />

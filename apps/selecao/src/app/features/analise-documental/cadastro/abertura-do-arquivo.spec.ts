@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ARQUIVO, CadastroNaTela, URL_DO_CADASTRO, cadastroAberto, item } from './cadastro.testing';
+import { LeituraDoCadastro } from './leitura-do-cadastro';
 
 const URL_DO_ACESSO = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=PARA_VER`;
 const URL_PARA_BAIXAR = `${URL_DO_CADASTRO}/arquivos/q1/acesso?forma=PARA_BAIXAR`;
@@ -131,6 +132,176 @@ describe('abertura dos arquivos do cadastro', () => {
     expect(tela.texto()).toContain(texto);
     expect(tela.texto()).not.toContain('Comprovante de renda');
     expect(aba.close).toHaveBeenCalled();
+  });
+
+  const SEM_CONFIRMACAO = 'Não foi possível confirmar se você ainda tem acesso a este cadastro.';
+  const CONFIRMAR = 'Confirmar o acesso de novo';
+
+  async function negarOArquivoComAReleituraFalhando(): Promise<void> {
+    await tela.clicar(NOME);
+    await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), 403, {});
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+  }
+
+  it('o 403 com a releitura em erro mantém o cadastro e diz que não confirmou', async () => {
+    await negarOArquivoComAReleituraFalhando();
+
+    expect(tela.texto()).toContain(SEM_CONFIRMACAO);
+    expect(tela.texto()).toContain('Comprovante de renda');
+    expect(document.activeElement?.textContent).toContain(SEM_CONFIRMACAO);
+  });
+
+  it('a falha de rede na releitura também não é fim do acesso', async () => {
+    await tela.clicar(NOME);
+    await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), 403, {});
+
+    tela.pedidoDoCadastro().error(new ProgressEvent('error'));
+    await tela.assentar();
+
+    expect(tela.texto()).toContain(SEM_CONFIRMACAO);
+    expect(tela.texto()).toContain('Comprovante de renda');
+  });
+
+  it('confirmar de novo com a leitura aceita tira o aviso e diz que confirmou', async () => {
+    await negarOArquivoComAReleituraFalhando();
+
+    await tela.clicar(CONFIRMAR);
+    tela.pedidoDoCadastro().flush(cadastroAberto(), { headers: { ETag: '"1"' } });
+    await tela.assentar();
+
+    expect(tela.texto()).not.toContain(SEM_CONFIRMACAO);
+    expect(tela.texto()).toContain('Seu acesso a este cadastro foi confirmado.');
+    expect(tela.texto()).toContain('Comprovante de renda');
+  });
+
+  it('confirmar de novo com outra falha mantém o aviso e o anuncia', async () => {
+    await negarOArquivoComAReleituraFalhando();
+
+    await tela.clicar(CONFIRMAR);
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+
+    expect(tela.texto()).toContain(SEM_CONFIRMACAO);
+    expect(tela.texto()).toContain('Ainda não foi possível confirmar o seu acesso.');
+  });
+
+  it('o aviso fica enquanto uma nova leitura não responde', async () => {
+    await negarOArquivoComAReleituraFalhando();
+    const leitura = tela.fixture.debugElement.injector.get(LeituraDoCadastro);
+
+    leitura.reler();
+    await tela.assentar();
+    expect(tela.texto()).toContain(SEM_CONFIRMACAO);
+
+    tela.pedidoDoCadastro().flush(cadastroAberto(), { headers: { ETag: '"2"' } });
+    await tela.assentar();
+    expect(tela.texto()).not.toContain(SEM_CONFIRMACAO);
+  });
+
+  /** Uma confirmação pedida no aviso e, antes da resposta, outra recusa do arquivo. */
+  async function pedirDuasConfirmacoes() {
+    await negarOArquivoComAReleituraFalhando();
+    await tela.clicar(CONFIRMAR);
+    const antiga = tela.pedidoDoCadastro();
+    await tela.clicar(NOME);
+    await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), 403, {});
+    return { antiga, nova: tela.pedidoDoCadastro() };
+  }
+
+  const lido = { headers: { ETag: '"1"' } };
+
+  it('a falha de uma confirmação antiga não desfaz o êxito da mais nova', async () => {
+    const { antiga, nova } = await pedirDuasConfirmacoes();
+
+    nova.flush(cadastroAberto(), lido);
+    await tela.assentar();
+    await tela.recusar(antiga, 500, {});
+
+    expect(tela.texto()).not.toContain(SEM_CONFIRMACAO);
+  });
+
+  it('o êxito de uma confirmação antiga não é anunciado depois de a nova falhar', async () => {
+    const { antiga, nova } = await pedirDuasConfirmacoes();
+
+    await tela.recusar(nova, 500, {});
+    antiga.flush(cadastroAberto(), lido);
+    await tela.assentar();
+
+    expect(tela.texto()).toContain(SEM_CONFIRMACAO);
+    expect(tela.texto()).not.toContain('foi confirmado');
+  });
+
+  it('a confirmação que falha depois de uma releitura não traz o aviso de volta', async () => {
+    await negarOArquivoComAReleituraFalhando();
+    await tela.clicar(CONFIRMAR);
+    const antiga = tela.pedidoDoCadastro();
+
+    tela.fixture.debugElement.injector.get(LeituraDoCadastro).reler();
+    await tela.assentar();
+    tela.pedidoDoCadastro().flush(cadastroAberto(), { headers: { ETag: '"2"' } });
+    await tela.assentar();
+    await tela.recusar(antiga, 500, {});
+
+    expect(tela.texto()).not.toContain(SEM_CONFIRMACAO);
+  });
+
+  it('um segundo clique em confirmar não repete a consulta em andamento', async () => {
+    await negarOArquivoComAReleituraFalhando();
+
+    await tela.clicar(CONFIRMAR);
+    await tela.clicar(CONFIRMAR);
+
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+  });
+
+  it('a nova falha de confirmação tira o aviso de acesso confirmado', async () => {
+    await negarOArquivoComAReleituraFalhando();
+    await tela.clicar(CONFIRMAR);
+    tela.pedidoDoCadastro().flush(cadastroAberto(), lido);
+    await tela.assentar();
+
+    await tela.clicar(NOME);
+    await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), 403, {});
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+
+    expect(tela.texto()).toContain(SEM_CONFIRMACAO);
+    expect(tela.todos('.alert--success')).toHaveLength(0);
+    expect(tela.um('ui-regiao-de-aviso').textContent).not.toContain('foi confirmado');
+  });
+
+  it('retirado o cadastro, a falta de confirmação deixa de ser dita', async () => {
+    await negarOArquivoComAReleituraFalhando();
+    await tela.clicar(CONFIRMAR);
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+
+    await tela.clicar(CONFIRMAR);
+    await tela.recusar(tela.pedidoDoCadastro(), 404, {});
+
+    expect(tela.um('ui-regiao-de-aviso').textContent).not.toContain('foi possível confirmar');
+  });
+
+  it('retirado o cadastro, a confirmação anterior deixa de ser dita', async () => {
+    await negarOArquivoComAReleituraFalhando();
+    await tela.clicar(CONFIRMAR);
+    tela.pedidoDoCadastro().flush(cadastroAberto(), lido);
+    await tela.assentar();
+    expect(tela.todos('.alert--success')).toHaveLength(1);
+
+    await tela.clicar(NOME);
+    await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), 403, {});
+    await tela.recusar(tela.pedidoDoCadastro(), 404, {});
+
+    expect(tela.todos('.alert--success')).toHaveLength(0);
+    expect(tela.um('ui-regiao-de-aviso').textContent).not.toContain('foi confirmado');
+  });
+
+  it('confirmar de novo com a leitura recusada tira o cadastro da tela', async () => {
+    await negarOArquivoComAReleituraFalhando();
+
+    await tela.clicar(CONFIRMAR);
+    await tela.recusar(tela.pedidoDoCadastro(), 404, {});
+
+    expect(tela.texto()).not.toContain('Comprovante de renda');
+    expect(tela.texto()).not.toContain(SEM_CONFIRMACAO);
   });
 
   it('no 503 de registro do acesso oferece tentar de novo, com novo pedido', async () => {
