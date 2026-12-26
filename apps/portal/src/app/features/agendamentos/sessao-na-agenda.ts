@@ -17,6 +17,8 @@ export interface SessaoNaAgenda {
   readonly inicio: string;
   readonly periodo: string;
   readonly forma: string;
+  /** O processo não respondeu agora: o que se mostra é a consulta anterior. */
+  readonly naoConfirmada?: boolean;
   readonly sala: SalaDaSessao;
 }
 

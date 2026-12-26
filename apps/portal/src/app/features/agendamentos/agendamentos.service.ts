@@ -79,7 +79,9 @@ export class AgendamentosService {
     sessoes: readonly SessaoNaAgenda[] | undefined,
   ): LeituraDoProcesso {
     if (sessoes === undefined) {
-      return { sessoes: this.jaLidas.get(processoId) ?? [], processoSemResposta: processo };
+      const antigas = this.jaLidas.get(processoId) ?? [];
+      const naoConfirmadas = antigas.map((sessao) => ({ ...sessao, naoConfirmada: true }));
+      return { sessoes: naoConfirmadas, processoSemResposta: processo };
     }
     this.jaLidas.set(processoId, sessoes);
     return { sessoes, processoSemResposta: null };
