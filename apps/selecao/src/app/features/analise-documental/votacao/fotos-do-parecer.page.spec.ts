@@ -131,6 +131,27 @@ describe('CadastroDaVotacaoPage: fotos ao lado do parecer', () => {
     expect(ampliada.alt).toBe(PRIMEIRA);
   });
 
+  it('sem confirmar o acesso, a foto ampliada se fecha e não se amplia de novo', async () => {
+    await abrirComAsFotos();
+    const miniatura = () => tela.um<HTMLButtonElement>('sel-fotos-do-parecer .sel-foto');
+    const dialogo = () => tela.um<HTMLDialogElement>('sel-fotos-do-parecer dialog');
+    miniatura().click();
+    await tela.assentar();
+    expect(dialogo().open).toBe(true);
+
+    const fotos = tela.fixture.debugElement.query(By.directive(FotosDoParecerComponent));
+    void fotos.injector.get(LeituraDoCadastro).conferirAcesso();
+    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
+
+    expect(dialogo().open).toBe(false);
+    expect(miniatura().getAttribute('aria-disabled')).toBe('true');
+    expect(tela.motivoDo(miniatura())).toBe('Confirme o seu acesso a este cadastro para ampliar.');
+    miniatura().click();
+    await tela.assentar();
+    expect(dialogo().open).toBe(false);
+    expect(document.activeElement?.textContent).toContain('Não foi possível confirmar se você');
+  });
+
   it('a foto que não carrega avisa, deixa escrever e pode ser pedida de novo', async () => {
     buscar.mockImplementationOnce(async () => new Response('', { status: 500 }));
     await tela.abrirCom(AGUARDA, COM_FOTOS);

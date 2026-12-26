@@ -19,12 +19,17 @@
     @if (atos.encerramento.enviando()) {
       <p role="status" [id]="idDaSecao + '-enviando'">Enviando. Aguarde.</p>
     }
+    @if (oferecido() && esperaOAcesso()) {
+      <p [id]="idDaSecao + '-sem-acesso'">
+        Confirme o seu acesso a este cadastro antes de encerrar.
+      </p>
+    }
     @if (oferecido()) {
       <div>
         <button
           type="button"
           class="btn btn--secondary"
-          [uiIndisponivelPeloMotivo]="atos.encerramento.enviando() ? idDaSecao + '-enviando' : null"
+          [uiIndisponivelPeloMotivo]="motivoDaIndisponibilidade()"
           [attr.aria-busy]="atos.encerramento.enviando() ? 'true' : null"
           (click)="acionar()"
         >
