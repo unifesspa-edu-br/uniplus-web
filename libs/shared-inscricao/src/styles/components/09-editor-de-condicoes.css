@@ -67,7 +67,7 @@ insc-editor-de-condicoes {
 /* A ação desce a altura do rótulo e tem a altura do controle, para ficar na linha dos campos. */
 .editor-condicoes__condicao > insc-condicao-de-dado > .btn {
   --btn-height: var(--touch-comfortable);
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   margin-top: calc(var(--text-base) * var(--leading-normal));
 }
 

@@ -34,7 +34,9 @@
   border: 1px solid var(--btn-bd);
   border-radius: var(--btn-radius);
   cursor: pointer;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  padding-block: var(--space-2);
+  text-align: center;
   text-decoration: none;
   transition:
     background var(--duration-fast) var(--ease-standard),
@@ -128,12 +130,10 @@ a.btn--tertiary:not(.btn--icon-only):not(:has(i, svg, img)) {
   --btn-px: var(--space-6);
   --btn-fs: var(--text-md);
 }
+/* Rótulos no cabeçalho, nomes de arquivo e códigos podem precisar quebrar sem espaços. */
 .btn--quebrar-linha,
 .page-header__actions .btn:not(.btn--icon-only) {
   max-width: 100%;
-  padding-block: var(--space-2);
-  text-align: center;
-  white-space: normal;
   overflow-wrap: anywhere;
 }
 .btn--full {
