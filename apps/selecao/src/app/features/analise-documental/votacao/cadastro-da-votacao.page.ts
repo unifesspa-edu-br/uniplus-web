@@ -11,7 +11,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PageHeaderComponent } from '@uniplus/shared-ui/components';
 
-import { avisoDeSaida, confirmacaoDeSaidaCom } from '../../comum-das-bancas/confirmacao-de-saida';
+import {
+  ESCOLHAS_PERDIDAS,
+  avisoDeSaida,
+  confirmacaoDeSaidaCom,
+} from '../../comum-das-bancas/confirmacao-de-saida';
 import { CadastroAbertoComponent } from '../cadastro/cadastro-aberto.component';
 import type { CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
 import {
@@ -23,6 +27,7 @@ import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.componen
 import { localDaRota } from '../local-da-rota';
 import { rotaDaVotacao } from '../rota-da-analise-documental';
 import { AtosDaVotacao } from './atos-da-votacao';
+import { EnviosDaVotacaoComponent } from './envios-da-votacao.component';
 import { EscritosNaoEnviadosComponent } from './escritos-nao-enviados.component';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import { ParecerDaVotacaoComponent } from './parecer-da-votacao.component';
@@ -31,9 +36,6 @@ import { PreenchimentoDoVoto } from './preenchimento-do-voto';
 import { ResultadoDaVotacaoComponent } from './resultado-da-votacao.component';
 import { SituacaoDaVotacaoComponent } from './situacao-da-votacao.component';
 import { TrabalhoDaVotacaoComponent } from './trabalho-da-votacao.component';
-
-export const AVISO_DE_SAIDA_DA_VOTACAO =
-  'Há um voto, um parecer ou uma devolução preenchidos e não enviados, ou um envio sem confirmação. Se sair agora, o que não foi enviado se perde.';
 
 @Component({
   selector: 'sel-cadastro-da-votacao-page',
@@ -49,6 +51,7 @@ export const AVISO_DE_SAIDA_DA_VOTACAO =
     TrabalhoDaVotacaoComponent,
     ParecerDaVotacaoComponent,
     EscritosNaoEnviadosComponent,
+    EnviosDaVotacaoComponent,
   ],
   providers: [
     LeituraDaVotacao,
@@ -71,6 +74,7 @@ export const AVISO_DE_SAIDA_DA_VOTACAO =
     >
       <sel-ultima-devolucao avisosDoCadastro />
       <sel-situacao-da-votacao avisosDoCadastro />
+      <sel-envios-da-votacao avisosDoCadastro />
       <sel-parecer-da-votacao avisosDoCadastro />
       <sel-devolver-cadastro avisosDoCadastro (cadastroMudou)="relerVotacao()" />
       <sel-escritos-nao-enviados avisosDoCadastro />
@@ -90,36 +94,11 @@ export class CadastroDaVotacaoPage {
   protected readonly local = computed(() => localDaRota(this.parametros()));
   protected readonly avaliacaoId = computed(() => this.parametros().get('avaliacaoId') ?? '');
   protected readonly rotaDaLista = computed(() => rotaDaVotacao(this.local()));
+  /** Terminado o acesso, os dados já saíram e não há o que perguntar ao sair. */
   private readonly semAcesso = linkedSignal({ source: this.parametros, computation: () => false });
-  /** O que se perde ao sair: o que ainda se pode enviar, o texto escrito e o envio sem desfecho. */
-  private readonly semRegistro = computed(
-    () => this.votacaoPorEnviar() || this.devolucaoPorEnviar() || this.envioSemDesfecho(),
+  private readonly aviso = computed(() =>
+    this.semAcesso() ? '' : avisoDeSaida(this.talvezRegistrados(), this.perdidos()),
   );
-  private readonly votacaoPorEnviar = computed(
-    () => this.votoPorEnviar() || this.parecerPorEnviar(),
-  );
-  private readonly devolucaoPorEnviar = computed(
-    () => !this.devolucao.envio.emAndamento() && this.devolucao.temJustificativaDigitada(),
-  );
-  private readonly votoPorEnviar = computed(
-    () => this.preenchimento.observacaoNaoEnviada() !== '' || this.preenchimento.porEnviar(),
-  );
-  private readonly parecerPorEnviar = computed(
-    () =>
-      this.parecer.escrito().length > 0 ||
-      (this.parecer.temMudanca() && podeRegistrarAgora(this.votacao.votacao())),
-  );
-  /** Em curso ou sem confirmação: sair perderia o desfecho e a chave da repetição. */
-  private readonly envioSemDesfecho = computed(() =>
-    [this.atos.voto, this.atos.encerramento, this.atos.parecer].some(
-      (envio) => envio.enviando() || envio.semConfirmacao() !== null,
-    ),
-  );
-  private readonly aviso = computed(() => {
-    const devolvendo = !this.semAcesso() && this.devolucao.envio.emAndamento();
-    if (devolvendo) return this.avisoDaDevolucaoEmAndamento();
-    return this.semRegistro() ? AVISO_DE_SAIDA_DA_VOTACAO : '';
-  });
   readonly confirmarSaida = confirmacaoDeSaidaCom(this.aviso);
 
   constructor() {
@@ -139,14 +118,34 @@ export class CadastroDaVotacaoPage {
     this.semAcesso.set(true);
     this.preenchimento.descartarOsDados();
     this.parecer.descartarOsDados();
-    this.atos.descartarOsDados();
+    this.atos.encerrarAcesso();
     this.votacao.descartar();
   }
 
-  private avisoDaDevolucaoEmAndamento(): string {
-    const outros = this.votacaoPorEnviar() || this.envioSemDesfecho();
-    const perdidos = outros ? ['O que não foi enviado se perde.'] : [];
-    return avisoDeSaida([DEVOLUCAO_TALVEZ_REGISTRADA], perdidos);
+  private talvezRegistrados(): readonly string[] {
+    const daDevolucao = this.devolucao.envio.emAndamento() ? [DEVOLUCAO_TALVEZ_REGISTRADA] : [];
+    return [...this.atos.talvezRegistrados(), ...daDevolucao];
+  }
+
+  /** O que está a caminho da API não se conta como perdido. */
+  private perdidos(): readonly string[] {
+    const perde = this.votoPorEnviar() || this.parecerPorEnviar() || this.devolucaoPorEnviar();
+    return perde ? [ESCOLHAS_PERDIDAS] : [];
+  }
+
+  private votoPorEnviar(): boolean {
+    if (this.atos.voto.emAndamento()) return false;
+    return this.preenchimento.observacaoNaoEnviada() !== '' || this.preenchimento.porEnviar();
+  }
+
+  private parecerPorEnviar(): boolean {
+    if (this.atos.parecer.emAndamento()) return false;
+    const enviavel = podeRegistrarAgora(this.votacao.votacao());
+    return this.parecer.escrito().length > 0 || (this.parecer.temMudanca() && enviavel);
+  }
+
+  private devolucaoPorEnviar(): boolean {
+    return !this.devolucao.envio.emAndamento() && this.devolucao.temJustificativaDigitada();
   }
 
   /** O que foi preenchido para um cadastro não passa para outro. */

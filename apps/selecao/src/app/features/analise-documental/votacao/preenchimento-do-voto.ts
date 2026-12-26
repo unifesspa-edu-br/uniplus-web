@@ -116,6 +116,8 @@ export class PreenchimentoDoVoto {
   private readonly alterado = signal<VotoAlterado | null>(null);
   /** O que ficou para copiar depois de o cadastro sair da tela. */
   private readonly paraCopiar = signal<string | null>(null);
+  /** O que estava em tela no último envio. */
+  private enviado: VotoEmPreparo | null = null;
   private readonly registrado = computed(() =>
     doVotoRegistrado(this.leitura.votacao()?.minhaParticipacao.meuVoto),
   );
@@ -145,7 +147,29 @@ export class PreenchimentoDoVoto {
     this.alterado.set({ voto, numeroDaVotacao, observacaoDeOrigem });
   }
 
+  /** O que está em tela vai no envio e, daí em diante, nenhuma releitura escreve nos campos. */
+  marcarEnvio(): void {
+    const numeroDaVotacao = this.leitura.votacao()?.numeroDaVotacao;
+    if (numeroDaVotacao === undefined) return;
+    const { observacaoDeOrigem = this.registrado().observacao } = this.alterado() ?? {};
+    this.enviado = this.voto();
+    this.alterado.set({ voto: this.enviado, numeroDaVotacao, observacaoDeOrigem });
+  }
+
+  /**
+   * A consulta mostrou o envio gravado: o enviado passa a ser o ponto de partida, sem mudar o que
+   * está em tela. `true` quando a pessoa mudou algo depois do envio.
+   */
+  confirmarPelaConsulta(): boolean {
+    const alterado = this.alterado();
+    if (!alterado || !this.enviado) return false;
+    const observacaoDeOrigem = this.enviado.observacao.trim();
+    this.alterado.set({ ...alterado, observacaoDeOrigem });
+    return !mesmoVoto(alterado.voto, this.enviado);
+  }
+
   descartar(): void {
+    this.enviado = null;
     this.alterado.set(null);
     this.paraCopiar.set(null);
   }

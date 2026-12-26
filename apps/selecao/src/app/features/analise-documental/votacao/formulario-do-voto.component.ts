@@ -9,11 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import {
-  type ComandoSobreOCadastro,
-  type PedidoDeVotoDto,
-  SentidoDoMotivoCodigo,
-} from '@uniplus/shared-data/selecao';
+import { SentidoDoMotivoCodigo } from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
   IndisponivelPeloMotivoDirective,
@@ -27,14 +23,12 @@ import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { ListaDeConferenciaComponent } from '../cadastro/lista-de-conferencia.component';
 import { contadorDoTexto } from '../justificativa';
 import { TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
-import { AtosDaVotacao } from './atos-da-votacao';
+import { AtosDaVotacao, type VotoAEnviar } from './atos-da-votacao';
+import { conclusaoDoVoto } from './conclusao-da-votacao';
 import { envioDoAto } from './envio-do-ato';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import { PreenchimentoDoVoto, pedidoDoVoto, problemasDoVoto } from './preenchimento-do-voto';
 import { errosDaRecusaDoVoto } from './recusas-da-votacao';
-import { avisoDoVoto } from './textos-da-votacao';
-
-export const TITULO_DA_RECUSA_DO_VOTO = 'Não foi possível registrar o voto';
 
 const SENTIDOS: readonly { readonly codigo: SentidoDoMotivoCodigo; readonly rotulo: string }[] = [
   { codigo: SentidoDoMotivoCodigo.FAVORAVEL, rotulo: 'Favorável' },
@@ -65,15 +59,7 @@ export class FormularioDoVotoComponent {
   protected readonly atos = inject(AtosDaVotacao);
   /** Onde estão os avisos que recebem o foco depois de um envio sem êxito. */
   readonly idDaSecao = input.required<string>();
-  private readonly ato = envioDoAto({
-    envio: this.atos.voto,
-    tituloDaRecusa: TITULO_DA_RECUSA_DO_VOTO,
-    idDaSecao: () => this.idDaSecao(),
-    aoAceitar: (registrado) => {
-      this.preenchimento.descartar();
-      return avisoDoVoto(registrado);
-    },
-  });
+  private readonly ato = envioDoAto(this.atos.voto, () => this.idDaSecao());
   protected readonly id = `sel-voto-${++semente}`;
   protected readonly sentidos = SENTIDOS;
   protected readonly observacao = new FormControl('', { nonNullable: true });
@@ -81,9 +67,8 @@ export class FormularioDoVotoComponent {
   protected readonly itens = computed(
     () => this.leituraDoCadastro.cadastro()?.itensDeConferencia ?? [],
   );
-  protected readonly travado = computed(
-    () => this.atos.voto.enviando() || this.atos.voto.semConfirmacao() !== null,
-  );
+  /** Enquanto o resultado do envio não é conhecido, o preenchido não muda. */
+  protected readonly travado = computed(() => this.atos.voto.emAndamento());
   private readonly problemas = computed(() =>
     problemasDoVoto(this.preenchimento.voto(), this.itens()),
   );
@@ -108,15 +93,14 @@ export class FormularioDoVotoComponent {
     if (!votacao?.encerraSozinha || votacao.faltam !== 1) return false;
     return !votacao.minhaParticipacao.meuVoto;
   });
-  protected readonly semVersao = computed(
-    () => this.atos.voto.semConfirmacao() === null && this.leituraDoCadastro.etag() === '',
-  );
+  protected readonly semVersao = computed(() => this.leituraDoCadastro.etag() === '');
+  /** `id` do texto que explica por que não se pode enviar agora. */
   protected readonly idDoMotivo = computed(() => {
-    if (this.atos.voto.enviando()) return `${this.id}-enviando`;
+    if (this.atos.voto.situacao() === 'enviando') return `${this.id}-enviando`;
+    if (this.travado()) return `${this.id}-sem-resultado`;
     return this.semVersao() ? `${this.id}-sem-versao` : null;
   });
   protected readonly rotulo = computed(() => {
-    if (this.atos.voto.semConfirmacao() !== null) return 'Repetir envio';
     const meuVoto = this.leitura.votacao()?.minhaParticipacao.meuVoto;
     return meuVoto ? 'Alterar voto' : 'Registrar voto';
   });
@@ -132,7 +116,7 @@ export class FormularioDoVotoComponent {
 
   protected acionar(): void {
     if (this.idDoMotivo() !== null) return;
-    const comando = this.atos.voto.semConfirmacao() ?? this.comandoMontado();
+    const comando = this.comandoMontado();
     if (comando) void this.enviar(comando);
     else this.ato.focarOAviso();
   }
@@ -153,12 +137,21 @@ export class FormularioDoVotoComponent {
       .subscribe((observacao) => this.preenchimento.alterar({ observacao }));
   }
 
-  private enviar(comando: ComandoSobreOCadastro<PedidoDeVotoDto>): Promise<void> {
+  private enviar(comando: VotoAEnviar): Promise<void> {
     this.tentou.set(false);
-    return this.ato.enviar(comando);
+    this.preenchimento.marcarEnvio();
+    return this.ato.enviar(comando, this.consultaDe(comando));
   }
 
-  private comandoMontado(): ComandoSobreOCadastro<PedidoDeVotoDto> | null {
+  /** A consulta que reconhece o voto enviado, a partir do que vale antes dele. */
+  private consultaDe({ local, avaliacaoId, pedido }: VotoAEnviar) {
+    const leitura = this.leitura;
+    const antes = leitura.votacao()?.minhaParticipacao.meuVoto;
+    const reconhecer = conclusaoDoVoto(antes, pedido);
+    return () => leitura.consultarSituacao({ local, avaliacaoId }, reconhecer);
+  }
+
+  private comandoMontado(): VotoAEnviar | null {
     this.tentou.set(true);
     const doComando = cadastroDoComando(this.leituraDoCadastro);
     const numero = this.leitura.votacao()?.numeroDaVotacao;

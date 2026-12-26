@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ESCOLHAS_PERDIDAS } from '../../comum-das-bancas/confirmacao-de-saida';
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
 import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
 import {
@@ -9,7 +10,6 @@ import {
   MENSAGENS_DA_DEVOLUCAO,
 } from '../devolucao/devolucao-do-cadastro';
 import { PARECER } from '../parecer/parecer.testing';
-import { AVISO_DE_SAIDA_DA_VOTACAO } from './cadastro-da-votacao.page';
 import { APURADA, CADASTRO_EM_VOTACAO, TelaDaVotacao, VOTACAO_ABERTA } from './votacao.testing';
 
 const PODE_DEVOLVER = {
@@ -86,7 +86,7 @@ describe('CadastroDaVotacaoPage: devolução', () => {
     await escreverJustificativa();
 
     expect(tela.fixture.componentInstance.confirmarSaida()).toBe(false);
-    expect(perguntar).toHaveBeenCalledExactlyOnceWith(AVISO_DE_SAIDA_DA_VOTACAO);
+    expect(perguntar).toHaveBeenCalledExactlyOnceWith(`${ESCOLHAS_PERDIDAS} Sair mesmo assim?`);
   });
 
   async function devolverSemResposta(): Promise<void> {
@@ -140,7 +140,7 @@ describe('CadastroDaVotacaoPage: devolução', () => {
     const copia = tela.um('sel-devolver-cadastro sel-escritos-por-copiar').textContent;
     expect(copia).toContain('Conferir também a identidade.');
     expect(tela.fixture.componentInstance.confirmarSaida()).toBe(false);
-    expect(perguntar).toHaveBeenCalledExactlyOnceWith(AVISO_DE_SAIDA_DA_VOTACAO);
+    expect(perguntar).toHaveBeenCalledExactlyOnceWith(`${ESCOLHAS_PERDIDAS} Sair mesmo assim?`);
   });
 
   it('sem resposta, com parecer novo, não afirma que não devolveu nem reenvia', async () => {

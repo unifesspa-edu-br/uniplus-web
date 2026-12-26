@@ -1,12 +1,11 @@
 import type { TestRequest } from '@angular/common/http/testing';
-import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { RespostaDaConferenciaCodigo, SentidoDoMotivoCodigo } from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
+import { ESCOLHAS_PERDIDAS } from '../../comum-das-bancas/confirmacao-de-saida';
 import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
-import { AVISO_DE_SAIDA_DA_VOTACAO } from './cadastro-da-votacao.page';
 import {
   CADASTRO_EM_VOTACAO,
   TelaDaVotacao,
@@ -202,29 +201,6 @@ describe('CadastroDaVotacaoPage: voto', () => {
     );
   });
 
-  it('sem confirmação, trava os campos e repete o mesmo envio com a mesma chave', async () => {
-    await tela.abrirCom(VOTACAO_ABERTA);
-    await favoravel();
-    await atendido();
-    await observar();
-    await tela.clicar('Registrar voto');
-    const primeiro = tela.http.expectOne(URL_DOS_VOTOS);
-    await tela.recusar(primeiro, 500, {});
-
-    expect(tela.um<HTMLFieldSetElement>('sel-formulario-do-voto fieldset').disabled).toBe(true);
-    expect(observacao().disabled).toBe(true);
-    await tela.clicar('Repetir envio');
-
-    const repetido = tela.http.expectOne(URL_DOS_VOTOS);
-    expect(repetido.request.body).toEqual(primeiro.request.body);
-    expect(repetido.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(
-      primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
-    );
-    await aceitar(repetido);
-    await tela.responder(CADASTRO_EM_VOTACAO);
-    await tela.responderVotacao(COM_MEU_VOTO);
-  });
-
   it('aceito depois de o formulário sair da tela, o voto ainda é confirmado', async () => {
     await tela.abrirCom(VOTACAO_ABERTA);
     await favoravel();
@@ -278,7 +254,9 @@ describe('CadastroDaVotacaoPage: voto', () => {
     await favoravel();
 
     expect(tela.fixture.componentInstance.confirmarSaida()).toBe(false);
-    expect(confirmarSaida).toHaveBeenCalledExactlyOnceWith(AVISO_DE_SAIDA_DA_VOTACAO);
+    expect(confirmarSaida).toHaveBeenCalledExactlyOnceWith(
+      `${ESCOLHAS_PERDIDAS} Sair mesmo assim?`,
+    );
   });
 
   it('retirado o cadastro, deixa a observação escrita para copiar', async () => {

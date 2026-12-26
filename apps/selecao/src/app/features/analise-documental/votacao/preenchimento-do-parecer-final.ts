@@ -100,6 +100,8 @@ export class PreenchimentoDoParecerFinal {
   private readonly alterado = signal<ParecerAlterado | null>(null);
   /** O que ficou para copiar depois de o cadastro sair da tela. */
   private readonly paraCopiar = signal<readonly string[] | null>(null);
+  /** O que estava em tela no último envio. */
+  private enviado: ParecerEmPreparo | null = null;
   readonly temMudanca = computed(() => {
     const alterado = this.alterado();
     return alterado !== null && !mesmoParecer(alterado.parecer, alterado.base);
@@ -137,7 +139,29 @@ export class PreenchimentoDoParecerFinal {
     this.alterado.set({ parecer, base, numeroDaVotacao });
   }
 
+  /** O que está em tela vai no envio e, daí em diante, nenhuma releitura escreve nos campos. */
+  marcarEnvio(registrado: ParecerEmPreparo): void {
+    const { base = registrado } = this.alterado() ?? {};
+    const numeroDaVotacao = this.leitura.votacao()?.numeroDaVotacao;
+    this.enviado = this.emTela(registrado);
+    this.alterado.set({ parecer: this.enviado, base, numeroDaVotacao });
+  }
+
+  /**
+   * A consulta mostrou o envio gravado: o enviado passa a ser o ponto de partida, sem mudar o que
+   * está em tela. `true` quando a pessoa mudou algo depois do envio.
+   */
+  confirmarPelaConsulta(): boolean {
+    const alterado = this.alterado();
+    if (!alterado || !this.enviado) return false;
+    // O que ainda estava em digitação não foi enviado e segue por enviar.
+    const base = { ...this.enviado, itemEmDigitacao: '' };
+    this.alterado.set({ ...alterado, base });
+    return !mesmoParecer(alterado.parecer, this.enviado);
+  }
+
   descartar(): void {
+    this.enviado = null;
     this.alterado.set(null);
     this.paraCopiar.set(null);
   }

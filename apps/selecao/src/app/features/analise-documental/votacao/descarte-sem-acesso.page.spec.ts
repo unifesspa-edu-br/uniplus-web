@@ -277,6 +277,7 @@ describe('o acesso ao cadastro termina na votação', () => {
 
     pedidoDe('/votos').error(new ProgressEvent('error'));
     await tela.assentar();
+    await tela.recusar(tela.pedidoDaVotacao(), 500, {});
 
     expect(tela.todos('sel-cadastro-retirado')).toHaveLength(0);
     expect(guardados()).toEqual(DADOS_DA_PESSOA);

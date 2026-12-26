@@ -1,15 +1,23 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   ProblemI18nService,
   textoDaFalhaDaLeitura,
   useApiResource,
+  type ApiResult,
 } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   votacaoDaBancaRequest,
   type VotacaoDto,
 } from '@uniplus/shared-data/selecao';
+import { firstValueFrom } from 'rxjs';
 
+import {
+  respostaDaConsulta,
+  type ConclusaoDaConsulta,
+  type RespostaDaConsulta,
+} from '../../comum-das-bancas/envio-conferido';
 import {
   NAO_ABRIU,
   retiradaPorFaltaDeAcesso,
@@ -21,6 +29,7 @@ import {
 export class LeituraDaVotacao {
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
+  private readonly http = inject(HttpClient);
   private readonly pedido = signal<CadastroAAbrir | null>(null);
 
   private readonly leitura = useApiResource<VotacaoDto>(() => {
@@ -39,6 +48,17 @@ export class LeituraDaVotacao {
 
   abrir(pedido: CadastroAAbrir): void {
     this.pedido.set(pedido);
+  }
+
+  /** A situação da votação na API agora, para quem pediu; o que está em tela não muda. */
+  async consultarSituacao(
+    { local, avaliacaoId }: CadastroAAbrir,
+    reconhecer: (votacao: VotacaoDto) => ConclusaoDaConsulta,
+  ): Promise<RespostaDaConsulta> {
+    const { url, context } = votacaoDaBancaRequest(this.basePath, local, avaliacaoId);
+    const consulta = this.http.get<ApiResult<VotacaoDto>>(url, { context });
+    const resposta = await firstValueFrom(consulta).catch(() => null);
+    return respostaDaConsulta(resposta, reconhecer);
   }
 
   /** A votação lida deixa de existir, e a que estiver em leitura é abandonada. */

@@ -12,13 +12,11 @@ import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { AtosDaVotacao } from './atos-da-votacao';
 import { EncerramentoDaVotacaoComponent } from './encerramento-da-votacao.component';
 import { FormularioDoParecerFinalComponent } from './formulario-do-parecer-final.component';
-import {
-  FormularioDoVotoComponent,
-  TITULO_DA_RECUSA_DO_VOTO,
-} from './formulario-do-voto.component';
+import { FormularioDoVotoComponent } from './formulario-do-voto.component';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import { podeVotarAgora } from './preenchimento-do-voto';
 import { TABELA_DA_VOTACAO } from './recusas-da-votacao';
+import { TITULO_DA_RECUSA_DO_VOTO } from './textos-da-votacao';
 
 /** O que a pessoa pode fazer agora na votação e, quando não pode, o motivo. */
 @Component({
@@ -40,18 +38,15 @@ export class TrabalhoDaVotacaoComponent {
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-trabalho-da-votacao';
   protected readonly tituloDaRecusa = computed(() =>
-    tituloDoRegistro(this.atos.voto.semDesfecho(), TITULO_DA_RECUSA_DO_VOTO),
+    tituloDoRegistro(this.atos.voto.podeTerSidoRegistrado(), TITULO_DA_RECUSA_DO_VOTO),
   );
   protected readonly votacao = this.leitura.votacao;
   protected readonly aberta = computed(
     () => this.votacao()?.situacao.codigo === SituacaoDaVotacaoCodigo.ABERTA,
   );
-  /** Enquanto o envio não se resolve, o formulário fica para ser repetido. */
+  /** Enquanto o resultado do envio não é conhecido, o formulário fica. */
   protected readonly ofereceVoto = computed(
-    () =>
-      podeVotarAgora(this.votacao()) ||
-      this.atos.voto.enviando() ||
-      this.atos.voto.semConfirmacao() !== null,
+    () => podeVotarAgora(this.votacao()) || this.atos.voto.emAndamento(),
   );
   protected readonly recusa = computed(() =>
     recusaVista(comTextoDaPermissao(this.atos.voto.recusa()), {}, TABELA_DA_VOTACAO),

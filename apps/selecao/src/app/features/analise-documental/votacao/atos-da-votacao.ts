@@ -1,5 +1,4 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { EnvioComDesfecho } from '@uniplus/shared-core/http';
 import {
   VotacaoDaBancaApi,
   type ComandoSobreOCadastro,
@@ -11,50 +10,69 @@ import {
   type VotoRegistradoDto,
 } from '@uniplus/shared-data/selecao';
 
-export type ComandoDeEncerramento = Omit<ComandoSobreOCadastro<PedidoDeEncerramentoDto>, 'etag'>;
+import { EnvioConferido } from '../../comum-das-bancas/envio-conferido';
+import { recusaEncerraOAcesso } from '../cadastro/providencia-da-recusa';
+import { PARECER_TALVEZ_REGISTRADO } from '../parecer/envio-do-parecer';
+import { ENCERRAMENTO_TALVEZ_REGISTRADO, VOTO_TALVEZ_REGISTRADO } from './textos-da-votacao';
 
-/** Os atos da votação do cadastro em tela, que precisam viver enquanto puderem ser repetidos. */
+export type VotoAEnviar = ComandoSobreOCadastro<PedidoDeVotoDto>;
+export type EncerramentoAEnviar = Omit<ComandoSobreOCadastro<PedidoDeEncerramentoDto>, 'etag'>;
+export type ParecerFinalAEnviar = ComandoSobreOCadastro<PedidoDeParecerDaVotacaoDto>;
+
+/** Os envios da votação do cadastro em tela, que continuam com os formulários fora dela. */
 @Injectable()
 export class AtosDaVotacao {
   private readonly api = inject(VotacaoDaBancaApi);
-  readonly voto = new EnvioComDesfecho<ComandoSobreOCadastro<PedidoDeVotoDto>, VotoRegistradoDto>({
+  readonly voto = new EnvioConferido<VotoAEnviar, VotoRegistradoDto>({
     chamar: (comando, contexto) => this.api.votar(comando, contexto),
     identificar: () => 'voto',
+    recusaEncerraOAcesso,
   });
-  readonly encerramento = new EnvioComDesfecho<ComandoDeEncerramento, VotacaoEncerradaDto>({
+  readonly encerramento = new EnvioConferido<EncerramentoAEnviar, VotacaoEncerradaDto>({
     chamar: (comando, contexto) => this.api.encerrar(comando, contexto),
     identificar: () => 'encerramento',
+    recusaEncerraOAcesso,
   });
-  readonly parecer = new EnvioComDesfecho<
-    ComandoSobreOCadastro<PedidoDeParecerDaVotacaoDto>,
-    ParecerDaVotacaoRegistradoDto
-  >({
+  readonly parecer = new EnvioConferido<ParecerFinalAEnviar, ParecerDaVotacaoRegistradoDto>({
     chamar: (comando, contexto) => this.api.registrarParecer(comando, contexto),
     identificar: () => 'parecer',
+    recusaEncerraOAcesso,
   });
   private readonly todos = [this.voto, this.encerramento, this.parecer];
   private readonly descartadoSemDesfecho = signal(false);
   /** Algum ato pode ter sido gravado sem a tela saber. */
   readonly semDesfecho = computed(
-    () => this.descartadoSemDesfecho() || this.todos.some((envio) => envio.semDesfecho()),
+    () => this.descartadoSemDesfecho() || this.todos.some((envio) => envio.podeTerSidoRegistrado()),
   );
+  /** O que dizer, na saída, dos envios ainda sem resultado conhecido. */
+  readonly talvezRegistrados = computed(() => {
+    const porEnvio = [
+      [this.voto, VOTO_TALVEZ_REGISTRADO],
+      [this.encerramento, ENCERRAMENTO_TALVEZ_REGISTRADO],
+      [this.parecer, PARECER_TALVEZ_REGISTRADO],
+    ] as const;
+    return porEnvio.filter(([envio]) => envio.emAndamento()).map(([, frase]) => frase);
+  });
 
   descartar(): void {
     this.todos.forEach((envio) => envio.descartar());
     this.descartadoSemDesfecho.set(false);
   }
 
-  /** O acesso terminou: os envios saem, e fica a dúvida sobre o que não teve resposta. */
-  descartarOsDados(): void {
+  /**
+   * O acesso terminou: o envio em andamento ainda é esperado, o resto sai, e fica a dúvida sobre o
+   * que não teve resposta.
+   */
+  encerrarAcesso(): void {
     const semDesfecho = this.semDesfecho();
-    this.descartar();
+    this.todos.forEach((envio) => envio.encerrarAcesso());
     this.descartadoSemDesfecho.set(semDesfecho);
   }
 
-  /** A recusa de um ato sai da tela quando se envia outro; o que está sem desfecho fica. */
+  /** A recusa de um ato sai da tela quando se envia outro; o que está sem resultado fica. */
   descartarAsRecusasAlemDe(enviado: object): void {
     const resolvidos = this.todos.filter(
-      (envio) => envio !== enviado && !envio.enviando() && envio.semConfirmacao() === null,
+      (envio) => envio !== enviado && envio.situacao() === 'livre',
     );
     resolvidos.forEach((envio) => envio.descartar());
   }

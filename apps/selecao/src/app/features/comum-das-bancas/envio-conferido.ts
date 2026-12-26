@@ -1,10 +1,13 @@
 import { computed, signal } from '@angular/core';
 import {
   EnvioComDesfecho,
+  type ApiResult,
   type DesfechoDoComando,
   type OperacaoEnviada,
   type ProblemDetails,
 } from '@uniplus/shared-core/http';
+
+import { ehRecusaDeAcesso } from '../../acesso/recusa-de-acesso';
 
 /** O que a consulta mostra sobre o que foi enviado. */
 export type ConclusaoDaConsulta = 'registrado' | 'nao-registrado' | 'diferente';
@@ -13,6 +16,15 @@ export type RespostaDaConsulta = ConclusaoDaConsulta | 'sem-acesso' | 'sem-consu
 
 /** A consulta da situação, montada por quem envia com o que a tela tinha antes do envio. */
 export type ConsultaDaSituacao = () => Promise<RespostaDaConsulta>;
+
+/** O que a leitura feita para conferir o envio permite concluir; `null` quando nem resposta houve. */
+export function respostaDaConsulta<T>(
+  resposta: ApiResult<T> | null,
+  reconhecer: (dados: T) => ConclusaoDaConsulta,
+): RespostaDaConsulta {
+  if (resposta?.ok) return reconhecer(resposta.data);
+  return ehRecusaDeAcesso(resposta?.problem ?? null) ? 'sem-acesso' : 'sem-consulta';
+}
 
 export type ResultadoDoEnvio = 'aceito' | 'recusado' | RespostaDaConsulta;
 
@@ -69,6 +81,11 @@ export class EnvioConferido<T, R> {
   /** O último comando enviado, que as recusas apontam por posição. */
   get enviado() {
     return this.envio.enviado;
+  }
+
+  /** O que a API respondeu ao envio aceito; nulo quando só a consulta o mostrou gravado. */
+  resposta(): R | null {
+    return this.envio.resposta();
   }
 
   /** O que a tela faz com cada resultado, inclusive o que chega depois de o formulário sair. */

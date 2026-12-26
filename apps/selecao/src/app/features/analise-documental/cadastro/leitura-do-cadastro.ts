@@ -18,9 +18,10 @@ import { firstValueFrom } from 'rxjs';
 
 import { ehImpedimentoPorInscricao, ehRecusaDeAcesso } from '../../../acesso/recusa-de-acesso';
 import { CADASTRO_NAO_DISPONIVEL, INSCRITO } from '../../../acesso/textos-da-recusa';
-import type {
-  ConclusaoDaConsulta,
-  RespostaDaConsulta,
+import {
+  respostaDaConsulta,
+  type ConclusaoDaConsulta,
+  type RespostaDaConsulta,
 } from '../../comum-das-bancas/envio-conferido';
 import type { RetiradaDoCadastro } from './cadastro-retirado.component';
 
@@ -171,9 +172,7 @@ export class LeituraDoCadastro {
     pedido: CadastroAAbrir,
     reconhecer: (cadastro: CadastroAbertoDto) => ConclusaoDaConsulta,
   ): Promise<RespostaDaConsulta> {
-    const resposta = await this.consultar(pedido);
-    if (resposta?.ok) return reconhecer(resposta.data);
-    return ehRecusaDeAcesso(resposta?.problem ?? null) ? 'sem-acesso' : 'sem-consulta';
+    return respostaDaConsulta(await this.consultar(pedido), reconhecer);
   }
 
   /** O que se soube depois entra na retirada em tela; sem ela, o cadastro sai da tela com isso. */

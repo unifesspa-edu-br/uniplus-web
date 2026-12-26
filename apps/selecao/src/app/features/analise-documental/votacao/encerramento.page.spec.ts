@@ -1,6 +1,5 @@
 import type { TestRequest } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
-import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -177,24 +176,6 @@ describe('CadastroDaVotacaoPage: encerramento', () => {
 
     expect(secao()[0]?.textContent).not.toContain('Não foi possível encerrar a votação');
     tela.http.expectOne(`${URL_DO_CADASTRO}/votos`);
-  });
-
-  it('sem confirmação, repete o mesmo encerramento com a mesma chave', async () => {
-    await tela.abrirCom(CONDUZ);
-    const primeiro = await encerrar();
-    await tela.recusar(primeiro, 500, {});
-    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(false);
-
-    await tela.clicar('Repetir envio');
-
-    const repetido = tela.http.expectOne(URL_DOS_ENCERRAMENTOS);
-    expect(repetido.request.body).toEqual(primeiro.request.body);
-    expect(repetido.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(
-      primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
-    );
-    await aceitar(repetido);
-    await tela.responder(CADASTRO_EM_VOTACAO);
-    await tela.responderVotacao(ENCERRADA);
   });
 
   it('sem confirmar o acesso, a confirmação se fecha e o encerramento fica indisponível', async () => {

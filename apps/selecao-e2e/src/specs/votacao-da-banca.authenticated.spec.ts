@@ -132,15 +132,24 @@ test.describe('Votação da banca: voto', () => {
     await expect.poll(() => servidor.pedidos('GET', '/votacao').length).toBe(2);
   });
 
-  test('sem resposta do servidor, repete o mesmo envio com a mesma chave', async ({ page }) => {
+  test('sem resposta do servidor, consulta e libera o envio com a mesma chave', async ({
+    page,
+  }) => {
     const servidor = await abrirVotacao(page);
     await preencherVoto(page, 'Favorável');
     servidor.envioSemResposta = true;
     await page.getByRole('button', { name: 'Registrar voto' }).click();
-    await expect(opcaoDoSentido(page, 'Favorável')).toBeDisabled();
+
+    await expect(
+      page.getByText(
+        'O voto ainda não aparece como registrado. Consulte de novo antes de tentar outra vez.',
+      ),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Consultar de novo' })).toBeVisible();
+    await expect(opcaoDoSentido(page, 'Favorável')).toBeChecked();
 
     servidor.envioSemResposta = false;
-    await page.getByRole('button', { name: 'Repetir envio' }).click();
+    await page.getByRole('button', { name: 'Registrar voto' }).click();
 
     await expect(page.locator('ui-alert').getByText('Voto registrado.')).toBeVisible();
     const [primeiro, repetido] = servidor.pedidos('POST', '/votos');

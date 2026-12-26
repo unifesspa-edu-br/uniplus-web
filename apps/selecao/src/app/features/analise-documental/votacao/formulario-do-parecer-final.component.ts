@@ -8,11 +8,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import {
-  type ComandoSobreOCadastro,
-  type PedidoDeParecerDaVotacaoDto,
-  SituacaoDaVotacaoCodigo,
-} from '@uniplus/shared-data/selecao';
+import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
   CampoDeEtiquetasComponent,
@@ -32,7 +28,8 @@ import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { contadorDoTexto } from '../justificativa';
 import { opcoesDosMotivos } from '../parecer/opcoes-dos-motivos';
 import { TAMANHO_DO_ITEM_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
-import { AtosDaVotacao } from './atos-da-votacao';
+import { AtosDaVotacao, type ParecerFinalAEnviar } from './atos-da-votacao';
+import { conclusaoDoParecerFinal } from './conclusao-da-votacao';
 import { envioDoAto } from './envio-do-ato';
 import { FotosDoParecerComponent } from './fotos-do-parecer.component';
 import { LeituraDaVotacao } from './leitura-da-votacao';
@@ -45,8 +42,7 @@ import {
   type ParecerEmPreparo,
 } from './preenchimento-do-parecer-final';
 import { TABELA_DA_VOTACAO, errosDaRecusaDoParecer } from './recusas-da-votacao';
-
-const TITULO_DA_RECUSA = 'Não foi possível registrar o parecer';
+import { TITULO_DA_RECUSA_DO_PARECER } from './textos-da-votacao';
 
 /** O motivo, a justificativa e os itens do edital do parecer final, e o envio dele. */
 @Component({
@@ -92,17 +88,9 @@ export class FormularioDoParecerFinalComponent {
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-parecer-final-da-votacao';
   protected readonly tituloDaRecusa = computed(() =>
-    tituloDoRegistro(this.atos.parecer.semDesfecho(), TITULO_DA_RECUSA),
+    tituloDoRegistro(this.atos.parecer.podeTerSidoRegistrado(), TITULO_DA_RECUSA_DO_PARECER),
   );
-  private readonly ato = envioDoAto({
-    envio: this.atos.parecer,
-    tituloDaRecusa: TITULO_DA_RECUSA,
-    idDaSecao: () => this.idDaSecao,
-    aoAceitar: () => {
-      this.preenchimento.descartar();
-      return 'Parecer registrado.';
-    },
-  });
+  private readonly ato = envioDoAto(this.atos.parecer, () => this.idDaSecao);
   protected readonly tamanhoDoItem = TAMANHO_DO_ITEM_DO_EDITAL;
   protected readonly motivoId = new FormControl('', { nonNullable: true });
   protected readonly fundamentacao = new FormControl('', { nonNullable: true });
@@ -125,12 +113,9 @@ export class FormularioDoParecerFinalComponent {
     return motivos.filter((motivo) => motivo.sentido.codigo === apurado);
   });
   protected readonly motivos = computed(() => opcoesDosMotivos(this.motivosDoSentido()));
-  /** Enquanto o envio não se resolve, o formulário fica para ser repetido. */
+  /** Enquanto o resultado do envio não é conhecido, o formulário fica. */
   protected readonly oferecido = computed(
-    () =>
-      podeRegistrarAgora(this.leitura.votacao()) ||
-      this.atos.parecer.enviando() ||
-      this.atos.parecer.semConfirmacao() !== null,
+    () => podeRegistrarAgora(this.leitura.votacao()) || this.atos.parecer.emAndamento(),
   );
   /** Só quem conduz lê por que não pode registrar, e só depois de encerrada a votação. */
   protected readonly impedimentos = computed(() => {
@@ -148,9 +133,8 @@ export class FormularioDoParecerFinalComponent {
   protected readonly visivel = computed(
     () => this.oferecido() || this.impedimentos().length > 0 || this.atos.parecer.recusa() !== null,
   );
-  protected readonly travado = computed(
-    () => this.atos.parecer.enviando() || this.atos.parecer.semConfirmacao() !== null,
-  );
+  /** Enquanto o resultado do envio não é conhecido, o digitado não muda. */
+  protected readonly travado = computed(() => this.atos.parecer.emAndamento());
   private readonly problemas = computed(() =>
     problemasDoParecer(this.emTela(), {
       motivos: new Set(this.motivosDoSentido().map((motivo) => motivo.motivoDeDecisaoId)),
@@ -168,15 +152,14 @@ export class FormularioDoParecerFinalComponent {
   protected readonly contador = computed(() =>
     contadorDoTexto(this.emTela().fundamentacao, TAMANHO_MAXIMO_DO_TEXTO),
   );
-  protected readonly semVersao = computed(
-    () => this.atos.parecer.semConfirmacao() === null && this.leituraDoCadastro.etag() === '',
-  );
+  protected readonly semVersao = computed(() => this.leituraDoCadastro.etag() === '');
+  /** `id` do texto que explica por que não se pode enviar agora. */
   protected readonly idDoMotivoDoBotao = computed(() => {
-    if (this.atos.parecer.enviando()) return `${this.idDaSecao}-enviando`;
+    if (this.atos.parecer.situacao() === 'enviando') return `${this.idDaSecao}-enviando`;
+    if (this.travado()) return `${this.idDaSecao}-sem-resultado`;
     return this.semVersao() ? `${this.idDaSecao}-sem-versao` : null;
   });
   protected readonly rotulo = computed(() => {
-    if (this.atos.parecer.semConfirmacao() !== null) return 'Repetir envio';
     const registrado = this.leituraDoCadastro.cadastro()?.parecerVigente;
     return registrado ? 'Corrigir parecer' : 'Registrar parecer';
   });
@@ -201,7 +184,7 @@ export class FormularioDoParecerFinalComponent {
 
   protected acionar(): void {
     if (this.idDoMotivoDoBotao() !== null) return;
-    const comando = this.atos.parecer.semConfirmacao() ?? this.comandoMontado();
+    const comando = this.comandoMontado();
     if (comando) void this.enviar(comando);
     else this.ato.focarOAviso();
   }
@@ -225,12 +208,21 @@ export class FormularioDoParecerFinalComponent {
     }
   }
 
-  private enviar(comando: ComandoSobreOCadastro<PedidoDeParecerDaVotacaoDto>): Promise<void> {
+  private enviar(comando: ParecerFinalAEnviar): Promise<void> {
     this.tentou.set(false);
-    return this.ato.enviar(comando);
+    this.preenchimento.marcarEnvio(this.registrado());
+    return this.ato.enviar(comando, this.consultaDe(comando));
   }
 
-  private comandoMontado(): ComandoSobreOCadastro<PedidoDeParecerDaVotacaoDto> | null {
+  /** A consulta que reconhece o parecer enviado, a partir do que vale antes dele. */
+  private consultaDe({ local, avaliacaoId, pedido }: ParecerFinalAEnviar) {
+    const leitura = this.leituraDoCadastro;
+    const anteriorId = leitura.cadastro()?.parecerVigente?.parecerId ?? null;
+    const reconhecer = conclusaoDoParecerFinal(anteriorId, pedido);
+    return () => leitura.consultarSituacao({ local, avaliacaoId }, reconhecer);
+  }
+
+  private comandoMontado(): ParecerFinalAEnviar | null {
     this.tentou.set(true);
     const doComando = cadastroDoComando(this.leituraDoCadastro);
     const numero = this.leitura.votacao()?.numeroDaVotacao;
