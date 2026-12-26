@@ -31,7 +31,7 @@ import { DadosCalculadosComponent } from './dados-calculados.component';
 import { DadosDeclaradosComponent } from './dados-declarados.component';
 import { DocumentosDoCadastroComponent } from './documentos-do-cadastro.component';
 import { DocumentosDoCadastroPipe } from './documentos-do-cadastro.pipe';
-import { LeituraDoCadastro, type CadastroAAbrir } from './leitura-do-cadastro';
+import { LeituraDoCadastro, type AcaoConcluida, type CadastroAAbrir } from './leitura-do-cadastro';
 import { NOME_NAO_DISPONIVEL } from '../linha-do-cadastro';
 
 const ACESSO_CONFIRMADO = 'Seu acesso a este cadastro foi confirmado.';
@@ -90,7 +90,7 @@ export class CadastroAbertoComponent {
     falha: this.leitura.falha,
     pendente: this.leitura.carregando,
     recarregar: () => this.leitura.tentarDeNovo(),
-    destino: () => this.mensagemDaRetirada() ?? this.titulo(),
+    destino: () => this.mensagemDaRetirada() ?? this.tituloDoParecerAssumido() ?? this.titulo(),
     recusada: computed(() => this.leitura.retirada() !== null),
   });
 
@@ -100,13 +100,31 @@ export class CadastroAbertoComponent {
       untracked(() => this.abrir(pedido));
     });
     this.reagirALeitura();
+    this.focarOAvisoSeAReleituraFalhar();
+  }
+
+  /** Sem a releitura não há parecer que receba o foco: ele fica no aviso do que foi concluído. */
+  private focarOAvisoSeAReleituraFalhar(): void {
+    effect(() => {
+      if (!this.leitura.falha()) return;
+      const acao = untracked(this.leitura.acaoConcluida);
+      if (acao?.foco === 'parecer') untracked(() => this.focarOAvisoSeOFocoSePerdeu());
+    });
+  }
+
+  /** Quem já foi para outro controle enquanto o cadastro era relido continua onde está. */
+  private focarOAvisoSeOFocoSePerdeu(): void {
+    const focar = () => {
+      if (document.activeElement === document.body) this.areaDoResultado()?.nativeElement.focus();
+    };
+    afterNextRender(focar, { injector: this.injector });
   }
 
   private reagirALeitura(): void {
     effect(() => {
       const acao = this.leitura.acaoConcluida();
       // O leitor de tela não fica com um aviso que já saiu da tela.
-      untracked(() => (acao ? this.anunciar(acao.aviso) : this.anunciador.dizer('')));
+      untracked(() => (acao ? this.anunciar(acao) : this.anunciador.dizer('')));
     });
     effect(() => {
       const retirada = this.leitura.retirada();
@@ -143,9 +161,10 @@ export class CadastroAbertoComponent {
     this.retirado.emit();
   }
 
-  private anunciar(aviso: string): void {
+  private anunciar({ aviso, foco }: AcaoConcluida): void {
     this.anunciador.dizer(aviso);
-    this.focar(this.areaDoResultado);
+    // Para o parecer, quem move o foco é a área de ação, depois da releitura.
+    if (foco === 'aviso') this.focar(this.areaDoResultado);
   }
 
   private focar(area: () => ElementRef<HTMLElement> | undefined): void {
@@ -154,6 +173,12 @@ export class CadastroAbertoComponent {
 
   private mensagemDaRetirada(): HTMLElement | null {
     return this.host.nativeElement.querySelector('sel-cadastro-retirado');
+  }
+
+  /** Depois de assumir, a nova tentativa leva ao parecer, e não ao começo da página. */
+  private tituloDoParecerAssumido(): HTMLElement | null {
+    if (this.leitura.acaoConcluida()?.foco !== 'parecer') return null;
+    return this.host.nativeElement.querySelector('[data-titulo-do-parecer]');
   }
 
   private titulo(): HTMLElement | null {

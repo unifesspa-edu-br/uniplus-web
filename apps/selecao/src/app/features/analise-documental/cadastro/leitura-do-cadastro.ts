@@ -66,6 +66,12 @@ export function retiradaPorFaltaDeAcesso(
   return { titulo: titulo ?? tituloDaSaida(problema), mensagens };
 }
 
+/** A última ação concluída: o que anunciar e para onde o foco vai. */
+export interface AcaoConcluida {
+  readonly aviso: string;
+  readonly foco: 'aviso' | 'parecer';
+}
+
 /** A leitura do cadastro aberto, sua versão e a retirada dos dados quando ele deixa de ser da pessoa. */
 @Injectable()
 export class LeituraDoCadastro {
@@ -74,7 +80,7 @@ export class LeituraDoCadastro {
   private readonly http = inject(HttpClient);
   private readonly pedido = signal<CadastroAAbrir | null>(null);
   private readonly retiradaPorRecusa = signal<RetiradaDoCadastro | null>(null);
-  private readonly acao = signal<{ readonly aviso: string } | null>(null);
+  private readonly acao = signal<AcaoConcluida | null>(null);
   /** A leitura que estava em tela quando uma confirmação de acesso falhou. */
   private readonly semConfirmacao = signal<{ readonly naLeitura: number } | null>(null);
   private conferencias = 0;
@@ -123,14 +129,14 @@ export class LeituraDoCadastro {
   }
 
   /** Uma ação mudou o cadastro: avisa e lê de novo. */
-  concluirAcao(aviso: string): void {
-    this.avisar(aviso);
+  concluirAcao(aviso: string, foco: AcaoConcluida['foco'] = 'aviso'): void {
+    this.acao.set({ aviso, foco });
     this.reler();
   }
 
   /** Anuncia o que se concluiu sem mudar o cadastro, e por isso sem ler de novo. */
   avisar(aviso: string): void {
-    this.acao.set({ aviso });
+    this.acao.set({ aviso, foco: 'aviso' });
   }
 
   /** O cadastro lido deixa de existir, e não é lido de novo até ser aberto outra vez. */

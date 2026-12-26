@@ -2,13 +2,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   linkedSignal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { PageHeaderComponent } from '@uniplus/shared-ui/components';
+import {
+  AnunciadorAoLeitorDeTela,
+  PageHeaderComponent,
+  RegiaoDeAvisoComponent,
+} from '@uniplus/shared-ui/components';
 
 import {
   ESCOLHAS_PERDIDAS,
@@ -41,6 +47,7 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
   imports: [
     RouterLink,
     PageHeaderComponent,
+    RegiaoDeAvisoComponent,
     CadastroAbertoComponent,
     DevolverCadastroComponent,
     UltimaDevolucaoComponent,
@@ -57,6 +64,7 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
         <a class="btn btn--tertiary" [routerLink]="rotaDaLista()">Voltar aos cadastros da banca</a>
       </div>
     </ui-page-header>
+    <ui-regiao-de-aviso [aviso]="anunciador.aviso()" />
     <sel-cadastro-aberto
       [local]="local()"
       [avaliacaoId]="avaliacaoId()"
@@ -88,6 +96,8 @@ export class CadastroDaBancaPage {
   protected readonly envio = inject(EnvioDoParecer).envio;
   protected readonly estado = inject(EstadoDoParecer);
   private readonly preenchimento = viewChild.required(PreenchimentoDoParecerComponent);
+  /** Fica fora do cadastro aberto: a região criada junto com o texto pode não ser lida. */
+  protected readonly anunciador = new AnunciadorAoLeitorDeTela();
   private readonly registro = viewChild(RegistroDoParecerComponent);
   protected readonly mensagensDoParecer = computed(
     () => this.registro()?.mensagensDoEnvio() ?? MENSAGENS_DO_PARECER,
@@ -104,6 +114,13 @@ export class CadastroDaBancaPage {
     this.semAcesso() ? '' : avisoDeSaida(this.talvezRegistrados(), this.perdidos()),
   );
   readonly confirmarSaida = confirmacaoDeSaidaCom(this.aviso);
+
+  constructor() {
+    effect(() => {
+      const motivos = this.preenchimento().motivosAnunciados();
+      untracked(() => this.anunciador.dizer(motivos));
+    });
+  }
 
   protected descartarOsDados(): void {
     this.semAcesso.set(true);
