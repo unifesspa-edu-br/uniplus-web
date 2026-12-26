@@ -8,6 +8,10 @@
       } @else if (aberta()) {
         @for (impedimento of emVotacao.minhaParticipacao.impedimentosDoVoto; track $index) {
           <p>{{ impedimento.mensagem }}</p>
+        } @empty {
+          @if (!emVotacao.minhaParticipacao.meuVoto) {
+            <p>Você não pode votar neste cadastro.</p>
+          }
         }
         @if (emVotacao.minhaParticipacao.meuVoto; as meuVoto) {
           <ui-valor-em-consulta rotulo="Voto registrado" [valor]="meuVoto.sentido.rotulo" />
