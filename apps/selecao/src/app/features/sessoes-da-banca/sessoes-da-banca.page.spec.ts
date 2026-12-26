@@ -72,7 +72,7 @@ describe('agenda das sessões: conteúdo', () => {
     const montagem = await montar();
     await responder(montagem);
 
-    expect(celulas(montagem.tela, 'Local ou links')).toEqual([
+    expect(celulas(montagem.tela, 'Local')).toEqual([
       'Sala 12 do bloco de teste',
       'Link da entrevista: informado',
     ]);
@@ -85,7 +85,7 @@ describe('agenda das sessões: conteúdo', () => {
       sessoes: [sessaoPorVideo({ linkDaEntrevistaInformado: false })],
     });
 
-    expect(celulas(montagem.tela, 'Local ou links')).toEqual(['Videoconferência']);
+    expect(celulas(montagem.tela, 'Local')).toEqual(['Videoconferência']);
     expect(texto(montagem.tela)).not.toContain('não informado');
     expect(texto(montagem.tela)).not.toContain('Abrir a sala');
   });
