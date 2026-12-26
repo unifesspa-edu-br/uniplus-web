@@ -81,6 +81,7 @@
         />
       }
     </div>
+    <ng-content select="[selContextoDoParecer]" />
     <fieldset
       [attr.aria-describedby]="bloqueioDoCampo.motivo()"
       [attr.aria-busy]="ocupado() ? 'true' : null"
@@ -101,6 +102,7 @@
         [invalid]="erroDeMotivo() !== ''"
         [errorMessage]="erroDeMotivo()"
       />
+      <ng-content select="[selCamposDoParecer]" />
     </fieldset>
     <p role="status" aria-live="polite" [id]="identificadores.progresso">
       @if (servico.etapa() === 'lendo') {

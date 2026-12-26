@@ -1,5 +1,5 @@
 import type { HttpContext } from '@angular/common/http';
-import { Injectable, inject, type ClassProvider } from '@angular/core';
+import { Injectable, inject, type Provider } from '@angular/core';
 import type { Cursor } from '@uniplus/shared-core/http';
 import {
   DecisoesDaHomologacaoApi,
@@ -17,14 +17,14 @@ import {
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
 import { AtoDoParecer } from '../../parecer-da-banca/ato-do-parecer';
+import { TIPO_DOS_MOTIVOS_DO_CADASTRO } from '../../parecer-da-banca/motivos-do-dialogo';
 import { CAMPO_DO_CODIGO_DA_DECISAO, TABELA_DE_RECUSAS_DA_DECISAO } from './recusas-da-decisao';
 import { TEXTOS_DA_HOMOLOGACAO } from './textos-da-homologacao';
 
 @Injectable()
-export class AtoDaHomologacao extends AtoDoParecer<FiltroDaApuracao> {
+export class AtoDaHomologacao extends AtoDoParecer<FiltroDaApuracao, PedidoDeParecer> {
   private readonly decisoes = inject(DecisoesDaHomologacaoApi);
   private readonly identificadores = inject(IdentificadoresDaApuracaoApi);
-  readonly tipoDoMotivo = TipoMotivoDeDecisaoCodigo.HOMOLOGACAO_DAS_INSCRICOES;
   readonly textos = TEXTOS_DA_HOMOLOGACAO;
   readonly recusas = {
     tabela: TABELA_DE_RECUSAS_DA_DECISAO,
@@ -48,7 +48,7 @@ export class AtoDaHomologacao extends AtoDoParecer<FiltroDaApuracao> {
     return this.decisoes.decidir(local, pedido, contexto);
   }
 
-  listarIdentificadores(local: LocalDaDecisao, filtro: FiltroDaApuracao, cursor?: Cursor) {
+  override listarIdentificadores(local: LocalDaDecisao, filtro: FiltroDaApuracao, cursor?: Cursor) {
     const filtroDeferivel: FiltroDaApuracao = {
       ...filtro,
       sugestao: SugestaoNaApuracaoCodigo.DEFERIR,
@@ -59,7 +59,10 @@ export class AtoDaHomologacao extends AtoDoParecer<FiltroDaApuracao> {
 }
 
 /** Quem hospeda uma peça comum da tela do parecer na homologação fornece o ato por aqui. */
-export const ATO_DA_HOMOLOGACAO: ClassProvider = {
-  provide: AtoDoParecer,
-  useClass: AtoDaHomologacao,
-};
+export const ATO_DA_HOMOLOGACAO: Provider[] = [
+  { provide: AtoDoParecer, useClass: AtoDaHomologacao },
+  {
+    provide: TIPO_DOS_MOTIVOS_DO_CADASTRO,
+    useValue: TipoMotivoDeDecisaoCodigo.HOMOLOGACAO_DAS_INSCRICOES,
+  },
+];

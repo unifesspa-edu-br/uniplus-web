@@ -6,7 +6,7 @@ import {
   EnvioDoComando,
 } from '@uniplus/shared-core/http';
 import type { IdentificadorDaInscricaoDto, LocalDaDecisao } from '@uniplus/shared-data/selecao';
-import { firstValueFrom, tap } from 'rxjs';
+import { firstValueFrom, tap, throwError } from 'rxjs';
 import { AtoDoParecer } from './ato-do-parecer';
 import { blocosDoPedido } from './blocos-do-pedido';
 import { mudouConfiguracao, recusasPorPosicao } from './recusas-do-ato';
@@ -28,6 +28,9 @@ type Etapa =
   | 'contagem-mudou'
   | 'falha-na-leitura';
 class ResultadoPublicado extends Error {}
+const SEM_LEITURA_DO_FILTRO = throwError(
+  () => new Error('Este ato não dá parecer a todas as inscrições do filtro'),
+);
 function verificarPublicacao(resultado: ApiResult<readonly IdentificadorDaInscricaoDto[]>): void {
   if (resultado.ok && resultado.headers.get('X-Resultado-Publicado') === 'true')
     throw new ResultadoPublicado();
@@ -167,9 +170,9 @@ export class ParecerEmConjunto {
   private lerIdentificadores(filtro: unknown, marca: number) {
     return firstValueFrom(
       coletarPaginas((cursor) =>
-        this.ato
-          .listarIdentificadores(this.local, filtro, cursor)
-          .pipe(tap((resultado) => this.verificarResposta(resultado, marca))),
+        (
+          this.ato.listarIdentificadores?.(this.local, filtro, cursor) ?? SEM_LEITURA_DO_FILTRO
+        ).pipe(tap((resultado) => this.verificarResposta(resultado, marca))),
       ),
     );
   }
