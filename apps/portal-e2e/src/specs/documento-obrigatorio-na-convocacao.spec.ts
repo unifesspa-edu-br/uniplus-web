@@ -15,6 +15,7 @@ const SECAO_DOS_DOCUMENTOS = 'Documentação complementar';
 const ULTIMA_SECAO = 'Declarações finais';
 const MARINA = { id: 'marina', nome: 'Marina Exemplo' };
 const CONTRACHEQUE = 'Contracheque — Marina Exemplo';
+const IDENTIDADE = 'Identidade — Marina Exemplo';
 const DOCUMENTOS: DocumentoDaFamilia[] = [
   { nome: 'Identidade', pessoa: MARINA, arquivos: 1 },
   { nome: 'Contracheque', pessoa: MARINA },
@@ -33,13 +34,21 @@ const faltaUm = (page: Page): Locator =>
 const avancar = (page: Page): Locator =>
   page.getByRole('button', { name: `Avançar para ${ULTIMA_SECAO}` });
 
-async function abrirNosDocumentos(page: Page): Promise<void> {
+async function abrirNosDocumentos(page: Page, documentos = DOCUMENTOS): Promise<void> {
   await prepararAparelho(page, DURANTE_O_PRAZO, 1280);
-  await abrirFormularioDaFamilia(page, [MARINA], DOCUMENTOS);
+  await abrirFormularioDaFamilia(page, [MARINA], documentos);
   const ate = TITULOS_DAS_SECOES.indexOf(SECAO_DOS_DOCUMENTOS);
   for (const secao of TITULOS_DAS_SECOES.slice(1, ate + 1))
     await page.getByRole('button', { name: `Avançar para ${secao}` }).click();
   await expect(tituloDaSecao(page, SECAO_DOS_DOCUMENTOS)).toBeVisible();
+}
+
+async function anexar(page: Page, documento: string, nome: string): Promise<void> {
+  await page
+    .locator('ui-file-upload')
+    .filter({ has: page.getByRole('button', { name: `Enviar ${documento}` }) })
+    .locator('input[type="file"]')
+    .setInputFiles({ name: nome, mimeType: 'application/pdf', buffer: PDF_MINIMO });
 }
 
 async function conferirQueParouNosDocumentos(page: Page): Promise<void> {
@@ -92,11 +101,7 @@ test('anexado o obrigatório, a seção conclui mesmo sem o facultativo, e remov
   await avancar(page).click();
   await expect(faltaUm(page)).toBeVisible();
 
-  await page
-    .locator('ui-file-upload')
-    .filter({ has: page.getByRole('button', { name: `Enviar ${CONTRACHEQUE}` }) })
-    .locator('input[type="file"]')
-    .setInputFiles({ name: 'contracheque.pdf', mimeType: 'application/pdf', buffer: PDF_MINIMO });
+  await anexar(page, CONTRACHEQUE, 'contracheque.pdf');
   await expect(faltaUm(page)).toHaveCount(0);
   await avancar(page).click();
   await expect(tituloDaSecao(page, ULTIMA_SECAO)).toBeFocused();
@@ -108,4 +113,22 @@ test('anexado o obrigatório, a seção conclui mesmo sem o facultativo, e remov
     .getByRole('button', { name: /^Remover/ })
     .click();
   await conferirQueParouNosDocumentos(page);
+});
+
+test('com o obrigatório atendido, um arquivo a mais em verificação não segura a seção', async ({
+  page,
+}) => {
+  await abrirNosDocumentos(page, [
+    { nome: 'Identidade', pessoa: MARINA, arquivos: 1, verificacaoDemorada: true },
+    { nome: 'Contracheque', pessoa: MARINA, arquivos: 1 },
+  ]);
+  await anexar(page, IDENTIDADE, 'identidade-verso.pdf');
+  await expect(page.getByRole('list', { name: `Arquivos: ${IDENTIDADE}` })).toContainText(
+    'Arquivo em verificação',
+  );
+
+  await avancar(page).click();
+
+  await expect(tituloDaSecao(page, ULTIMA_SECAO)).toBeFocused();
+  await expect(passoDosDocumentos(page)).toHaveAccessibleName(/\(concluída\)/);
 });
