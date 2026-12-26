@@ -10,6 +10,7 @@ import {
   problema,
   type CausaDaRecusa,
 } from '../support/api-do-parecer-dos-documentos';
+import { ITENS_INFORMADOS, informarItensDoEdital } from '../support/itens-do-edital';
 import {
   TEXTO_DA_DECISAO,
   abrirCadastro,
@@ -93,6 +94,20 @@ test.describe('Análise documental: parecer', () => {
       await expect(atendido).toBeChecked();
     }
     expect(mensagens.filter((texto) => texto.includes(TEXTO_DA_DECISAO))).toEqual([]);
+  });
+
+  test('os itens do edital corrigidos e retirados vão como ficaram na tela', async ({ page }) => {
+    const servidor = await abrirCadastro(page);
+    await preencherComUmaRecusa(page);
+    await informarItensDoEdital(documento(page, CONTRACHEQUE));
+
+    await botaoDeRegistrar(page).click();
+
+    await expect(valorDe(page, 'Resultado')).toHaveText('Indeferida');
+    const { itens } = servidor.pedidos('POST', '/pareceres')[0].corpo as {
+      itens: { itensDoEdital: string[] }[];
+    };
+    expect(itens[1].itensDoEdital).toEqual(ITENS_INFORMADOS);
   });
 
   test('com tudo aceito pede o motivo favorável e a justificativa', async ({ page }) => {
