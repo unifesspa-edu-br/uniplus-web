@@ -103,6 +103,17 @@ insc-campos-da-secao {
   margin: 0;
   color: var(--text-muted);
 }
+/* O texto de quem configura a página e a pergunta mantém as quebras de linha digitadas. */
+.formulario-candidato__descricao,
+.formulario-candidato__aviso,
+.formulario-candidato__ajuda,
+.formulario-candidato__orientacao {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.formulario-candidato__aviso {
+  display: block;
+}
 .formulario-candidato__escolhas,
 .formulario-candidato__grupo {
   display: grid;
