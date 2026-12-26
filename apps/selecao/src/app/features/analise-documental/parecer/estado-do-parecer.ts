@@ -55,6 +55,19 @@ function textoDe(titulo: string, valores: ValoresDoDocumento | undefined): Texto
   return texto === '' && itensDoEdital.length === 0 ? null : { titulo, texto, itensDoEdital };
 }
 
+/** Tira do digitado o que é igual ao registrado: isso a pessoa não escreveu. */
+function semORegistrado(
+  digitado: TextoDigitado | null,
+  registrado: TextoDigitado | null,
+): TextoDigitado | null {
+  if (!digitado) return null;
+  const { titulo } = digitado;
+  const texto = digitado.texto === registrado?.texto ? '' : digitado.texto;
+  const mesmos = mesmasChaves(digitado.itensDoEdital, registrado?.itensDoEdital ?? []);
+  const itensDoEdital = mesmos ? [] : digitado.itensDoEdital;
+  return texto === '' && itensDoEdital.length === 0 ? null : { titulo, texto, itensDoEdital };
+}
+
 /** Soma a mudança nova ao aviso ainda em tela: o que já tinha saído não some dele. */
 function somada(
   anterior: MudancaNosDocumentos | null,
@@ -82,6 +95,11 @@ function mesmasChaves(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((chave) => b.includes(chave));
 }
 
+interface DigitadoNoParecer {
+  readonly textos: readonly TextoDigitado[];
+  readonly textoDoAceite: string;
+}
+
 /** O que a pessoa está preenchendo no parecer de um cadastro. Nada disso vai ao navegador. */
 @Injectable()
 export class EstadoDoParecer {
@@ -95,11 +113,12 @@ export class EstadoDoParecer {
   /** Os documentos já vistos: o texto do que sair da lista continua identificado. */
   private readonly titulos = new Map<string, string>();
   private readonly resposta = signal<RespostaDoAceite | null>(null);
+  /** O que ficou para copiar depois de o cadastro sair da tela. */
+  private readonly paraCopiar = signal<DigitadoNoParecer | null>(null);
+  private readonly copiaSemDesfecho = signal(false);
+  /** O que ficou para copiar pode ter sido gravado por um envio sem resposta. */
+  readonly semDesfecho = this.copiaSemDesfecho.asReadonly();
   readonly respostas = this.marcas.asReadonly();
-  readonly valores = computed<ValoresDoParecer>(() => ({
-    ...this.preenchido(),
-    conferencia: this.marcas(),
-  }));
   readonly documentos = signal<readonly DocumentoDoParecer[]>([]);
   readonly conferencia = computed<readonly ItemDeConferenciaDto[]>(
     () => this.cadastroLido()?.itensDeConferencia ?? [],
@@ -115,8 +134,10 @@ export class EstadoDoParecer {
     aceiteCabe(this.resposta(), this.documentos(), this.valores()),
   );
   readonly errosDaTela = computed(() => errosDePreenchimento(this.preenchimento()));
-  readonly textos = computed(() => this.textosDigitados());
-  readonly textoDoAceite = computed(() => this.aceiteDigitado());
+  readonly textos = computed(() => this.paraCopiar()?.textos ?? this.textosDigitados());
+  readonly textoDoAceite = computed(
+    () => this.paraCopiar()?.textoDoAceite ?? this.aceiteDigitado(),
+  );
   /** Texto ou data que o parecer registrado ainda não tem. */
   readonly temDigitadoPorEnviar = computed(
     () => this.textos().length > 0 || this.textoDoAceite() !== '' || this.temDataNova(),
@@ -126,6 +147,11 @@ export class EstadoDoParecer {
     this.formulario.valueChanges
       .pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe(() => this.preenchido.set(this.formulario.getRawValue()));
+  }
+
+  /** Os campos e a lista de conferência; calculados a cada leitura, sem cópia guardada. */
+  valores(): ValoresDoParecer {
+    return { ...this.preenchido(), conferencia: this.marcas() };
   }
 
   /** A pessoa marcou ou limpou um item: ele já não acompanha o parecer registrado. */
@@ -177,6 +203,17 @@ export class EstadoDoParecer {
     this.resposta.set(null);
     this.mudanca.set(null);
     this.cadastroLido.set(null);
+    this.documentos.set([]);
+    this.paraCopiar.set(null);
+    this.copiaSemDesfecho.set(false);
+  }
+
+  /** O acesso ao cadastro terminou: fica só o que a pessoa digitou, para copiar. */
+  descartarOsDados(semDesfecho: boolean): void {
+    const digitado = { textos: this.textos(), textoDoAceite: this.textoDoAceite() };
+    this.limpar();
+    this.paraCopiar.set(digitado);
+    this.copiaSemDesfecho.set(semDesfecho);
   }
 
   pedido(): PedidoDeParecerDto {
@@ -250,8 +287,7 @@ export class EstadoDoParecer {
     const registrado = textoDe(titulo, this.registrado().documentos[id]);
     const campo = this.formulario.controls.documentos.controls[id];
     if (!campo || campo.pristine) return null;
-    const digitado = textoDe(titulo, campo.getRawValue());
-    return JSON.stringify(digitado) === JSON.stringify(registrado) ? null : digitado;
+    return semORegistrado(textoDe(titulo, campo.getRawValue()), registrado);
   }
 
   private temDataNova(): boolean {

@@ -267,10 +267,11 @@ describe('envio do parecer', () => {
     await tela.responder(cadastroAberto({ situacao: SituacaoDoCadastroCodigo.CONCLUIDA }));
   });
 
+  const DA_API = 'O cadastro está com outra pessoa.';
   it.each([
-    ['nao_atribuida_a_voce', 'O cadastro está com outra pessoa.'],
-    ['resultado_publicado', 'O resultado desta chamada já foi publicado.'],
-  ])('no 409 %s tira os dados e conserva só o texto digitado', async (codigo, detalhe) => {
+    ['nao_atribuida_a_voce', DA_API],
+    ['resultado_publicado', 'O resultado foi publicado, e este cadastro não recebe'],
+  ])('no 409 %s tira os dados e conserva só o texto digitado', async (codigo, esperado) => {
     await tela.abrir();
     await tela.naoAceitar('Comprovante de renda', 'Falta o verso.');
     await tela.decidir('Documento de identidade', 'Aceito');
@@ -278,10 +279,10 @@ describe('envio do parecer', () => {
 
     await tela.recusar(tela.pedidoDoParecer(), 409, {
       code: `uniplus.selecao.avaliacao.${codigo}`,
-      detail: detalhe,
+      detail: DA_API,
     });
 
-    expect(tela.texto()).toContain(detalhe);
+    expect(tela.texto()).toContain(esperado);
     expect(tela.texto()).toContain('Falta o verso.');
     expect(tela.texto()).not.toContain('Comprovante de renda');
     expect(tela.texto()).not.toContain('Ampla concorrência');

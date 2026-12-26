@@ -6,7 +6,9 @@ import {
 } from '@uniplus/shared-ui/components';
 import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 
+import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { AtosDaVotacao } from './atos-da-votacao';
 import { EncerramentoDaVotacaoComponent } from './encerramento-da-votacao.component';
 import { FormularioDoParecerFinalComponent } from './formulario-do-parecer-final.component';
@@ -37,7 +39,9 @@ export class TrabalhoDaVotacaoComponent {
   protected readonly leituraDoCadastro = inject(LeituraDoCadastro);
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-trabalho-da-votacao';
-  protected readonly tituloDaRecusa = TITULO_DA_RECUSA_DO_VOTO;
+  protected readonly tituloDaRecusa = computed(() =>
+    tituloDoRegistro(this.atos.voto, TITULO_DA_RECUSA_DO_VOTO),
+  );
   protected readonly votacao = this.leitura.votacao;
   protected readonly aberta = computed(
     () => this.votacao()?.situacao.codigo === SituacaoDaVotacaoCodigo.ABERTA,
@@ -50,7 +54,7 @@ export class TrabalhoDaVotacaoComponent {
       this.atos.voto.semConfirmacao() !== null,
   );
   protected readonly recusa = computed(() =>
-    recusaVista(this.atos.voto.recusa(), {}, TABELA_DA_VOTACAO),
+    recusaVista(comTextoDaPermissao(this.atos.voto.recusa()), {}, TABELA_DA_VOTACAO),
   );
   protected readonly visivel = computed(
     () => this.aberta() || this.ofereceVoto() || this.atos.voto.recusa() !== null,

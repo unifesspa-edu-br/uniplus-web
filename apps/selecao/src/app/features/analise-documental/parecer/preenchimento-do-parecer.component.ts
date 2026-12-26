@@ -8,10 +8,12 @@ import {
   untracked,
 } from '@angular/core';
 import { ParecerDaBancaApi, type ParecerRegistradoDto } from '@uniplus/shared-data/selecao';
-import { mensagensDasRecusas } from '@uniplus/shared-ui/components';
+import { SOMENTE_AS_MENSAGENS_DA_API } from '@uniplus/shared-ui/components';
 
-import { documentosDoCadastro } from '../cadastro/documento-do-cadastro';
+import { DocumentosDoCadastroPipe } from '../cadastro/documentos-do-cadastro.pipe';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { retiradaPelaRecusaDoAto } from '../cadastro/providencia-da-recusa';
+import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { AvisoDoParecerVigenteComponent } from './aviso-do-parecer-vigente.component';
 import { EstadoDoParecer } from './estado-do-parecer';
 import {
@@ -27,6 +29,7 @@ import { TextoNaoRegistradoComponent } from './texto-nao-registrado.component';
   standalone: true,
   imports: [
     AvisoDoParecerVigenteComponent,
+    DocumentosDoCadastroPipe,
     FormularioDoParecerComponent,
     TextoNaoRegistradoComponent,
   ],
@@ -37,7 +40,10 @@ import { TextoNaoRegistradoComponent } from './texto-nao-registrado.component';
       @if (leitura.emTela(); as emTela) {
         @if (preenche()) {
           @if (cadastro.parecerVigente) {
-            <sel-aviso-do-parecer-vigente [cadastro]="cadastro" [documentos]="documentos()" />
+            <sel-aviso-do-parecer-vigente
+              [cadastro]="cadastro"
+              [documentos]="cadastro | selDocumentosDoCadastro"
+            />
           }
           <sel-formulario-do-parecer
             [cadastro]="cadastro"
@@ -48,11 +54,13 @@ import { TextoNaoRegistradoComponent } from './texto-nao-registrado.component';
             (registrado)="leitura.concluirAcao('Parecer registrado.')"
             (desatualizado)="leitura.reler()"
             (retirado)="retirar()"
+            (negado)="conferirAcesso()"
           />
         } @else {
           <sel-texto-nao-registrado
             [textos]="estado.textos()"
             [textoDoAceite]="estado.textoDoAceite()"
+            [semDesfecho]="envio.semDesfecho()"
           />
         }
       }
@@ -70,10 +78,6 @@ export class PreenchimentoDoParecerComponent {
   protected readonly leitura = inject(LeituraDoCadastro);
 
   readonly preenche = computed(() => preencheOParecer(this.leitura.cadastro()));
-  protected readonly documentos = computed(() => {
-    const cadastro = this.leitura.cadastro();
-    return cadastro ? documentosDoCadastro(cadastro) : [];
-  });
 
   constructor() {
     effect(() => {
@@ -86,12 +90,26 @@ export class PreenchimentoDoParecerComponent {
     });
   }
 
-  /** Tira os dados da tela e conserva o digitado, com o motivo que a API deu. */
+  /** O acesso ao cadastro terminou: o que foi lido e o envio dele não ficam guardados. */
+  descartarOsDados(): void {
+    this.estado.descartarOsDados(this.envio.semDesfecho());
+    this.envio.descartar();
+  }
+
+  /** Tira os dados da tela e conserva o digitado, com o motivo da retirada. */
   protected retirar(): void {
     const problema = this.envio.recusa()?.problema;
     if (!problema) return;
-    const mensagens = mensagensDasRecusas(problema, { prefixos: [], textos: {} });
-    this.leitura.retirar({ titulo: 'O parecer não foi registrado', mensagens });
+    const titulo = this.titulo();
+    this.leitura.retirar(retiradaPelaRecusaDoAto(problema, titulo, SOMENTE_AS_MENSAGENS_DA_API));
+  }
+
+  protected conferirAcesso(): void {
+    void this.leitura.conferirAcesso(this.titulo());
+  }
+
+  private titulo(): string {
+    return tituloDoRegistro(this.envio, 'O parecer não foi registrado');
   }
 
   private recomecar(): void {

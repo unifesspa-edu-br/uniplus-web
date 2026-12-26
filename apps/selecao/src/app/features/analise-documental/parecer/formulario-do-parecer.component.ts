@@ -25,10 +25,12 @@ import {
   RecusaNoDialogoComponent,
 } from '@uniplus/shared-ui/components';
 
+import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
 import type { CadastroDosArquivos } from '../cadastro/arquivos-do-documento.component';
 import { ListaDeConferenciaComponent } from '../cadastro/lista-de-conferencia.component';
 import { DocumentosDoCadastroComponent } from '../cadastro/documentos-do-cadastro.component';
-import { providenciaDaRecusa } from '../cadastro/providencia-da-recusa';
+import { providenciaDaRecusa, type ProvidenciaDaRecusa } from '../cadastro/providencia-da-recusa';
+import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { aceiteSegundoARecusa } from './aceite-do-cadastro';
 import { BlocoDoAceiteComponent } from './bloco-do-aceite.component';
 import { documentosDoCadastro } from '../cadastro/documento-do-cadastro';
@@ -79,6 +81,8 @@ export class FormularioDoParecerComponent {
   readonly desatualizado = output<void>();
   /** O cadastro deixou de ser da pessoa, ou já não se altera. */
   readonly retirado = output<void>();
+  /** A API negou o registro por permissão, sem dizer se o acesso ao cadastro terminou. */
+  readonly negado = output<void>();
 
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -93,10 +97,14 @@ export class FormularioDoParecerComponent {
     return untracked(() => {
       const enviado = this.envio().enviado()?.pedido ?? null;
       const comAceite = aceiteSegundoARecusa(recusa?.problema) ?? this.estado.cabeAceite();
-      return recusaDoParecer(recusa, enviado, { ...this.camposEmTela(), comAceite });
+      const emTela = { ...this.camposEmTela(), comAceite };
+      return recusaDoParecer(comTextoDaPermissao(recusa), enviado, emTela);
     });
   });
   protected readonly resumo = computed(() => ({ campos: {}, ...this.recusa() }));
+  protected readonly tituloDoResumo = computed(() =>
+    tituloDoRegistro(this.envio(), 'Não foi possível concluir'),
+  );
   protected readonly erros = computed(() =>
     juntarErros(this.conferido() ? this.estado.errosDaTela() : SEM_ERROS, this.recusa().erros),
   );
@@ -184,10 +192,12 @@ export class FormularioDoParecerComponent {
     const enviado = this.envio().enviado()?.pedido;
     if (enviado) this.estado.responderOAceite(enviado, aceiteSegundoARecusa(problema));
     const providencia = problema ? providenciaDaRecusa(problema) : 'nenhuma';
-    if (providencia === 'retirar') {
-      this.retirado.emit();
-      return;
-    }
+    if (providencia === 'retirar') this.retirado.emit();
+    else this.manterNaTela(providencia);
+  }
+
+  private manterNaTela(providencia: ProvidenciaDaRecusa): void {
+    if (providencia === 'conferir') this.negado.emit();
     if (providencia === 'reler') this.desatualizado.emit();
     this.focarOPrimeiroErro();
   }

@@ -65,8 +65,8 @@ describe('leitura do cadastro aberto', () => {
   });
 
   it.each([
-    [404, 'uniplus.recurso.nao_encontrado', 'Ele não foi encontrado ou você não tem acesso'],
-    [403, 'uniplus.auth.impedido_por_inscricao_no_processo', 'Quem tem inscrição no processo'],
+    [404, 'uniplus.recurso.nao_encontrado', 'Este cadastro não está disponível para você.'],
+    [403, 'uniplus.auth.impedido_por_inscricao_no_processo', 'Você tem inscrição neste processo'],
   ])('a recusa %s diz por que não abriu, sem dados', async (status, code, esperado) => {
     await tela.assentar();
 

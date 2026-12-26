@@ -1,6 +1,6 @@
 import type { TestRequest } from '@angular/common/http/testing';
 import type { Provider } from '@angular/core';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, type ParamMap } from '@angular/router';
 import {
   type VotacaoDto,
   FormaDoResultadoCodigo,
@@ -8,7 +8,7 @@ import {
   SentidoDoMotivoCodigo,
   SituacaoDaVotacaoCodigo,
 } from '@uniplus/shared-data/selecao';
-import { of } from 'rxjs';
+import { of, type Observable } from 'rxjs';
 
 import { TelaDoCadastro, URL_DO_CADASTRO, cadastroAberto } from '../cadastro/cadastro.testing';
 import { CadastroDaVotacaoPage } from './cadastro-da-votacao.page';
@@ -88,8 +88,8 @@ const ROTA = convertToParamMap({
 
 /** O cadastro aberto para votação, com as duas leituras que a página faz. */
 export class TelaDaVotacao extends TelaDoCadastro<CadastroDaVotacaoPage> {
-  constructor(provedores: readonly Provider[] = []) {
-    const rota = { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } };
+  constructor(provedores: readonly Provider[] = [], paramMap: Observable<ParamMap> = of(ROTA)) {
+    const rota = { provide: ActivatedRoute, useValue: { paramMap } };
     super(CadastroDaVotacaoPage, () => CADASTRO_EM_VOTACAO, [rota, ...provedores]);
   }
 

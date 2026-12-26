@@ -113,17 +113,22 @@ describe('abertura dos arquivos do cadastro', () => {
     expect(aba.close).toHaveBeenCalled();
   });
 
+  const SAIU = 'Este cadastro saiu da tela';
+  const INDISPONIVEL = 'Este cadastro não está disponível para você.';
+  const INSCRITO = 'Você tem inscrição neste processo';
+  const TERMINOU = 'Seu acesso a este cadastro terminou';
+
   it.each([
-    [404, 'uniplus.selecao.avaliacao.nao_encontrada', 'não foi encontrado ou você não tem acesso'],
-    [404, 'uniplus.recurso.nao_encontrado', 'não foi encontrado ou você não tem acesso'],
-    [403, 'uniplus.auth.impedido_por_inscricao_no_processo', 'não atua na análise'],
-  ])('na recusa %s %s os dados do cadastro saem da tela', async (status, code, esperado) => {
+    [404, 'uniplus.selecao.avaliacao.nao_encontrada', SAIU, INDISPONIVEL],
+    [404, 'uniplus.recurso.nao_encontrado', SAIU, INDISPONIVEL],
+    [403, 'uniplus.auth.impedido_por_inscricao_no_processo', TERMINOU, INSCRITO],
+  ])('na recusa %s %s os dados do cadastro saem da tela', async (status, code, titulo, texto) => {
     await tela.clicar(NOME);
 
     await tela.recusar(tela.http.expectOne(URL_DO_ACESSO), status, { code });
 
-    expect(tela.texto()).toContain('Este cadastro saiu da tela');
-    expect(tela.texto()).toContain(esperado);
+    expect(tela.texto()).toContain(titulo);
+    expect(tela.texto()).toContain(texto);
     expect(tela.texto()).not.toContain('Comprovante de renda');
     expect(aba.close).toHaveBeenCalled();
   });

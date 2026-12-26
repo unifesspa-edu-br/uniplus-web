@@ -78,17 +78,24 @@ describe('CPF da pessoa candidata no cadastro aberto', () => {
     await tela.assentar();
   });
 
-  it.each([
-    'uniplus.selecao.avaliacao.nao_encontrada',
-    'uniplus.selecao.inscricao.campo_nao_encontrado',
-  ])('no 404 %s diz a mesma coisa e não mostra número', async (code) => {
+  it('no 404 do campo não diz o que faltou e não mostra número', async () => {
     await abrir();
     await tela.clicar('Mostrar CPF');
 
-    await tela.recusar(pedido(), 404, { code });
+    await tela.recusar(pedido(), 404, { code: 'uniplus.selecao.inscricao.campo_nao_encontrado' });
 
     expect(tela.um('sel-cpf-pela-banca ui-alert').textContent).toContain('Dado não disponível.');
     expect(tela.texto()).not.toContain(CPF);
+  });
+
+  it('o 404 do cadastro tira o cadastro da tela', async () => {
+    await abrir();
+    await tela.clicar('Mostrar CPF');
+
+    await tela.recusar(pedido(), 404, { code: 'uniplus.selecao.avaliacao.nao_encontrada' });
+
+    expect(tela.todos('sel-cpf-pela-banca')).toEqual([]);
+    expect(tela.todos('sel-cadastro-retirado')).toHaveLength(1);
   });
 
   it('mostra a recusa que vier da API', async () => {
@@ -115,11 +122,25 @@ describe('CPF da pessoa candidata no cadastro aberto', () => {
     tela.botao('Mostrar CPF');
   });
 
-  it('o 403 tira o cadastro da tela', async () => {
+  it('o 403 com o cadastro ainda legível mantém a tela e diz que falta a permissão', async () => {
     await abrir();
     await tela.clicar('Mostrar CPF');
-
     await tela.recusar(pedido(), 403, {});
+
+    await tela.responder(cadastroAberto({ podeRevelarCpf: true }));
+
+    expect(tela.um('sel-cpf-pela-banca ui-alert').textContent).toContain(
+      'Você não tem permissão para esta ação.',
+    );
+    expect(tela.todos('sel-cadastro-retirado')).toHaveLength(0);
+  });
+
+  it('o 403 seguido de leitura recusada tira o cadastro da tela', async () => {
+    await abrir();
+    await tela.clicar('Mostrar CPF');
+    await tela.recusar(pedido(), 403, {});
+
+    await tela.recusar(tela.pedidoDoCadastro(), 403, {});
 
     expect(tela.todos('sel-cpf-pela-banca')).toEqual([]);
     expect(tela.todos('sel-cadastro-retirado')).toHaveLength(1);

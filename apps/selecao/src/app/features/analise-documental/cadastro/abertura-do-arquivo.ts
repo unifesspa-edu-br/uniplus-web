@@ -12,6 +12,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
+import { ehRecusaSoDaAcao } from '../../../acesso/recusa-de-acesso';
 import { ABERTURA_BLOQUEADA } from '../../inscricoes/textos-da-abertura';
 import { LeituraDoCadastro } from './leitura-do-cadastro';
 import { retiradaPeloArquivo, textoDaRecusaDoArquivo } from './recusa-do-arquivo';
@@ -93,6 +94,7 @@ export class AberturaDoArquivo {
   }
 
   private recusaDe(escolha: EscolhaDoArquivo, problema: ProblemDetails): RecusaDoArquivo | null {
+    if (ehRecusaSoDaAcao(problema)) void this.leitura.conferirAcesso();
     const retirada = retiradaPeloArquivo(problema);
     if (!retirada) return { ...escolha, ...textoDaRecusaDoArquivo(problema, this.problemI18n) };
     this.leitura.retirar(retirada);

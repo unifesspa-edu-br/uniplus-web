@@ -3,6 +3,7 @@ import { ProblemI18nService, isApiOk, type ProblemDetails } from '@uniplus/share
 import { CadastrosDaBancaApi, FormaDeEntregaDoArquivoCodigo } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
+import { ehRecusaSoDaAcao } from '../../../acesso/recusa-de-acesso';
 import type { RetiradaDoCadastro } from '../cadastro/cadastro-retirado.component';
 import { LeituraDoCadastro, type CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
 import { retiradaPeloArquivo, textoDaRecusaDoArquivo } from '../cadastro/recusa-do-arquivo';
@@ -17,6 +18,7 @@ interface RespostaDaFoto {
   readonly conteudo: ConteudoDaFoto;
   /** Perdido o acesso ao cadastro, o que o tira da tela. */
   readonly retirada?: RetiradaDoCadastro | null;
+  readonly negada?: boolean;
 }
 
 const NAO_CARREGOU = 'Não foi possível carregar esta foto.';
@@ -54,9 +56,10 @@ export class LeituraDasFotos {
 
   async ler(cadastro: CadastroAAbrir, foto: FotoEnviada): Promise<void> {
     this.guardar(foto.arquivoId, { estado: 'carregando' });
-    const { conteudo, retirada } = await this.pedir(cadastro, foto);
+    const { conteudo, retirada, negada } = await this.pedir(cadastro, foto);
     if (!this.aindaVale(cadastro)) return;
     if (retirada) this.leitura.retirar(retirada);
+    if (negada) void this.leitura.conferirAcesso();
     // A foto que saiu do cadastro durante a leitura não volta para a memória.
     if (this.de(foto.arquivoId)) this.guardar(foto.arquivoId, conteudo);
   }
@@ -93,7 +96,8 @@ export class LeituraDasFotos {
   private recusada(problema: ProblemDetails): RespostaDaFoto {
     const { mensagem } = textoDaRecusaDoArquivo(problema, this.problemI18n);
     const retirada = retiradaPeloArquivo(problema);
-    return { conteudo: { estado: 'falhou', mensagem }, retirada };
+    const negada = ehRecusaSoDaAcao(problema);
+    return { conteudo: { estado: 'falhou', mensagem }, retirada, negada };
   }
 }
 

@@ -9,6 +9,7 @@ import {
 
 import { recusaVista, type TabelaDeRecusas } from '@uniplus/shared-ui/components';
 
+import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
 import { TEXTOS_DA_VERSAO_DO_CADASTRO } from '../cadastro/textos-da-versao-do-cadastro';
 
 const TABELA: TabelaDeRecusas = {
@@ -32,7 +33,7 @@ export class DevolucaoDoCadastro {
   readonly temJustificativaDigitada = computed(() => this.rascunho().trim() !== '');
   readonly recusa = computed(() =>
     recusaVista(
-      this.envio.recusa(),
+      comTextoDaPermissao(this.envio.recusa()),
       { 'avaliacao.justificativa_invalida': 'justificativa' },
       TABELA,
     ),
