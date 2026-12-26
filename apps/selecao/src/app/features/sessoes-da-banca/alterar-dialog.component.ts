@@ -110,8 +110,8 @@ export class AlterarDialogComponent {
     const aceito = await this.pedidoIncerto.enviar(alteracao, corpo, (contexto) =>
       this.api.alterar(local, alvo.sessao, pedido, contexto),
     );
-    if (this.destroyRef.destroyed) return;
-    if (aceito) return this.comandos.concluirAlteracao();
+    if (aceito && this.comandos.daBancaEmVista(local)) return this.comandos.concluirAlteracao();
+    if (aceito || this.destroyRef.destroyed) return;
     this.comandos.acompanharRecusa(this.envio.recusa());
     levarOFocoARecusa(this.injector, this.idDoCorpo);
   }

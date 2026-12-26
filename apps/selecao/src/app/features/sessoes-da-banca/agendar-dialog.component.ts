@@ -127,8 +127,8 @@ export class AgendarDialogComponent {
     const aceito = await this.pedidoIncerto.enviar(agendamento, pedido, (contexto) =>
       this.api.agendar(local, pedido, contexto),
     );
-    if (this.destroyRef.destroyed) return;
-    if (aceito) return this.concluir(agendamento);
+    if (aceito && this.comandos.daBancaEmVista(local)) return this.concluir(agendamento);
+    if (aceito || this.destroyRef.destroyed) return;
     this.comandos.acompanharRecusa(this.envio.recusa());
     levarOFocoARecusa(this.injector, this.idDoCorpo);
   }

@@ -88,8 +88,9 @@ export class IncluirDialogComponent {
     const aceito = await this.pedidoIncerto.enviar(inclusao, corpo, (contexto) =>
       this.api.incluir(local, alvo.sessao, pedido, contexto),
     );
-    if (this.destroyRef.destroyed) return;
-    if (aceito) return this.comandos.concluir('Pessoas incluídas na sessão', inclusao.alvo.pessoas);
+    if (aceito && this.comandos.daBancaEmVista(local))
+      return this.comandos.concluir('Pessoas incluídas na sessão', alvo.pessoas);
+    if (aceito || this.destroyRef.destroyed) return;
     this.comandos.acompanharRecusa(this.envio.recusa());
     levarOFocoARecusa(this.injector, this.idDoCorpo);
   }
