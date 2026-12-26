@@ -93,8 +93,10 @@ export class PublicarChamadaPage {
   protected readonly podeConferir = inject(PermissoesService).temAlguma(
     PERMISSAO.ingresso.convocacoesConsultar,
   );
-  protected readonly acessosQueFaltam = faltamParaPublicar(inject(PermissoesService));
-  protected readonly publicacao = criarPublicacao(this.fase.endereco);
+  private readonly permissoes = inject(PermissoesService);
+  protected readonly acessosQueFaltam = computed(() => faltamParaPublicar(this.permissoes));
+  private readonly chaveDaPagina = computed(() => `${this.processoId()}|${this.faseChave()}`);
+  protected readonly publicacao = criarPublicacao(this.fase.endereco, this.chaveDaPagina);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
   private readonly avisosDaPublicacao = inject(AvisosDaPublicacao);
@@ -146,6 +148,12 @@ export class PublicarChamadaPage {
 
   constructor() {
     this.preencherComONumeroSugerido();
+    let anterior: string | null = null;
+    effect(() => {
+      const atual = this.chaveDaPagina();
+      if (anterior !== null && atual !== anterior) this.numeroInvalido.set(false);
+      anterior = atual;
+    });
     effect(() => {
       this.consulta.recusas();
       if (untracked(() => this.recusasDoNumero().length > 0)) this.focarONumero();
@@ -179,6 +187,7 @@ export class PublicarChamadaPage {
     if (numero !== null && codigos.some((codigo) => codigo.endsWith('numero_ja_usado'))) {
       this.consulta.consultar(numero);
     }
+    afterNextRender(() => this.focarDepoisDaRecusa(), { injector: this.injector });
   }
 
   protected relerOsTotais(): void {
@@ -205,5 +214,13 @@ export class PublicarChamadaPage {
 
   private focarONumero(): void {
     afterNextRender(() => this.campo()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  private focarDepoisDaRecusa(): void {
+    const documento = this.elemento.nativeElement.ownerDocument;
+    const ativo = documento.activeElement;
+    if (ativo?.closest('dialog:not([open])') || ativo === documento.body) {
+      (this.campo()?.nativeElement ?? this.titulo())?.focus();
+    }
   }
 }

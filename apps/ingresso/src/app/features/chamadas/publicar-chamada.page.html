@@ -85,23 +85,34 @@
   (propostaMudou)="relerOsTotais()"
   (fechar)="fecharALista()"
 />
-} @if (acessosQueFaltam.length === 0) {
-<ing-periodo-do-envio [publicacao]="publicacao" [proposta]="lida" />
+} @if (acessosQueFaltam().length === 0) {
+<ing-periodo-do-envio
+  [publicacao]="publicacao"
+  [proposta]="lida"
+  [fase]="endereco"
+  [relendo]="consulta.carregando()"
+/>
 } @else {
 <ui-alert variant="warning" heading="Falta acesso para publicar">
   <p>Para publicar a chamada, a sua conta ainda precisa de:</p>
   <ul>
-    @for (nome of acessosQueFaltam; track nome) {
+    @for (nome of acessosQueFaltam(); track nome) {
     <li>{{ nome }}</li>
     }
   </ul>
   <p>Peça o acesso à gestão de acessos.</p>
 </ui-alert>
-} } } @if (acessosQueFaltam.length === 0) {
+} } } } } @if (acessosQueFaltam().length === 0) { @if (publicacao.pedido.retido(); as retido) {
+<ui-alert variant="warning" heading="Publicação sem resposta">
+  <p>{{ publicacao.pedido.aviso() }}</p>
+</ui-alert>
+<button type="button" class="btn btn--primary" (click)="publicacao.aConfirmar.set(retido)">
+  Repetir a publicação
+</button>
+}
 <ing-confirmar-publicacao-dialog
   [publicacao]="publicacao"
-  [fase]="endereco"
   (publicada)="abrirAPublicada($event)"
   (recusada)="atualizarDepoisDaRecusa($event)"
 />
-} } }
+}

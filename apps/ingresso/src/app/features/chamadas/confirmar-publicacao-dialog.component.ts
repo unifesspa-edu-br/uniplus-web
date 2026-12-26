@@ -7,7 +7,7 @@ import {
   output,
 } from '@angular/core';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import type { ChamadaPublicadaDto, FaseDeChamadas } from '@uniplus/shared-data/ingresso';
+import type { ChamadaPublicadaDto } from '@uniplus/shared-data/ingresso';
 import {
   DialogComponent,
   IndisponivelPeloMotivoDirective,
@@ -35,7 +35,6 @@ import type { PublicacaoDaChamada } from './publicacao-da-chamada';
 })
 export class ConfirmarPublicacaoDialogComponent {
   readonly publicacao = input.required<PublicacaoDaChamada>();
-  readonly fase = input.required<FaseDeChamadas>();
   readonly publicada = output<ChamadaPublicadaDto>();
   /** Os códigos das causas com que a API recusou. */
   readonly recusada = output<readonly string[]>();
@@ -52,8 +51,8 @@ export class ConfirmarPublicacaoDialogComponent {
 
   protected async publicar(): Promise<void> {
     const publicacao = this.publicacao();
-    const chamada = await publicacao.publicar(this.fase());
-    if (this.destroyRef.destroyed) return;
+    const chamada = await publicacao.publicar();
+    if (this.destroyRef.destroyed || chamada === undefined) return;
     if (chamada) {
       this.notificacoes.success('Chamada publicada');
       this.publicada.emit(chamada);
