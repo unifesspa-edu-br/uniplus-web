@@ -1,3 +1,4 @@
+import { situacaoDoItem } from './atendimento-das-exigencias';
 import type { DocumentoAvaliado } from './documentos-avaliados';
 import { temObrigatorioExigido } from './documentos-que-faltam';
 import { campoDaExigencia } from './envio-de-documentos';
@@ -208,17 +209,27 @@ interface ArquivosNaMudanca {
 
 /**
  * O que houve com o arquivo no que passou a ser pedido. O arquivo é da exigência e da pessoa, e volta com
- * ela (UNI-REQ-0168): se ela já o tem, foi mantido, ainda que a página tenha visto outro do mesmo tipo de
- * documento. Só sem arquivo algum se pede para anexar de novo.
+ * ela (UNI-REQ-0168): a que já o tem não se pede de novo. Pede-se o que falta quando a página viu arquivo
+ * em outra do mesmo tipo de documento e, na escolha, ela ainda não está cumprida.
  */
-function arquivoDa(unidade: Unidade, arquivos: ArquivosNaMudanca): NotaDoArquivo {
-  const entraram = unidade.exigidas.filter((e) => !arquivos.antes.has(e.chave));
+function arquivoDa({ exigidas, escolha }: Unidade, arquivos: ArquivosNaMudanca): NotaDoArquivo {
+  const entraram = exigidas.filter((e) => !arquivos.antes.has(e.chave));
   const temArquivo = (e: ExigenciaPedida): boolean => arquivos.comArquivo.has(e.chave);
-  if (entraram.some(temArquivo)) return { arquivo: 'MANTIDO', campo: null };
-  if (unidade.exigidas.some(temArquivo)) return SEM_NOTA;
-  const semOArquivo = entraram.find((e) => haviaArquivoEmOutra(e, arquivos));
-  if (!semOArquivo) return SEM_NOTA;
-  const { exigenciaId, ocorrenciaId } = semOArquivo;
+  const semOArquivo = entraram.find((e) => !temArquivo(e) && haviaArquivoEmOutra(e, arquivos));
+  if (semOArquivo && !cumprida(escolha, temArquivo)) return anexarDeNovo(semOArquivo);
+  return entraram.some(temArquivo) ? { arquivo: 'MANTIDO', campo: null } : SEM_NOTA;
+}
+
+/** O documento solto tem uma exigência só: sem arquivo nela, não há o que o cumpra. */
+function cumprida(
+  escolha: GrupoDeDocumentos | null,
+  temArquivo: (exigida: ExigenciaPedida) => boolean,
+): boolean {
+  if (escolha === null) return false;
+  return situacaoDoItem(escolha, (e) => (temArquivo(e) ? 'CUMPRIDO' : 'PENDENTE')) === 'CUMPRIDO';
+}
+
+function anexarDeNovo({ exigenciaId, ocorrenciaId }: ExigenciaPedida): NotaDoArquivo {
   return { arquivo: 'ANEXAR_DE_NOVO', campo: campoDaExigencia(exigenciaId, ocorrenciaId) };
 }
 
