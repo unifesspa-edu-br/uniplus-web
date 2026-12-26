@@ -87,8 +87,3 @@ function idsDoNome(
     motivo,
   );
 }
-
-export function campoDoAnexo(campo: string): { posicao: number; resto: string } | null {
-  const partes = /^anexos\[(\d+)\](.*)$/.exec(campo);
-  return partes ? { posicao: Number(partes[1]), resto: partes[2] } : null;
-}
