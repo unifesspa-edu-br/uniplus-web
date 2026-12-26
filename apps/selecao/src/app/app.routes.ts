@@ -190,6 +190,17 @@ export const appRoutes: Routes = [
         data: { breadcrumb: 'Sessões da banca' },
       },
       {
+        // Antes de `processo-seletivo` pelo mesmo motivo: quem publica pela unidade da fase não
+        // configura o processo.
+        path: 'processo-seletivo/:id/publicacoes/:produtoId/resultado',
+        canActivate: [permissaoGuard(PERMISSAO.selecao.documentosDaFasePublicar)],
+        loadComponent: () =>
+          import(
+            './features/processo-seletivo/publicacoes/resultado-da-classificacao/resultado-da-classificacao.page'
+          ).then((m) => m.ResultadoDaClassificacaoPage),
+        data: { breadcrumb: 'Resultado da classificação' },
+      },
+      {
         path: 'processo-seletivo',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['processo-seletivo'])],
         loadChildren: () =>
