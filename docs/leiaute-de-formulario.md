@@ -48,6 +48,10 @@ Um campo sozinho seguido de um campo de linha inteira. O título ocupa a linha t
 - **`repeat(auto-fit, minmax(…, 1fr))` em formulário.** Com um item de linha inteira, as colunas continuam reservadas, e o campo sozinho fica com uma fração da largura.
 - **Cópia da `.form-grid` no CSS do app.** Ela carrega depois do `shared-ui` e anula a regra.
 
+## Envio de arquivo em tela estreita
+
+Abaixo de 768px não se arrasta arquivo, e a zona de soltar do `ui-file-upload` ocupa a tela sem servir para isso. Com `[botaoEmTelaEstreita]="true"`, ela vira ali um botão compacto, com o título «Anexar arquivo», pelo menos 44 × 44px, e os formatos e o tamanho máximo à vista. O nome acessível continua a começar pelo rótulo do campo, que diz de qual documento e de qual pessoa é. Em tela larga nada muda, e arrastar continua funcionando.
+
 ## Nome longo na lista de arquivos e nos títulos
 
 Na lista de arquivos do `ui-file-upload`, o nome diz qual arquivo é: ele quebra a linha e não é cortado com reticências, inclusive em 320px. A mesma quebra vale para o título que leva o nome digitado de uma pessoa, na ficha dela, na lista de documentos e nas mensagens.

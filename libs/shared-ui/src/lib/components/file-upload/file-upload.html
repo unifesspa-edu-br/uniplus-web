@@ -3,6 +3,7 @@
 <div
   class="uni-uploader"
   [class.uni-uploader--compacto]="compacto()"
+  [class.uni-uploader--botao-em-tela-estreita]="botaoEmTelaEstreita()"
   (dragover)="aoArrastarSobre($event)"
   (drop)="aoSoltarForaDaZona($event)"
 >
@@ -28,6 +29,9 @@
     <span class="uni-uploader__icon" aria-hidden="true">↑</span>
     <span [id]="dropTextId" class="uni-uploader__text">
       <span class="uni-uploader__title">{{ dropTitle() }}</span>
+      @if (botaoEmTelaEstreita()) {
+      <span class="uni-uploader__title uni-uploader__title--botao">Anexar arquivo</span>
+      }
       <span class="uni-uploader__hint">{{ dropHint() }}</span>
       @if (estadoParaLeitor(); as estado) {
       <span class="sr-only">{{ estado }}</span>
