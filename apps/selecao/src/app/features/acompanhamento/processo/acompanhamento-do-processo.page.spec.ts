@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
@@ -61,6 +61,8 @@ describe('AcompanhamentoDoProcessoPage', () => {
     http = TestBed.inject(HttpTestingController);
     harness = await RouterTestingHarness.create(`/acompanhamento/processos/${ID}`);
   });
+
+  afterEach(() => vi.restoreAllMocks());
 
   const responder = async (nome: string, status: string) => {
     TestBed.tick();
@@ -149,15 +151,11 @@ describe('AcompanhamentoDoProcessoPage', () => {
 
   it('quando a leitura das capacidades falha, explica e oferece nova tentativa como apoio da tela', async () => {
     capacidadesDoTeste.set(SEM_CAPACIDADES);
-    const ler = vi.fn(() =>
-      Promise.resolve({ estado: 'lida' as const, capacidades: SEM_CAPACIDADES }),
-    );
-    const servico = TestBed.inject(CapacidadesNaBancaDoProcesso) as unknown as {
-      capacidadesDe: (id: string) => unknown;
-      ler: typeof ler;
-    };
-    servico.capacidadesDe = () => ({ estado: 'indisponivel', mensagem: 'x' });
-    servico.ler = ler;
+    const servico = TestBed.inject(CapacidadesNaBancaDoProcesso);
+    vi.spyOn(servico, 'capacidadesDe').mockReturnValue({ estado: 'indisponivel', mensagem: 'x' });
+    const ler = vi
+      .spyOn(servico, 'ler')
+      .mockResolvedValue({ estado: 'lida', capacidades: SEM_CAPACIDADES });
     await responder('Vestibular', 'publicado');
 
     const botao = Array.from(
