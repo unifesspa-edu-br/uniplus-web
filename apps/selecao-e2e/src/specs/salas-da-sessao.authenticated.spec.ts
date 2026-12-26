@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import type { SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 import { BANCA, SESSAO_POR_VIDEO, URL_DA_AGENDA } from '../fixtures/sessoes-da-banca';
 import { ServidorDasSessoes } from '../support/api-das-sessoes-da-banca';
 
@@ -19,11 +20,12 @@ function capacidades(route: Route) {
   });
 }
 
+const COM_LINK = { ...SESSAO_POR_VIDEO, linkDaEntrevistaInformado: true };
+
 /** Abre a agenda a quem pode abrir as salas e devolve a contagem dos pedidos de link. */
-async function abrirComSalas(page: Page): Promise<string[]> {
+async function abrirComSalas(page: Page, sessao: SessaoAgendadaDto = COM_LINK): Promise<string[]> {
   const pedidos: string[] = [];
-  const sessoes = [{ ...SESSAO_POR_VIDEO, linkDaEntrevistaInformado: true }];
-  await new ServidorDasSessoes({ sessoes }).instalar(page);
+  await new ServidorDasSessoes({ sessoes: [sessao] }).instalar(page);
   await page.route(/\/capacidades-na-banca(\?.*)?$/, (route) =>
     route.request().method() === 'OPTIONS'
       ? route.fulfill({ status: 204, headers: CORS })
@@ -65,5 +67,13 @@ test.describe('Sessões da banca: abrir as salas', () => {
 
     expect(pedidos).toHaveLength(2);
     expect(await page.content()).not.toContain('sala.exemplo.invalid');
+  });
+
+  test('sem link informado não há botão de sala nem pedido do endereço', async ({ page }) => {
+    const pedidos = await abrirComSalas(page, SESSAO_POR_VIDEO);
+
+    await expect(page.getByRole('cell', { name: 'Videoconferência' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Abrir a sala/ })).toHaveCount(0);
+    expect(pedidos).toEqual([]);
   });
 });
