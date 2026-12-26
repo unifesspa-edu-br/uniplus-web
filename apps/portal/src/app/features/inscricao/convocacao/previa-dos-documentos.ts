@@ -18,6 +18,7 @@ import {
   type IdentificacaoDoFormularioDaConvocacao,
 } from '@uniplus/shared-data/selecao';
 import type {
+  AlteracoesDosArquivos,
   AvaliacaoNaTela,
   DependenciasDaAvaliacao,
   DocumentosAvaliados,
@@ -30,6 +31,7 @@ import { apresentarDocumentos } from '../formulario/documentos-da-avaliacao';
 import { impressaoDasDependencias } from '../formulario/impressao-das-dependencias';
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import { VerificacaoComAAbaVisivel } from '../formulario/verificacao-com-a-aba-visivel';
+import { EnvioDaConvocacao } from './envio-da-convocacao';
 import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import { type ConvocacaoCarregada, LeituraDaConvocacao } from './leitura-da-convocacao';
 import { respostasDaTela } from './rascunho-na-tela';
@@ -46,6 +48,12 @@ interface PedidoDaPrevia {
   readonly respostas: AvaliacaoDaConvocacaoRequest;
 }
 
+/** A lista mostrada e as alterações dos arquivos que ela já considera. */
+interface ListaDaPrevia {
+  readonly documentos: DocumentosAvaliados;
+  readonly alteracoesConsideradas: AlteracoesDosArquivos;
+}
+
 /**
  * Os documentos que a API pede diante do que está na tela, sem gravar nada. Os que vêm com o formulário
  * valem para as respostas gravadas; quando a tela difere delas, a lista é pedida à API. Provida pela página.
@@ -57,9 +65,11 @@ export class PreviaDosDocumentos {
   private readonly leitura = inject(LeituraDaConvocacao);
   private readonly gravacao = inject(GravacaoDaConvocacao);
   private readonly releitura = inject(ReleituraDaConvocacao);
+  private readonly envio = inject(EnvioDaConvocacao).envio;
   private readonly consulta = new ConsultaDaAvaliacao<PedidoDaPrevia, DocumentosDaInscricaoDto>({
     avaliar: ({ formulario, respostas }) => this.api.avaliar(formulario, respostas),
-    aplicar: (documentos) => this.documentos.set(apresentarDocumentos(documentos)),
+    alteracoes: () => this.alteracoesDosArquivos(),
+    aplicar: (documentos, consideradas) => this.mostrar(documentos, consideradas),
   });
   private readonly verificacao = new VerificacaoComAAbaVisivel(() => this.consultarVerificacao());
 
@@ -77,9 +87,9 @@ export class PreviaDosDocumentos {
   });
   /** Só muda com outro formulário: a lista da tela resiste ao que muda na mesma abertura. */
   private readonly identificacao = computed(() => this.carga()?.identificacao);
-  private readonly documentos = linkedSignal<
+  private readonly lista = linkedSignal<
     IdentificacaoDoFormularioDaConvocacao | undefined,
-    DocumentosAvaliados | null
+    ListaDaPrevia | null
   >({ source: this.identificacao, computation: () => null });
   private formulario: Signal<FormularioDaPrevia | undefined> = signal(undefined);
   /** Os últimos documentos recebidos com o formulário, para só adotar os novos. */
@@ -89,9 +99,11 @@ export class PreviaDosDocumentos {
 
   readonly naTela = computed<AvaliacaoNaTela | null>(() => {
     if (this.carga() === null) return null;
+    const lista = this.lista();
     return {
       modalidades: null,
-      documentos: this.documentos(),
+      documentos: lista?.documentos ?? null,
+      alteracoesConsideradas: lista?.alteracoesConsideradas,
       calculando: this.consulta.calculando(),
       erro: this.consulta.erro(),
     };
@@ -106,7 +118,7 @@ export class PreviaDosDocumentos {
       untracked(() => this.conferir(carga, simulacao));
     });
     this.verificacao.acompanhar(() => {
-      this.documentos();
+      this.lista();
       this.consulta.respondidas();
       return formulario()?.haArquivoEmVerificacao() ?? false;
     });
@@ -138,9 +150,20 @@ export class PreviaDosDocumentos {
     this.impressao = impressaoDasDependencias(carga.gravado.gravado, this.dependencias());
     this.consulta.recomecar();
     this.verificacao.recomecar();
-    if (this.documentos() === null || daTela === this.impressao) {
-      this.documentos.set(apresentarDocumentos(carga.documentos));
+    if (this.lista() === null || daTela === this.impressao) {
+      this.mostrar(carga.documentos, this.alteracoesDosArquivos());
     }
+  }
+
+  private mostrar(
+    documentos: DocumentosDaInscricaoDto,
+    alteracoesConsideradas: AlteracoesDosArquivos,
+  ): void {
+    this.lista.set({ documentos: apresentarDocumentos(documentos), alteracoesConsideradas });
+  }
+
+  private alteracoesDosArquivos(): AlteracoesDosArquivos {
+    return this.envio()?.alteracoes() ?? new Map();
   }
 
   private esquecer(): void {

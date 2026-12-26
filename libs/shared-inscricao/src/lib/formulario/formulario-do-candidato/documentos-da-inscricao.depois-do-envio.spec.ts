@@ -12,7 +12,7 @@ import {
   nestaFase,
 } from './documentos-da-inscricao.testing';
 import type { DocumentoAvaliado } from './documentos-avaliados';
-import type { EnvioDeDocumentos } from './envio-de-documentos';
+import type { AlteracoesDosArquivos, EnvioDeDocumentos } from './envio-de-documentos';
 import type { FormularioDoCandidatoComponent } from './formulario-do-candidato';
 
 const AVISO_DO_REENVIO = 'O arquivo só vale depois que você enviar a inscrição de novo.';
@@ -20,6 +20,7 @@ const ARQUIVO_NOVO = 'Novo: só vale depois que você enviar a inscrição de no
 const ENVIO: EnvioDeDocumentos = {
   arquivos: signal([]),
   nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
+  alteracoes: signal<AlteracoesDosArquivos>(new Map()),
   mudancas: signal(0),
   ocupado: signal(false),
   oQueSeEnvia: 'a inscrição' as const,

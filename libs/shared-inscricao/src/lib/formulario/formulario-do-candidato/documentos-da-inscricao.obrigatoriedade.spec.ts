@@ -7,11 +7,12 @@ import {
   naTela,
   nestaFase,
 } from './documentos-da-inscricao.testing';
-import type { EnvioDeDocumentos } from './envio-de-documentos';
+import type { AlteracoesDosArquivos, EnvioDeDocumentos } from './envio-de-documentos';
 
 const envio: EnvioDeDocumentos = {
   arquivos: signal([]),
   nomesEscolhidos: signal<ReadonlyMap<string, string>>(new Map()),
+  alteracoes: signal<AlteracoesDosArquivos>(new Map()),
   mudancas: signal(0),
   ocupado: signal(false),
   oQueSeEnvia: 'a inscrição' as const,

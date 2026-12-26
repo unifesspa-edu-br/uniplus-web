@@ -7,6 +7,7 @@ import {
   ProblemI18nService,
   textoDasCausasOuTitulo,
 } from '@uniplus/shared-core/http';
+import type { AlteracoesDosArquivos } from '@uniplus/shared-inscricao/formulario';
 
 /** O tempo sem nova mudança antes de consultar: quem digita não dispara uma consulta por tecla. */
 export const ESPERA_DA_CONSULTA_MS = 400;
@@ -19,7 +20,16 @@ interface Pedido<TCorpo> {
 /** A chamada à API e o que fazer com a avaliação que ela devolve. */
 interface FontesDaConsulta<TCorpo, TAvaliacao> {
   readonly avaliar: (corpo: TCorpo) => Observable<ApiResult<TAvaliacao>>;
-  readonly aplicar: (avaliacao: TAvaliacao) => void;
+  /** O que a API já confirmou sobre os arquivos nesta página. */
+  readonly alteracoes: () => AlteracoesDosArquivos;
+  /** Recebe, com a avaliação, as alterações dos arquivos que ela considera. */
+  readonly aplicar: (avaliacao: TAvaliacao, consideradas: AlteracoesDosArquivos) => void;
+}
+
+interface Resposta<TAvaliacao> {
+  readonly revisao: number;
+  readonly resultado: ApiResult<TAvaliacao>;
+  readonly consideradas: AlteracoesDosArquivos;
 }
 
 /**
@@ -46,13 +56,19 @@ export class ConsultaDaAvaliacao<TCorpo, TAvaliacao> {
     this.pedidos
       .pipe(
         debounceTime(ESPERA_DA_CONSULTA_MS),
-        switchMap(({ revisao, corpo }) =>
-          this.fontes.avaliar(corpo).pipe(map((resultado) => ({ revisao, resultado }))),
-        ),
+        switchMap((pedido) => this.consultar(pedido)),
         filter(({ revisao }) => revisao === this.revisaoAtual),
         takeUntilDestroyed(),
       )
-      .subscribe(({ resultado }) => this.adotar(resultado));
+      .subscribe((resposta) => this.adotar(resposta));
+  }
+
+  /** As alterações são lidas quando o pedido sai: a mudança feita depois disso, a resposta não considera. */
+  private consultar({ revisao, corpo }: Pedido<TCorpo>): Observable<Resposta<TAvaliacao>> {
+    const consideradas = this.fontes.alteracoes();
+    return this.fontes
+      .avaliar(corpo)
+      .pipe(map((resultado) => ({ revisao, resultado, consideradas })));
   }
 
   revisao(): number {
@@ -88,12 +104,12 @@ export class ConsultaDaAvaliacao<TCorpo, TAvaliacao> {
     this.dispensar();
   }
 
-  private adotar(resultado: ApiResult<TAvaliacao>): void {
+  private adotar({ resultado, consideradas }: Resposta<TAvaliacao>): void {
     this.emCurso.set(false);
     this.concluidas.update((n) => n + 1);
     if (resultado.ok) {
       this.mensagemDeErro.set(null);
-      this.fontes.aplicar(resultado.data);
+      this.fontes.aplicar(resultado.data, consideradas);
     } else {
       this.mensagemDeErro.set(this.mensagemDaFalha(resultado.problem));
     }

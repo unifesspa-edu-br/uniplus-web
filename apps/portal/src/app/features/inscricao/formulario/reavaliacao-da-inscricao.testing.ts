@@ -1,4 +1,4 @@
-import { type Provider, type Signal, signal } from '@angular/core';
+import { type Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
@@ -8,7 +8,11 @@ import {
   type InscricaoDto,
   SituacaoInscricaoCodigo,
 } from '@uniplus/shared-data/selecao';
-import type { SimulacaoDoFormulario } from '@uniplus/shared-inscricao/formulario';
+import type {
+  AlteracoesDosArquivos,
+  EnvioDeDocumentos,
+  SimulacaoDoFormulario,
+} from '@uniplus/shared-inscricao/formulario';
 
 import { AvaliacaoDaInscricaoEstado } from './avaliacao-da-inscricao.estado';
 import { ServicoDublê, avaliacao, inicioPadrao, ok } from './avaliacao-da-inscricao.estado.testing';
@@ -71,7 +75,11 @@ export class CenarioDaReavaliacao {
   readonly simulacao = signal<SimulacaoDoFormulario>({ respostas: { CONCORRER_EP: true } });
   readonly emVerificacao = signal(false);
   readonly mudancasDoEnvio = signal(0);
-  readonly envio = signal<{ mudancas: Signal<number> } | null>({ mudancas: this.mudancasDoEnvio });
+  readonly alteracoesDoEnvio = signal<AlteracoesDosArquivos>(new Map());
+  readonly envio = signal<Pick<EnvioDeDocumentos, 'mudancas' | 'alteracoes'> | null>({
+    mudancas: this.mudancasDoEnvio,
+    alteracoes: this.alteracoesDoEnvio,
+  });
   readonly bloqueada = signal(false);
   readonly releitura = new Subject<void>();
   readonly relerARevisao = vi.fn(() => this.releitura);
