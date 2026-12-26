@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   ExigenciaDoCalculoCodigo,
@@ -14,6 +21,20 @@ export type VistaDaPublicacao =
   | 'publicado'
   | 'liberado'
   | 'falta';
+
+const ATUALIZADA = 'Conferência atualizada';
+
+/** O que o leitor de tela ouve quando a nova conferência chega. */
+function desfechoDaConferencia(dados: ImpedimentosDaPublicacaoDto): string {
+  const DESFECHOS: Record<VistaDaPublicacao, string> = {
+    publicado: 'este resultado já foi publicado neste ciclo',
+    liberado: 'o cálculo e o documento não impedem a publicação',
+    falta: 'ainda há o que resolver antes de publicar',
+    'sem-calculo': dados.exigencia.rotulo,
+    'configuracao-incompleta': dados.exigencia.rotulo,
+  };
+  return `${ATUALIZADA}: ${DESFECHOS[vistaDaPublicacao(dados)]}.`;
+}
 
 export function vistaDaPublicacao(dados: ImpedimentosDaPublicacaoDto): VistaDaPublicacao {
   const exigencia = dados.exigencia.codigo;
@@ -47,11 +68,30 @@ export class OQueFaltaParaPublicarComponent {
   readonly conferirDeNovo = output<void>();
 
   protected readonly vista = computed(() => vistaDaPublicacao(this.impedimentos()));
+  /** O cálculo e a publicação informam listas próprias: a tela mostra as duas, sem repetir. */
+  protected readonly pendencias = computed(() => {
+    const { causas, impedimentosDaPrimeiraPublicacao } = this.impedimentos();
+    const todas = [...causas, ...(impedimentosDaPrimeiraPublicacao ?? [])];
+    return [...new Set(todas.map((causa) => causa.mensagem))];
+  });
   protected readonly conferidoEm = computed(() =>
     formatarDataBr(this.impedimentos().conferidoEm, 'datetime'),
   );
+  private readonly leitura = linkedSignal<
+    { conferindo: boolean; dados: ImpedimentosDaPublicacaoDto },
+    string
+  >({
+    source: () => ({ conferindo: this.conferindo(), dados: this.impedimentos() }),
+    computation: ({ conferindo, dados }, anterior) => {
+      if (conferindo) return 'Conferindo de novo…';
+      const chegou = anterior !== undefined && anterior.source.dados !== dados;
+      return chegou ? desfechoDaConferencia(dados) : '';
+    },
+  });
   protected readonly anuncio = computed(() => {
-    if (this.conferindo()) return 'Conferindo de novo…';
-    return this.vencida() ? 'Esta conferência pode estar desatualizada. Confira de novo.' : '';
+    if (!this.conferindo() && this.vencida()) {
+      return 'Esta conferência pode estar desatualizada. Confira de novo.';
+    }
+    return this.leitura();
   });
 }

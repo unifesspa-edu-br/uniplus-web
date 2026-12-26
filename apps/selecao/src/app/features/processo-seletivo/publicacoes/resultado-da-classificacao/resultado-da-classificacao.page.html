@@ -3,11 +3,9 @@
   [description]="itemLido.nome() ?? 'Item do edital que decide a classificação.'"
 >
   <div uiPageActions>
-    @if (podeConfigurar()) {
     <a class="btn btn--tertiary" [routerLink]="['/processo-seletivo', id(), 'publicacoes']">
       Voltar às publicações
     </a>
-    }
   </div>
 </ui-page-header>
 
@@ -19,7 +17,9 @@
 <ui-falha-de-leitura titulo="Não foi possível ler o item do edital" [leitura]="leituraDoItem" />
 
 @if (situacao.recusaDaConferencia(); as motivo) {
-<ui-alert variant="danger" heading="Não é possível conferir este item">{{ motivo }}</ui-alert>
+<div #recusa tabindex="-1">
+  <ui-alert variant="danger" heading="Não é possível conferir este item">{{ motivo }}</ui-alert>
+</div>
 } @if (situacao.impedimentos(); as dados) {
 <sel-o-que-falta-para-publicar
   [impedimentos]="dados"
