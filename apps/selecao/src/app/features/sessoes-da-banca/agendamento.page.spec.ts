@@ -4,6 +4,10 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { SEM_CAPACIDADES } from '../../acesso/capacidades-na-banca';
+import { capacidadesDoTeste } from '../../acesso/capacidades-na-banca.testing';
+import { EstadoDaAgenda } from './estado-da-agenda';
+
 import {
   ACOES,
   BANCA,
@@ -205,6 +209,21 @@ describe('agenda das sessões: agendar', () => {
     await assentar(montagem.tela);
     expect(texto(montagem.tela)).toContain('20270000111');
   });
+
+  it('conclui o envio aceito depois de a janela sair da tela', async () => {
+    const montagem = await abrirAgendamento();
+    const aviso = vi.spyOn(TestBed.inject(NotificationService), 'success');
+    preencherPresencial(montagem);
+    await enviarAgendamento(montagem);
+    const pedido = pedidoDeAgendar(montagem);
+
+    await perderAPermissaoDeAgendar(montagem);
+    expect(montagem.tela.routeNativeElement?.querySelector('sel-agendar-dialog')).toBeNull();
+    pedido.flush(GRAVADA);
+    await assentar(montagem.tela);
+
+    expect(aviso).toHaveBeenCalledWith('Sessão agendada');
+  });
 });
 
 describe('agenda das sessões: depois da primeira gravação', () => {
@@ -351,6 +370,13 @@ describe('agenda das sessões: incluir numa sessão', () => {
     pedidoDasSemSessao(montagem.http);
   });
 });
+
+async function perderAPermissaoDeAgendar({ tela }: Montagem): Promise<void> {
+  const bancasComSessoes = [{ ...BANCA, podeAgendar: false }];
+  capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasComSessoes });
+  tela.routeDebugElement?.injector.get(EstadoDaAgenda).tentarDeNovo();
+  await assentar(tela);
+}
 
 function pedidoDasParticipacoes({ http }: Montagem) {
   return http.expectOne((req) => req.url === `${URL_DA_BANCA}/sessoes/s1/participantes`);

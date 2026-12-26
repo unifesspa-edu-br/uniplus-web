@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import type { RecusaDoComando } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import type { SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
+import type { LocalDaBancaDeAvaliacao, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 
 import type { ValoresDaSessao } from './campos-da-sessao';
 import { EnviosDaAgenda } from './envios-da-agenda';
@@ -73,6 +73,11 @@ export class ComandosDaAgenda {
       this.banca();
       untracked(() => this.envios.descartar());
     });
+  }
+
+  /** O envio aceito se conclui mesmo sem a janela, salvo se a tela já é de outra banca. */
+  daBancaEmVista(local: LocalDaBancaDeAvaliacao): boolean {
+    return JSON.stringify(local) === this.banca();
   }
 
   abrir(comando: ComandoDaAgenda): void {
