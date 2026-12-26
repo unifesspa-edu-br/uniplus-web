@@ -7,9 +7,11 @@ import {
   type DocumentoAvaliado,
   apontaODocumento,
   campoDaExigencia,
+  compararPosicoes,
   ehCampoDeDocumento,
   localizarCampo,
   localizarRecusaDaOcorrencia,
+  posicaoNaTela,
   classificarRecusaDoGrupo,
   titulosNaOrdemDaLista,
 } from '@uniplus/shared-inscricao/formulario';
@@ -25,7 +27,7 @@ export interface RecusaNoFormulario extends ErroDoServidor {
 
 /** As recusas de cada formulário e o formulário da primeira, que a tela abre. */
 export interface RecusasPorFormulario {
-  /** Todas as recusas, cada uma com o formulário dela: na ordem da API, as de documento na das listas. */
+  /** Todas as recusas, cada uma com o formulário dela: as de pergunta e de grupo na ordem da tela, as de documento na das listas. */
   readonly itens: readonly RecusaNoFormulario[];
   readonly gerais: readonly ErroDoServidor[];
   readonly porFormulario: ReadonlyMap<string, readonly ErroDoServidor[]>;
@@ -144,17 +146,44 @@ function posicaoNaLista(campo: string, lista: readonly DocumentoAvaliado[]): num
   return indice < 0 ? lista.length : indice;
 }
 
-/** As recusas de documento trocam de lugar só entre si, para seguir a ordem das listas. */
+/** As recusas com posição trocam de lugar só entre si; as demais ficam onde estão. */
+function reordenar(
+  recusas: readonly RecusaNoFormulario[],
+  posicao: (recusa: RecusaNoFormulario) => readonly number[] | null,
+): RecusaNoFormulario[] {
+  const ordenadas = recusas
+    .flatMap((recusa) => {
+      const onde = posicao(recusa);
+      return onde ? [{ recusa, onde }] : [];
+    })
+    .sort((a, b) => compararPosicoes(a.onde, b.onde));
+  return recusas.map((recusa) =>
+    posicao(recusa) ? (ordenadas.shift()?.recusa ?? recusa) : recusa,
+  );
+}
+
 function naOrdemDasListas(
   recusas: readonly RecusaNoFormulario[],
   titulos: ReadonlyMap<DocumentoAvaliado, string>,
 ): RecusaNoFormulario[] {
   const lista = [...titulos.keys()];
-  const dosDocumentos = recusas
-    .filter((recusa) => ehCampoDeDocumento(recusa.campo))
-    .sort((a, b) => posicaoNaLista(a.campo, lista) - posicaoNaLista(b.campo, lista));
-  return recusas.map((recusa) =>
-    ehCampoDeDocumento(recusa.campo) ? (dosDocumentos.shift() ?? recusa) : recusa,
+  return reordenar(recusas, ({ campo }) =>
+    ehCampoDeDocumento(campo) ? [posicaoNaLista(campo, lista)] : null,
+  );
+}
+
+/** As recusas de pergunta e de grupo de cada formulário seguem a tela; no empate, a ordem da API. */
+function naOrdemDaTela(
+  recusas: readonly RecusaNoFormulario[],
+  { formularios, simulacao, simulacaoAtual }: ReferenciasDasRecusas,
+): readonly RecusaNoFormulario[] {
+  const ocorrencias = (simulacaoAtual ?? simulacao)?.grupos ?? {};
+  return formularios.reduce(
+    (ordenadas, { codigo, formulario }) =>
+      reordenar(ordenadas, (recusa) =>
+        recusa.formularioCodigo === codigo ? posicaoNaTela(formulario, recusa, ocorrencias) : null,
+      ),
+    recusas,
   );
 }
 
@@ -197,13 +226,13 @@ export function recusasPorFormulario(
 ): RecusasPorFormulario {
   const titulos = titulosDasListas(referencias);
   const ligados = erros.map((erro) => ligar(erro, referencias, titulos));
-  const [gerais, localizados] = separarRecusas(ligados);
-  const porFormulario = agruparPorFormulario(localizados);
+  const naTela = naOrdemDaTela(ligados, referencias);
+  const [gerais, localizados] = separarRecusas(naTela);
   return {
-    itens: naOrdemDasListas(ligados, titulos),
+    itens: naOrdemDasListas(naTela, titulos),
     gerais,
-    porFormulario,
-    primeiro: localizados[0]?.formularioCodigo ?? null,
+    porFormulario: agruparPorFormulario(localizados),
+    primeiro: ligados.find((erro) => erro.campo !== '')?.formularioCodigo ?? null,
   };
 }
 

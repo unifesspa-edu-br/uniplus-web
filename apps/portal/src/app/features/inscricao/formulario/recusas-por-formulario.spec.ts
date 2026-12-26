@@ -214,3 +214,94 @@ describe('recusasPorFormulario, documentos de cada pessoa da família', () => {
     expect(rotulos(['documentos.cpf'])).toEqual([['documentos.cpf', 'CPF']]);
   });
 });
+
+/** O grupo fica entre o CPF e a data de nascimento. */
+const INTERCALADO = {
+  ...COM_NOME,
+  formulario: {
+    ...COM_NOME.formulario,
+    coleta: {
+      itens: COM_NOME.formulario.coleta.itens.map((item) => ({
+        ...item,
+        ordem: item.ordem * 10,
+      })),
+      grupos: [{ ...GRUPO, ordem: 15 }],
+    },
+  },
+};
+const FORA_DE_ORDEM = [
+  'ENDERECO_RESIDENCIAL',
+  'DATA_NASCIMENTO',
+  'CAMPO_DESCONHECIDO',
+  'FAMILIA',
+  'NOME',
+];
+
+describe('recusasPorFormulario, ordem da tela', () => {
+  const ligar = (campos: string[]) =>
+    recusasPorFormulario(campos.map(recusa), { formularios: [INTERCALADO], documentos: [] });
+
+  it('lista perguntas e grupos pela ordem configurada, e a recusa geral fica no lugar', () => {
+    const { itens, gerais } = ligar(FORA_DE_ORDEM);
+
+    expect(itens.map((item) => item.campo)).toEqual([
+      'NOME',
+      'FAMILIA',
+      '',
+      'DATA_NASCIMENTO',
+      'ENDERECO_RESIDENCIAL',
+    ]);
+    expect(gerais).toHaveLength(1);
+  });
+
+  it('entrega ao formulário as recusas na ordem em que o foco deve percorrê-las', () => {
+    const { porFormulario } = ligar(FORA_DE_ORDEM);
+
+    expect(porFormulario.get('INSCRICAO')?.map((erro) => erro.campo)).toEqual([
+      'NOME',
+      'FAMILIA',
+      'DATA_NASCIMENTO',
+      'ENDERECO_RESIDENCIAL',
+    ]);
+  });
+
+  it('duas recusas do mesmo campo mantêm a ordem da API', () => {
+    const { itens } = recusasPorFormulario(
+      [
+        { campo: 'NOME', mensagem: 'Primeira.' },
+        { campo: 'NOME', mensagem: 'Segunda.' },
+      ],
+      { formularios: [INTERCALADO], documentos: [] },
+    );
+
+    expect(itens.map((item) => item.mensagem)).toEqual(['Primeira.', 'Segunda.']);
+  });
+});
+
+const DOIS_INTEGRANTES = {
+  formularios: [INTERCALADO],
+  documentos: [],
+  simulacao: { grupos: { FAMILIA: [{ id: 'um' }, { id: 'dois' }] } },
+};
+
+describe('recusasPorFormulario, ordem dentro do grupo', () => {
+  it('segue a pessoa e a pergunta como a tela, com a recusa do grupo e a da pessoa antes', () => {
+    const campos = [
+      'FAMILIA.dois.RENDA',
+      'FAMILIA.um.OUTRO_CAMPO',
+      'FAMILIA.um.RENDA',
+      'FAMILIA[0]',
+      'FAMILIA',
+    ];
+
+    const { itens } = recusasPorFormulario(campos.map(recusa), DOIS_INTEGRANTES);
+
+    expect(itens.map((i) => i.campo)).toEqual([
+      'FAMILIA',
+      'FAMILIA.um',
+      'FAMILIA.um.RENDA',
+      'FAMILIA.um.OUTRO_CAMPO',
+      'FAMILIA.dois.RENDA',
+    ]);
+  });
+});

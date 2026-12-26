@@ -51,7 +51,7 @@ export class ResultadoDaGravacaoComponent {
   protected readonly gravacao = inject(GravacaoDaConvocacao);
 
   readonly carga = input.required<ConvocacaoCarregada>();
-  /** As recusas que ainda valem, na ordem da API. */
+  /** As recusas que ainda valem, na ordem do resumo. */
   readonly recusas = input.required<readonly RecusaDoResumo[]>();
   readonly irAoAviso = output<AvisoDeEdicao>();
   readonly irARecusa = output<RecusaDoResumo>();
