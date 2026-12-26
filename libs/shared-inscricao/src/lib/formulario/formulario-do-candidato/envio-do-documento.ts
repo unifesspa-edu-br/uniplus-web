@@ -96,6 +96,7 @@ let proximoId = 0;
         [fieldLabel]="'Enviar ' + alvo().nome"
         [nomeDaLista]="alvo().nome"
         [itens]="itensDaLista()"
+        [botaoEmTelaEstreita]="true"
         [multiple]="true"
         [validarSoPelaExtensao]="true"
         [disabled]="!podeEnviar()"
