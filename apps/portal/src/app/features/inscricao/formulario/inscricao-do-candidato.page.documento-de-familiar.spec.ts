@@ -73,6 +73,7 @@ const documentoDoIntegrante = (ocorrenciaId: string, podeEnviarArquivo: boolean)
   tipoDocumentoCodigo: 'DOCUMENTO',
   nome: 'Comprovante de renda',
   obrigatorio: true,
+  dispensadoPeloGrupo: false,
   formularioCodigo: 'INSCRICAO',
   acoes: { podeEnviarArquivo },
   etapaId: null,

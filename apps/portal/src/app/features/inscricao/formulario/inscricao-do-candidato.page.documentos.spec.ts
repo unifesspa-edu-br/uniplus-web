@@ -58,6 +58,7 @@ describe('InscricaoDoCandidatoPage', () => {
     tipoDocumentoCodigo: 'DOCUMENTO',
     nome,
     obrigatorio: true,
+    dispensadoPeloGrupo: false,
     formularioCodigo,
     acoes: { podeEnviarArquivo: true },
     etapaId: null,

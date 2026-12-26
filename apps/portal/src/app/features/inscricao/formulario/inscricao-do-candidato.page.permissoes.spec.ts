@@ -35,6 +35,7 @@ describe('Permissões de documentos na inscrição enviada', () => {
     tipoDocumentoCodigo: 'DOCUMENTO',
     nome,
     obrigatorio: true,
+    dispensadoPeloGrupo: false,
     formularioCodigo,
     acoes: { podeEnviarArquivo: true },
     etapaId: null,

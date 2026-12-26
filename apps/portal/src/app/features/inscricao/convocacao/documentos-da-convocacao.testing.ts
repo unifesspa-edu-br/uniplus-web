@@ -73,6 +73,7 @@ export function arquivoNaSituacao(
 const PEDIDO_EM_PDF: Omit<Documento, 'exigenciaId' | 'nome'> = {
   tipoDocumentoCodigo: 'DOCUMENTO',
   obrigatorio: true,
+  dispensadoPeloGrupo: false,
   formularioCodigo: 'HABILITACAO',
   acoes: { podeEnviarArquivo: true },
   etapaId: null,

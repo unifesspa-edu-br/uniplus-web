@@ -33,6 +33,7 @@ const LAUDO_SEM_DECISAO: Documento = {
   tipoDocumentoCodigo: 'DOCUMENTO',
   nome: 'Laudo médico',
   obrigatorio: true,
+  dispensadoPeloGrupo: false,
   formularioCodigo: 'INSCRICAO',
   acoes: { podeEnviarArquivo: true },
   etapaId: null,

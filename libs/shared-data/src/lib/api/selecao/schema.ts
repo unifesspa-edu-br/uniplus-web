@@ -8248,6 +8248,8 @@ export interface components {
             readonly acoes: components["schemas"]["AcoesDoDocumentoDto"];
             /** Format: uuid */
             readonly exigenciaDeEnvioId?: null | string;
+            /** @description Verdadeiro quando o conjunto de que o documento faz parte já foi atendido por outro documento verificado. O documento ainda pode ser enviado. */
+            readonly dispensadoPeloGrupo: boolean;
         };
         readonly DocumentoDispensadoDto: {
             readonly exigencia: components["schemas"]["ExigenciaDoItemDto"];

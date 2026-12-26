@@ -76,6 +76,7 @@ const LAUDO_ENVIADO: Omit<ArquivoDaApresentacaoDto, 'situacao'> = {
 const PEDIDO_EM_PDF: Omit<Documento, 'exigenciaId' | 'nome' | 'arquivos'> = {
   tipoDocumentoCodigo: 'DOCUMENTO',
   obrigatorio: true,
+  dispensadoPeloGrupo: false,
   formularioCodigo: 'HABILITACAO',
   acoes: { podeEnviarArquivo: true },
   etapaId: null,
