@@ -7,8 +7,10 @@ import {
   type TemplateRef,
 } from '@angular/core';
 
+import { TagComponent } from '@uniplus/shared-ui/components';
 import {
   type DocumentoExigido,
+  etiquetaDaObrigatoriedade,
   ListaDeDocumentosComponent,
 } from '../lista-de-documentos/lista-de-documentos';
 import type { GrupoDeDocumentos, ItemDeComprovacao } from './regras-de-documentos';
@@ -22,7 +24,7 @@ import { agruparDocumentosConsecutivos } from './trechos-de-documentos';
 @Component({
   selector: 'insc-estrutura-dos-documentos',
   standalone: true,
-  imports: [ListaDeDocumentosComponent, NgTemplateOutlet],
+  imports: [ListaDeDocumentosComponent, NgTemplateOutlet, TagComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host,
@@ -58,7 +60,13 @@ import { agruparDocumentosConsecutivos } from './trechos-de-documentos';
 
     <ng-template #grupoDeDocumentos let-grupo>
       <div class="estrutura-dos-documentos__grupo">
-        <p [id]="idBase() + '-documentos-' + grupo.chave">{{ texto(grupo) }}</p>
+        <!-- A etiqueta fica no parágrafo que nomeia a lista: o leitor de tela a ouve com o título. -->
+        <p [id]="idBase() + '-documentos-' + grupo.chave">
+          {{ texto(grupo) }}
+          @if (obrigatoriedade(grupo); as etiqueta) {
+            <ui-tag [variant]="etiqueta.variante">{{ etiqueta.texto }}</ui-tag>
+          }
+        </p>
         <ul
           class="estrutura-dos-documentos__itens"
           role="list"
@@ -105,6 +113,8 @@ export class EstruturaDosDocumentosComponent {
 
   /** O primeiro nível da estrutura de regras, com os documentos seguidos numa lista só. */
   protected readonly trechos = computed(() => agruparDocumentosConsecutivos(this.regras()));
+
+  protected readonly obrigatoriedade = etiquetaDaObrigatoriedade;
 
   protected texto(grupo: GrupoDeDocumentos): string {
     return textoDoGrupo(grupo);
