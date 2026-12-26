@@ -14,6 +14,7 @@ import {
   type ConvocacaoSemSessaoDto,
   type ResumoDasSessoesDaBancaDto,
   type SessaoAgendadaDto,
+  type FormaDaSessaoDto,
 } from '@uniplus/shared-data/selecao';
 import { esperarUmTurno } from '@uniplus/shared-testing';
 
@@ -45,13 +46,17 @@ export const RESUMO: ResumoDasSessoesDaBancaDto = {
     {
       id: 'c1',
       numero: 1,
-      formaDaSessao: { codigo: 'PRESENCIAL', rotulo: 'Presencial' },
+      formaDaSessao: { codigo: 'PRESENCIAL' as FormaDaSessaoDto['codigo'], rotulo: 'Presencial' },
       primeiroDiaPermitido: '2027-02-03',
     },
     {
       id: 'c2',
       numero: 2,
-      formaDaSessao: { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' },
+      formaDaSessao: {
+        codigo: 'VIDEOCONFERENCIA' as FormaDaSessaoDto['codigo'],
+        rotulo: 'Videoconferência',
+      },
+      primeiroDiaPermitido: '2027-02-03',
     },
   ],
 };
@@ -62,7 +67,7 @@ const SESSAO_PRESENCIAL: SessaoAgendadaDto = {
   versaoDaSessao: 1,
   inicio: '2027-02-03T12:00:00+00:00',
   termino: '2027-02-03T12:30:00+00:00',
-  forma: { codigo: 'PRESENCIAL', rotulo: 'Presencial' },
+  forma: { codigo: 'PRESENCIAL' as FormaDaSessaoDto['codigo'], rotulo: 'Presencial' },
   local: 'Sala 12 do bloco de teste',
   precisaRemarcar: false,
   participantes: [
@@ -81,7 +86,7 @@ const SESSAO_POR_VIDEO: SessaoAgendadaDto = {
   versaoDaSessao: 3,
   inicio: '2027-02-04T12:00:00+00:00',
   termino: '2027-02-04T12:30:00+00:00',
-  forma: { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' },
+  forma: { codigo: 'VIDEOCONFERENCIA' as FormaDaSessaoDto['codigo'], rotulo: 'Videoconferência' },
   linkDaEntrevistaInformado: true,
   linkDaDiscussaoInformado: false,
   precisaRemarcar: true,

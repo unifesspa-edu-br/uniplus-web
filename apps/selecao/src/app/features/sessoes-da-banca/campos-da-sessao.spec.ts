@@ -6,12 +6,12 @@ describe('sugestão da próxima sessão', () => {
   it.each([
     [
       'a próxima passa da meia-noite',
-      { inicio: '2027-02-03T23:00:00-03:00', termino: '2027-02-03T23:40:00-03:00' },
+      { inicio: '2027-02-03T23:00:00-03:00', termino: '2027-02-03T23:40:00-03:00', local: null },
       { inicio: '2027-02-03T23:40', termino: '2027-02-04T00:20' },
     ],
     [
       'a anterior já passou da meia-noite',
-      { inicio: '2027-02-03T23:30:00-03:00', termino: '2027-02-04T00:10:00-03:00' },
+      { inicio: '2027-02-03T23:30:00-03:00', termino: '2027-02-04T00:10:00-03:00', local: null },
       { inicio: '2027-02-04T00:10', termino: '2027-02-04T00:50' },
     ],
   ])('começa no término, com a mesma duração, quando %s', (_caso, anterior, proxima) => {

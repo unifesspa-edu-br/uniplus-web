@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { horizontalOverflow, runAxeWcagAA, SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
-import type { SessaoDaInscricaoDto } from '@uniplus/shared-data/selecao';
+import type { FormaDaSessaoDto, SessaoDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import { keycloakLogin, resetPasswords } from '../support/keycloak-login';
 import { simularMinhasInscricoes } from '../support/minhas-inscricoes-simuladas';
 import {
@@ -17,7 +17,10 @@ const SALA = 'https://salas.example.org/entrevista-ficticia';
 const PROCESSO_A = { id: '01930000-0000-7000-8000-000000000001', nome: 'Processo fictício A' };
 const PROCESSO_B = { id: '01930000-0000-7000-8000-000000000002', nome: 'Processo fictício B' };
 
-const VIDEO = { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' } as const;
+const VIDEO = {
+  codigo: 'VIDEOCONFERENCIA' as FormaDaSessaoDto['codigo'],
+  rotulo: 'Videoconferência',
+};
 
 const COM_LINK: SessaoDaInscricaoDto = {
   nomeDaEtapa: 'Heteroidentificação',
@@ -31,7 +34,7 @@ const PRESENCIAL: SessaoDaInscricaoDto = {
   nomeDaEtapa: 'Avaliação biopsicossocial',
   inicio: '2027-02-03T17:00:00+00:00',
   termino: '2027-02-03T17:30:00+00:00',
-  forma: { codigo: 'PRESENCIAL', rotulo: 'Presencial' },
+  forma: { codigo: 'PRESENCIAL' as FormaDaSessaoDto['codigo'], rotulo: 'Presencial' },
   local: 'Prédio de exemplo, sala 1',
 };
 

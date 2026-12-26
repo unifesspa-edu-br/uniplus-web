@@ -116,7 +116,7 @@ describe('agenda das sessões: agendar', () => {
       inicio: '2027-02-03T09:00:00-03:00',
       termino: '2027-02-03T09:30:00-03:00',
       local: 'Sala 2',
-      participantes: [{ convocacaoId: 'v4' }],
+      participantes: [{ convocacaoId: 'v4', participacaoAnteriorId: null }],
     });
     expect(request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBeTruthy();
   });
@@ -131,7 +131,7 @@ describe('agenda das sessões: agendar', () => {
     montagem.http.expectNone((req) => req.method === 'POST');
   });
 
-  it('na presencial, com o local em branco, envia o pedido sem o campo', async () => {
+  it('na presencial, com o local em branco, envia o pedido sem local', async () => {
     const montagem = await abrirAgendamento();
     preencher(montagem.tela, 'Início', '2027-02-03T09:00');
     preencher(montagem.tela, 'Término', '2027-02-03T09:30');
@@ -139,7 +139,7 @@ describe('agenda das sessões: agendar', () => {
     expect(texto(montagem.tela)).toContain('Em branco, vale o local do cadastro da banca');
     await enviarAgendamento(montagem);
 
-    expect(pedidoDeAgendar(montagem).request.body).not.toHaveProperty('local');
+    expect(pedidoDeAgendar(montagem).request.body).toMatchObject({ local: null });
   });
 
   it('na videoconferência envia só o período e a convocação, sem pedir link', async () => {
@@ -154,7 +154,8 @@ describe('agenda das sessões: agendar', () => {
       chamadaId: 'c2',
       inicio: '2027-02-03T09:00:00-03:00',
       termino: '2027-02-03T09:30:00-03:00',
-      participantes: [{ convocacaoId: 'v6' }],
+      local: null,
+      participantes: [{ convocacaoId: 'v6', participacaoAnteriorId: null }],
     });
   });
 
@@ -333,7 +334,9 @@ describe('agenda das sessões: incluir numa sessão', () => {
     const { request } = pedidoDasParticipacoes(montagem);
 
     expect(request.headers.get('If-Match')).toBe('"3"');
-    expect(request.body).toEqual({ participantes: [{ convocacaoId: 'v4' }] });
+    expect(request.body).toEqual({
+      participantes: [{ convocacaoId: 'v4', participacaoAnteriorId: null }],
+    });
   });
 
   it('com a versão vencida, avisa que outra pessoa mudou e relê', async () => {

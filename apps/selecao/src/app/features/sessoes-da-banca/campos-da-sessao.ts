@@ -50,7 +50,7 @@ export function periodoELocal(
   return {
     inicio: instanteDoCampo(valores.inicio) ?? '',
     termino: instanteDoCampo(valores.termino) ?? '',
-    ...(presencial && local ? { local } : {}),
+    local: presencial && local ? local : null,
   };
 }
 
@@ -75,20 +75,20 @@ export function periodoELocalAlterados(
 export function sugestaoDaProximaSessao({
   inicio,
   termino,
-  local = '',
+  local,
 }: PeriodoELocalDaSessaoDto): ValoresDaSessao {
   const fim = Date.parse(termino);
   const fimDaProxima = new Date(fim + (fim - Date.parse(inicio)));
   return {
     inicio: campoDoInstante(termino),
     termino: campoDoInstante(fimDaProxima.toISOString()),
-    local,
+    local: local ?? '',
   };
 }
 
 /** O formulário com o que a sessão tem hoje. */
 export function valoresDaSessao({ inicio, termino, local }: SessaoAgendadaDto): ValoresDaSessao {
-  return valoresDoPedido({ inicio, termino, local });
+  return valoresDoPedido({ inicio, termino, local: local ?? null });
 }
 
 /** O formulário de um envio que se repete. */
