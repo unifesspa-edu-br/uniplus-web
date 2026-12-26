@@ -11,6 +11,7 @@ import {
 import {
   STATUS_HTTP,
   abrirAcessoEmNovaAba,
+  enderecoHttps,
   motivoDaRecusa,
   type ApiResult,
   type DesfechoDaAbertura,
@@ -47,7 +48,7 @@ const AVISOS = {
 /** Só o endereço `https` é aberto. */
 function inutilidade(endereco: string): LinkInutilizavel {
   if (endereco === '') return 'ausente';
-  return /^https:\/\//i.test(endereco) ? null : 'inseguro';
+  return enderecoHttps(endereco) === null ? 'inseguro' : null;
 }
 
 let semente = 0;

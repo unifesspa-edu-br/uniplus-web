@@ -17,6 +17,7 @@ import {
   SpinnerComponent,
   levarOFocoARecusa,
 } from '@uniplus/shared-ui/components';
+import { formatarPeriodoBr } from '@uniplus/shared-utils';
 
 import {
   errosDePreenchimento,
@@ -30,7 +31,6 @@ import { CamposDaSessaoComponent, type Bloqueios } from './campos-da-sessao.comp
 import { ComandosDaAgenda } from './comandos-da-agenda';
 import { EnviosDaAgenda, type AlteracaoEnviada, type AlvoDaAlteracao } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
-import { periodoDaSessao } from './linha-da-sessao';
 import { recusaDaAgenda } from './recusas-da-agenda';
 
 let semente = 0;
@@ -153,6 +153,6 @@ export class AlterarDialogComponent {
     const sessao = this.sessao();
     if (!sessao) return;
     this.formulario.reset(valoresDaSessao(sessao));
-    this.alvo.set({ sessao, periodo: periodoDaSessao(sessao.inicio, sessao.termino) });
+    this.alvo.set({ sessao, periodo: formatarPeriodoBr(sessao.inicio, sessao.termino) });
   }
 }
