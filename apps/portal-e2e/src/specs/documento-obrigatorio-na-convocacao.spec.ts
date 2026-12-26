@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PDF_MINIMO } from '@uniplus/shared-e2e';
+import { conferirBotaoDeAnexar } from '../support/botao-de-anexar';
 import {
   abrirFormularioDaFamilia,
   type DocumentoDaFamilia,
@@ -77,6 +78,10 @@ test('o aviso do obrigatório que falta cabe em 320 px e é acessível', async (
   await avancar(page).click();
   await page.setViewportSize({ width: 320, height: 720 });
   await expect(faltaUm(page)).toBeVisible();
+  await conferirBotaoDeAnexar(
+    page.getByRole('button', { name: `Enviar ${CONTRACHEQUE}` }),
+    new RegExp(`^Enviar ${CONTRACHEQUE}.*Anexar arquivo`),
+  );
   await conferirAcessibilidadeELargura(page);
 });
 
