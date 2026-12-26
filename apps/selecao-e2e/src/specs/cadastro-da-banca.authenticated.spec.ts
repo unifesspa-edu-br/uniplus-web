@@ -13,6 +13,7 @@ import {
 } from '../support/tela-do-cadastro-da-banca';
 
 const ENVIADO = /Entregue, enviado em 03\/02\/2027\D+11:20/;
+const LEITURA_DO_CADASTRO = /\/avaliacoes\/[^/?]+$/;
 
 test.describe('Cadastro da banca: dados e documentos', () => {
   test('mostra os dados declarados e diz por que um valor não aparece', async ({ page }) => {
@@ -167,15 +168,39 @@ test.describe('Cadastro da banca: arquivos', () => {
     await expect(page.getByRole('article')).toHaveCount(4);
   });
 
-  test('acesso negado ao arquivo retira os dados do cadastro da tela', async ({ page }) => {
+  test('arquivo negado com o cadastro ainda legível mantém a tela e diz que falta a permissão', async ({
+    page,
+  }) => {
     const servidor = await abrirCadastroDaBanca(page);
     servidor.recusaDoArquivo = problema(403, 'uniplus.auth.sem_permissao', 'Sem permissão.');
+    const releitura = page.waitForResponse(LEITURA_DO_CADASTRO);
+
+    await botaoDoArquivo(page, 'Abrir').click();
+    await releitura;
+
+    await expect(documento(page, 'Comprovante de residência')).toContainText(
+      'Você não tem permissão para esta ação.',
+    );
+    await expect(page.getByRole('article')).toHaveCount(4);
+    await expect(page.locator('sel-cadastro-retirado')).toHaveCount(0);
+  });
+
+  test('arquivo negado seguido de leitura recusada tira os dados da tela', async ({ page }) => {
+    const servidor = await abrirCadastroDaBanca(page);
+    servidor.recusaDoArquivo = problema(403, 'uniplus.auth.sem_permissao', 'Sem permissão.');
+    const codigo = 'uniplus.selecao.avaliacao.nao_encontrada';
+    servidor.recusaDaLeitura = problema(404, codigo, 'Cadastro não encontrado.');
 
     await botaoDoArquivo(page, 'Abrir').click();
 
-    await expect(aviso(page, 'Este cadastro saiu da tela')).toBeVisible();
+    const retirada = page.locator('sel-cadastro-retirado');
+    await expect(retirada).toContainText('Este cadastro saiu da tela');
+    await expect(retirada).toBeFocused();
     await expect(page.getByRole('article')).toHaveCount(0);
-    await expect(page.getByText('Casa alugada')).toHaveCount(0);
+    for (const dado of ['Pessoa Candidata 1', '529.982.247-25', 'Casa alugada']) {
+      await expect(page.getByText(dado)).toHaveCount(0);
+    }
+    await expect(page.getByText('Comprovante de residência')).toHaveCount(0);
   });
 
   test('falha ao registrar o acesso permite tentar de novo', async ({ page }) => {
