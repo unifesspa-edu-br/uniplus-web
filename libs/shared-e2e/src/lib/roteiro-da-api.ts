@@ -85,6 +85,8 @@ export interface DocumentoExigidoAjustado {
   readonly grupoDoFormularioParaRepeticao?: string;
   /** Sem o arquivo, a inscrição segue; sem a marca, o documento é obrigatório e elimina. */
   readonly facultativo?: boolean;
+  /** Dos documentos com o mesmo valor aqui, basta enviar um. */
+  readonly conjuntoEmQueBastaUm?: string;
   readonly formatosPermitidos?: readonly {
     readonly formato: `${FormatoPermitidoCodigo}`;
     readonly tamanhoMaximoBytesMax: number | null;
@@ -173,7 +175,9 @@ api() {
           [.documentosExigidos[] | . as $pedido |
             ($fases.cronogramaFases | map(select(.codigo == $pedido.faseCodigo))[0].id // error("Fase não encontrada")) as $fase |
             ($tipos | map(select(.codigo == $pedido.codigoDoTipo))[0].id // error("Tipo de documento não encontrado")) as $tipo |
-            {forma:"DOCUMENTO",grupoDoFormularioParaRepeticao:$pedido.grupoDoFormularioParaRepeticao,documento:{tipoDocumento:{id:$tipo},momento:{faseId:$fase,etapaId:null,formularioCodigo:$pedido.formularioCodigo},aplicabilidade:{tipo:(if $pedido.condicoes then "CONDICIONAL" else "GERAL" end),condicoes:($pedido.condicoes // [])},indeferimento:{obrigatorio:($pedido.facultativo != true),consequenciaDoDescumprimento:(if $pedido.facultativo then null else "ELIMINA_DO_PROCESSO" end),basesLegais:[{referencia:"Edital sintético de teste",abrangencia:"INTERNA_EDITAL",situacao:"RESOLVIDO",observacao:null}]},requisitos:{formatosPermitidos:($pedido.formatosPermitidos // "QUALQUER"),tamanhoMaximoBytes:null,prazoDeEmissao:{escolha:"SEM_PRAZO"},validade:{escolha:"NAO_EXIGE_DOCUMENTO_VALIDO"},modelo:null}}}]' <<< "$AJUSTES_DO_ROTEIRO")
+            {conjunto:$pedido.conjuntoEmQueBastaUm,forma:"DOCUMENTO",grupoDoFormularioParaRepeticao:$pedido.grupoDoFormularioParaRepeticao,documento:{tipoDocumento:{id:$tipo},momento:{faseId:$fase,etapaId:null,formularioCodigo:$pedido.formularioCodigo},aplicabilidade:{tipo:(if $pedido.condicoes then "CONDICIONAL" else "GERAL" end),condicoes:($pedido.condicoes // [])},indeferimento:{obrigatorio:($pedido.facultativo != true),consequenciaDoDescumprimento:(if $pedido.facultativo then null else "ELIMINA_DO_PROCESSO" end),basesLegais:[{referencia:"Edital sintético de teste",abrangencia:"INTERNA_EDITAL",situacao:"RESOLVIDO",observacao:null}]},requisitos:{formatosPermitidos:($pedido.formatosPermitidos // "QUALQUER"),tamanhoMaximoBytes:null,prazoDeEmissao:{escolha:"SEM_PRAZO"},validade:{escolha:"NAO_EXIGE_DOCUMENTO_VALIDO"},modelo:null}}}] |
+          map(select(.conjunto == null) | del(.conjunto)) + (map(select(.conjunto != null)) | group_by(.conjunto) |
+            map({forma:"QUANTIDADE_MINIMA_DE_ITENS",cardinalidade:{quantidadeMinima:1},indeferimento:{consequenciaDoDescumprimento:"ELIMINA_DO_PROCESSO",basesLegais:.[0].documento.indeferimento.basesLegais},itens:map(del(.conjunto) | .documento.indeferimento.consequenciaDoDescumprimento = null)}))' <<< "$AJUSTES_DO_ROTEIRO")
         set -- "$1" "$2" "$(jq -c --argjson regras "$regras" '. + $regras' <<< "$3")"
     fi
     api_do_roteiro "$@"

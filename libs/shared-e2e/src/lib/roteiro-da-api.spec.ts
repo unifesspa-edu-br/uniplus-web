@@ -148,7 +148,7 @@ describe('formulário acrescentado pelo ajuste do roteiro', () => {
       join(diretorio, 'roteiro.sh'),
       `api_get() {
   case "$1" in
-    */tipos-documento*) echo '[{"codigo":"RG","id":"tipo-rg"}]' ;;
+    */tipos-documento*) echo '[{"codigo":"RG","id":"tipo-rg"},{"codigo":"CPF","id":"tipo-cpf"}]' ;;
     *) echo '{"cronogramaFases":[{"codigo":"INSCRICAO","id":"fase-1"}]}' ;;
   esac
 }
@@ -204,5 +204,25 @@ main() { PROCESSO_ID=p1; api PUT /p1/documentos-exigidos '[]'; echo PROCESSO_ID=
     expect(documentos.corpo).toMatchObject([
       { forma: 'DOCUMENTO', grupoDoFormularioParaRepeticao: 'PESSOAS' },
     ]);
+  });
+
+  it('junta numa só regra os documentos de um conjunto em que basta um', () => {
+    const noConjunto = { ...DOCUMENTO, conjuntoEmQueBastaUm: 'identidade' };
+    const [documentos] = gravacoes({
+      documentosExigidos: [noConjunto, { ...noConjunto, codigoDoTipo: 'CPF' }, DOCUMENTO],
+    });
+    const semConsequencia = { indeferimento: { consequenciaDoDescumprimento: null } };
+
+    expect(documentos.corpo).toHaveLength(2);
+    expect(documentos.corpo).toMatchObject([
+      { forma: 'DOCUMENTO', documento: { tipoDocumento: { id: 'tipo-rg' } } },
+      {
+        forma: 'QUANTIDADE_MINIMA_DE_ITENS',
+        cardinalidade: { quantidadeMinima: 1 },
+        indeferimento: { consequenciaDoDescumprimento: 'ELIMINA_DO_PROCESSO' },
+        itens: [{ documento: semConsequencia }, { documento: semConsequencia }],
+      },
+    ]);
+    expect(JSON.stringify(documentos.corpo)).not.toContain('"conjunto"');
   });
 });
