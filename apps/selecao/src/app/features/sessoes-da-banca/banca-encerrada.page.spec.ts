@@ -40,7 +40,11 @@ describe('agenda da banca encerrada', () => {
 
   it('continua só para consulta ao voltar, depois de outra banca também se encerrar', async () => {
     const montagem = await montar(ENDERECO, DUAS_BANCAS);
-    const estado = () => montagem.tela.routeDebugElement!.injector.get(EstadoDaAgenda);
+    const estado = () => {
+      const elemento = montagem.tela.routeDebugElement;
+      if (!elemento) throw new Error('Elemento da rota não encontrado.');
+      return elemento.injector.get(EstadoDaAgenda);
+    };
 
     estado().encerrar();
     await montagem.tela.navigateByUrl(ENDERECO.replace('/bancas/b/', '/bancas/b2/'));
