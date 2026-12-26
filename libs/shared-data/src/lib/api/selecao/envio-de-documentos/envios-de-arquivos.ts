@@ -127,10 +127,29 @@ export class EnviosDeArquivos {
   private async consultarSituacao(): Promise<void> {
     const rotas = this.dependencias.rotas();
     if (rotas === null) return;
-    const resposta = await rotas.consultarSituacao(this.idsEmVerificacao());
-    if (!isApiOk(resposta) || rotas !== this.dependencias.rotas()) return;
+    const ids = this.idsEmVerificacao();
+    const resposta = await rotas.consultarSituacao(ids);
+    if (rotas !== this.dependencias.rotas()) return;
+    if (!isApiOk(resposta)) {
+      if (resposta.problem.status === 403 || resposta.problem.status === 404)
+        this.recusarVerificacao(ids, resposta.problem);
+      return;
+    }
     this.arquivos.update((atuais) =>
       atuais.map((item) => comSituacaoConsultada(item, resposta.data)),
+    );
+  }
+
+  private recusarVerificacao(ids: readonly string[], problema: ProblemDetails): void {
+    const mensagem = this.dependencias.explicar(problema);
+    this.arquivos.update((atuais) =>
+      atuais.map((item) =>
+        item.fase === 'verificando' &&
+        item.documentoAPublicarId !== undefined &&
+        ids.includes(item.documentoAPublicarId)
+          ? { ...item, fase: 'erro', mensagem }
+          : item,
+      ),
     );
   }
 

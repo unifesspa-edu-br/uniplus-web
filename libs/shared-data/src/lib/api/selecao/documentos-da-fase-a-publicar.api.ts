@@ -29,9 +29,12 @@ export class DocumentosDaFaseAPublicarApi {
   private readonly http = inject(HttpClient);
   private readonly rotas = rotasDoProcesso(inject(SELECAO_BASE_PATH));
 
-  listar(fase: FaseDoProcesso): Observable<ApiResult<readonly DocumentoAPublicarDto[]>> {
+  listar(
+    fase: FaseDoProcesso,
+    contexto?: HttpContext,
+  ): Observable<ApiResult<readonly DocumentoAPublicarDto[]>> {
     return this.http.get<ApiResult<readonly DocumentoAPublicarDto[]>>(this.rota(fase), {
-      context: withVendorMime('documento-a-publicar', 1),
+      context: withVendorMime('documento-a-publicar', 1, contexto),
     });
   }
 

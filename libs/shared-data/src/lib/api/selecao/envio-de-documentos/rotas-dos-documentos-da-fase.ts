@@ -1,4 +1,5 @@
-import type { ApiResult } from '@uniplus/shared-core/http';
+import { HttpContext } from '@angular/common/http';
+import { RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA, type ApiResult } from '@uniplus/shared-core/http';
 import { firstValueFrom } from 'rxjs';
 
 import type { DocumentosDaFaseAPublicarApi, FaseDoProcesso } from '@uniplus/shared-data/selecao';
@@ -25,7 +26,8 @@ export class RotasDosDocumentosDaFase implements RotasDoEnvio {
   }
 
   consultarSituacao() {
-    return firstValueFrom(this.api.listar(this.fase));
+    const contexto = new HttpContext().set(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA, true);
+    return firstValueFrom(this.api.listar(this.fase, contexto));
   }
 
   remover(documentoAPublicarId: string): Promise<ApiResult<void>> {

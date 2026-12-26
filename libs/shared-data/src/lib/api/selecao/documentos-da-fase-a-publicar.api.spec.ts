@@ -1,9 +1,11 @@
 import { HttpContext, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA } from '@uniplus/shared-core/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { DocumentosDaFaseAPublicarApi } from './documentos-da-fase-a-publicar.api';
+import { RotasDosDocumentosDaFase } from './envio-de-documentos/rotas-dos-documentos-da-fase';
 import { SELECAO_BASE_PATH } from './tokens';
 
 const FASE = { processoId: 'p', faseId: 'f' };
@@ -30,7 +32,17 @@ describe('DocumentosDaFaseAPublicarApi', () => {
   it('lista os documentos da fase sem filtro', () => {
     api.listar(FASE).subscribe();
 
-    expect(http.expectOne(ROTA).request.method).toBe('GET');
+    const pedido = http.expectOne(ROTA);
+    expect(pedido.request.method).toBe('GET');
+    expect(pedido.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(false);
+  });
+
+  it('trata na tela a recusa da consulta de verificação', async () => {
+    const consulta = new RotasDosDocumentosDaFase(api, FASE).consultarSituacao();
+    const pedido = http.expectOne(ROTA);
+    expect(pedido.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+    pedido.flush([]);
+    await consulta;
   });
 
   it('inicia o envio sem declarar a finalidade', () => {
