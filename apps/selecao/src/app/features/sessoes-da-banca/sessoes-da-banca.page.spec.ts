@@ -133,7 +133,9 @@ describe('agenda das sessões: conteúdo', () => {
   it('avisa que na chamada sem forma declarada não se agendam sessões', async () => {
     const montagem = await montar();
     await responder(montagem, {
-      resumo: { chamadas: [{ id: 'c1', numero: 1, primeiroDiaPermitido: '2027-02-03' }] },
+      resumo: {
+        chamadas: [{ id: 'c1', numero: 1, primeiroDiaPermitido: '2027-02-03', motivosDaFalta: [] }],
+      },
     });
 
     expect(texto(montagem.tela)).toContain(

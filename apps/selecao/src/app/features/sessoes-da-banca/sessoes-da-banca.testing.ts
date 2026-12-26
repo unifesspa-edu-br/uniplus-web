@@ -48,6 +48,7 @@ export const RESUMO: ResumoDasSessoesDaBancaDto = {
       numero: 1,
       formaDaSessao: { codigo: 'PRESENCIAL' as FormaDaSessaoDto['codigo'], rotulo: 'Presencial' },
       primeiroDiaPermitido: '2027-02-03',
+      motivosDaFalta: [],
     },
     {
       id: 'c2',
@@ -57,6 +58,7 @@ export const RESUMO: ResumoDasSessoesDaBancaDto = {
         rotulo: 'Videoconferência',
       },
       primeiroDiaPermitido: '2027-02-03',
+      motivosDaFalta: [],
     },
   ],
 };
@@ -104,11 +106,19 @@ export function sessaoPorVideo(parcial: Partial<SessaoAgendadaDto> = {}): Sessao
   return { ...SESSAO_POR_VIDEO, ...parcial };
 }
 
-export const ACOES = {
-  alterarDados: { permitida: true },
-  incluirParticipantes: { permitida: true },
-  passarParticipantes: { permitida: true },
-};
+type AcoesDaSessao = NonNullable<SessaoAgendadaDto['acoes']>;
+
+export function acoesDaSessao(parcial: Partial<AcoesDaSessao> = {}): AcoesDaSessao {
+  return {
+    alterarDados: { permitida: true },
+    alterarHorario: { permitida: true, exigeMotivoDaRemarcacao: false },
+    incluirParticipantes: { permitida: true },
+    passarParticipantes: { permitida: true },
+    ...parcial,
+  };
+}
+
+export const ACOES = acoesDaSessao();
 
 export const SEM_SESSAO: readonly ConvocacaoSemSessaoDto[] = [
   { convocacaoId: 'v4', chamadaId: 'c1', numeroInscricao: '20270000111' },

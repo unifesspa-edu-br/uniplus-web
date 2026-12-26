@@ -48,7 +48,10 @@ test.describe('Sessões da banca: alterar e passar de sessão', () => {
 
   test('sem poder mudar os dados, Alterar fica indisponível e diz o motivo', async ({ page }) => {
     const motivo = 'Esta sessão não pode mais ser alterada.';
-    const acoes = { ...ACOES, alterarDados: { permitida: false, motivo } };
+    const acoes = {
+      ...ACOES,
+      alterarDados: { permitida: false, motivo, exigeMotivoDaRemarcacao: false },
+    };
     await abrirAgenda(page, { sessoes: [{ ...SESSAO_POR_VIDEO, acoes }] });
 
     const alterar = page.getByRole('button', { name: 'Alterar' });

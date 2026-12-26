@@ -82,7 +82,7 @@ describe('agenda das sessões: alterar', () => {
   });
 
   it('sem poder mudar os dados, Alterar fica indisponível com o motivo da API', async () => {
-    const alterarDados = { permitida: false, motivo: MOTIVO };
+    const alterarDados = { permitida: false, motivo: MOTIVO, exigeMotivoDaRemarcacao: false };
 
     const montagem = await abrirAlteracao(sessaoPorVideo({ acoes: { ...ACOES, alterarDados } }));
 

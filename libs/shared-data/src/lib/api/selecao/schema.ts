@@ -3834,6 +3834,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/sessoes/{sessaoId}/presencas": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["RegistrarPresencasNaSessaoDaBanca"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{id}/inscricao/sessoes-da-banca": {
         readonly parameters: {
             readonly query?: never;
@@ -4450,6 +4466,11 @@ export interface components {
             readonly permitida: boolean;
             readonly motivo?: null | string;
         };
+        readonly AcaoDeRemarcarDto: {
+            readonly permitida: boolean;
+            readonly motivo?: null | string;
+            readonly exigeMotivoDaRemarcacao: boolean;
+        };
         readonly AceiteDeTermoInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly formularioCodigo: string;
@@ -4483,6 +4504,7 @@ export interface components {
         };
         readonly AcoesDaSessaoDto: {
             readonly alterarDados: components["schemas"]["AcaoDaSessaoDto"];
+            readonly alterarHorario: components["schemas"]["AcaoDeRemarcarDto"];
             readonly incluirParticipantes: components["schemas"]["AcaoDaSessaoDto"];
             readonly passarParticipantes: components["schemas"]["AcaoDaSessaoDto"];
             readonly informarLinkDaEntrevista?: null | components["schemas"]["AcaoDaSessaoDto"];
@@ -4503,6 +4525,8 @@ export interface components {
             readonly termino: string;
             readonly local: null | string;
             readonly participantes: readonly components["schemas"]["ParticipanteDaSessaoRequest"][];
+            /** @description Informe o motivo da remarcação se houver pessoa com presença registrada e sem voto ou parecer vigente. A falta impede a remarcação. Não envie o motivo quando ele não se aplicar. Limite de 500 caracteres. */
+            readonly motivoDaRemarcacao?: null | string;
         };
         readonly AgregadoPortavel: {
             readonly codigo: string;
@@ -4541,6 +4565,8 @@ export interface components {
             /** Format: date-time */
             readonly termino: string;
             readonly local: null | string;
+            /** @description Informe o motivo da remarcação se houver pessoa com presença registrada e sem voto ou parecer vigente. A falta impede a remarcação. Não envie o motivo quando ele não se aplicar. Limite de 500 caracteres. Se mudar apenas o local, omita o motivo. */
+            readonly motivoDaRemarcacao?: null | string;
         };
         readonly AlternativaDaApuracaoDto: {
             /** Format: int32 */
@@ -5737,6 +5763,7 @@ export interface components {
             readonly formaDaSessao?: null | components["schemas"]["FormaDaSessao"];
             /** Format: date */
             readonly primeiroDiaPermitido: string;
+            readonly motivosDaFalta: readonly components["schemas"]["MotivoDaFaltaDto"][];
         };
         readonly ChamadaDaAnaliseContestadaDto: {
             /** Format: uuid */
@@ -11329,6 +11356,8 @@ export interface components {
         };
         readonly IncluirParticipantesNaSessaoRequest: {
             readonly participantes: readonly components["schemas"]["ParticipanteDaSessaoRequest"][];
+            /** @description Informe o motivo da remarcação se houver pessoa com presença registrada e sem voto ou parecer vigente. A falta impede a remarcação. Não envie o motivo quando ele não se aplicar. Limite de 500 caracteres. */
+            readonly motivoDaRemarcacao?: null | string;
         };
         readonly IndeferimentoDoDocumentoDto: {
             readonly obrigatorio: boolean;
@@ -12183,6 +12212,12 @@ export interface components {
          * @enum {string}
          */
         readonly MotivoDaEscolhaDaEdicaoCodigo: MotivoDaEscolhaDaEdicaoCodigo;
+        readonly MotivoDaFaltaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly codigo: string;
+            readonly descricao: string;
+        };
         readonly MotivoDaIndicacaoDaNota: {
             readonly codigo: components["schemas"]["MotivoDaIndicacaoDaNotaCodigo"];
             readonly rotulo: string;
@@ -12200,6 +12235,11 @@ export interface components {
             /** Format: uuid */
             readonly motivoId: string;
             readonly codigo: string;
+            readonly descricao: string;
+        };
+        readonly MotivoDaPresencaDto: {
+            /** Format: uuid */
+            readonly id: string;
             readonly descricao: string;
         };
         readonly MotivoDasInscricoesFechadas: {
@@ -12925,6 +12965,8 @@ export interface components {
             readonly convocacaoId: string;
             readonly numeroInscricao: string;
             readonly nome?: null | string;
+            readonly presenca?: null | components["schemas"]["PresencaNaSessaoDto"];
+            readonly remarcar?: null | components["schemas"]["AcaoDeRemarcarDto"];
         };
         readonly ParticipanteDaSessaoRequest: {
             /** Format: uuid */
@@ -13331,6 +13373,20 @@ export interface components {
             readonly regraDoQuadroDeRemanejamento: components["schemas"]["ReferenciaRegraDto"];
             readonly quadroDeRemanejamento: readonly components["schemas"]["LinhaDeRemanejamentoDto"][];
             readonly regraDoMomentoDoRemanejamento: null | components["schemas"]["ReferenciaRegraDto"];
+        };
+        readonly PresencaNaSessaoDto: {
+            readonly situacao: components["schemas"]["SituacaoDaPresenca"];
+            readonly motivo?: null | components["schemas"]["MotivoDaPresencaDto"];
+            /** Format: date-time */
+            readonly registradaEm: string;
+            readonly corrigida: boolean;
+        };
+        readonly PresencaNaSessaoRequest: {
+            /** Format: uuid */
+            readonly participacaoId: string;
+            readonly situacao: components["schemas"]["SituacaoDaPresencaCodigo"];
+            /** Format: uuid */
+            readonly motivoId?: null | string;
         };
         readonly PressupostosDoFormulario: {
             readonly dados: readonly components["schemas"]["DadoPressuposto"][];
@@ -14115,6 +14171,10 @@ export interface components {
             readonly fundamentacao: string;
             readonly itensDoEdital?: null | readonly string[];
         };
+        readonly RegistrarPresencasRequest: {
+            readonly registros: readonly components["schemas"]["PresencaNaSessaoRequest"][];
+            readonly justificativaDaCorrecao?: null | string;
+        };
         readonly RegistrarPropostaDoJulgamentoRequest: {
             readonly notas?: null | readonly components["schemas"]["NotaDaPropostaRequest"][];
         };
@@ -14679,6 +14739,10 @@ export interface components {
             readonly precisaRemarcar: boolean;
             readonly participantes: readonly components["schemas"]["ParticipanteDaSessaoDto"][];
             readonly acoes?: null | components["schemas"]["AcoesDaSessaoDto"];
+            readonly registrarPresenca?: null | components["schemas"]["AcaoDaSessaoDto"];
+            readonly registrarFalta?: null | components["schemas"]["AcaoDaSessaoDto"];
+            /** Format: int32 */
+            readonly toleranciaDeAtrasoDaPessoaCandidataEmMinutos?: null | number;
         };
         readonly SessaoDaBancaDto: {
             readonly forma: components["schemas"]["FormaDaSessao"];
@@ -14838,6 +14902,16 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDaOfertaNoCalculoCodigo: SituacaoDaOfertaNoCalculoCodigo;
+        readonly SituacaoDaPresenca: {
+            readonly codigo: components["schemas"]["SituacaoDaPresencaCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `PRESENTE`: Presente — A pessoa compareceu à sessão.
+         *     - `FALTA`: Falta — A pessoa não compareceu à sessão.
+         * @enum {string}
+         */
+        readonly SituacaoDaPresencaCodigo: SituacaoDaPresencaCodigo;
         readonly SituacaoDaProvaNoEnem: {
             readonly codigo: components["schemas"]["SituacaoDaProvaNoEnemCodigo"];
             readonly rotulo: string;
@@ -39722,6 +39796,135 @@ export interface operations {
             };
         };
     };
+    readonly RegistrarPresencasNaSessaoDaBanca: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+                readonly sessaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["RegistrarPresencasRequest"];
+                readonly "text/json": components["schemas"]["RegistrarPresencasRequest"];
+                readonly "application/*+json": components["schemas"]["RegistrarPresencasRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    /** @description A versão da sessão depois da gravação, para o If-Match da próxima mudança. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.sessao-da-banca-gravada.v1+json": components["schemas"]["SessaoDaBancaGravadaDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            readonly 428: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarSessoesDaInscricao: {
         readonly parameters: {
             readonly query?: never;
@@ -42312,6 +42515,10 @@ export enum SituacaoDaOfertaNoCalculoCodigo {
     CONCLUIDA = "CONCLUIDA",
     INTERROMPIDA_POR_EMPATE = "INTERROMPIDA_POR_EMPATE",
     DEPENDE_DE_OUTRA_OFERTA = "DEPENDE_DE_OUTRA_OFERTA"
+}
+export enum SituacaoDaPresencaCodigo {
+    PRESENTE = "PRESENTE",
+    FALTA = "FALTA"
 }
 export enum SituacaoDaProvaNoEnemCodigo {
     PRESENTE = "PRESENTE",
