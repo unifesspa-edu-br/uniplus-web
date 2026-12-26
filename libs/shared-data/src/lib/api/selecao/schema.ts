@@ -3940,6 +3940,7 @@ export interface components {
             readonly enviadoEm?: null | string;
             readonly dadosDeclarados: readonly components["schemas"]["SecaoDeclaradaDto"][];
             readonly dadosCalculados: readonly components["schemas"]["DadosCalculadosDaPessoaDto"][];
+            readonly respostasQueDispensaram?: null | readonly components["schemas"]["RespostaQueDispensouDto"][];
             readonly impedimentosDoParecer?: null | readonly components["schemas"]["ImpedimentoDoParecerDto"][];
             readonly podeRegistrarParecer?: null | boolean;
             readonly impedimentosDaDevolucao?: null | readonly components["schemas"]["ImpedimentoDoAtoDto"][];
@@ -8198,6 +8199,12 @@ export interface components {
             /** Format: uuid */
             readonly exigenciaDeEnvioId?: null | string;
         };
+        readonly DocumentoDispensadoDto: {
+            readonly exigencia: components["schemas"]["ExigenciaDoItemDto"];
+            readonly outraRespostaTambemDispensou: boolean;
+            readonly grupoRotulo?: null | string;
+            readonly pessoa?: null | components["schemas"]["PessoaDoItemDto"];
+        };
         readonly DocumentoDoAtoCertameDto: {
             readonly papel: string;
             readonly nome: string;
@@ -11519,6 +11526,11 @@ export interface components {
          * @enum {string}
          */
         readonly RespostaDaConferenciaCodigo: RespostaDaConferenciaCodigo;
+        readonly RespostaQueDispensouDto: {
+            readonly resposta: components["schemas"]["DadoAnalisadoDto"];
+            readonly documentos: readonly components["schemas"]["DocumentoDispensadoDto"][];
+            readonly pessoa?: null | components["schemas"]["PessoaDoItemDto"];
+        };
         readonly RestricaoValorDto: {
             readonly tipo: components["schemas"]["TipoRestricaoValor"];
             /** Format: double */
