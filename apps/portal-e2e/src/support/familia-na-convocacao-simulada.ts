@@ -34,6 +34,8 @@ export interface DocumentoDaFamilia {
   /** Quantos arquivos ele já tem quando a página abre. */
   readonly arquivos?: number;
   readonly facultativo?: boolean;
+  /** Conjunto em que basta um dos documentos. */
+  readonly conjunto?: string;
   /** O que se anexar a ele fica em verificação até o fim do cenário. */
   readonly verificacaoDemorada?: boolean;
 }
@@ -72,9 +74,36 @@ function arquivo(envio: Envio, id: string): ArquivoDaApresentacaoDto {
   return { ...ARQUIVO_VERIFICADO, ...envio, arquivoId: id, apresentacaoId: apresentacaoDe(envio) };
 }
 
-function pedido({ nome, pessoa, facultativo }: DocumentoDaFamilia): Documento {
+type Grupo = Documento['grupos'][number];
+
+const emQueBastaUm = (grupoId: string): Grupo => ({
+  grupoId,
+  forma: {
+    codigo: 'QUANTIDADE_MINIMA_DE_ITENS' as Grupo['forma']['codigo'],
+    rotulo: 'Quantidade mínima',
+  },
+  minimo: 1,
+  grupoDoFormularioParaRepeticao: null,
+});
+
+const atendido = ({ situacao }: Documento): boolean => situacao.codigo === 'SATISFEITA';
+
+/** Como a API: atendido o conjunto por um documento, os demais dele ficam dispensados. */
+function comDispensa(documentos: readonly Documento[]): Documento[] {
+  const atendidos = new Set(
+    documentos.filter(atendido).flatMap(({ grupos }) => grupos.map((g) => g.grupoId)),
+  );
+  return documentos.map((documento) => ({
+    ...documento,
+    dispensadoPeloGrupo:
+      !atendido(documento) && documento.grupos.some((g) => atendidos.has(g.grupoId)),
+  }));
+}
+
+function pedido({ nome, pessoa, facultativo, conjunto }: DocumentoDaFamilia): Documento {
   return {
     ...documentoPedido(nome),
+    grupos: conjunto ? [emQueBastaUm(conjunto)] : [],
     obrigatorio: !facultativo,
     grupoCodigo: pessoa ? 'FAMILIA' : null,
     grupoDoFormularioParaRepeticao: pessoa ? 'FAMILIA' : null,
@@ -185,7 +214,7 @@ export class FormularioDaFamilia extends FormularioComDocumentos {
   }
 
   protected override documentosPara(): DocumentosDaInscricaoDto {
-    const documentos = this.pedidos.map((d) => this.comArquivos(pedido(d)));
+    const documentos = comDispensa(this.pedidos.map((d) => this.comArquivos(pedido(d))));
     const fase = { faseId: 'fase', codigo: 'HABILITACAO', ordem: 1, pendencias: [], documentos };
     return { fases: [fase] };
   }
