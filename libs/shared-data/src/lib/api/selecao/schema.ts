@@ -2730,6 +2730,54 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/resultados-preliminares": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarResultadosPreliminares"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}/produtos/{produtoId}/resultado-preliminar": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterResultadoPreliminarDaChamada"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}/produtos/{produtoId}/resultado-preliminar/pessoas": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarPessoasDoResultadoPreliminar"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/substituicoes": {
         readonly parameters: {
             readonly query?: never;
@@ -3353,6 +3401,18 @@ export interface components {
             readonly dadoDeMembro: string;
             readonly operacao: components["schemas"]["OperacaoAgregadoCodigo"];
         };
+        readonly AguardamEncaminhamentoDto: {
+            /**
+             * Format: int32
+             * @description Pessoas que ainda vão a alguma banca prevista no edital: o sistema as encaminha quando a banca estiver pronta, ou alguém indica a banca.
+             */
+            readonly esperandoBanca: number;
+            /**
+             * Format: int32
+             * @description Pessoas para as quais não se sabe a que banca enviar, porque os dados da inscrição não bastam ou porque o edital não tem banca para a modalidade delas. Esperar não resolve: a unidade precisa corrigir a causa.
+             */
+            readonly naoDeterminado: number;
+        };
         readonly AjusteDoQuadroFixadoDto: {
             readonly vagasRetiradas: readonly components["schemas"]["VagasRetiradasDaModalidadeDto"][];
             /** Format: int32 */
@@ -3419,6 +3479,13 @@ export interface components {
             readonly modalidades: readonly string[];
             readonly bancas: readonly components["schemas"]["BancaDaAnaliseDto"][];
             readonly formaDeEncaminhamento: components["schemas"]["FormaDeEncaminhamentoDaAnaliseDto"];
+        };
+        readonly AnaliseDaPessoaDto: {
+            /** @description O tipo da banca que faz a análise. */
+            readonly assunto: components["schemas"]["TipoDeBanca"];
+            readonly situacao: components["schemas"]["SituacaoDaAnaliseDaPessoa"];
+            /** @description Os motivos dos documentos não aceitos ou, sem nenhum, o do parecer. Vazia na análise pendente. */
+            readonly motivos: readonly components["schemas"]["MotivoDaAnaliseDto"][];
         };
         readonly AnaliseDaRetificacaoResponse: {
             readonly partesAlteradas: readonly components["schemas"]["ParteAlterada"][];
@@ -3851,6 +3918,23 @@ export interface components {
             readonly podeConduzir: boolean;
             readonly papel: components["schemas"]["PapelDaBancaCodigo"];
             readonly modoDeDeliberacao: components["schemas"]["ModoDeDeliberacaoCodigo"];
+        };
+        readonly BancaDoResultadoPreliminarDto: {
+            /** Format: uuid */
+            readonly bancaId: string;
+            readonly nome: string;
+            /**
+             * Format: int32
+             * @description Avaliações que a banca recebeu desta chamada.
+             */
+            readonly total: number;
+            /**
+             * Format: int32
+             * @description Avaliações com parecer que vale. A devolvida para nova análise não conta.
+             */
+            readonly concluidas: number;
+            /** Format: int32 */
+            readonly faltam: number;
         };
         readonly BancaIndicadaDto: {
             /** Format: int32 */
@@ -4450,6 +4534,45 @@ export interface components {
             readonly excedenteSobreAReservaLegal: number;
             /** Format: int32 */
             readonly vagasCortadasPorEscassez: number;
+        };
+        readonly ConferenciaDoResultadoPreliminarDto: {
+            /** Format: uuid */
+            readonly chamadaId: string;
+            /**
+             * Format: int32
+             * @description Número da chamada na fase.
+             */
+            readonly chamadaNumero: number;
+            readonly faseNome: string;
+            /**
+             * Format: int32
+             * @description Ciclo do resultado: 1 até uma retificação exigir novo resultado, depois o ciclo seguinte.
+             */
+            readonly ciclo: number;
+            /**
+             * Format: date-time
+             * @description Último instante em que alguém envia algo: o fim da chamada ou o de um formulário dela que termine depois.
+             */
+            readonly fimDoEnvio: string;
+            readonly produto: components["schemas"]["ProdutoDoResultadoPreliminarDto"];
+            readonly politicaDeDivulgacao: components["schemas"]["PoliticaDeDivulgacaoDoResultadoDto"];
+            readonly bancas: readonly components["schemas"]["BancaDoResultadoPreliminarDto"][];
+            /**
+             * Format: int32
+             * @description Quantas pessoas a chamada convocou. Não é a soma das bancas: uma pessoa pode passar por mais de uma.
+             */
+            readonly totalDePessoas: number;
+            /** @description Se a conta pode ver as análises de cada pessoa na unidade que conduz a fase. */
+            readonly contaPodeVerPessoas: boolean;
+            /**
+             * Format: int32
+             * @description Quantas pessoas não enviaram todos os formulários obrigatórios da chamada. Quem os enviou em outra convocação não conta. Só vem depois do fim do envio.
+             */
+            readonly semEnvio?: null | number;
+            readonly aguardamEncaminhamento?: null | components["schemas"]["AguardamEncaminhamentoDto"];
+            readonly prazoPrevisto?: null | components["schemas"]["PrazoPrevistoDoRecursoDto"];
+            /** @description O que impede publicar o resultado agora, na ordem em que se resolve; vazia quando nada impede. */
+            readonly impedimentos: readonly components["schemas"]["ImpedimentoDoResultadoDto"][];
         };
         readonly ConfiguracaoCascataRemanejamentoDto: {
             /** Format: uuid */
@@ -9261,6 +9384,11 @@ export interface components {
             readonly motivo?: components["schemas"]["ImpedimentoDoProduto"];
             readonly mensagem?: string;
         };
+        readonly ImpedimentoDoResultadoDto: {
+            /** @description Código da recusa, o mesmo que a publicação devolveria. */
+            readonly codigo: string;
+            readonly mensagem: string;
+        };
         readonly ImpedimentoDto: {
             readonly quando: readonly (readonly components["schemas"]["CondicaoPrecondicaoDto"][])[];
             readonly mensagem: string;
@@ -9903,6 +10031,12 @@ export interface components {
             /** Format: uuid */
             readonly etapaId?: null | string;
             readonly formularioCodigo: string;
+        };
+        readonly MotivoDaAnaliseDto: {
+            readonly codigo: string;
+            readonly descricao: string;
+            /** @description Os itens do edital que os documentos descumprem; pode vir vazia. */
+            readonly itensDoEdital: readonly string[];
         };
         readonly MotivoDaConfirmacaoSemValor: {
             readonly codigo: components["schemas"]["MotivoDaConfirmacaoSemValorCodigo"];
@@ -10567,6 +10701,17 @@ export interface components {
             readonly rotulo: string;
             readonly descricao: string;
         };
+        readonly ParticipacaoNoResultadoPreliminar: {
+            readonly codigo: components["schemas"]["ParticipacaoNoResultadoPreliminarCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `AVALIADA`: Avaliada — Todas as análises por que a pessoa passa foram concluídas.
+         *     - `PENDENTE`: Pendente — Falta concluir alguma análise, a pessoa ainda não foi à banca dela, ou nenhuma banca deste resultado a avalia.
+         *     - `SEM_ENVIO`: Sem envio — O prazo terminou, e a pessoa não enviou todos os formulários obrigatórios da chamada.
+         * @enum {string}
+         */
+        readonly ParticipacaoNoResultadoPreliminarCodigo: ParticipacaoNoResultadoPreliminarCodigo;
         readonly PedidoDeBuscaNosCadastros: {
             readonly termo: string;
             readonly situacao?: null | components["schemas"]["SituacaoDoCadastroNaBancaCodigo"];
@@ -10677,6 +10822,21 @@ export interface components {
             /** @description CPF (apenas dígitos, sem formatação). PII — sempre mascarar em logs ('***.999.999-**', ADR-0011). */
             readonly cpf?: null | string;
         };
+        readonly PessoaDoResultadoPreliminarDto: {
+            readonly numeroInscricao?: null | string;
+            readonly participacao?: null | components["schemas"]["ParticipacaoNoResultadoPreliminar"];
+            /** @description Uma por análise por que a pessoa passa; vazia para quem não concluiu o envio. */
+            readonly analises?: null | readonly components["schemas"]["AnaliseDaPessoaDto"][];
+        };
+        readonly PoliticaDeDivulgacaoDoResultadoDto: {
+            /**
+             * Format: int32
+             * @description Número da versão do edital que a chamada segue.
+             */
+            readonly numeroDaVersao: number;
+            readonly camposPublicos: readonly string[];
+            readonly justificativa: null | string;
+        };
         readonly PosicaoNoArquivoNoFio: {
             /** Format: int32 */
             readonly linha: number;
@@ -10737,6 +10897,18 @@ export interface components {
              * @description Primeiro instante em que o recurso não é mais aceito.
              */
             readonly encerraEm: string;
+        };
+        readonly PrazoPrevistoDoRecursoDto: {
+            /**
+             * Format: date-time
+             * @description Primeiro instante em que o recurso é aceito: o da publicação.
+             */
+            readonly inicio: string;
+            /**
+             * Format: date-time
+             * @description Primeiro instante em que o recurso não é mais aceito.
+             */
+            readonly fim: string;
         };
         readonly PredicadoObrigatoriedade: components["schemas"]["PredicadoObrigatoriedadeEtapaObrigatoria"] | components["schemas"]["PredicadoObrigatoriedadeModalidadesMinimas"] | components["schemas"]["PredicadoObrigatoriedadeDesempateDeveIncluir"] | components["schemas"]["PredicadoObrigatoriedadeDocumentoObrigatorioParaModalidade"] | components["schemas"]["PredicadoObrigatoriedadeAtendimentoDisponivel"] | components["schemas"]["PredicadoObrigatoriedadeConcorrenciaDuplaObrigatoria"] | components["schemas"]["PredicadoObrigatoriedadeCustomizado"];
         readonly PredicadoObrigatoriedadeAtendimentoDisponivel: {
@@ -10949,6 +11121,11 @@ export interface components {
             readonly bancaResponsavelChave?: null | string;
             /** @description Chaves locais das bancas que publicam, na ordem em que a lista é mostrada; cada banca só uma vez. Omitir a lista e enviar lista vazia valem o mesmo; na substituição integral, omitir retira a lista já declarada. */
             readonly bancasQuePublicamChaves?: null | readonly string[];
+        };
+        readonly ProdutoDoResultadoPreliminarDto: {
+            /** Format: uuid */
+            readonly produtoId: string;
+            readonly nome: string;
         };
         readonly ProdutoPrevistoDto: {
             /** Format: uuid */
@@ -11653,6 +11830,28 @@ export interface components {
          * @enum {string}
          */
         readonly ResultadoDoParecerCodigo: ResultadoDoParecerCodigo;
+        readonly ResultadoPreliminarDaChamadaDto: {
+            /**
+             * Format: uuid
+             * @description Identificador da fase na versão vigente do edital, o mesmo das rotas da fase.
+             */
+            readonly faseId: string;
+            readonly faseNome: string;
+            /** Format: uuid */
+            readonly chamadaId: string;
+            /**
+             * Format: int32
+             * @description Número da chamada na fase.
+             */
+            readonly chamadaNumero: number;
+            /**
+             * Format: int32
+             * @description Ciclo do resultado: 1 até uma retificação exigir novo resultado, depois o ciclo seguinte.
+             */
+            readonly ciclo: number;
+            readonly produto: components["schemas"]["ProdutoDoResultadoPreliminarDto"];
+            readonly situacao: components["schemas"]["SituacaoDoResultadoPreliminar"];
+        };
         readonly ResultadoSemUnanimidade: {
             readonly codigo: components["schemas"]["ResultadoSemUnanimidadeCodigo"];
             readonly rotulo: string;
@@ -11768,6 +11967,17 @@ export interface components {
             readonly local?: null | string;
             readonly enderecoInstitucional?: null | string;
         };
+        readonly SituacaoDaAnaliseDaPessoa: {
+            readonly codigo: components["schemas"]["SituacaoDaAnaliseDaPessoaCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `DEFERIDA`: Deferida — O parecer que vale defere.
+         *     - `INDEFERIDA`: Indeferida — O parecer que vale indefere.
+         *     - `PENDENTE`: Pendente — Ainda não há parecer que vale.
+         * @enum {string}
+         */
+        readonly SituacaoDaAnaliseDaPessoaCodigo: SituacaoDaAnaliseDaPessoaCodigo;
         readonly SituacaoDaClassificacaoDoItem: {
             readonly codigo: components["schemas"]["SituacaoDaClassificacaoDoItemCodigo"];
             readonly rotulo: string;
@@ -12005,6 +12215,17 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDoProdutoPrevistoCodigo: SituacaoDoProdutoPrevistoCodigo;
+        readonly SituacaoDoResultadoPreliminar: {
+            readonly codigo: components["schemas"]["SituacaoDoResultadoPreliminarCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `EM_ENVIO`: Em envio — O período de envio da chamada, ou o de um formulário dela, ainda não terminou.
+         *     - `EM_AVALIACAO`: Em avaliação — O período de envio terminou, e o resultado do ciclo ainda não foi publicado.
+         *     - `PUBLICADO`: Publicado — O resultado preliminar da chamada foi publicado no ciclo vigente.
+         * @enum {string}
+         */
+        readonly SituacaoDoResultadoPreliminarCodigo: SituacaoDoResultadoPreliminarCodigo;
         readonly SituacaoDosPareceresDto: {
             /** Format: uuid */
             readonly produtoId: string;
@@ -29220,6 +29441,251 @@ export interface operations {
             };
         };
     };
+    readonly ListarResultadosPreliminares: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.resultados-preliminares-do-processo.v1+json": readonly components["schemas"]["ResultadoPreliminarDaChamadaDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterResultadoPreliminarDaChamada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+                readonly produtoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.resultado-preliminar-da-chamada.v1+json": components["schemas"]["ConferenciaDoResultadoPreliminarDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarPessoasDoResultadoPreliminar: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdChamadasChamadaIdProdutosProdutoIdResultadoPreliminarPessoasGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+                readonly produtoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.pessoas-do-resultado-preliminar.v1+json": readonly components["schemas"]["PessoaDoResultadoPreliminarDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly RegistrarSubstituicaoDaPresidenciaDaBancaDaFase: {
         readonly parameters: {
             readonly query?: never;
@@ -30894,6 +31360,10 @@ export enum PathsApiSelecaoRegrasCatalogoGetParametersQueryDirection {
     next = "next",
     prev = "prev"
 }
+export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdChamadasChamadaIdProdutosProdutoIdResultadoPreliminarPessoasGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
 export enum AndamentoDaFaseCodigo {
     POR_COMECAR = "POR_COMECAR",
     EM_ANDAMENTO = "EM_ANDAMENTO",
@@ -31459,6 +31929,11 @@ export enum ParticipacaoDaReservaCodigo {
     ANTECIPA_A_HABILITACAO = "ANTECIPA_A_HABILITACAO",
     ASSUME_NA_MESMA_CHAMADA = "ASSUME_NA_MESMA_CHAMADA"
 }
+export enum ParticipacaoNoResultadoPreliminarCodigo {
+    AVALIADA = "AVALIADA",
+    PENDENTE = "PENDENTE",
+    SEM_ENVIO = "SEM_ENVIO"
+}
 export enum PredicadoObrigatoriedadeAtendimentoDisponivel$tipo {
     atendimentoDisponivel = "atendimentoDisponivel"
 }
@@ -31531,6 +32006,11 @@ export enum ResultadoSemUnanimidadeCodigo {
 export enum SentidoDoMotivoCodigo {
     FAVORAVEL = "FAVORAVEL",
     DESFAVORAVEL = "DESFAVORAVEL"
+}
+export enum SituacaoDaAnaliseDaPessoaCodigo {
+    DEFERIDA = "DEFERIDA",
+    INDEFERIDA = "INDEFERIDA",
+    PENDENTE = "PENDENTE"
 }
 export enum SituacaoDaClassificacaoDoItemCodigo {
     CALCULADA = "CALCULADA",
@@ -31636,6 +32116,11 @@ export enum SituacaoDoProcessoSeletivoCodigo {
 }
 export enum SituacaoDoProdutoPrevistoCodigo {
     ABERTO = "ABERTO",
+    PUBLICADO = "PUBLICADO"
+}
+export enum SituacaoDoResultadoPreliminarCodigo {
+    EM_ENVIO = "EM_ENVIO",
+    EM_AVALIACAO = "EM_AVALIACAO",
     PUBLICADO = "PUBLICADO"
 }
 export enum SituacaoInscricaoCodigo {
