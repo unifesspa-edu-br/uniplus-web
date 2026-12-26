@@ -8,6 +8,7 @@ import {
   situacoesEArquivosDosDocumentos,
 } from './documentos-avaliados';
 import { arquivosAnexados } from './documentos-anexados';
+import { alteracoesPorConsiderar, documentosEmDia } from './documentos-em-dia';
 import { documentosDaAvaliacao, documentosDaFase, iguaisPorJson } from './documentos-na-avaliacao';
 import { type DocumentoQueFalta, documentosQueFaltam } from './documentos-que-faltam';
 import type { EnvioDeDocumentos } from './envio-de-documentos';
@@ -92,21 +93,30 @@ export class DecisoesDaAvaliacao {
     if (!avaliacao?.documentos || avaliacao.calculando || avaliacao.erro !== null) return null;
     return { documentos: this.documentos(), regras: this.documentosDaAvaliacao()?.regras ?? [] };
   });
-  /** A situação e os arquivos de cada exigência da fase, como a avaliação da API os traz. */
+  /** Os documentos da fase com o que a API confirmou depois de a avaliação ser pedida. */
+  private readonly documentosEmDia = computed(() => {
+    const envio = this.fontes.envioDeDocumentos();
+    if (envio === null) return this.documentos();
+    const consideradas = this.fontes.avaliacao()?.alteracoesConsideradas;
+    return documentosEmDia(this.documentos(), {
+      confirmados: envio.arquivos(),
+      porConsiderar: alteracoesPorConsiderar(envio.alteracoes(), consideradas),
+    });
+  });
+  /** A situação, quando conhecida, e os arquivos de cada exigência da fase. */
   private readonly situacaoEArquivos = computed(
-    () => situacoesEArquivosDosDocumentos(this.documentos()),
+    () => situacoesEArquivosDosDocumentos(this.documentosEmDia()),
     { equal: iguaisPorJson },
   );
   readonly situacoes = computed(() => this.situacaoEArquivos().situacoes);
   readonly arquivos = computed(() => this.situacaoEArquivos().arquivos);
   /** Os documentos obrigatórios ainda por enviar; nenhum na tela que não envia arquivo. */
   readonly documentosQueFaltam = computed<readonly DocumentoQueFalta[]>(() => {
-    const envio = this.fontes.envioDeDocumentos();
-    if (envio === null) return [];
+    if (this.fontes.envioDeDocumentos() === null) return [];
     return documentosQueFaltam({
       regras: this.documentosDaAvaliacao()?.regras ?? [],
       situacoes: this.situacoes(),
-      arquivos: arquivosAnexados(this.arquivos(), envio),
+      arquivos: arquivosAnexados(this.arquivos()),
       permissao: this.fontes.permissao(),
     });
   });
@@ -120,12 +130,14 @@ export class DecisoesDaAvaliacao {
    * Há documento obrigatório com o arquivo em verificação: a inscrição só segue depois do resultado
    * (UNI-REQ-0028). Quem hospeda usa para barrar o envio.
    */
-  readonly aguardaVerificacao = computed(() => aguardaVerificacaoDeObrigatorio(this.documentos()));
+  readonly aguardaVerificacao = computed(() =>
+    aguardaVerificacaoDeObrigatorio(this.documentosEmDia()),
+  );
   /**
    * Algum arquivo da fase, obrigatório ou não, espera o resultado: quem hospeda segue consultando a
    * avaliação enquanto isso, sobre os mesmos documentos que barram o envio.
    */
-  readonly haArquivoEmVerificacao = computed(() => haArquivoEmVerificacao(this.documentos()));
+  readonly haArquivoEmVerificacao = computed(() => haArquivoEmVerificacao(this.documentosEmDia()));
 
   /**
    * A mesma resposta pode mudar as modalidades e os documentos: os dois vão no mesmo anúncio, e só o que

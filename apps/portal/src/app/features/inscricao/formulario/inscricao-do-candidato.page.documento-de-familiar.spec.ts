@@ -4,6 +4,7 @@ import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SignedUploadClient } from '@uniplus/shared-core/http';
 import {
+  type ArquivoDaApresentacaoDto,
   type AvaliacaoDaInscricaoDto,
   type AvaliacaoDaInscricaoRequest,
   type InscricaoDto,
@@ -105,10 +106,13 @@ const comoDeveEstar = (ocorrenciaId: string, enviada: boolean): Documento => {
 describe('Documento de pessoa acrescentada à família', () => {
   let cenario: CenarioDaInscricao;
   let api: ApiSimulada;
+  /** Os arquivos que a API registrou, e que ela traz em toda avaliação seguinte. */
+  let registrados: ArquivoDaApresentacaoDto[];
 
   beforeEach(() => {
     cenario = CenarioDaInscricao.preparar();
     api = criarApiSimulada();
+    registrados = [];
     const upload = { enviar: vi.fn() };
     prepararCaminhoFeliz(api, upload);
     TestBed.configureTestingModule({
@@ -131,7 +135,10 @@ describe('Documento de pessoa acrescentada à família', () => {
           faseId: FORMULARIO_DE_INSCRICAO_MOCK.faseId ?? '',
           codigo: 'INSCRICAO',
           ordem: 1,
-          documentos: (grupos?.['FAMILIA'] ?? []).map((o) => comoDeveEstar(o.id ?? '', enviada)),
+          documentos: (grupos?.['FAMILIA'] ?? []).map(({ id = '' }) => ({
+            ...comoDeveEstar(id, enviada),
+            arquivos: registrados.filter((a) => a.ocorrenciaId === id),
+          })),
           pendencias: [],
         },
       ],
@@ -164,16 +171,17 @@ describe('Documento de pessoa acrescentada à família', () => {
         eTag: '"inscricao-1:2"',
         alteracaoNaoEnviada: { formulariosComArquivoAlterado: ['INSCRICAO'] },
       };
-      return of(
-        okResult({
-          ...CONFIRMADO,
-          daCorrecaoPendente: true,
-          situacao: {
-            codigo: SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO,
-            rotulo: 'Verificado',
-          },
-        }),
-      );
+      const registrado = {
+        ...CONFIRMADO,
+        ocorrenciaId: api.iniciarEnvioDeDocumento.mock.calls[0][1].ocorrenciaId,
+        daCorrecaoPendente: true,
+        situacao: {
+          codigo: SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO,
+          rotulo: 'Verificado',
+        },
+      };
+      registrados.push(registrado);
+      return of(okResult(registrado));
     });
   };
 

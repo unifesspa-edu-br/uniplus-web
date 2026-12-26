@@ -36,7 +36,7 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     cenario.fixture.detectChanges();
     expect(tela.querySelector('.uni-uploader__item')).not.toBeNull();
     expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
-    cenario.fixture.componentRef.setInput('arquivos', [
+    cenario.avaliar([
       {
         ...CONFIRMADO,
         retiradoNaCorrecaoPendente: true,
@@ -45,7 +45,7 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     ]);
     cenario.fixture.detectChanges();
     expect(tela.textContent).toContain('Retirado: continua valendo');
-    cenario.fixture.componentRef.setInput('arquivos', []);
+    cenario.avaliar([]);
     cenario.fixture.detectChanges();
     expect(tela.querySelector('.uni-uploader__item')).toBeNull();
   });
@@ -77,14 +77,15 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     envio.remover.mockImplementationOnce(() => new Promise((resolve) => (concluir = resolve)));
     const tela = montar({ arquivos: [CONFIRMADO] });
     (tela.querySelector('button[aria-label^="Remover"]') as HTMLButtonElement).click();
-    cenario.fixture.componentRef.setInput('arquivos', [{ ...CONFIRMADO }]);
+    cenario.avaliar([{ ...CONFIRMADO }]);
     cenario.fixture.detectChanges();
     expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
+    envio.alteracoes.set(new Map([[CONFIRMADO.arquivoId, 'RETIRADO']]));
     concluir({ ok: true });
     await cenario.fixture.whenStable();
     cenario.fixture.detectChanges();
     expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
-    cenario.fixture.componentRef.setInput('arquivos', [
+    cenario.avaliar([
       { ...CONFIRMADO, retiradoNaCorrecaoPendente: true, acoes: { podeRemover: false } },
     ]);
     cenario.fixture.detectChanges();
@@ -189,9 +190,7 @@ describe('Situação e remoção de arquivo de documento exigido', () => {
     const tela = montar();
     expect(tela.querySelector('button[aria-label^="Remover"]')).not.toBeNull();
 
-    cenario.fixture.componentRef.setInput('arquivos', [
-      { ...CONFIRMADO, acoes: { podeRemover: false } },
-    ]);
+    cenario.avaliar([{ ...CONFIRMADO, acoes: { podeRemover: false } }]);
     cenario.fixture.detectChanges();
     expect(tela.querySelector('button[aria-label^="Remover"]')).toBeNull();
   });

@@ -2,7 +2,7 @@ import axe from 'axe-core';
 import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ArquivoEnviado } from './envio-de-documentos';
+import type { AlteracoesDosArquivos, ArquivoEnviado } from './envio-de-documentos';
 import type { EnvioDoDocumentoComponent } from './envio-do-documento';
 import { CONFIRMADO, montarEnvio } from './envio-do-documento.testing';
 
@@ -10,21 +10,24 @@ const AVISO = 'Este arquivo também sai de outro lugar.';
 
 describe('a confirmação antes de remover um arquivo', () => {
   let arquivos: WritableSignal<readonly ArquivoEnviado[]>;
+  let alteracoes: WritableSignal<AlteracoesDosArquivos>;
   let remover: ReturnType<typeof vi.fn>;
   let fixture: ComponentFixture<EnvioDoDocumentoComponent>;
   let tela: HTMLElement;
 
   beforeEach(() => {
     arquivos = signal([CONFIRMADO]);
+    alteracoes = signal(new Map([[CONFIRMADO.arquivoId, 'CONFIRMADO']]));
     remover = vi.fn().mockImplementation(async () => {
       arquivos.set([]);
+      alteracoes.set(new Map([[CONFIRMADO.arquivoId, 'RETIRADO']]));
       return { ok: true };
     });
   });
 
   const montar = (avisoAntesDeRemover: string | null): void => {
     const nomesEscolhidos = signal<ReadonlyMap<string, string>>(new Map());
-    const envio = { arquivos, nomesEscolhidos, remover, avisoAntesDeRemover };
+    const envio = { arquivos, alteracoes, nomesEscolhidos, remover, avisoAntesDeRemover };
     ({ fixture, tela } = montarEnvio(envio));
   };
   const clicar = async (seletor: string): Promise<void> => {

@@ -3,6 +3,7 @@ import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SignedUploadClient } from '@uniplus/shared-core/http';
 import {
+  type ArquivoDaApresentacaoDto,
   type AvaliacaoDaInscricaoDto,
   BlocoSistemaCodigo,
   InscricoesApi,
@@ -16,7 +17,11 @@ import { FileUploadComponent } from '@uniplus/shared-ui/components';
 import { ESPERA_DA_CONSULTA_MS } from './avaliacao-da-inscricao.estado';
 import { digitarNoCampo } from './campo-de-curso.page.testing';
 import { EnvioDeDocumentosDaInscricao } from './envio-de-documentos-da-inscricao';
-import { criarApiSimulada, prepararCaminhoFeliz } from './envio-de-documentos-da-inscricao.testing';
+import {
+  CONFIRMADO,
+  criarApiSimulada,
+  prepararCaminhoFeliz,
+} from './envio-de-documentos-da-inscricao.testing';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
 import {
   CenarioDaInscricao,
@@ -89,7 +94,9 @@ const cpfDe = (ocorrenciaId: string): Documento => ({
   arquivos: [],
 });
 
-const AVALIACAO: AvaliacaoDaInscricaoDto = {
+const avaliacaoCom = (
+  ...arquivos: readonly ArquivoDaApresentacaoDto[]
+): AvaliacaoDaInscricaoDto => ({
   ...SEM_DERIVACAO,
   documentos: {
     fases: [
@@ -97,12 +104,12 @@ const AVALIACAO: AvaliacaoDaInscricaoDto = {
         faseId: FORMULARIO_DE_INSCRICAO_MOCK.faseId ?? '',
         codigo: 'INSCRICAO',
         ordem: 1,
-        documentos: [cpfDe('um'), cpfDe('dois')],
+        documentos: [{ ...cpfDe('um'), arquivos: [...arquivos] }, cpfDe('dois')],
         pendencias: [],
       },
     ],
   },
-};
+});
 
 describe('Nome do familiar na lista de documentos', () => {
   let cenario: CenarioDaInscricao;
@@ -129,9 +136,9 @@ describe('Nome do familiar na lista de documentos', () => {
           { id: 'dois', respostas: { [NOME]: 'Caio Exemplo' } },
         ],
       },
-      avaliacao: AVALIACAO,
+      avaliacao: avaliacaoCom(),
     });
-    cenario.servico.avaliar = () => ok(AVALIACAO);
+    cenario.servico.avaliar = () => ok(avaliacaoCom());
     tela = await cenario.abrir();
   });
 
@@ -145,6 +152,8 @@ describe('Nome do familiar na lista de documentos', () => {
     const campo = cenario.fixture.debugElement.query(By.directive(FileUploadComponent));
     const arquivo = new File(['%PDF-1.7'], 'cpf-exemplo.pdf', { type: 'application/pdf' });
     (campo.componentInstance as FileUploadComponent).onDrop([arquivo]);
+    // A API traz o arquivo do primeiro em toda avaliação feita depois da confirmação.
+    cenario.servico.avaliar = () => ok(avaliacaoCom({ ...CONFIRMADO, ocorrenciaId: 'um' }));
     await passarOTempo(ESPERA_DA_CONSULTA_MS);
     cenario.fixture.detectChanges();
   };

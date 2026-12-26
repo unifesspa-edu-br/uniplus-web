@@ -288,10 +288,15 @@ function situacaoDaExigida(
   const { chave } = queRecebe(exigida, contexto.exigidas);
   // O envio sem confirmação não tem os bytes: não conta como enviado.
   const anexados = contexto.arquivos.filter((a) => a.chave === chave && a.situacao !== 'PENDENTE');
-  const apresentacoes = new Set(anexados.map((a) => a.apresentacaoId));
-  if (apresentacoes.size < (documento.quantidadeMinima ?? 1)) return 'PENDENTE';
-  // Arquivos bastantes e verificados que a avaliação não dá por atendidos: a tela não sabe o que falta.
-  return anexados.every((a) => a.situacao === 'VERIFICADO') ? 'CUMPRIDO' : 'EM_VERIFICACAO';
+  const verificados = anexados.filter((a) => a.situacao === 'VERIFICADO');
+  const minimo = documento.quantidadeMinima ?? 1;
+  if (apresentacoesDe(verificados) >= minimo) return 'CUMPRIDO';
+  return apresentacoesDe(anexados) >= minimo ? 'EM_VERIFICACAO' : 'PENDENTE';
+}
+
+/** A frente e o verso são uma apresentação só. */
+function apresentacoesDe(arquivos: readonly ArquivoEnviado[]): number {
+  return new Set(arquivos.map((a) => a.apresentacaoId)).size;
 }
 
 /**

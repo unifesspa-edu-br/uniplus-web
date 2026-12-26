@@ -306,7 +306,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   });
   /** O que a retirada de cada pessoa da lista deixaria de enviar. */
   protected readonly documentosAnexados = computed(() =>
-    documentosAnexadosPorOcorrencia(this.decisoes.arquivos(), this.envioDeDocumentos()),
+    documentosAnexadosPorOcorrencia(this.decisoes.arquivos()),
   );
   /**
    * Há documento obrigatório com o arquivo em verificação: a inscrição só segue depois do resultado

@@ -5,8 +5,8 @@ import {
   arquivoVerificado,
   configurarOBloco,
   documento,
+  DOCUMENTOS_E_OUTRA,
   entradasDoBloco,
-  FORMULARIO,
   montarOBloco,
   naTela,
   nestaFase,
@@ -14,25 +14,6 @@ import {
 } from './documentos-da-inscricao.testing';
 import type { EnvioDeDocumentos } from './envio-de-documentos';
 import { CenarioDoEnvio } from './envio-do-documento.testing';
-import type { FormularioDoCandidato } from './formulario-do-candidato.model';
-import { apresentacaoDaPagina } from './formularios-de-exemplo.testing';
-
-/** Os documentos primeiro e outra seção depois, para onde «Avançar» leva. */
-const DOCUMENTOS_E_OUTRA: FormularioDoCandidato = {
-  ...FORMULARIO,
-  paginas: [
-    { ...FORMULARIO.paginas[1], ordem: 0 },
-    {
-      codigo: 'OUTRA',
-      codigoNasRegras: 'Inscricao:OUTRA',
-      ordem: 1,
-      tipo: { codigo: 'SECAO' },
-      apresentacao: apresentacaoDaPagina('Outra seção'),
-    },
-  ],
-  coleta: { itens: [], grupos: [] },
-  regras: { paginas: [{ codigo: 'Inscricao:OUTRA', itens: [] }] },
-};
 
 describe('a seção dos documentos com documento obrigatório sem arquivo', () => {
   let envio: EnvioDeDocumentos;

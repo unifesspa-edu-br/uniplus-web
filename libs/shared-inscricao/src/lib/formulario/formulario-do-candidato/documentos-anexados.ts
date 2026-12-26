@@ -1,5 +1,4 @@
-import { arquivosConfirmados } from './arquivos-na-lista';
-import type { ArquivoEnviado, EnvioDeDocumentos, SituacaoDoArquivo } from './envio-de-documentos';
+import type { ArquivoEnviado, SituacaoDoArquivo } from './envio-de-documentos';
 
 /** As situações em que o arquivo segue com o que a pessoa envia; recusado ou retirado não segue. */
 const SITUACOES_ANEXADAS: ReadonlySet<SituacaoDoArquivo> = new Set([
@@ -22,16 +21,9 @@ export function chavesComArquivoRecusado(arquivos: readonly ArquivoEnviado[]): R
   );
 }
 
-/**
- * Os arquivos que seguem com o que a pessoa envia: o que a avaliação da API traz e o que o envio
- * confirmou e ela ainda não trouxe.
- */
-export function arquivosAnexados(
-  avaliados: readonly ArquivoEnviado[],
-  envio: EnvioDeDocumentos | null,
-): readonly ArquivoEnviado[] {
-  const confirmados = new Map((envio?.arquivos() ?? []).map((a) => [a.arquivoId, a]));
-  return arquivosConfirmados(avaliados, confirmados).filter(anexado);
+/** Os arquivos que seguem com o que a pessoa envia. */
+export function arquivosAnexados(arquivos: readonly ArquivoEnviado[]): readonly ArquivoEnviado[] {
+  return arquivos.filter(anexado);
 }
 
 /**
@@ -39,10 +31,9 @@ export function arquivosAnexados(
  * enviado quando ela sai. Um documento conta uma vez, qualquer que seja o número de arquivos.
  */
 export function documentosAnexadosPorOcorrencia(
-  avaliados: readonly ArquivoEnviado[],
-  envio: EnvioDeDocumentos | null,
+  arquivos: readonly ArquivoEnviado[],
 ): ReadonlyMap<string, number> {
-  return contarPorOcorrencia(new Set(arquivosAnexados(avaliados, envio).map((a) => a.chave)));
+  return contarPorOcorrencia(new Set(arquivosAnexados(arquivos).map((a) => a.chave)));
 }
 
 function anexado(arquivo: ArquivoEnviado): boolean {

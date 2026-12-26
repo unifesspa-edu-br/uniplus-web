@@ -1,6 +1,7 @@
-import { linkedSignal, signal, type WritableSignal } from '@angular/core';
+import { effect, linkedSignal, type Signal, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileUploadComponent } from '@uniplus/shared-ui/components';
+import { alteracoesPorConsiderar, arquivosEmDia } from './documentos-em-dia';
 import type {
   AlteracoesDosArquivos,
   AlvoDoEnvio,
@@ -32,15 +33,49 @@ export const CONFIRMADO: ArquivoEnviado = {
   daCorrecaoPendente: false,
 };
 
-export const montarEnvio = (envio: unknown, entradas: Record<string, unknown> = {}) => {
+/** A avaliação dada pelo teste e as alterações que ela considera. */
+interface AvaliacaoDosArquivos {
+  readonly arquivos: readonly ArquivoEnviado[];
+  readonly consideradas?: AlteracoesDosArquivos;
+}
+
+/** Entrega ao cartão os arquivos como quem o hospeda entrega: os da avaliação com o que o envio confirmou. */
+function acompanharOsArquivos(
+  { componentRef }: ComponentFixture<EnvioDoDocumentoComponent>,
+  envio: EnvioDeDocumentos,
+  avaliacao: Signal<AvaliacaoDosArquivos>,
+): void {
+  const emDia = (): readonly ArquivoEnviado[] => {
+    const { arquivos, consideradas } = avaliacao();
+    const porConsiderar = alteracoesPorConsiderar(envio.alteracoes(), consideradas);
+    return arquivosEmDia(arquivos, { confirmados: envio.arquivos(), porConsiderar });
+  };
+  TestBed.runInInjectionContext(() => effect(() => componentRef.setInput('arquivos', emDia())));
+}
+
+const ENTRADAS_PADRAO = {
+  alvo: ALVO,
+  formatos: { qualquer: false, lista: ['PDF'] },
+  tamanhoMaximoBytes: 10 * 1024 * 1024,
+};
+
+type EntradasDoEnvio = Record<string, unknown> & { arquivos?: readonly ArquivoEnviado[] };
+
+/** O cartão montado; `avaliar` entrega a avaliação pedida depois do que o envio já confirmou. */
+export const montarEnvio = (
+  envio: unknown,
+  { arquivos = [], ...entradas }: EntradasDoEnvio = {},
+) => {
   const fixture = TestBed.createComponent(EnvioDoDocumentoComponent);
-  fixture.componentRef.setInput('alvo', ALVO);
-  fixture.componentRef.setInput('formatos', { qualquer: false, lista: ['PDF'] });
-  fixture.componentRef.setInput('tamanhoMaximoBytes', 10 * 1024 * 1024);
-  fixture.componentRef.setInput('envio', envio as unknown as EnvioDeDocumentos);
-  for (const [nome, valor] of Object.entries(entradas)) fixture.componentRef.setInput(nome, valor);
+  const doEnvio = envio as EnvioDeDocumentos;
+  for (const [nome, valor] of Object.entries({ ...ENTRADAS_PADRAO, envio, ...entradas }))
+    fixture.componentRef.setInput(nome, valor);
+  const avaliacao = signal<AvaliacaoDosArquivos>({ arquivos });
+  acompanharOsArquivos(fixture, doEnvio, avaliacao);
   fixture.detectChanges();
-  return { fixture, tela: fixture.nativeElement as HTMLElement };
+  const avaliar = (novos: readonly ArquivoEnviado[]): void =>
+    avaliacao.set({ arquivos: novos, consideradas: doEnvio.alteracoes() });
+  return { fixture, tela: fixture.nativeElement as HTMLElement, avaliar };
 };
 
 export const arquivo = (nome: string, bytes = 2048): File =>
@@ -117,10 +152,12 @@ async function escolherArquivos(
 export class CenarioDoEnvio {
   readonly envio = criarEnvioFalso();
   fixture!: ComponentFixture<EnvioDoDocumentoComponent>;
+  avaliar!: (arquivos: readonly ArquivoEnviado[]) => void;
 
   montar(entradas: Record<string, unknown> = {}): HTMLElement {
     const resultado = montarEnvio(this.envio, entradas);
     this.fixture = resultado.fixture;
+    this.avaliar = resultado.avaliar;
     return resultado.tela;
   }
 
