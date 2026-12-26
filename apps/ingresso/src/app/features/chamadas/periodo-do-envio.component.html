@@ -22,8 +22,17 @@
       [erro]="publicacao().erroDoCampo('fim')"
     />
     <ing-ato-da-chamada [publicacao]="publicacao()" />
-    <button type="submit" class="btn btn--primary">
-      {{ publicacao().pedido.retido() ? 'Repetir a publicação' : 'Publicar chamada' }}
-    </button>
+    @if (!publicacao().pedido.retido()) {
+      @if (relendo()) {
+        <p id="ing-totais-relendo">Aguarde: os totais estão sendo lidos de novo.</p>
+      }
+      <button
+        type="submit"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="relendo() ? 'ing-totais-relendo' : null"
+      >
+        Publicar chamada
+      </button>
+    }
   </form>
 </section>

@@ -218,6 +218,66 @@ describe('a publicação da chamada', () => {
     segundo.flush(PUBLICADA, { status: 201, statusText: 'Created' });
   });
 
+  it('repete o pedido sem resposta mesmo quando a consulta recusa o número usado', async () => {
+    await abrir();
+    await preencherTudo();
+    await conferirEConfirmar();
+    const primeiro = publicacaoEnviada();
+    primeiro.error(new ProgressEvent('error'));
+    await tela.propagar();
+    await clicar('Cancelar');
+    const repeticoes = [...tela.host.querySelectorAll('button')].filter(
+      (botao) => botao.textContent?.trim() === 'Repetir a publicação',
+    );
+    expect(repeticoes).toHaveLength(1);
+    expect(botao('Publicar chamada')).toBeUndefined();
+    await clicar('Ver os totais');
+    const usado = recusa(409, 'numero_ja_usado', 'O número 2 já foi usado nesta fase.');
+    tela.api
+      .expectOne((r) => r.url === ROTA_DA_PROPOSTA)
+      .flush(usado, {
+        status: 409,
+        statusText: 'Conflict',
+        headers: { 'Content-Type': 'application/problem+json' },
+      });
+    await tela.propagar();
+    await tela.responder(ROTA_DAS_CHAMADAS, [CHAMADA]);
+    expect(tela.host.querySelector('ing-periodo-do-envio')).toBeNull();
+    expect(botao('Repetir a publicação')).toBeDefined();
+    await clicar('Repetir a publicação');
+    await clicar('Repetir envio');
+    const segundo = publicacaoEnviada();
+    expect(segundo.request.url).toBe(primeiro.request.url);
+    expect(segundo.request.body).toEqual(primeiro.request.body);
+    expect(segundo.request.headers.get('Idempotency-Key')).toBe(
+      primeiro.request.headers.get('Idempotency-Key'),
+    );
+    segundo.flush(PUBLICADA, { status: 201, statusText: 'Created' });
+    await tela.propagar();
+    expect(botao('Repetir a publicação')).toBeUndefined();
+    expect(navegar).toHaveBeenCalledWith(['..', 'chamada-2'], expect.anything());
+  });
+
+  it('devolve o foco à consulta quando a repetição recebe recusa definitiva', async () => {
+    await abrir();
+    await preencherTudo();
+    await conferirEConfirmar();
+    publicacaoEnviada().error(new ProgressEvent('error'));
+    await tela.propagar();
+    await clicar('Cancelar');
+    botao('Repetir a publicação')?.focus();
+    await clicar('Repetir a publicação');
+    await clicar('Repetir envio');
+    publicacaoEnviada().flush(recusa(403, 'sem_permissao_para_publicar', 'Acesso recusado.'), {
+      status: 403,
+      statusText: 'Forbidden',
+      headers: { 'Content-Type': 'application/problem+json' },
+    });
+    await tela.propagar();
+    expect(botao('Repetir a publicação')).toBeUndefined();
+    expect(document.activeElement).toBe(tela.host.querySelector('#ing-numero'));
+  });
+
   it('com o número já usado, fecha a confirmação e marca o campo do número', async () => {
     await abrir();
     await preencherTudo();

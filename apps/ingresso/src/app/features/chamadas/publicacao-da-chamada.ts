@@ -1,4 +1,4 @@
-import { computed, inject, signal, type Signal } from '@angular/core';
+import { computed, effect, inject, signal, untracked, type Signal } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { PedidoIncerto } from '@uniplus/shared-core/http';
 import {
@@ -26,6 +26,7 @@ const TEXTOS_DA_PUBLICACAO = {
 
 /** O que a pessoa confirma: o pedido e a quantidade conferida com ele. */
 export interface PedidoConfirmado {
+  readonly fase: FaseDeChamadas;
   readonly corpo: PedidoDeChamada;
   readonly total: number;
   /** O nome do arquivo do documento principal e a quantidade de anexos, para conferir. */
@@ -46,7 +47,10 @@ const obrigatorio = () =>
  */
 export class PublicacaoDaChamada {
   readonly formulario = new FormGroup({ inicio: obrigatorio(), fim: obrigatorio() });
-  readonly pedido = new PedidoIncerto<PedidoConfirmado>(identificacaoDoPedido);
+  private readonly pedidoAtual = signal(new PedidoIncerto<PedidoConfirmado>(identificacaoDoPedido));
+  get pedido(): PedidoIncerto<PedidoConfirmado> {
+    return this.pedidoAtual();
+  }
   /** O pedido em confirmação; nulo com a confirmação fechada. */
   readonly aConfirmar = signal<PedidoConfirmado | null>(null);
   readonly recusa = computed(() =>
@@ -73,27 +77,37 @@ export class PublicacaoDaChamada {
   }
 
   /** Abre a confirmação; com um envio sem resposta, a confirmação é a daquele pedido. */
-  conferir(proposta: PropostaDaChamadaDto): void {
+  conferir(proposta: PropostaDaChamadaDto, fase: FaseDeChamadas): void {
     this.pedido.reabrir(
       (retido) => this.aConfirmar.set(retido),
-      () => this.aConfirmar.set(this.pedidoDoFormulario(proposta)),
+      () => this.aConfirmar.set(this.pedidoDoFormulario(proposta, fase)),
     );
   }
 
-  /** A chamada gravada, ou nulo quando a API não a confirmou. */
-  async publicar(fase: FaseDeChamadas): Promise<ChamadaPublicadaDto | null> {
+  /** Indefinida quando a pessoa já mudou de fase. */
+  async publicar(): Promise<ChamadaPublicadaDto | null | undefined> {
     const confirmado = this.aConfirmar();
     if (confirmado === null || this.pedido.envio.enviando()) return null;
-    const { corpo } = confirmado;
-    let publicada: ChamadaPublicadaDto | null = null;
+    const pedido = this.pedido;
     // O que está na tela é o que foi enviado: nada muda até a resposta.
     this.travar();
-    await this.pedido.enviar(confirmado, corpo, (contexto) =>
+    const publicada = await this.enviarPedido(pedido, confirmado);
+    if (pedido !== this.pedido) return undefined;
+    this.concluir();
+    return publicada;
+  }
+
+  private async enviarPedido(
+    pedido: PedidoIncerto<PedidoConfirmado>,
+    confirmado: PedidoConfirmado,
+  ): Promise<ChamadaPublicadaDto | null> {
+    const { corpo, fase } = confirmado;
+    let publicada: ChamadaPublicadaDto | null = null;
+    await pedido.enviar(confirmado, corpo, (contexto) =>
       this.api
         .publicar(fase, corpo, contexto)
         .pipe(tap((resposta) => (publicada = resposta.ok ? resposta.data : null))),
     );
-    this.concluir();
     return publicada;
   }
 
@@ -112,12 +126,27 @@ export class PublicacaoDaChamada {
     this.ato.travado.set(true);
   }
 
-  private pedidoDoFormulario(proposta: PropostaDaChamadaDto): PedidoConfirmado | null {
+  limpar(): void {
+    this.pedido.descartar();
+    this.pedidoAtual.set(new PedidoIncerto<PedidoConfirmado>(identificacaoDoPedido));
+    this.aConfirmar.set(null);
+    this.formulario.enable();
+    this.formulario.reset();
+    this.ato.formulario.enable();
+    this.ato.travado.set(false);
+    this.ato.limpar();
+    this.tentou.set(false);
+  }
+
+  private pedidoDoFormulario(
+    proposta: PropostaDaChamadaDto,
+    fase: FaseDeChamadas,
+  ): PedidoConfirmado | null {
     this.tentou.set(true);
     // O ato é conferido mesmo com o período em falta, para todos os avisos saírem de uma vez.
     const ato = this.ato.conferir();
     const periodo = this.periodo();
-    return periodo && ato ? this.montar(proposta, { ...periodo, ato }) : null;
+    return periodo && ato ? this.montar(proposta, { ...periodo, ato }, fase) : null;
   }
 
   private periodo() {
@@ -130,15 +159,26 @@ export class PublicacaoDaChamada {
   private montar(
     { numero, resumoDaProposta, totalDeConvocados: total }: PropostaDaChamadaDto,
     dados: { inicioDoEnvio: string; fimDoEnvio: string; ato: AtoDaChamadaDoPedido },
+    fase: FaseDeChamadas,
   ): PedidoConfirmado {
     const [principal] = this.ato.arquivos.principal.selados();
     const anexos = this.ato.arquivos.anexos.selados().length;
     const corpo = { numero, resumoDaProposta, ...dados };
-    return { corpo, total, documento: principal.nomeArquivo, anexos };
+    return { corpo, fase, total, documento: principal.nomeArquivo, anexos };
   }
 }
 
 /** Chamar em contexto de injeção. */
-export function criarPublicacao(fase: Signal<FaseDeChamadas | undefined>): PublicacaoDaChamada {
-  return new PublicacaoDaChamada(inject(ChamadasApi), criarAtoDaChamada(fase));
+export function criarPublicacao(
+  fase: Signal<FaseDeChamadas | undefined>,
+  chave: Signal<string>,
+): PublicacaoDaChamada {
+  const publicacao = new PublicacaoDaChamada(inject(ChamadasApi), criarAtoDaChamada(fase));
+  let anterior: string | null = null;
+  effect(() => {
+    const atual = chave();
+    if (anterior !== null && atual !== anterior) untracked(() => publicacao.limpar());
+    anterior = atual;
+  });
+  return publicacao;
 }

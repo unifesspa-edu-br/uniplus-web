@@ -1,4 +1,4 @@
-import { computed, effect, inject, signal, untracked, type Signal } from '@angular/core';
+import { computed, inject, signal, type Signal } from '@angular/core';
 import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
 import { SignedUploadClient } from '@uniplus/shared-core/http';
 import type { AtoDaChamadaDoPedido, FaseDeChamadas } from '@uniplus/shared-data/ingresso';
@@ -81,17 +81,6 @@ export class AtoDaChamada {
   }
 }
 
-/** O que foi informado vale para uma fase: passando a outra, sai. */
-function limparAoMudarDeFase(chave: Signal<string>, ato: AtoDaChamada): void {
-  let anterior = '';
-  effect(() => {
-    const atual = chave();
-    if (atual === '') return;
-    if (anterior !== '' && atual !== anterior) untracked(() => ato.limpar());
-    anterior = atual;
-  });
-}
-
 /** Chamar em contexto de injeção. */
 export function criarAtoDaChamada(fase: Signal<FaseDeChamadas | undefined>): AtoDaChamada {
   const api = inject(DocumentosDaFaseAPublicarApi);
@@ -103,7 +92,5 @@ export function criarAtoDaChamada(fase: Signal<FaseDeChamadas | undefined>): Ato
     const [processoId, faseId] = chave().split('|');
     return faseId ? new RotasDosDocumentosDaFase(api, { processoId, faseId }) : null;
   });
-  const ato = new AtoDaChamada(rotas, inject(SignedUploadClient));
-  limparAoMudarDeFase(chave, ato);
-  return ato;
+  return new AtoDaChamada(rotas, inject(SignedUploadClient));
 }
