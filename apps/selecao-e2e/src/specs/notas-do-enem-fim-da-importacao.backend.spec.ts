@@ -1,5 +1,10 @@
 import type { SituacaoDaImportacaoDasNotasDto } from '@uniplus/shared-data/selecao';
-import { chamarApi, entrarComoPersona, runAxeWcagAA } from '@uniplus/shared-e2e';
+import {
+  chamarApi,
+  entrarComoPersona,
+  horizontalOverflow,
+  runAxeWcagAA,
+} from '@uniplus/shared-e2e';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures/auth.fixture';
 import { FERNANDA, linha } from '../fixtures/arquivo-do-inep-sintetico';
@@ -34,6 +39,8 @@ const INTEGRANTE = 'betina.neves';
 const INSCRITA = 'helena.rezende';
 
 const CONFIRMAR = 'Confirmar o fim da importação';
+/** A largura que a página tem de atender sem rolagem lateral (WCAG 2.1, critério 1.4.10). */
+const TELA_ESTREITA = { width: 320, height: 640 };
 /** A situação relê as inscrições e leva segundos. */
 const LEITURA_DA_SITUACAO_MS = 30_000;
 /** A tela pergunta pelo cálculo em 5, 10, 15 e depois a cada 30 segundos. */
@@ -97,6 +104,24 @@ function impedimentosNaTela(secao: Locator): Locator {
   return secao.locator('h3:text-is("Impedimentos") + ul > li > p:first-child');
 }
 
+/**
+ * O controle cabe inteiro na tela, nem o bloco nem a página sobram para o lado e a análise,
+ * contraste incluído, não aponta violação. O bloco é medido à parte porque o conteúdo do painel
+ * esconde a sobra, que então não aparece na página. As conferências não interrompem o teste: os
+ * casos seguintes dependem dele.
+ */
+async function conferirEmTelaEstreita(
+  page: Page,
+  bloco: Locator,
+  controle: Locator,
+): Promise<void> {
+  await controle.scrollIntoViewIfNeeded();
+  await expect.soft(controle).toBeInViewport({ ratio: 1 });
+  expect.soft(await bloco.evaluate((caixa) => caixa.scrollWidth - caixa.clientWidth)).toBe(0);
+  expect.soft(await horizontalOverflow(page)).toEqual([]);
+  expect.soft(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
+}
+
 /** O botão indisponível continua focável e diz o motivo; acioná-lo não abre nem envia nada. */
 async function conferirQueNaoConfirma(page: Page, secao: Locator): Promise<void> {
   const envios: string[] = [];
@@ -146,6 +171,8 @@ test.describe('Fim da importação: processo cujas inscrições não podem ser c
     await expect(secao.getByText('Os avisos ainda não puderam ser conferidos.')).toBeVisible();
     await conferirQueNaoConfirma(page, secao);
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
+    await page.setViewportSize(TELA_ESTREITA);
+    await conferirEmTelaEstreita(page, secao, secao.getByRole('button', { name: CONFIRMAR }));
     const recusa = await confirmarPelaApi(PRESIDENCIA, processoId);
     expect(recusa.status).toBe(422);
     expect(recusa.corpo.errors?.map((erro) => erro.code)).toEqual([SEM_ITEM, COM_HOMOLOGACAO]);
@@ -188,6 +215,27 @@ test.describe('Fim da importação: da consulta incompleta à classificação ca
     await expect(secao.locator('td[data-label="Consulta ao INEP"]')).toHaveText(
       EDICOES.map(() => 'Completa'),
     );
+    await page.context().close();
+  });
+
+  test('em 320 px, a seção e o diálogo não rolam de lado e os botões são alcançáveis', async ({
+    browser,
+  }) => {
+    const page = await abrirNotas(browser, PRESIDENCIA, processoId);
+    await page.setViewportSize(TELA_ESTREITA);
+    const secao = await secaoConferida(page);
+    const botao = secao.getByRole('button', { name: CONFIRMAR });
+    await conferirEmTelaEstreita(page, secao, botao);
+
+    await botao.click();
+    const dialogo = page.getByRole('dialog', { name: CONFIRMAR });
+    await expect(dialogo).toBeVisible();
+    for (const nome of ['Cancelar', 'Confirmar']) {
+      const controle = dialogo.getByRole('button', { name: nome, exact: true });
+      await conferirEmTelaEstreita(page, dialogo, controle);
+    }
+    await dialogo.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(dialogo).toBeHidden();
     await page.context().close();
   });
 
