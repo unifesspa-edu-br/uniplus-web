@@ -51,6 +51,39 @@ export interface PassoDoFormulario {
   readonly termos: readonly TermoNoPasso[];
 }
 
+/** Uma pergunta ou um grupo do passo. */
+export type EntradaDoPasso =
+  | { readonly tipo: 'campo'; readonly codigo: string; readonly campo: CampoNoPasso }
+  | { readonly tipo: 'grupo'; readonly codigo: string; readonly grupo: GrupoNoPasso };
+
+interface EntradaComOrdem {
+  readonly ordem: number;
+  readonly entrada: EntradaDoPasso;
+}
+
+/**
+ * Perguntas e grupos do passo na ordem da tela: a ordem configurada é uma só para os dois. No
+ * empate, a pergunta vem antes do grupo.
+ */
+export function entradasDoPasso({
+  campos,
+  grupos,
+}: Pick<PassoDoFormulario, 'campos' | 'grupos'>): EntradaDoPasso[] {
+  return [...campos.map(comoEntradaDeCampo), ...grupos.map(comoEntradaDeGrupo)]
+    .sort((a, b) => a.ordem - b.ordem)
+    .map(({ entrada }) => entrada);
+}
+
+function comoEntradaDeCampo(campo: CampoNoPasso): EntradaComOrdem {
+  const { ordem, dadoCodigo: codigo } = campo.campo;
+  return { ordem, entrada: { tipo: 'campo', codigo, campo } };
+}
+
+function comoEntradaDeGrupo(grupo: GrupoNoPasso): EntradaComOrdem {
+  const { ordem, codigo } = grupo.grupo;
+  return { ordem, entrada: { tipo: 'grupo', codigo, grupo } };
+}
+
 /** O que o formulário mostra, antes de distribuído pelos passos. */
 interface ConteudoVisivel {
   readonly campos: readonly CampoNoPasso[];

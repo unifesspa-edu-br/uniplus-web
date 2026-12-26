@@ -16,6 +16,7 @@ export type {
 } from './formulario-do-candidato.model';
 export { formularioDaResposta, type FormularioNaResposta } from './formulario-da-resposta';
 export { localizarCampo } from './formulario-do-candidato.model';
+export { compararPosicoes, posicaoNaTela } from './ordem-na-tela';
 export {
   CONCORRE,
   FALTA_RESPONDER,
