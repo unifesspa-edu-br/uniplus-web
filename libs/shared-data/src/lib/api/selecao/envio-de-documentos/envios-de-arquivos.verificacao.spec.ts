@@ -104,6 +104,45 @@ describe('arquivos do ato em verificação ou recusados', () => {
     expect(lista.confirmados()).toEqual([{ documentoAPublicarId: documento.id, nome: 'a' }]);
   });
 
+  it.each([403, 404])(
+    'interrompe a consulta e explica a recusa %s junto dos arquivos',
+    async (status) => {
+      const problema = { type: '', title: 'Acesso recusado', status, code: '', traceId: '' };
+      const explicar = vi.spyOn(dependencias, 'explicar');
+      const consultar = vi
+        .fn<Consulta>()
+        .mockResolvedValue(apiFailure(problema, status, new HttpHeaders()));
+      const lista = criarLista(consultar);
+      const outro = { ...arquivo, id: 'outro', documentoAPublicarId: 'outro' };
+      vi.useFakeTimers();
+      lista.arquivos.set([arquivo, outro, recusado]);
+      TestBed.tick();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(consultar).toHaveBeenCalledTimes(1);
+      expect(explicar).toHaveBeenCalledWith(problema);
+      expect(lista.itens().slice(0, 2)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: 'arquivo',
+            fase: 'erro',
+            mensagem: 'Falha.',
+            podeRetirar: true,
+          }),
+          expect.objectContaining({
+            id: 'outro',
+            fase: 'erro',
+            mensagem: 'Falha.',
+            podeRetirar: true,
+          }),
+        ]),
+      );
+      expect(lista.arquivos()[2]).toEqual(recusado);
+      lista.retirar('arquivo');
+      expect(lista.arquivos().map((item) => item.id)).toEqual(['outro', 'recusado']);
+      explicar.mockRestore();
+    },
+  );
+
   it('não inclui arquivos ainda não confirmados e não oferece repetição ao recusado', () => {
     const lista = criarLista();
     lista.arquivos.set([arquivo, recusado]);
