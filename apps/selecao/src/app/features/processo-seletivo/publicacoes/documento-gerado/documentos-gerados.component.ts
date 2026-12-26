@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { ProblemI18nService, type ProblemDetails } from '@uniplus/shared-core/http';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { motivoDaRecusa, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   SituacaoDoDocumentoDoResultadoCodigo,
   type DocumentoDoResultadoDto,
@@ -23,8 +23,6 @@ const { PRONTO, FALHOU, DESCARTADO, SUBSTITUIDO } = SituacaoDoDocumentoDoResulta
   templateUrl: './documentos-gerados.component.html',
 })
 export class DocumentosGeradosComponent {
-  private readonly problemI18n = inject(ProblemI18nService);
-
   readonly documento = input<DocumentoDoResultadoDto | null>(null);
   /** Há um documento pedido que ainda não foi lido. */
   readonly porLer = input(false);
@@ -72,7 +70,7 @@ export class DocumentosGeradosComponent {
   protected readonly mensagensDaRecusa = computed(() => {
     const problema = this.recusa();
     if (problema === null) return [];
-    if (!problema.errors?.length) return [this.problemI18n.resolve(problema).title];
+    if (!problema.errors?.length) return [motivoDaRecusa(problema)];
     return resumoDaRecusa(
       problema,
       (causa) => causa.message,
