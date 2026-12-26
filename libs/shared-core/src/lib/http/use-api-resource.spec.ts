@@ -319,6 +319,20 @@ describe('useApiResource — reler()', () => {
     await concluir(resource, 2);
   });
 
+  it('descartar() esquece o que foi lido e abandona a leitura em andamento', async () => {
+    const resource = iniciar(() => URL_EDITAL);
+    await concluir(resource, 1);
+    resource.reler();
+    env.tickEffects();
+    const emAndamento = env.controller.expectOne(URL_EDITAL);
+
+    resource.descartar();
+
+    expect(emAndamento.cancelled).toBe(true);
+    expect(resource.data()).toBeNull();
+    expect(resource.value()).toBeUndefined();
+  });
+
   it('com o pedido undefined, não consulta', () => {
     const resource = iniciar(() => undefined);
 
