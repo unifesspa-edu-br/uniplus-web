@@ -112,6 +112,7 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
 
     expect(texto()).toContain('Os dados mudaram depois que o documento foi gerado');
     expect(texto()).toContain('Gerar de novo');
+    expect(texto()).not.toContain('Arquivos para assinar');
   });
 
   it('não diz que falta gerar enquanto o documento pedido não foi lido', async () => {
