@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { rotuloDaUnidade } from '@uniplus/shared-data/organizacao';
 import {
   SituacaoDoProdutoPrevistoCodigo,
@@ -34,6 +35,7 @@ import type { ModoDaPublicacao } from './modo-da-publicacao';
   standalone: true,
   imports: [
     NgTemplateOutlet,
+    RouterLink,
     ArquivosDoAtoComponent,
     DateBrPipe,
     EmptyStateComponent,
@@ -47,6 +49,7 @@ export class PrevistosNoEditalComponent {
   protected readonly rotuloDaUnidade = rotuloDaUnidade;
 
   readonly previstos = input.required<PrevistosLidos>();
+  readonly processoId = input.required<string>();
   /** O documento cujo acesso está sendo pedido, para o botão anunciar a espera. */
   readonly abrindo = input<string | null>(null);
   readonly podeAbrir = input.required<(documentoId: string) => boolean>();
@@ -75,6 +78,11 @@ export class PrevistosNoEditalComponent {
   protected publicarItem(item: ProdutoPrevistoDto, faseId: string): void {
     const politica = this.politicaDe(item);
     this.publicar.emit({ tipo: 'previsto', item, faseId, politica, corrigido: null });
+  }
+
+  /** O resultado da classificação ainda por publicar tem conferência própria. */
+  protected resultadoPorConferir(item: ProdutoPrevistoDto): boolean {
+    return item.decideClassificacao && item.situacao.codigo === this.aberto;
   }
 
   protected corrigirItem(item: ProdutoPrevistoDto, faseId: string): void {

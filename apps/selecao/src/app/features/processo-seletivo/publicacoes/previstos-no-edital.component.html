@@ -128,6 +128,21 @@
             </td>
 
             <td class="table-responsive__actions" data-label="Ações">
+              @if (podeAgir && resultadoPorConferir(item)) {
+                <a
+                  class="btn btn--tertiary btn--sm"
+                  [routerLink]="[
+                    '/processo-seletivo',
+                    processoId(),
+                    'publicacoes',
+                    item.id,
+                    'resultado',
+                  ]"
+                  [attr.aria-label]="'O que falta para publicar: ' + nomeDoItem(item)"
+                >
+                  O que falta para publicar
+                </a>
+              }
               @if (podeAgir && item.podePublicar) {
                 <button
                   type="button"

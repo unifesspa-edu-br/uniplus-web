@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import type {
-  ProdutoPrevistoDto,
-  ProdutosPrevistosDoProcessoDto,
+import { provideRouter } from '@angular/router';
+import {
+  SituacaoDoProdutoPrevistoCodigo,
+  type ProdutoPrevistoDto,
+  type ProdutosPrevistosDoProcessoDto,
 } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
@@ -14,7 +16,9 @@ type CodigoDoPapel = NonNullable<ProdutoPrevistoDto['papel']>['codigo'];
 const UNIDADE = { origemId: 'u1', sigla: 'CEPS', nome: 'Centro de Processos Seletivos' };
 
 function montar(consulta: ProdutosPrevistosDoProcessoDto) {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(PrevistosNoEditalComponent);
+  fixture.componentRef.setInput('processoId', 'processo-1');
   fixture.componentRef.setInput('previstos', {
     consulta,
     camposDeDivulgacao: [],
@@ -135,6 +139,39 @@ describe('PrevistosNoEditalComponent — o que cada fase permite', () => {
       faseId: 'f1',
       corrigido: { id: 'original' },
     });
+  });
+
+  const calculado = (dados: Partial<ProdutoPrevistoDto> = {}) =>
+    item('resultado', {
+      decideClassificacao: true,
+      situacao: { codigo: SituacaoDoProdutoPrevistoCodigo.ABERTO, rotulo: 'Em aberto' },
+      ...dados,
+    });
+
+  const caminhos = (el: Element) =>
+    Array.from(el.querySelectorAll('td[data-label="Ações"] a'), (a) => a.getAttribute('href'));
+
+  it('leva ao que falta para publicar o resultado calculado em aberto, sem tirar o publicar', () => {
+    const { el } = montar(comFases(fase({ produtos: [calculado()] })));
+
+    expect(caminhos(el)).toEqual(['/processo-seletivo/processo-1/publicacoes/resultado/resultado']);
+    expect(botoesDasLinhas(el)).toEqual(['Publicar']);
+  });
+
+  it.each([
+    ['o item que não decide a classificação', { decideClassificacao: false }],
+    [
+      'o resultado já publicado',
+      {
+        podePublicar: false,
+        ato: ato('original'),
+        situacao: { codigo: SituacaoDoProdutoPrevistoCodigo.PUBLICADO, rotulo: 'Publicado' },
+      },
+    ],
+  ])('não oferece a conferência para %s', (_caso, dados) => {
+    const { el } = montar(comFases(fase({ produtos: [calculado(dados)] })));
+
+    expect(caminhos(el)).toEqual([]);
   });
 
   it('decide cada fase por ela mesma', () => {
