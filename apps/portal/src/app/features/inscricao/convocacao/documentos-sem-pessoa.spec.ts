@@ -53,6 +53,20 @@ describe('o documento de pessoa que o formulário não tem', () => {
     expect(semEspacos(pagina.tela)).toContain(`não identificada: ${RENDA}.`);
   });
 
+  it('não avisa o documento de pessoa desconhecida que não é preciso enviar', async () => {
+    const dispensado = documentoPedido(RENDA, {
+      ocorrenciaId: 'pessoa-de-fora',
+      dispensadoPeloGrupo: true,
+    });
+    pagina = await PaginaComDocumentos.abrir(
+      abertoComDocumentos(1, {
+        documentos: documentosDaFase(documentoPedido(LAUDO), dispensado),
+      }),
+    );
+
+    expect(semEspacos(pagina.tela)).not.toContain('pessoa da família não identificada');
+  });
+
   it('não avisa o documento de outro formulário nem o de outra fase', async () => {
     const deFora = { ocorrenciaId: 'pessoa-de-fora' };
     const { fases } = documentosDaFase(
