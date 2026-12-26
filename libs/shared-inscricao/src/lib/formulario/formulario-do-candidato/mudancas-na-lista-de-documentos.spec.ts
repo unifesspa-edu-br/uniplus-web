@@ -1,16 +1,20 @@
-import { mudancasNaLista } from './mudancas-na-lista-de-documentos';
-import { regrasDeDocumentos } from './regras-de-documentos';
+import { type MontagemDasRegras, mudancasNaLista } from './mudancas-na-lista-de-documentos';
+import { type Ocorrencias, regrasDeDocumentos } from './regras-de-documentos';
 import type { DocumentoAvaliado, GrupoDoDocumento } from './documentos-avaliados';
 import { CANDIDATO, documento, e, FAMILIA, MAE, ou, PAI } from './documentos-avaliados.testing';
 import { anuncioDasMudancas } from './textos-das-mudancas-na-lista';
 
 describe('as mudanças na lista de documentos', () => {
   const familia = { FAMILIA: [CANDIDATO, MAE, PAI] };
-  const regras = (documentos: DocumentoAvaliado[]) =>
-    regrasDeDocumentos(documentos, [FAMILIA], familia);
-  const noFormulario = new Set(familia.FAMILIA.map((o) => o.id));
-  const anuncio = (antes: DocumentoAvaliado[], depois: DocumentoAvaliado[]) =>
-    anuncioDasMudancas(mudancasNaLista(regras(antes), regras(depois), noFormulario));
+  const comIntegrantes =
+    (ocorrencias: Ocorrencias): MontagemDasRegras =>
+    (documentos) =>
+      regrasDeDocumentos(documentos, [FAMILIA], ocorrencias);
+  const anuncio = (
+    antes: DocumentoAvaliado[],
+    depois: DocumentoAvaliado[],
+    ocorrencias: Ocorrencias = familia,
+  ) => anuncioDasMudancas(mudancasNaLista(antes, depois, comIntegrantes(ocorrencias)));
   const P = 'PODE_SER_EXIGIDO';
   const naEscolha = (nome: string, situacao = 'PENDENTE', ...grupos: GrupoDoDocumento[]) =>
     documento(nome, { situacao, grupos: grupos.length > 0 ? grupos : [ou('id')] });
@@ -35,7 +39,7 @@ describe('as mudanças na lista de documentos', () => {
     });
 
   it('a primeira avaliação não é mudança', () => {
-    expect(mudancasNaLista(null, regras([documento('Histórico')]), new Set())).toEqual([]);
+    expect(mudancasNaLista(null, [documento('Histórico')], comIntegrantes(familia))).toEqual([]);
   });
 
   it('cada documento que passou a ser ou deixou de ser exigido tem a sua frase', () => {
@@ -111,12 +115,10 @@ describe('as mudanças na lista de documentos', () => {
   describe('o integrante tirado do formulário', () => {
     const semAMae = { FAMILIA: [CANDIDATO, PAI] };
     const tirarAMae = (documentos: DocumentoAvaliado[]) =>
-      anuncioDasMudancas(
-        mudancasNaLista(
-          regrasDeDocumentos(documentos, [FAMILIA], familia),
-          regrasDeDocumentos(documentos, [FAMILIA], semAMae),
-          new Set(semAMae.FAMILIA.map((o) => o.id)),
-        ),
+      anuncio(
+        documentos,
+        documentos.filter((d) => d.ocorrenciaId !== MAE.id),
+        semAMae,
       );
 
     it('não anuncia a saída do documento dele', () => {
@@ -133,6 +135,25 @@ describe('as mudanças na lista de documentos', () => {
       ]);
 
       expect(tirarAMae(escolhas)).toBe('');
+    });
+
+    it('não anuncia a escolha que só mudou por ele ter saído dela', () => {
+      const deTodos = ['o1', 'o2'].flatMap((o) => [deCada('A', o), deCada('B', o)]);
+      const juntadas = ['o1', 'o2', 'o3'].flatMap((o) => [juntada('RG', o), juntada('CNH', o)]);
+
+      expect(tirarAMae([...deTodos, c()])).toBe('');
+      expect(tirarAMae(juntadas)).toBe('');
+    });
+
+    it('anuncia o que mais mudou na mesma avaliação', () => {
+      const renda = documento('Comprovante de renda', {
+        grupoCodigo: 'FAMILIA',
+        ocorrenciaId: 'o2',
+      });
+
+      expect(anuncio([renda], [documento('Laudo médico')], semAMae)).toBe(
+        'Passou a ser exigido: Laudo médico.',
+      );
     });
   });
 

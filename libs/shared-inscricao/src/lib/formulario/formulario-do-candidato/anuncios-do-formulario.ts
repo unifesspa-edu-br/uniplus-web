@@ -3,10 +3,10 @@ import { computed, linkedSignal, type WritableSignal } from '@angular/core';
 import { proximoAviso, type AvisoAoLeitorDeTela } from '@uniplus/shared-ui/components';
 import { VERDADEIRO } from './interpretador/logica';
 import { textoDosDocumentosQueFaltam } from './documentos-que-faltam';
-import type { ItemDeComprovacao } from './regras-de-documentos';
 import { rotuloDoSubitem } from './pendencias-do-passo';
 import type { GrupoNoPasso, PassoDoFormulario } from './passos-do-formulario';
-import { mudancasNaLista } from './mudancas-na-lista-de-documentos';
+import type { DocumentoAvaliado } from './documentos-avaliados';
+import { type MontagemDasRegras, mudancasNaLista } from './mudancas-na-lista-de-documentos';
 import { anuncioDasMudancas } from './textos-das-mudancas-na-lista';
 import { anunciarMudancaDasModalidades, type ModalidadesAvaliadas } from './modalidades-avaliadas';
 
@@ -110,12 +110,12 @@ export function anuncioDosCampos(
 export interface DecisaoDaAvaliacao {
   readonly modalidades: ModalidadesAvaliadas | null;
   readonly modalidadesDaSegundaOpcao: ModalidadesAvaliadas | null;
-  readonly documentos: readonly ItemDeComprovacao[] | null;
+  readonly documentos: readonly DocumentoAvaliado[] | null;
+  readonly emRegras: MontagemDasRegras;
   /** Quantos documentos obrigatórios faltam enviar; nulo enquanto a tela não os conta. */
   readonly documentosQueFaltam: number | null;
   /** Há documento obrigatório à espera do resultado da verificação. */
   readonly aguardaVerificacao: boolean;
-  readonly integrantes: ReadonlySet<string>;
 }
 
 /** O anúncio das modalidades de uma opção de curso, identificado quando há duas; vazio fica vazio. */
@@ -141,7 +141,7 @@ function mudancaDaSegundaOpcao(atual: DecisaoDaAvaliacao, antes: DecisaoDaAvalia
 
 function mudancaDosDocumentos(atual: DecisaoDaAvaliacao, antes: DecisaoDaAvaliacao): string {
   if (atual.documentos === antes.documentos) return '';
-  return anuncioDasMudancas(mudancasNaLista(antes.documentos, atual.documentos, atual.integrantes));
+  return anuncioDasMudancas(mudancasNaLista(antes.documentos, atual.documentos, atual.emRegras));
 }
 
 /** Sem arquivo novo que explique o zero, como quando o documento deixa de ser pedido, não se diz que foi anexado. */

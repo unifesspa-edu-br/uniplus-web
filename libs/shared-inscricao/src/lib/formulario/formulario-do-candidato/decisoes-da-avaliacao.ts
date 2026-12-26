@@ -19,7 +19,8 @@ import type { EnvioDeDocumentos } from './envio-de-documentos';
 import type { FormularioDoCandidato, FormularioNoProcesso } from './formulario-do-candidato.model';
 import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
-import type { ItemDeComprovacao } from './regras-de-documentos';
+import type { MontagemDasRegras } from './mudancas-na-lista-de-documentos';
+import { type ItemDeComprovacao, regrasDeDocumentos } from './regras-de-documentos';
 import {
   type AvaliacaoNaTela,
   conhecidas,
@@ -66,13 +67,16 @@ export class DecisoesDaAvaliacao {
   });
 
   /** Os documentos da fase e do código do formulário, como a avaliação da API os traz. */
-  private readonly documentosDaFase = computed(() => {
-    // O formulário só é lido com avaliação: quem hospeda consulta antes de ele ter entradas.
-    const avaliacao = this.fontes.avaliacao();
-    return avaliacao?.documentos == null
-      ? null
-      : documentosDaFase(avaliacao, this.fontes.noProcesso());
-  });
+  private readonly documentosDaFase = computed(
+    () => {
+      // O formulário só é lido com avaliação: quem hospeda consulta antes de ele ter entradas.
+      const avaliacao = this.fontes.avaliacao();
+      return avaliacao?.documentos == null
+        ? null
+        : documentosDaFase(avaliacao, this.fontes.noProcesso());
+    },
+    { equal: iguaisPorJson },
+  );
   private readonly documentos = computed(() => this.documentosDaFase()?.documentos ?? []);
   /** Os documentos que a avaliação pede no próprio formulário; nulos antes da primeira avaliação. */
   readonly documentosDaAvaliacao = computed(
@@ -157,12 +161,10 @@ export class DecisoesDaAvaliacao {
     source: computed(() => ({
       modalidades: this.conjuntoConhecido(),
       modalidadesDaSegundaOpcao: this.conjuntoConhecidoDaSegundaOpcao(),
-      documentos: this.documentosDaAvaliacao()?.regras ?? null,
+      documentos: this.documentosDaFase()?.documentos ?? null,
+      emRegras: this.emRegras,
       documentosQueFaltam: this.quantidadeQueFalta(),
       aguardaVerificacao: this.aguardaVerificacao(),
-      integrantes: new Set(
-        Object.values(this.fontes.grupos()).flatMap((lista) => lista.map((o) => o.id)),
-      ),
     })),
     computation: (atual, anterior) =>
       anterior
@@ -175,6 +177,9 @@ export class DecisoesDaAvaliacao {
   private contar(regras: readonly ItemDeComprovacao[]): ContagemDosObrigatorios {
     return contarObrigatorios(this.fontesDaConta(regras), this.recusadas());
   }
+
+  private readonly emRegras: MontagemDasRegras = (documentos) =>
+    regrasDeDocumentos(documentos, this.fontes.formulario().coleta.grupos, this.fontes.grupos());
 
   private fontesDaConta(regras: readonly ItemDeComprovacao[]): FontesDosDocumentosQueFaltam {
     return {
