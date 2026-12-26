@@ -34,12 +34,15 @@ interface ListaDaAvaliacao {
 interface ListaAcompanhada {
   readonly documentos: readonly DocumentoAvaliado[] | null;
   readonly comArquivo: DocumentosComArquivo;
+  /** Os documentos que ganharam ou perderam arquivo desde a última mudança: o dito sobre eles já não vale. */
+  readonly alterados: ReadonlySet<string>;
   readonly ultimaMudanca: ListasComparadas | null;
 }
 
 const SEM_LISTA: ListaAcompanhada = {
   documentos: null,
   comArquivo: new Map(),
+  alterados: new Set(),
   ultimaMudanca: null,
 };
 
@@ -62,7 +65,8 @@ export class AcompanhamentoDaLista {
   readonly mudancas = computed<readonly MudancaNaLista[]>(
     () => {
       const ultima = this.ultimaMudanca();
-      return ultima === null ? [] : mudancasNaLista(ultima, this.fontes.emRegras);
+      const { alterados } = this.acompanhada();
+      return ultima === null ? [] : mudancasNaLista(ultima, this.fontes.emRegras, alterados);
     },
     { equal: iguaisPorJson },
   );
@@ -87,12 +91,24 @@ function acompanhar(
   emRegras: MontagemDasRegras,
 ): ListaAcompanhada {
   if (documentos === null) return SEM_LISTA;
-  const comArquivo = comOsArquivosDeAgora(anterior.comArquivo, emDia);
-  const semComparacao = { ...anterior, documentos, comArquivo };
+  const arquivos = arquivosDeAgora(anterior, emDia);
+  const semComparacao = { ...anterior, ...arquivos, documentos };
   if (anterior.documentos === null || anterior.documentos === documentos) return semComparacao;
+  const { comArquivo } = arquivos;
   const listas = { antes: anterior.documentos, depois: documentos, comArquivo };
-  const mudou = mudancasNaLista(listas, emRegras).length > 0;
-  return mudou ? { ...semComparacao, ultimaMudanca: listas } : semComparacao;
+  if (mudancasNaLista(listas, emRegras).length === 0) return semComparacao;
+  return { ...semComparacao, alterados: SEM_LISTA.alterados, ultimaMudanca: listas };
+}
+
+/** Os arquivos lembrados agora, somando aos alterados quem ganhou ou perdeu um. */
+function arquivosDeAgora(
+  { comArquivo: antes, alterados }: ListaAcompanhada,
+  emDia: readonly DocumentoEmDia[],
+): Pick<ListaAcompanhada, 'comArquivo' | 'alterados'> {
+  const comArquivo = comOsArquivosDeAgora(antes, emDia);
+  const perderam = [...antes.keys()].filter((chave) => !comArquivo.has(chave));
+  const ganharam = [...comArquivo.keys()].filter((chave) => !antes.has(chave));
+  return { comArquivo, alterados: new Set([...alterados, ...perderam, ...ganharam]) };
 }
 
 /**

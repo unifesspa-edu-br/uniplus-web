@@ -124,6 +124,19 @@ describe('o aviso da mudança na lista de documentos', () => {
     expect(document.activeElement?.closest('[hidden]')).toBeNull();
   });
 
+  it('anexado o arquivo, deixa de pedir o envio sem anunciar a mudança outra vez', () => {
+    montar(comprovante('e1', ANEXADO));
+    avaliar(comprovante('e2'));
+    const anunciado = () => semEspacos(tela.querySelector('[aria-live]'));
+    const antes = anunciado();
+
+    avaliar(comprovante('e2', ANEXADO));
+
+    expect(itens()).toEqual([]);
+    expect(aviso()).toBeNull();
+    expect(anunciado()).toBe(antes);
+  });
+
   it('na volta à resposta anterior, diz que o arquivo foi mantido e não pede outro', () => {
     montar(comprovante('e1', ANEXADO));
     avaliar(comprovante('e2'));
