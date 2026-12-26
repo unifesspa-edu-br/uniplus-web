@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.orientacao__assinantes {
+  list-style: none;
+  padding: 0;
+}

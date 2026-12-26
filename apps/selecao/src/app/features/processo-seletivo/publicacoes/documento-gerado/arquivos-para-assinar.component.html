@@ -1,0 +1,85 @@
+<sel-orientacao-para-assinar [assinantes]="assinantes()" />
+
+<section aria-labelledby="resultado-arquivos-titulo">
+  <h2 #titulo id="resultado-arquivos-titulo" tabindex="-1">Arquivos para assinar</h2>
+
+  @if (!podeBaixar()) {
+    <p>
+      Você não tem acesso ao conteúdo desta lista. Para abrir os arquivos, é preciso ter permissão
+      para consultar dados identificadores e dados sensíveis na unidade responsável pela fase e ter
+      aceitado o Termo de Confidencialidade.
+    </p>
+  } @else if (documento().arquivos.length > 1) {
+    <p id="resultado-aviso-de-varios-downloads">
+      O navegador pode pedir autorização para baixar vários arquivos. Se pedir, autorize.
+    </p>
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [attr.aria-disabled]="ocupado() ? 'true' : null"
+      [attr.aria-describedby]="descricao() + ' resultado-aviso-de-varios-downloads'"
+      (click)="baixarTodos()"
+    >
+      Baixar todos
+    </button>
+  }
+
+  <p [id]="idDoAndamento" role="status">{{ andamento() }}</p>
+
+  @if (sequenciaInterrompida(); as parada) {
+    <div #avisoDaSequencia tabindex="-1">
+      <ui-alert variant="danger" heading="Não foi possível baixar o arquivo">
+        {{ parada.fila.arquivos[parada.posicao].nome }}: {{ parada.motivo }}
+        <span alertaAcoes>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [attr.aria-disabled]="ocupado() ? 'true' : null"
+            [attr.aria-describedby]="ocupado() ? idDoAndamento : null"
+            (click)="continuar(parada.fila, parada.posicao)"
+          >
+            Continuar o download
+          </button>
+        </span>
+      </ui-alert>
+    </div>
+  }
+  @if (recusaDoArquivo(); as recusado) {
+    <div #avisoDoArquivo tabindex="-1">
+      <ui-alert variant="danger" heading="Não foi possível baixar o arquivo">
+        {{ recusado.fila.arquivos[recusado.posicao].nome }}: {{ recusado.motivo }}
+      </ui-alert>
+    </div>
+  }
+
+  <ul class="arquivos">
+    @for (arquivo of documento().arquivos; track arquivo.id) {
+      <li>
+        <span class="arquivos__dados">
+          <strong>{{ arquivo.nome }}</strong>
+          <span>
+            {{ arquivo.anexo.rotulo }}, parte {{ arquivo.parte }} de {{ arquivo.totalDePartes }}
+            @if (arquivo.tamanhoEmBytes) {
+              ({{ tamanho(arquivo.tamanhoEmBytes) }})
+            }
+          </span>
+          @if (!pedeAssinatura(arquivo)) {
+            <span>Planilha: não se assina.</span>
+          }
+        </span>
+        @if (podeBaixar()) {
+          <button
+            type="button"
+            class="btn btn--tertiary"
+            [attr.aria-disabled]="ocupado() ? 'true' : null"
+            [attr.aria-describedby]="descricao()"
+            [attr.aria-label]="'Baixar ' + arquivo.nome"
+            (click)="baixar(arquivo)"
+          >
+            Baixar
+          </button>
+        }
+      </li>
+    }
+  </ul>
+</section>

@@ -1,22 +1,28 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { ProblemI18nService, isApiOk, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   DocumentoDoResultadoApi,
+  SituacaoDoDocumentoDoResultadoCodigo,
   type ImpedimentosDaPublicacaoDto,
   type ItemDoResultado,
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
+import { DocumentoGerado } from '../documento-gerado/documento-gerado.service';
 import { LeiturasEmOrdem } from '../../leitura';
 
 /** Repetir a conferência não muda a resposta: sem acesso, item inexistente ou que não se aplica. */
 const RECUSAS_DEFINITIVAS: readonly number[] = [403, 404, 422];
 
-/** A conferência do que impede publicar um item. Quem decide o que impede é a API. */
+/**
+ * A conferência do que impede publicar um item, e o que ela diz sobre o documento gerado. Quem
+ * decide o que se pode fazer é a API; aqui só se lê.
+ */
 @Injectable()
 export class SituacaoDoResultado {
   private readonly api = inject(DocumentoDoResultadoApi);
   private readonly problemI18n = inject(ProblemI18nService);
+  private readonly gerado = inject(DocumentoGerado);
   private readonly conferencias = new LeiturasEmOrdem();
   private item: ItemDoResultado | null = null;
 
@@ -30,6 +36,24 @@ export class SituacaoDoResultado {
   readonly conferindo = this.emConferencia.asReadonly();
   readonly falhaDaConferencia = this.falhaAoConferir.asReadonly();
   readonly recusaDaConferencia = this.recusaAoConferir.asReadonly();
+  /** Uma conferência e um pedido de geração não correm juntos. */
+  readonly ocupado = computed(() => this.gerado.pedindo() || this.emConferencia());
+
+  /** Há um documento pedido que a tela ainda não leu. */
+  readonly documentoPorLer = computed(
+    () => this.gerado.documento() === null && (this.conferido()?.documento ?? null) !== null,
+  );
+
+  /** A conferência não vale mais: a geração foi recusada ou o documento mudou depois dela. */
+  readonly conferenciaVencida = computed(() => {
+    if (this.gerado.recusaDaGeracao() !== null) return true;
+    const documento = this.gerado.documento();
+    const conferencia = this.conferido();
+    if (conferencia === null || documento === null) return false;
+    if (documento.situacao.codigo === SituacaoDoDocumentoDoResultadoCodigo.EM_GERACAO) return false;
+    const visto = conferencia.documento;
+    return visto?.id !== documento.id || visto.situacao.codigo !== documento.situacao.codigo;
+  });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.conferencias.descartar());
@@ -38,35 +62,54 @@ export class SituacaoDoResultado {
   async abrir(item: ItemDoResultado): Promise<void> {
     this.item = item;
     this.conferencias.descartar();
+    this.gerado.abrir(item);
     this.conferido.set(null);
     this.emConferencia.set(false);
     await this.conferir();
   }
 
-  /** Com uma conferência em curso, não há o que pedir. */
+  /** A pessoa pede para conferir de novo: com uma conferência em curso, não há o que pedir. */
   async conferir(): Promise<void> {
+    if (this.emConferencia()) return;
+    await this.reconferir();
+  }
+
+  /** Depois de publicar ou de uma recusa: a conferência em curso é anterior ao fato e não vale. */
+  async reconferir(): Promise<void> {
     const item = this.item;
-    if (item === null || this.emConferencia()) return;
+    if (item === null || this.gerado.pedindo()) return;
     const aindaVale = this.comecarConferencia();
     const resposta = await firstValueFrom(this.api.consultarImpedimentos(item));
     if (!aindaVale()) return;
     this.emConferencia.set(false);
-    if (isApiOk(resposta)) this.conferido.set(resposta.data);
-    else this.recusarConferencia(resposta.problem);
+    if (!isApiOk(resposta)) return this.recusarConferencia(resposta.problem);
+    this.receberConferencia(resposta.data);
+    await this.gerado.ler();
+  }
+
+  async gerar(): Promise<void> {
+    if (!this.emConferencia()) await this.gerado.gerar();
   }
 
   private comecarConferencia(): () => boolean {
     this.emConferencia.set(true);
     this.falhaAoConferir.set(null);
     this.recusaAoConferir.set(null);
+    this.gerado.esquecerRecusa();
     return this.conferencias.iniciar();
+  }
+
+  private receberConferencia(dados: ImpedimentosDaPublicacaoDto): void {
+    this.conferido.set(dados);
+    this.gerado.seguir(dados.documento?.id ?? null);
   }
 
   private recusarConferencia(problema: ProblemDetails): void {
     const mensagem = this.problemI18n.resolve(problema).title;
     if (!RECUSAS_DEFINITIVAS.includes(problema.status)) return this.falhaAoConferir.set(mensagem);
-    // Sem poder conferir, o que já estava na tela não vale mais.
+    // Sem poder conferir, o que já estava na tela não serve de base para ação alguma.
     this.conferido.set(null);
+    this.gerado.esquecer();
     this.recusaAoConferir.set(mensagem);
   }
 }

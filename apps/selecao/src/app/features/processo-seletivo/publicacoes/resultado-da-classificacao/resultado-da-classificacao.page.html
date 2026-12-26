@@ -25,10 +25,35 @@
   [impedimentos]="dados"
   [processoId]="id()"
   [podeConfigurar]="podeConfigurar()"
+  [vencida]="situacao.conferenciaVencida()"
   [conferindo]="situacao.conferindo()"
+  [ocupado]="situacao.ocupado()"
   (conferirDeNovo)="situacao.conferir()"
 />
-} @else if (situacao.conferindo()) {
+
+@if (geraDocumento()) {
+<sel-documentos-gerados
+  [documento]="gerado.documento()"
+  [porLer]="situacao.documentoPorLer()"
+  [pedindo]="gerado.pedindo()"
+  [ocupado]="situacao.ocupado()"
+  [recusa]="gerado.recusaDaGeracao()"
+  [leitura]="leituraDoDocumento"
+  [parouDeAcompanhar]="gerado.parouDeAcompanhar()"
+  [desatualizado]="desatualizado()"
+  [publicado]="publicado()"
+  (gerar)="situacao.gerar()"
+  (atualizar)="gerado.atualizarDocumento()"
+/>
+<!-- Depois de publicado não há o que assinar, e os arquivos gerados são apagados. -->
+@if (!publicado() && documentoComArquivos(); as documento) {
+<sel-arquivos-para-assinar
+  [processoId]="id()"
+  [produtoId]="produtoId()"
+  [documento]="documento"
+  [podeBaixar]="dados.contaPodeAbrirArquivos"
+/>
+} } } @else if (situacao.conferindo()) {
 <p [uiIndicadorDaLeitura]="leitura">
   <ui-spinner spinnerSize="sm" [decorativo]="true" />
   Conferindo o que falta para publicar. Pode levar alguns segundos…

@@ -8,8 +8,8 @@
     <button
       type="button"
       class="btn btn--tertiary"
-      [attr.aria-disabled]="conferindo() ? 'true' : null"
-      [attr.aria-describedby]="conferindo() ? 'resultado-conferencia-anuncio' : null"
+      [attr.aria-disabled]="ocupado() ? 'true' : null"
+      [attr.aria-describedby]="ocupado() ? 'resultado-conferencia-anuncio' : null"
       (click)="conferirDeNovo.emit()"
     >
       Conferir de novo

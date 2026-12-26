@@ -7,6 +7,7 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import {
   ExigenciaDoCalculoCodigo,
   SELECAO_BASE_PATH,
+  SituacaoDoDocumentoDoResultadoCodigo,
   type ImpedimentosDaPublicacaoDto,
 } from '@uniplus/shared-data/selecao';
 import { expect, vi } from 'vitest';
@@ -17,8 +18,9 @@ export const BASE = 'http://localhost:5000';
 export const DO_PROCESSO = `${BASE}/api/selecao/processos-seletivos/processo-1`;
 export const DO_ITEM = `${DO_PROCESSO}/produtos-previstos/produto-1`;
 export const IMPEDIMENTOS = `${DO_ITEM}/impedimentos-da-publicacao`;
+export const DOCUMENTOS = `${DO_ITEM}/documentos-do-resultado`;
 
-export const FALTA_O_DOCUMENTO: ImpedimentosDaPublicacaoDto = {
+export const SEM_DOCUMENTO: ImpedimentosDaPublicacaoDto = {
   contaPodeAbrirArquivos: true,
   exigencia: {
     codigo: ExigenciaDoCalculoCodigo.CALCULO_EXIGIDO,
@@ -33,6 +35,30 @@ export const FALTA_O_DOCUMENTO: ImpedimentosDaPublicacaoDto = {
   conferidoEm: '2027-01-26T09:05:00Z',
 };
 
+const ARQUIVO = {
+  id: 'arquivo-1',
+  nome: 'anexo-i.pdf',
+  anexo: { codigo: 'CLASSIFICACAO', rotulo: 'Anexo I – Classificação' },
+  parte: 1,
+  totalDePartes: 2,
+  tamanhoEmBytes: 2048,
+  formato: { codigo: 'PDF', rotulo: 'PDF' },
+};
+
+export function documento(codigo: string, rotulo: string) {
+  return {
+    id: 'documento-1',
+    calculoId: 'calculo-1',
+    situacao: { codigo, rotulo },
+    falha: null,
+    pedidoEm: '2027-01-26T09:00:00Z',
+    geradoEm: null,
+    arquivos: codigo === 'PRONTO' ? [ARQUIVO] : [],
+    assinantes: [],
+    contaPodeAbrirArquivos: true,
+  };
+}
+
 export const FALHA_DO_SERVIDOR = {
   type: 'about:blank',
   title: 'Indisponível',
@@ -40,6 +66,13 @@ export const FALHA_DO_SERVIDOR = {
   code: 'x',
   traceId: 't',
 };
+
+export function comDocumento(
+  codigo: 'EM_GERACAO' | 'PRONTO' | 'FALHOU',
+): ImpedimentosDaPublicacaoDto {
+  const situacao = { codigo: SituacaoDoDocumentoDoResultadoCodigo[codigo], rotulo: codigo };
+  return { ...SEM_DOCUMENTO, documento: { id: 'documento-1', situacao, atual: true } };
+}
 
 export const ITEM = {
   id: 'produto-1',
