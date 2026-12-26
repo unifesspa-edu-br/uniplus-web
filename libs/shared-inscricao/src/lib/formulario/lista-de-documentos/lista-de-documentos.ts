@@ -17,10 +17,14 @@ export interface DocumentoExigido {
   /** `GERAL` ou `CONDICIONAL`, como o certame publica a exigência. */
   readonly aplicabilidade?: string;
   /**
-   * Como a exigência vale para o candidato, quando as respostas dele já foram avaliadas: no lugar de
-   * dizer a quem ela se aplica. Nula enquanto ainda não se sabe: nada se diz.
+   * Como a exigência vale para o candidato, quando as respostas dele já foram avaliadas: dita numa
+   * etiqueta, no lugar de a quem ela se aplica. Nula enquanto ainda não se sabe: nada se diz.
    */
   readonly situacao?: string | null;
+  /** A cor da etiqueta da situação. */
+  readonly varianteDaSituacao?: UiTagVariant;
+  /** Junta pessoas de quem se pede: quem oferece a ação diz a situação de cada uma. */
+  readonly situacaoPorPessoa?: boolean;
   readonly obrigatorio: boolean;
   /** O que o documento é numa escolha: aí, o obrigatório é o conjunto, dito no título dele. */
   readonly lugarNaEscolha?: LugarNaEscolha;
@@ -129,6 +133,11 @@ export function etiquetaDaObrigatoriedade({
               @if (obrigatoriedade(documento); as etiqueta) {
                 <ui-tag [variant]="etiqueta.variante">{{ etiqueta.texto }}</ui-tag>
               }
+              @if (situacao(documento); as etiqueta) {
+                <ui-tag class="lista-de-documentos__situacao" [variant]="etiqueta.variante">
+                  {{ etiqueta.texto }}
+                </ui-tag>
+              }
             </div>
             <p class="lista-de-documentos__meta">
               {{ detalhes(documento) }}
@@ -163,15 +172,21 @@ export class ListaDeDocumentosComponent {
 
   protected readonly obrigatoriedade = etiquetaDaObrigatoriedade;
 
+  protected situacao(documento: DocumentoExigido): Etiqueta | null {
+    const { situacao, situacaoPorPessoa, varianteDaSituacao = 'neutral' } = documento;
+    if (!situacao || (situacaoPorPessoa && this.acao())) return null;
+    return { texto: situacao, variante: varianteDaSituacao };
+  }
+
+  /** A quem se aplica só se diz enquanto as respostas não foram avaliadas. */
   protected detalhes(documento: DocumentoExigido): string {
     const formatos = this.formatos(documento);
-    return documento.situacao === null
-      ? formatos
-      : `${this.aQuemSeAplica(documento)} · ${formatos}`;
+    return documento.situacao === undefined
+      ? `${this.aQuemSeAplica(documento)} · ${formatos}`
+      : formatos;
   }
 
   private aQuemSeAplica(documento: DocumentoExigido): string {
-    if (documento.situacao) return documento.situacao;
     return documento.aplicabilidade === APLICABILIDADE_CONDICIONAL
       ? 'Só para quem está na situação descrita no edital'
       : 'Todo candidato';
