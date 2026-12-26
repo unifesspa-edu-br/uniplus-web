@@ -1,13 +1,19 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { type ApiResult, withVendorMime } from '@uniplus/shared-core/http';
+import { type ApiResult, janelaDaPagina, withVendorMime } from '@uniplus/shared-core/http';
 import type { Observable } from 'rxjs';
+import type { IdentificadorDaInscricaoDto } from './apuracao-da-homologacao.contrato';
 import type { LocalDaDecisao } from './decisoes-da-homologacao.contrato';
+import { INSCRICOES_POR_PEDIDO } from './limite-do-pedido';
 import type {
+  ConsultaDosPareceres,
   PedidoDoParecerDaClassificacao,
   ReciboDosPareceresDaClassificacaoDto,
 } from './pareceres-da-classificacao.contrato';
-import { rotaDosPareceresDaClassificacao } from './pareceres-da-classificacao.request';
+import {
+  paramsDosPareceres,
+  rotaDosPareceresDaClassificacao,
+} from './pareceres-da-classificacao.request';
 import { SELECAO_BASE_PATH } from './tokens';
 
 @Injectable({ providedIn: 'root' })
@@ -25,6 +31,21 @@ export class PareceresDaClassificacaoApi {
       rotaDosPareceresDaClassificacao(this.basePath, local),
       pedido,
       { context: withVendorMime('parecer-da-classificacao', 1, contexto) },
+    );
+  }
+
+  /** As inscrições do filtro, para o parecer em conjunto; cada página traz até um pedido inteiro. */
+  identificadores(
+    local: LocalDaDecisao,
+    consulta: ConsultaDosPareceres,
+    cursor?: string,
+  ): Observable<ApiResult<readonly IdentificadorDaInscricaoDto[]>> {
+    return this.http.get<ApiResult<readonly IdentificadorDaInscricaoDto[]>>(
+      `${rotaDosPareceresDaClassificacao(this.basePath, local)}/identificadores`,
+      {
+        params: janelaDaPagina(paramsDosPareceres(consulta), { cursor }, INSCRICOES_POR_PEDIDO),
+        context: withVendorMime('identificador-da-inscricao-com-parecer', 1),
+      },
     );
   }
 }

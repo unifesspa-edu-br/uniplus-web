@@ -9,6 +9,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PareceresDaClassificacaoApi } from './pareceres-da-classificacao.api';
+import type { FiltroDosPareceres } from './pareceres-da-classificacao.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
 const BASE = 'http://localhost:5000';
@@ -21,6 +22,14 @@ const PEDIDO = {
   itensDescumpridos: ['3.8'],
   textoComplementar: 'Faltou à prova.',
 };
+const FILTRO: FiltroDosPareceres = {
+  sentido: 'FAVORAVEL',
+  situacaoDoParecer: 'PENDENTE',
+  grupoDeCausas: null,
+};
+const PARAMETROS =
+  'calculoId=calculo&sentido=FAVORAVEL&situacaoDoParecer=PENDENTE&cursor=proximo&direction=next';
+const TIPO_DOS_IDENTIFICADORES = { resource: 'identificador-da-inscricao-com-parecer', version: 1 };
 
 describe('PareceresDaClassificacaoApi', () => {
   let http: HttpTestingController;
@@ -52,6 +61,19 @@ describe('PareceresDaClassificacaoApi', () => {
     });
     expect(req.request.context.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
     req.flush({ quantidadeDePareceres: 1, decididoEm: '2026-12-23T12:00:00Z' });
+    await expect(resposta).resolves.toMatchObject({ ok: true });
+  });
+
+  it('lê as inscrições do filtro, mil por página, a partir do cursor recebido', async () => {
+    const consulta = { calculoId: 'calculo', filtro: FILTRO };
+    const resposta = firstValueFrom(
+      TestBed.inject(PareceresDaClassificacaoApi).identificadores(LOCAL, consulta, 'proximo'),
+    );
+    const req = http.expectOne((pedido) => pedido.url === `${ROTA}/identificadores`);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.toString()).toBe(PARAMETROS);
+    expect(req.request.context.get(VENDOR_MIME_TOKEN)).toEqual(TIPO_DOS_IDENTIFICADORES);
+    req.flush([{ inscricaoId: 'a', numeroInscricao: '2027-001' }]);
     await expect(resposta).resolves.toMatchObject({ ok: true });
   });
 });
