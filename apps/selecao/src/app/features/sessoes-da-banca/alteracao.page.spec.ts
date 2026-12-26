@@ -64,29 +64,27 @@ describe('agenda das sessões: alterar', () => {
     });
   });
 
-  it('o link em branco é omitido, para manter o atual', async () => {
+  it('na videoconferência envia só o período, sem pedir link', async () => {
     const montagem = await abrirAlteracao(sessaoPorVideo({ acoes: ACOES }));
-    preencher(montagem.tela, 'Link da discussão', 'https://sala.exemplo.invalid/d');
+
+    expect(document.querySelector(`${DIALOGO} input[type="url"]`)).toBeNull();
     await salvar(montagem);
 
-    const { body } = pedidoDe(montagem, 'sessoes/s2/alteracoes').request;
-
-    expect(Object.keys(body as object).sort()).toEqual(['inicio', 'linkDaDiscussao', 'termino']);
+    expect(pedidoDe(montagem, 'sessoes/s2/alteracoes').request.body).toEqual({
+      inicio: '2027-02-04T12:00:00+00:00',
+      termino: '2027-02-04T12:30:00+00:00',
+    });
   });
 
-  it('o que a API não permite mudar aparece só para leitura, com o motivo', async () => {
-    const acoes = {
-      ...ACOES,
-      alterarDados: { permitida: false, motivo: MOTIVO } as { permitida: boolean },
-      alterarLinkDaEntrevista: { permitida: false, motivo: MOTIVO } as { permitida: boolean },
-    };
+  it('sem poder mudar os dados, Alterar fica indisponível com o motivo da API', async () => {
+    const alterarDados = { permitida: false, motivo: MOTIVO };
 
-    await abrirAlteracao(sessaoPorVideo({ acoes }));
+    const montagem = await abrirAlteracao(sessaoPorVideo({ acoes: { ...ACOES, alterarDados } }));
 
-    const dialogo = document.querySelector(DIALOGO);
-    expect(dialogo?.querySelector('input[type="datetime-local"]')).toBeNull();
-    expect(dialogo?.querySelectorAll('input[type="url"]')).toHaveLength(1);
-    expect(dialogo?.textContent).toContain(MOTIVO);
+    const botao = document.querySelector('sel-acoes-da-sessao button');
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
+    expect(texto(montagem.tela)).toContain(MOTIVO);
+    expect(document.querySelector(DIALOGO)).toBeNull();
   });
 
   it('com a versão vencida, fecha, avisa e relê', async () => {
@@ -119,6 +117,25 @@ describe('agenda das sessões: passar de sessão', () => {
     expect(pedidoDe(montagem, 'sessoes/s3/participantes').request.body).toEqual({
       participantes: [{ convocacaoId: 'v1', participacaoAnteriorId: 'x1' }],
     });
+  });
+
+  it('cita pelo número e pelo nome quem a API identifica', async () => {
+    const participantes = [
+      {
+        participacaoId: 'x1',
+        convocacaoId: 'v1',
+        numeroInscricao: '20270000123',
+        nome: 'Ana Exemplo',
+      },
+      { participacaoId: 'x2', convocacaoId: 'v2', numeroInscricao: '20270000456' },
+    ];
+    const montagem = await comSessoes({ ...origem, participantes }, destino);
+    await marcar(montagem.tela, '20270000123, Ana Exemplo');
+    document.querySelectorAll<HTMLButtonElement>('sel-acoes-da-sessao button')[3].click();
+    await assentar(montagem.tela);
+
+    const pessoas = document.querySelector(`${DIALOGO} sel-pessoas-do-envio li`);
+    expect(pessoas?.textContent).toContain('20270000123, Ana Exemplo');
   });
 
   it('não oferece marcar quem não pode sair, e diz o motivo da API', async () => {

@@ -75,25 +75,32 @@ export function sessaoPresencial(parcial: Partial<SessaoAgendadaDto> = {}): Sess
   return { ...SESSAO_PRESENCIAL, ...parcial };
 }
 
+const SESSAO_POR_VIDEO: SessaoAgendadaDto = {
+  id: 's2',
+  chamadaId: 'c2',
+  versaoDaSessao: 3,
+  inicio: '2027-02-04T12:00:00+00:00',
+  termino: '2027-02-04T12:30:00+00:00',
+  forma: { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' },
+  linkDaEntrevistaInformado: true,
+  linkDaDiscussaoInformado: false,
+  precisaRemarcar: true,
+  participantes: [
+    {
+      participacaoId: 'x3',
+      convocacaoId: 'v3',
+      numeroInscricao: '20270000789',
+      nome: 'Pessoa de Exemplo',
+    },
+  ],
+};
+
 export function sessaoPorVideo(parcial: Partial<SessaoAgendadaDto> = {}): SessaoAgendadaDto {
-  return {
-    id: 's2',
-    chamadaId: 'c2',
-    versaoDaSessao: 3,
-    inicio: '2027-02-04T12:00:00+00:00',
-    termino: '2027-02-04T12:30:00+00:00',
-    forma: { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' },
-    linkDaEntrevistaInformado: true,
-    linkDaDiscussaoInformado: false,
-    precisaRemarcar: true,
-    participantes: [{ participacaoId: 'x3', convocacaoId: 'v3', numeroInscricao: '20270000789' }],
-    ...parcial,
-  };
+  return { ...SESSAO_POR_VIDEO, ...parcial };
 }
 
 export const ACOES = {
   alterarDados: { permitida: true },
-  alterarLinkDaEntrevista: { permitida: true },
   incluirParticipantes: { permitida: true },
   passarParticipantes: { permitida: true },
 };

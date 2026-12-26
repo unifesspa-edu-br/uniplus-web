@@ -18,7 +18,7 @@ function recusa(
 }
 
 const CAUSAS = [
-  { field: 'linkDaDiscussao', code: 'a', message: 'Os links são da mesma sala.' },
+  { field: 'termino', code: 'a', message: 'O término vem antes do início.' },
   { field: 'participantes[2].convocacaoId', code: 'b', message: 'Não é desta chamada.' },
   { code: 'c', message: 'Causa geral.' },
 ];
@@ -27,7 +27,7 @@ describe('recusas da agenda', () => {
   it('leva a causa ao campo apontado e todas ao aviso do diálogo', () => {
     const vista = recusaDaAgenda(recusa(422, 'x', CAUSAS));
 
-    expect(vista.campos).toEqual({ linkDaDiscussao: 'Os links são da mesma sala.' });
+    expect(vista.campos).toEqual({ termino: 'O término vem antes do início.' });
     expect(vista.gerais.map(({ mensagem }) => mensagem)).toEqual(
       CAUSAS.map(({ message }) => message),
     );

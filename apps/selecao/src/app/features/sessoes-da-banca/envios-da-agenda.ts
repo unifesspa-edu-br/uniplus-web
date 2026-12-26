@@ -50,7 +50,7 @@ export interface AlteracaoEnviada {
 }
 
 function pessoasDoEnvio(pessoas: readonly PessoaMarcada[]): string {
-  return pessoas.map(descricaoDaPessoa).join(', ');
+  return pessoas.map(descricaoDaPessoa).join('; ');
 }
 
 /** Um envio por tipo de gravação, repetido com a mesma chave enquanto não houver confirmação. */

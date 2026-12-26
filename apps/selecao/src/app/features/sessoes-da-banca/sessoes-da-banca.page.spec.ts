@@ -43,22 +43,33 @@ describe('agenda das sessões: conteúdo', () => {
     ]);
     expect(celulas(montagem.tela, 'Chamada')).toEqual(['1', '2']);
     expect(celulas(montagem.tela, 'Forma')).toEqual(['Presencial', 'Videoconferência']);
-    expect(celulas(montagem.tela, 'Número da inscrição')).toEqual([
+    expect(celulas(montagem.tela, 'Inscrição')).toEqual([
       '20270000123 20270000456',
-      '20270000789',
+      '20270000789, Pessoa de Exemplo',
     ]);
     montagem.http.verify();
   });
 
-  it('mostra o local na presencial e, na videoconferência, só se cada link foi informado', async () => {
+  it('mostra o local na presencial e, na videoconferência, os links já informados', async () => {
     const montagem = await montar();
     await responder(montagem);
 
     expect(celulas(montagem.tela, 'Local ou links')).toEqual([
       'Sala 12 do bloco de teste',
-      'Link da entrevista: informadoLink da discussão: não informado',
+      'Link da entrevista: informado',
     ]);
     expect(texto(montagem.tela)).not.toContain('http');
+  });
+
+  it('sem link informado, não acusa a falta nem oferece abrir a sala', async () => {
+    const montagem = await montar(ENDERECO, [{ ...BANCA, podeAbrirLinks: true }]);
+    await responder(montagem, {
+      sessoes: [sessaoPorVideo({ linkDaEntrevistaInformado: false })],
+    });
+
+    expect(celulas(montagem.tela, 'Local ou links')).toEqual(['Videoconferência']);
+    expect(texto(montagem.tela)).not.toContain('não informado');
+    expect(texto(montagem.tela)).not.toContain('Abrir a sala');
   });
 
   it('oferece abrir as salas só a quem a API diz que pode', async () => {
@@ -80,7 +91,7 @@ describe('agenda das sessões: conteúdo', () => {
     const montagem = await montar();
     await responder(montagem, { sessoes: [sessaoPresencial({ participantes: [] })] });
 
-    expect(celulas(montagem.tela, 'Número da inscrição')).toEqual(['Sem participantes']);
+    expect(celulas(montagem.tela, 'Inscrição')).toEqual(['Sem participantes']);
   });
 
   it('diz a forma de cada chamada e, a quem agenda, o primeiro dia permitido', async () => {

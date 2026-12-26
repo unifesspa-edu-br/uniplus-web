@@ -21,14 +21,11 @@ export function motivoParaAgendar(
   return forma.codigo === 'VIDEOCONFERENCIA' && pessoas.length > 1 ? UMA_POR_VIDEO : null;
 }
 
-/**
- * Por que a sessão não pode ser alterada. Na videoconferência, o link da discussão muda sempre que
- * a API manda as ações.
- */
-export function motivoParaAlterar({ forma, acoes }: SessaoAgendadaDto): string | null {
-  if (!acoes) return 'Não é possível alterar esta sessão.';
-  if (forma.codigo === 'VIDEOCONFERENCIA' || acoes.alterarDados.permitida) return null;
-  return acoes.alterarDados.motivo ?? 'Não é possível alterar esta sessão.';
+/** Por que a sessão não pode ser alterada; nulo quando se pode. */
+export function motivoParaAlterar({ acoes }: SessaoAgendadaDto): string | null {
+  const dados = acoes?.alterarDados;
+  if (dados?.permitida) return null;
+  return dados?.motivo ?? 'Não é possível alterar esta sessão.';
 }
 
 /**

@@ -18,13 +18,11 @@ describe('sugestão da próxima sessão', () => {
     expect(sugestaoDaProximaSessao(anterior)).toEqual({ ...proxima, local: '' });
   });
 
-  it('leva o local e nunca os links', () => {
+  it('leva o local', () => {
     const sugestao = sugestaoDaProximaSessao({
       inicio: '2027-02-03T12:00:00+00:00',
       termino: '2027-02-03T12:30:00+00:00',
       local: 'Sala 2',
-      linkDaEntrevista: 'https://sala.exemplo.invalid/a',
-      linkDaDiscussao: 'https://sala.exemplo.invalid/b',
     });
 
     expect(sugestao).toEqual({

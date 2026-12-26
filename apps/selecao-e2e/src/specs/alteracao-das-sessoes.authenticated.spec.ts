@@ -46,19 +46,14 @@ test.describe('Sessões da banca: alterar e passar de sessão', () => {
     });
   });
 
-  test('sem poder mudar os dados, a videoconferência só oferece o link da discussão', async ({
-    page,
-  }) => {
+  test('sem poder mudar os dados, Alterar fica indisponível e diz o motivo', async ({ page }) => {
     const motivo = 'Esta sessão não pode mais ser alterada.';
-    const negada = { permitida: false, motivo };
-    const acoes = { ...ACOES, alterarDados: negada, alterarLinkDaEntrevista: negada };
+    const acoes = { ...ACOES, alterarDados: { permitida: false, motivo } };
     await abrirAgenda(page, { sessoes: [{ ...SESSAO_POR_VIDEO, acoes }] });
 
-    await page.getByRole('button', { name: 'Alterar' }).click();
+    const alterar = page.getByRole('button', { name: 'Alterar' });
 
-    const dialogo = page.getByRole('dialog', { name: 'Alterar sessão' });
-    await expect(dialogo.getByLabel('Link da discussão')).toBeVisible();
-    await expect(dialogo.getByLabel('Início')).toHaveCount(0);
-    await expect(dialogo).toContainText(motivo);
+    await expect(alterar).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByText(motivo)).toBeVisible();
   });
 });

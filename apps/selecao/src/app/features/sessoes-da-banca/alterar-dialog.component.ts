@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { SessoesDaBancaApi, type SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
+import { SessoesDaBancaApi } from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
   IndisponivelPeloMotivoDirective,
@@ -22,32 +22,18 @@ import { formatarPeriodoBr } from '@uniplus/shared-utils';
 import {
   errosDePreenchimento,
   formularioDaSessao,
-  periodoEAcessoAlterados,
+  periodoELocalAlterados,
   valoresDaSessao,
   valoresDoPedido,
   type ErrosDaSessao,
 } from './campos-da-sessao';
-import { CamposDaSessaoComponent, type Bloqueios } from './campos-da-sessao.component';
+import { CamposDaSessaoComponent } from './campos-da-sessao.component';
 import { ComandosDaAgenda } from './comandos-da-agenda';
 import { EnviosDaAgenda, type AlteracaoEnviada, type AlvoDaAlteracao } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { recusaDaAgenda } from './recusas-da-agenda';
 
 let semente = 0;
-
-function ajudaDoLink(informado: boolean | undefined): string {
-  return informado
-    ? 'Há um link informado. Em branco, ele é mantido.'
-    : 'Ainda não informado. Começa com https://.';
-}
-
-function bloqueiosDaSessao({ acoes }: SessaoAgendadaDto): Bloqueios {
-  const { alterarDados: dados, alterarLinkDaEntrevista: entrevista } = acoes ?? {};
-  return {
-    dados: dados?.permitida ? undefined : dados?.motivo,
-    linkDaEntrevista: entrevista?.permitida === false ? entrevista.motivo : undefined,
-  };
-}
 
 @Component({
   selector: 'sel-alterar-dialog',
@@ -77,11 +63,6 @@ export class AlterarDialogComponent {
   protected readonly aberto = computed(() => this.sessao() !== null);
   protected readonly alvo = signal<AlvoDaAlteracao | null>(null);
   protected readonly presencial = computed(() => this.alvo()?.sessao.forma.codigo === 'PRESENCIAL');
-  protected readonly bloqueios = computed(() => this.bloqueiosDoAlvo());
-  protected readonly ajudaDosLinks = computed(() => ({
-    linkDaEntrevista: ajudaDoLink(this.alvo()?.sessao.linkDaEntrevistaInformado),
-    linkDaDiscussao: ajudaDoLink(this.alvo()?.sessao.linkDaDiscussaoInformado),
-  }));
   protected readonly recusa = computed(() => recusaDaAgenda(this.envio.recusa()));
   protected readonly formulario = formularioDaSessao();
   protected readonly idDoCorpo = `sel-alterar-${++semente}`;
@@ -116,7 +97,7 @@ export class AlterarDialogComponent {
   }
 
   private montar(alvo: AlvoDaAlteracao): AlteracaoEnviada {
-    const pedido = periodoEAcessoAlterados(this.formulario.getRawValue(), alvo.sessao);
+    const pedido = periodoELocalAlterados(this.formulario.getRawValue(), alvo.sessao);
     return { local: this.estado.local(), alvo, pedido };
   }
 
@@ -131,11 +112,6 @@ export class AlterarDialogComponent {
     if (aceito) return this.comandos.concluirAlteracao();
     this.comandos.acompanharRecusa(this.envio.recusa());
     levarOFocoARecusa(this.injector, this.idDoCorpo);
-  }
-
-  private bloqueiosDoAlvo(): Bloqueios {
-    const sessao = this.alvo()?.sessao;
-    return sessao ? bloqueiosDaSessao(sessao) : {};
   }
 
   private iniciar(): void {

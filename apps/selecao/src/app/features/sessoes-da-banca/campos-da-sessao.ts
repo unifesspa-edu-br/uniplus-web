@@ -1,5 +1,5 @@
 import { FormControl, FormGroup } from '@angular/forms';
-import type { PeriodoEAcessoDaSessaoDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
+import type { PeriodoELocalDaSessaoDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 import { MENSAGEM_DE_DATA_INCOMPLETA } from '@uniplus/shared-ui/components';
 import { campoDoInstante, instanteDoCampo } from '@uniplus/shared-utils';
 
@@ -7,8 +7,6 @@ export interface ValoresDaSessao {
   readonly inicio: string;
   readonly termino: string;
   readonly local: string;
-  readonly linkDaEntrevista: string;
-  readonly linkDaDiscussao: string;
 }
 
 export type CampoDaSessao = keyof ValoresDaSessao;
@@ -22,8 +20,6 @@ export function formularioDaSessao(): FormularioDaSessao {
     inicio: texto(),
     termino: texto(),
     local: texto(),
-    linkDaEntrevista: texto(),
-    linkDaDiscussao: texto(),
   });
 }
 
@@ -46,24 +42,14 @@ export function errosDePreenchimento(
   return Object.fromEntries(Object.entries(erros).filter(([, erro]) => erro !== undefined));
 }
 
-/** Link em branco é omitido: na alteração, o atual é mantido. */
-function linksInformados({ linkDaEntrevista, linkDaDiscussao }: ValoresDaSessao) {
-  const entrevista = linkDaEntrevista.trim();
-  const discussao = linkDaDiscussao.trim();
-  return {
-    ...(entrevista === '' ? {} : { linkDaEntrevista: entrevista }),
-    ...(discussao === '' ? {} : { linkDaDiscussao: discussao }),
-  };
-}
-
-export function periodoEAcesso(
+export function periodoELocal(
   valores: ValoresDaSessao,
   presencial: boolean,
-): PeriodoEAcessoDaSessaoDto {
+): PeriodoELocalDaSessaoDto {
   return {
     inicio: instanteDoCampo(valores.inicio) ?? '',
     termino: instanteDoCampo(valores.termino) ?? '',
-    ...(presencial ? { local: valores.local.trim() } : linksInformados(valores)),
+    ...(presencial ? { local: valores.local.trim() } : {}),
   };
 }
 
@@ -72,11 +58,11 @@ function instanteMantido(campo: string, atual: string, novo: string): string {
   return campo === campoDoInstante(atual) ? atual : novo;
 }
 
-export function periodoEAcessoAlterados(
+export function periodoELocalAlterados(
   valores: ValoresDaSessao,
   { inicio, termino, forma }: SessaoAgendadaDto,
-): PeriodoEAcessoDaSessaoDto {
-  const novo = periodoEAcesso(valores, forma.codigo === 'PRESENCIAL');
+): PeriodoELocalDaSessaoDto {
+  const novo = periodoELocal(valores, forma.codigo === 'PRESENCIAL');
   return {
     ...novo,
     inicio: instanteMantido(valores.inicio, inicio, novo.inicio),
@@ -84,15 +70,12 @@ export function periodoEAcessoAlterados(
   };
 }
 
-/** O que a sessão seguinte aproveita da anterior; os links nunca. */
-export type SugestaoDaProximaSessao = Pick<ValoresDaSessao, 'inicio' | 'termino' | 'local'>;
-
 /** A próxima começa quando a anterior termina, com a mesma duração e no mesmo local. */
 export function sugestaoDaProximaSessao({
   inicio,
   termino,
   local = '',
-}: PeriodoEAcessoDaSessaoDto): SugestaoDaProximaSessao {
+}: PeriodoELocalDaSessaoDto): ValoresDaSessao {
   const fim = Date.parse(termino);
   const fimDaProxima = new Date(fim + (fim - Date.parse(inicio)));
   return {
@@ -102,18 +85,16 @@ export function sugestaoDaProximaSessao({
   };
 }
 
-/** O formulário com o que a sessão tem hoje; os links não chegam à tela. */
+/** O formulário com o que a sessão tem hoje. */
 export function valoresDaSessao({ inicio, termino, local }: SessaoAgendadaDto): ValoresDaSessao {
   return valoresDoPedido({ inicio, termino, local });
 }
 
-/** O formulário de um envio que se repete; os links em branco continuam em branco. */
-export function valoresDoPedido(pedido: PeriodoEAcessoDaSessaoDto): ValoresDaSessao {
+/** O formulário de um envio que se repete. */
+export function valoresDoPedido(pedido: PeriodoELocalDaSessaoDto): ValoresDaSessao {
   return {
     inicio: campoDoInstante(pedido.inicio),
     termino: campoDoInstante(pedido.termino),
     local: pedido.local ?? '',
-    linkDaEntrevista: pedido.linkDaEntrevista ?? '',
-    linkDaDiscussao: pedido.linkDaDiscussao ?? '',
   };
 }

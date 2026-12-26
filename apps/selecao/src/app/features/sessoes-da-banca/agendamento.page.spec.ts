@@ -113,18 +113,20 @@ describe('agenda das sessões: agendar', () => {
     montagem.http.expectNone((req) => req.method === 'POST');
   });
 
-  it('na videoconferência pede os links e omite o que ficou em branco', async () => {
+  it('na videoconferência envia só o período e a convocação, sem pedir link', async () => {
     const montagem = await abrirAgendamento('20270000333');
     preencher(montagem.tela, 'Início', '2027-02-03T09:00');
     preencher(montagem.tela, 'Término', '2027-02-03T09:30');
-    preencher(montagem.tela, 'Link da entrevista', 'https://sala.exemplo.invalid/a');
+
+    expect(document.querySelector(`${DIALOGO} input[type="url"]`)).toBeNull();
     await enviarAgendamento(montagem);
 
-    const { body } = pedidoDeAgendar(montagem).request;
-
-    expect(body).toMatchObject({ linkDaEntrevista: 'https://sala.exemplo.invalid/a' });
-    expect(Object.keys(body as object)).not.toContain('linkDaDiscussao');
-    expect(Object.keys(body as object)).not.toContain('local');
+    expect(pedidoDeAgendar(montagem).request.body).toEqual({
+      chamadaId: 'c2',
+      inicio: '2027-02-03T09:00:00-03:00',
+      termino: '2027-02-03T09:30:00-03:00',
+      participantes: [{ convocacaoId: 'v6' }],
+    });
   });
 
   it('depois de gravar, avisa, relê as listas e leva o foco à próxima pessoa', async () => {

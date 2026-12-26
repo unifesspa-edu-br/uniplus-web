@@ -6,15 +6,16 @@ import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import { aviso, filtro } from '../support/tela-da-lista-da-banca';
 
 test.describe('Sessões da banca: conteúdo e filtro', () => {
-  test('mostra as sessões no horário de Belém, sem o endereço dos links', async ({ page }) => {
+  test('mostra as sessões no horário de Belém, sem link nem falta dele', async ({ page }) => {
     await abrirAgenda(page);
 
     const tabela = page.getByRole('table', { name: 'Sessões da banca, pela ordem de início' });
     await expect(tabela).toContainText('03/02/2027, das 09:00 às 11:00');
     await expect(tabela).toContainText('Sala 12 do bloco de teste');
-    await expect(tabela).toContainText('Link da discussão: não informado');
+    await expect(tabela).not.toContainText('Link da');
     await expect(tabela).toContainText('Precisa remarcar');
-    await expect(tabela).toContainText('20270000789');
+    await expect(tabela).toContainText('20270000789, Pessoa de Exemplo');
+    await expect(page.getByRole('button', { name: /Abrir a sala/ })).toHaveCount(0);
     await expect(page.getByRole('main')).not.toContainText('http');
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText(
       'Sessões da banca',
