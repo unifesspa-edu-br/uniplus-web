@@ -67,13 +67,12 @@ describe('por que as pessoas marcadas não entram na sessão', () => {
 describe('por que não se altera', () => {
   const semDados = { ...ACOES, alterarDados: { permitida: false, motivo: 'Já começou.' } };
 
-  it('na presencial vale o que a API diz dos dados', () => {
-    expect(motivoParaAlterar(sessaoPresencial({ acoes: ACOES }))).toBeNull();
-    expect(motivoParaAlterar(sessaoPresencial({ acoes: semDados }))).toBe('Já começou.');
-  });
-
-  it('na videoconferência, o link da discussão muda sempre que há ações', () => {
-    expect(motivoParaAlterar(sessaoPorVideo({ acoes: semDados }))).toBeNull();
-    expect(motivoParaAlterar(sessaoPorVideo())).not.toBeNull();
+  it.each([
+    ['presencial', sessaoPresencial],
+    ['por videoconferência', sessaoPorVideo],
+  ])('na sessão %s vale o que a API diz dos dados', (_forma, sessao) => {
+    expect(motivoParaAlterar(sessao({ acoes: ACOES }))).toBeNull();
+    expect(motivoParaAlterar(sessao({ acoes: semDados }))).toBe('Já começou.');
+    expect(motivoParaAlterar(sessao())).not.toBeNull();
   });
 });

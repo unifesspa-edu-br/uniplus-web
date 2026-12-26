@@ -4,12 +4,14 @@
  */
 export interface PessoaConvocada {
   readonly numeroInscricao: string;
+  /** A API só o manda a quem lê como banca. */
+  readonly nome?: string;
 }
 
-export const TITULO_DA_IDENTIFICACAO = 'Número da inscrição';
+export const TITULO_DA_IDENTIFICACAO = 'Inscrição';
 
-export function identificacaoDaPessoa({ numeroInscricao }: PessoaConvocada): string {
-  return numeroInscricao;
+export function identificacaoDaPessoa({ numeroInscricao, nome }: PessoaConvocada): string {
+  return nome ? `${numeroInscricao}, ${nome}` : numeroInscricao;
 }
 
 /** A identificação dentro de uma frase ou do nome de um controle. */

@@ -23,12 +23,13 @@ import {
 const DIALOGO = 'dialog[open]';
 const S = 'uniplus.selecao.sessao_da_banca';
 const CONFIGURACAO_MUDOU = 'uniplus.selecao.ato_da_banca.configuracao_mudou';
+const DESIGNACAO_MUDOU = 'uniplus.selecao.ato_da_banca.designacao_mudou';
 
 const NADA: readonly string[] = [];
 const LISTAS: readonly string[] = ['convocacoes-sem-sessao', 'sessoes'];
 const TUDO: readonly string[] = ['convocacoes-sem-sessao', 'resumo-das-sessoes', 'sessoes'];
 
-type Acao = 'agendar' | 'agendarPorVideo' | 'alterar' | 'alterarPorVideo' | 'incluir';
+type Acao = 'agendar' | 'alterar' | 'incluir';
 /** Onde o texto do servidor aparece: rótulo do campo, a pessoa, o conjunto delas ou o aviso geral. */
 type Lugar = 'geral' | 'pessoa' | 'pessoas' | { readonly rotulo: string };
 
@@ -119,24 +120,6 @@ const RECUSAS: readonly Recusa[] = [
     rele: NADA,
   },
   {
-    codigo: `${S}.acesso_invalido`,
-    status: 422,
-    acao: 'alterarPorVideo',
-    campo: 'linkDaEntrevista',
-    lugar: { rotulo: 'Link da entrevista' },
-    texto: 'Informe um link que comece com https://.',
-    rele: NADA,
-  },
-  {
-    codigo: `${S}.links_da_mesma_sala`,
-    status: 422,
-    acao: 'agendarPorVideo',
-    campo: 'linkDaDiscussao',
-    lugar: { rotulo: 'Link da discussão' },
-    texto: 'Informe links de salas diferentes para a entrevista e para a discussão.',
-    rele: NADA,
-  },
-  {
     codigo: `${S}.participante_fora_da_chamada`,
     status: 422,
     acao: 'agendar',
@@ -171,6 +154,14 @@ const RECUSAS: readonly Recusa[] = [
     texto: 'A configuração do processo mudou depois que o acesso foi conferido.',
     rele: TUDO,
   },
+  {
+    codigo: DESIGNACAO_MUDOU,
+    status: 409,
+    acao: 'alterar',
+    lugar: 'geral',
+    texto: 'A sua designação nesta banca mudou durante o envio.',
+    rele: TUDO,
+  },
 ];
 
 /** O nome do teste leva só o fim do código: o código inteiro sai cortado. */
@@ -191,21 +182,21 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function abrirAgendamento(numero: string, rotuloDoAcesso: string): Promise<Montagem> {
+async function agendar(): Promise<Montagem> {
   const montagem = await montar();
   await responder(montagem);
-  await marcar(montagem.tela, numero);
+  await marcar(montagem.tela, '20270000111');
   await clicar(montagem.tela, 'Agendar sessão');
   preencher(montagem.tela, 'Início', '2027-02-03T09:00');
   preencher(montagem.tela, 'Término', '2027-02-03T09:30');
-  preencher(montagem.tela, rotuloDoAcesso, 'https://sala.exemplo.invalid/a');
+  preencher(montagem.tela, 'Local', 'Sala 2');
   await clicar(montagem.tela, 'Agendar sessão', DIALOGO);
   return montagem;
 }
 
-async function alterar(sessao = sessaoPresencial({ acoes: ACOES })): Promise<Montagem> {
+async function alterar(): Promise<Montagem> {
   const montagem = await montar();
-  await responder(montagem, { sessoes: [sessao] });
+  await responder(montagem, { sessoes: [sessaoPresencial({ acoes: ACOES })] });
   await clicar(montagem.tela, 'Alterar');
   await clicar(montagem.tela, 'Salvar alteração', DIALOGO);
   return montagem;
@@ -220,13 +211,7 @@ async function incluir(): Promise<Montagem> {
   return montagem;
 }
 
-const ENVIOS: Record<Acao, () => Promise<Montagem>> = {
-  agendar: () => abrirAgendamento('20270000111', 'Local'),
-  agendarPorVideo: () => abrirAgendamento('20270000333', 'Link da entrevista'),
-  alterar: () => alterar(),
-  alterarPorVideo: () => alterar(sessaoPorVideo({ acoes: ACOES })),
-  incluir,
-};
+const ENVIOS: Record<Acao, () => Promise<Montagem>> = { agendar, alterar, incluir };
 
 interface Devolvida {
   readonly codigo: string;

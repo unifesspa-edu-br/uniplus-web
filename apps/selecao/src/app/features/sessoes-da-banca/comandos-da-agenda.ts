@@ -11,7 +11,7 @@ import type { RecusaDoComando } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 
-import type { SugestaoDaProximaSessao } from './campos-da-sessao';
+import type { ValoresDaSessao } from './campos-da-sessao';
 import { EnviosDaAgenda } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { MarcacaoDePessoas, type PessoaMarcada } from './marcacao-de-pessoas';
@@ -56,7 +56,7 @@ export class ComandosDaAgenda {
     computation: () => null,
   });
   /** Nula até se agendar a primeira sessão nesta banca. */
-  readonly sugestaoDaProximaSessao = linkedSignal<string, SugestaoDaProximaSessao | null>({
+  readonly sugestaoDaProximaSessao = linkedSignal<string, ValoresDaSessao | null>({
     source: this.banca,
     computation: () => null,
   });

@@ -36,6 +36,8 @@ export interface ParticipanteDaSessaoDto {
   readonly participacaoId: string;
   readonly convocacaoId: string;
   readonly numeroInscricao: string;
+  /** Nome de exibição; só vem para quem lê como banca. */
+  readonly nome?: string;
 }
 
 export interface SessaoAgendadaDto {
@@ -67,8 +69,6 @@ export interface AcaoDaSessaoDto {
 export interface AcoesDaSessaoDto {
   /** Início, término e local. */
   readonly alterarDados: AcaoDaSessaoDto;
-  /** Só na videoconferência; o link da discussão muda sempre que há ações. */
-  readonly alterarLinkDaEntrevista?: AcaoDaSessaoDto;
   /** Responde por uma pessoa que ainda não esteve na sessão. */
   readonly incluirParticipantes: AcaoDaSessaoDto;
   /** Tirar alguém desta sessão. */
@@ -88,30 +88,22 @@ export interface ParticipanteDoPedidoDto {
   readonly participacaoAnteriorId?: string;
 }
 
-/** Na presencial vai o `local`; na videoconferência, os links que já se conhecem. */
-export interface AcessoDaSessaoDto {
-  readonly local?: string;
-  readonly linkDaEntrevista?: string;
-  readonly linkDaDiscussao?: string;
-}
-
-export interface PeriodoEAcessoDaSessaoDto extends AcessoDaSessaoDto {
+export interface PeriodoELocalDaSessaoDto {
   /** Instante ISO 8601 com fuso. */
   readonly inicio: string;
   /** Instante ISO 8601 com fuso. */
   readonly termino: string;
+  /** Só na sessão presencial. */
+  readonly local?: string;
 }
 
-export interface PedidoDeAgendamentoDto extends PeriodoEAcessoDaSessaoDto {
+export interface PedidoDeAgendamentoDto extends PeriodoELocalDaSessaoDto {
   readonly chamadaId: string;
   readonly participantes: readonly ParticipanteDoPedidoDto[];
 }
 
-/**
- * Início, término e, na presencial, o local vão sempre, mudados ou não; o link omitido mantém o
- * atual.
- */
-export type PedidoDeAlteracaoDto = PeriodoEAcessoDaSessaoDto;
+/** Início, término e, na presencial, o local vão sempre, mudados ou não. */
+export type PedidoDeAlteracaoDto = PeriodoELocalDaSessaoDto;
 
 export interface PedidoDeInclusaoDto {
   readonly participantes: readonly ParticipanteDoPedidoDto[];

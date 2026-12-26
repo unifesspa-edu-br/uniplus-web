@@ -49,7 +49,12 @@ export const SESSAO_PRESENCIAL: SessaoAgendadaDto = {
   local: 'Sala 12 do bloco de teste, térreo, ao lado da secretaria acadêmica',
   precisaRemarcar: false,
   participantes: [
-    { participacaoId: 'x1', convocacaoId: 'v1', numeroInscricao: '20270000123' },
+    {
+      participacaoId: 'x1',
+      convocacaoId: 'v1',
+      numeroInscricao: '20270000123',
+      nome: 'Pessoa de Exemplo com Nome Bastante Comprido para a Coluna',
+    },
     { participacaoId: 'x2', convocacaoId: 'v2', numeroInscricao: '20270000456' },
     { participacaoId: 'x3', convocacaoId: 'v3', numeroInscricao: '20270000457' },
   ],
@@ -62,15 +67,21 @@ export const SESSAO_POR_VIDEO: SessaoAgendadaDto = {
   inicio: '2027-02-04T17:00:00+00:00',
   termino: '2027-02-04T17:30:00+00:00',
   forma: { codigo: 'VIDEOCONFERENCIA', rotulo: 'Videoconferência' },
-  linkDaEntrevistaInformado: true,
+  linkDaEntrevistaInformado: false,
   linkDaDiscussaoInformado: false,
   precisaRemarcar: true,
-  participantes: [{ participacaoId: 'x4', convocacaoId: 'v4', numeroInscricao: '20270000789' }],
+  participantes: [
+    {
+      participacaoId: 'x4',
+      convocacaoId: 'v4',
+      numeroInscricao: '20270000789',
+      nome: 'Pessoa de Exemplo',
+    },
+  ],
 };
 
 export const ACOES: AcoesDaSessaoDto = {
   alterarDados: { permitida: true },
-  alterarLinkDaEntrevista: { permitida: true },
   incluirParticipantes: { permitida: true },
   passarParticipantes: { permitida: true },
 };

@@ -1,72 +1,31 @@
 <div class="form-grid">
-  @if (bloqueios().dados; as motivo) {
-    <ui-valor-em-consulta rotulo="Início" [valor]="instanteDe('inicio')" />
-    <ui-valor-em-consulta rotulo="Término" [valor]="instanteDe('termino')" />
-    @if (presencial()) {
-      <ui-valor-em-consulta
-        class="form-grid__full"
-        rotulo="Local"
-        [valor]="formulario().controls.local.value"
+  <ui-campo-de-data-e-hora
+    rotulo="Início"
+    [controle]="formulario().controls.inicio"
+    [obrigatorio]="true"
+    [ajuda]="ajudaDoInicio()"
+    [erro]="erros().inicio ?? ''"
+  />
+  <ui-campo-de-data-e-hora
+    rotulo="Término"
+    [controle]="formulario().controls.termino"
+    [obrigatorio]="true"
+    [erro]="erros().termino ?? ''"
+  />
+  @if (presencial()) {
+    <label class="field form-grid__full" [class.is-error]="erros().local">
+      <span class="field__label is-required">Local</span>
+      <input
+        type="text"
+        class="input"
+        [formControl]="formulario().controls.local"
+        aria-required="true"
+        [attr.aria-invalid]="erros().local ? 'true' : null"
+        [attr.aria-describedby]="erros().local ? idDoErroDoLocal : null"
       />
-    }
-    <p class="field__hint form-grid__full">{{ motivo }}</p>
-  } @else {
-    <ui-campo-de-data-e-hora
-      rotulo="Início"
-      [controle]="formulario().controls.inicio"
-      [obrigatorio]="true"
-      [ajuda]="ajudaDoInicio()"
-      [erro]="erros().inicio ?? ''"
-    />
-    <ui-campo-de-data-e-hora
-      rotulo="Término"
-      [controle]="formulario().controls.termino"
-      [obrigatorio]="true"
-      [erro]="erros().termino ?? ''"
-    />
-    @if (presencial()) {
-      <label class="field form-grid__full" [class.is-error]="erros().local">
-        <span class="field__label is-required">Local</span>
-        <input
-          type="text"
-          class="input"
-          [formControl]="formulario().controls.local"
-          aria-required="true"
-          [attr.aria-invalid]="erros().local ? 'true' : null"
-          [attr.aria-describedby]="erros().local ? idDe('local', 'erro') : null"
-        />
-        @if (erros().local; as erro) {
-          <span class="field__error" [id]="idDe('local', 'erro')">{{ erro }}</span>
-        }
-      </label>
-    }
-  }
-  @if (!presencial()) {
-    @for (link of links; track link.campo) {
-      @if (bloqueioDo(link.campo); as motivo) {
-        <p class="field__hint form-grid__full">{{ link.rotulo }}: {{ motivo }}</p>
-      } @else {
-        <label class="field form-grid__full" [class.is-error]="erros()[link.campo]">
-          <span class="field__label">{{ link.rotulo }}</span>
-          <input
-            type="url"
-            class="input"
-            autocomplete="off"
-            [formControl]="formulario().controls[link.campo]"
-            [attr.aria-invalid]="erros()[link.campo] ? 'true' : null"
-            [attr.aria-describedby]="
-              idDe(link.campo, 'ajuda') +
-              (erros()[link.campo] ? ' ' + idDe(link.campo, 'erro') : '')
-            "
-          />
-          <span class="field__hint" [id]="idDe(link.campo, 'ajuda')">{{
-            ajudaDe(link.campo)
-          }}</span>
-          @if (erros()[link.campo]; as erro) {
-            <span class="field__error" [id]="idDe(link.campo, 'erro')">{{ erro }}</span>
-          }
-        </label>
+      @if (erros().local; as erro) {
+        <span class="field__error" [id]="idDoErroDoLocal">{{ erro }}</span>
       }
-    }
+    </label>
   }
 </div>

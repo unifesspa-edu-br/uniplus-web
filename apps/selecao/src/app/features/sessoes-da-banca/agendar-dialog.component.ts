@@ -22,7 +22,7 @@ import { formatarDataBr } from '@uniplus/shared-utils';
 import {
   errosDePreenchimento,
   formularioDaSessao,
-  periodoEAcesso,
+  periodoELocal,
   sugestaoDaProximaSessao,
   valoresDoPedido,
   type ErrosDaSessao,
@@ -110,7 +110,7 @@ export class AgendarDialogComponent {
   private montar(alvo: AlvoDoAgendamento): AgendamentoEnviado {
     const pedido: PedidoDeAgendamentoDto = {
       chamadaId: alvo.chamadaId,
-      ...periodoEAcesso(this.formulario.getRawValue(), this.presencial()),
+      ...periodoELocal(this.formulario.getRawValue(), this.presencial()),
       participantes: alvo.pessoas.map(participanteDoPedido),
     };
     return { local: this.estado.local(), alvo, pedido };

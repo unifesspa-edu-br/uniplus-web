@@ -6,14 +6,8 @@ import { abrirAgenda } from '../support/api-das-sessoes-da-banca';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
-const NEGADA = {
-  permitida: false,
-  motivo: 'Esta sessão já começou e não pode mais ter a data, o horário nem a entrevista mudados.',
-};
-const ACOES_PARCIAIS = { ...ACOES, alterarDados: NEGADA, alterarLinkDaEntrevista: NEGADA };
-
 async function dialogoDeAlterar(page: Page): Promise<void> {
-  await abrirAgenda(page, { sessoes: [{ ...SESSAO_POR_VIDEO, acoes: ACOES_PARCIAIS }] });
+  await abrirAgenda(page, { sessoes: [{ ...SESSAO_POR_VIDEO, acoes: ACOES }] });
   await page.getByRole('button', { name: 'Alterar' }).click();
   await expect(page.getByRole('dialog', { name: 'Alterar sessão' })).toBeVisible();
 }

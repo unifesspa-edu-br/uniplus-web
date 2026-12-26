@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { BANCA, URL_DA_AGENDA } from '../fixtures/sessoes-da-banca';
+import { BANCA, SESSAO_POR_VIDEO, URL_DA_AGENDA } from '../fixtures/sessoes-da-banca';
 import { ServidorDasSessoes } from '../support/api-das-sessoes-da-banca';
 
 const SALA = 'https://sala.exemplo.invalid/entrevista';
@@ -22,7 +22,8 @@ function capacidades(route: Route) {
 /** Abre a agenda a quem pode abrir as salas e devolve a contagem dos pedidos de link. */
 async function abrirComSalas(page: Page): Promise<string[]> {
   const pedidos: string[] = [];
-  await new ServidorDasSessoes().instalar(page);
+  const sessoes = [{ ...SESSAO_POR_VIDEO, linkDaEntrevistaInformado: true }];
+  await new ServidorDasSessoes({ sessoes }).instalar(page);
   await page.route(/\/capacidades-na-banca(\?.*)?$/, (route) =>
     route.request().method() === 'OPTIONS'
       ? route.fulfill({ status: 204, headers: CORS })

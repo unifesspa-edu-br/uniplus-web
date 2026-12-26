@@ -43,18 +43,16 @@ export class ParticipantesDaSessaoComponent {
     this.marcacao.alternar(this.marcada(pessoa));
   }
 
-  private marcada({
-    convocacaoId,
-    numeroInscricao,
-    participacaoId,
-  }: ParticipanteDaSessaoDto): PessoaMarcada {
-    const { id, chamadaId } = this.linha().sessao;
+  private marcada(pessoa: ParticipanteDaSessaoDto): PessoaMarcada {
+    const { convocacaoId, numeroInscricao, nome, participacaoId } = pessoa;
+    const { id: sessaoDeOrigemId, chamadaId } = this.linha().sessao;
     return {
       convocacaoId,
       chamadaId,
       numeroInscricao,
+      nome,
       participacaoAnteriorId: participacaoId,
-      sessaoDeOrigemId: id,
+      sessaoDeOrigemId,
     };
   }
 }

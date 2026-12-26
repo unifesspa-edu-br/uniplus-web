@@ -1,14 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 
-function situacaoDoLink(nome: string, informado: boolean | undefined): string | null {
-  if (informado === undefined) return null;
-  return `${nome}: ${informado ? 'informado' : 'não informado'}`;
-}
-
 /**
- * Onde a sessão acontece: o local, na presencial, ou se os links foram informados, na
- * videoconferência. A API diz qual dos dois vem; o endereço dos links não chega à agenda.
+ * Onde a sessão acontece: o local, na presencial, ou a forma, na videoconferência, com os links já
+ * informados. O endereço deles não chega à agenda.
  */
 @Component({
   selector: 'sel-local-da-sessao',
@@ -24,7 +19,7 @@ function situacaoDoLink(nome: string, informado: boolean | undefined): string | 
         }
       </ul>
     } @else {
-      <span>Não informado</span>
+      <span>{{ sessao().forma.rotulo }}</span>
     }
   `,
 })
@@ -32,8 +27,8 @@ export class LocalDaSessaoComponent {
   readonly sessao = input.required<SessaoAgendadaDto>();
   protected readonly links = computed(() =>
     [
-      situacaoDoLink('Link da entrevista', this.sessao().linkDaEntrevistaInformado),
-      situacaoDoLink('Link da discussão', this.sessao().linkDaDiscussaoInformado),
-    ].filter((situacao) => situacao !== null),
+      this.sessao().linkDaEntrevistaInformado ? 'Link da entrevista: informado' : null,
+      this.sessao().linkDaDiscussaoInformado ? 'Link da discussão: informado' : null,
+    ].filter((informado) => informado !== null),
   );
 }
