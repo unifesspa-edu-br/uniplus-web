@@ -89,5 +89,6 @@ export async function conferirDescarte(page: Page, dialogo: Locator): Promise<vo
     page.getByRole('status').filter({ hasText: 'Rascunho de Processo de teste descartado.' }),
   ).toBeVisible();
   await expect(inscricaoNaLista(page, PROCESSO)).toHaveCount(0);
-  await expect(page.getByText('Não há inscrições cadastradas.')).toBeVisible();
+  // O título: a lista vazia repete o mesmo texto no aviso para leitor de tela.
+  await expect(page.getByRole('heading', { name: 'Não há inscrições cadastradas.' })).toBeVisible();
 }
