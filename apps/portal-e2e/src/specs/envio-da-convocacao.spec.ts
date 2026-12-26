@@ -132,16 +132,20 @@ test('depois de enviado, não oferece rascunho, e sair com alteração pede conf
   });
 });
 
-test('o comprovante cabe em 320 px, abre com o CPF mascarado e leva ao envio anterior', async ({
-  page,
-}) => {
+test('o comprovante cabe em 320 px e abre com o CPF mascarado', async ({ page }) => {
   await prepararAparelho(page, DURANTE_O_PRAZO);
   await abrirOSegundoComprovante(page);
+  await expect(page).toHaveURL(/\/comprovantes\/2$/);
   await conferirAcessibilidadeELargura(page);
   await page.getByText('Ver o código completo').click();
   await conferirTelaEstreita(page);
   await conferirLarguraDosCartoes(page);
   await conferirCpfDoTitular(page, PERSONA);
+});
+
+test('do comprovante se chega ao envio anterior, que diz que foi substituído', async ({ page }) => {
+  await prepararAparelho(page, DURANTE_O_PRAZO);
+  await abrirOSegundoComprovante(page);
 
   await page.getByRole('link', { name: /Envio anterior/ }).click();
   await expect(page).toHaveURL(/\/comprovantes\/1$/);
