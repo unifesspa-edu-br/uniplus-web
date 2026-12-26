@@ -139,10 +139,32 @@ describe('título do grupo da pessoa', () => {
   });
 });
 
+function contar(documentos: readonly DocumentoAvaliado[]) {
+  const regras = regrasNaOrdemDaTela(separar(documentos));
+  const { situacoes, arquivos } = situacoesEArquivosDosDocumentos(documentos);
+  const fontes = { regras, exigidas: exigidasDe(regras), situacoes, arquivos, permissao: null };
+  return contarObrigatorios(fontes, new Set());
+}
+
 describe('contagem da escolha única da família com um documento também pedido sozinho', () => {
   const comArquivo = (pessoa: string, situacao: 'VERIFICADO' | 'EM_VERIFICACAO') => ({
     ...documentoRepetido('RG', pessoa, situacao === 'VERIFICADO' ? 'SATISFEITA' : 'PENDENTE'),
     arquivos: [{ ...arquivoVerificado(`rg-${pessoa}`), situacao }],
+  });
+
+  it('não conta outra vez a escolha que os documentos pedidos sozinhos já representam', () => {
+    const pelo = (pessoa: string, situacao: string) =>
+      daPessoa('Cadastro', pessoa, { exigenciaDeEnvioId: 'exigencia-RG', situacao });
+    const documentos = [
+      pelo('o2', 'SATISFEITA'),
+      pelo('o3', 'PENDENTE'),
+      comArquivo('o2', 'VERIFICADO'),
+      comArquivo('o3', 'EM_VERIFICACAO'),
+      documentoRepetido('CNH', 'o2'),
+      documentoRepetido('CNH', 'o3'),
+    ];
+
+    expect(contar(documentos)).toMatchObject({ total: 2, enviados: 2, emVerificacao: 1 });
   });
 
   it('espera a verificação do RG do pai, ainda que o da mãe já cumpra outro pedido', () => {
@@ -153,11 +175,7 @@ describe('contagem da escolha única da família com um documento também pedido
       documentoRepetido('CNH', 'o2'),
       documentoRepetido('CNH', 'o3'),
     ];
-    const regras = regrasNaOrdemDaTela(separar(documentos));
-    const { situacoes, arquivos } = situacoesEArquivosDosDocumentos(documentos);
-    const fontes = { regras, exigidas: exigidasDe(regras), situacoes, arquivos, permissao: null };
-
-    expect(contarObrigatorios(fontes, new Set())).toMatchObject({
+    expect(contar(documentos)).toMatchObject({
       total: 2,
       enviados: 2,
       faltam: 0,

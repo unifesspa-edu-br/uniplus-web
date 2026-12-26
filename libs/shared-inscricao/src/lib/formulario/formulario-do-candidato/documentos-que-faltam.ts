@@ -83,7 +83,7 @@ export function documentosQueFaltam(
 ): readonly DocumentoQueFalta[] {
   const faltas = unidadesPedidas(fontes.regras).flatMap((u) => faltasDaUnidade(u, fontes));
   const cartoes = [...fontes.exigidas.values()].map((e) => ondeSeEnvia(e).campo);
-  return semRepetidas(faltas)
+  return semRepetidas(faltas, () => 0)
     .map(({ alternativas }) => ({
       campo: alternativas[0].campo,
       rotulo: alternativas.map((a) => a.rotulo).join(' ou '),
@@ -154,7 +154,10 @@ function jaEnviada(situacao: SituacaoDoItem): situacao is 'CUMPRIDO' | 'EM_VERIF
 /** Cada obrigatório uma vez: do mesmo arquivo fica o último, que é o que mais falta para cumprir. */
 function obrigatoriosDistintos(fontes: FontesDosDocumentosQueFaltam): readonly Obrigatorio[] {
   const todos = unidadesPedidas(fontes.regras).flatMap((u) => obrigatoriosDaUnidade(u, fontes));
-  return semRepetidas(todos.sort(cumpridosPrimeiro));
+  return semRepetidas(
+    todos.sort((a, b) => atraso(a) - atraso(b)),
+    atraso,
+  );
 }
 
 const DO_CUMPRIDO_AO_PENDENTE: readonly SituacaoDaExigida[] = [
@@ -163,8 +166,8 @@ const DO_CUMPRIDO_AO_PENDENTE: readonly SituacaoDaExigida[] = [
   'PENDENTE',
 ];
 
-function cumpridosPrimeiro(a: Obrigatorio, b: Obrigatorio): number {
-  return DO_CUMPRIDO_AO_PENDENTE.indexOf(a.situacao) - DO_CUMPRIDO_AO_PENDENTE.indexOf(b.situacao);
+function atraso({ situacao }: Obrigatorio): number {
+  return DO_CUMPRIDO_AO_PENDENTE.indexOf(situacao);
 }
 
 function obrigatoriosDaUnidade(
@@ -318,16 +321,35 @@ function apresentacoesDe(arquivos: readonly ArquivoEnviado[]): number {
 }
 
 /**
- * Duas finalidades do mesmo arquivo dão uma falta só. A escolha de um só não se conta à parte quando
- * os documentos pedidos sozinhos já completam um dos documentos que ela oferece.
+ * Duas finalidades do mesmo arquivo dão uma falta só. A escolha de um só não se conta à parte quando os
+ * documentos pedidos sozinhos já representam um dos que ela oferece.
+ *
+ * @param atrasoDe Quanto falta para cumprir: quanto maior, mais atrasado.
  */
-function semRepetidas<T extends Falta>(faltas: readonly T[]): readonly T[] {
+function semRepetidas<T extends Falta>(
+  faltas: readonly T[],
+  atrasoDe: (falta: T) => number,
+): readonly T[] {
   const campos = (falta: Falta): string => falta.alternativas.map((a) => a.campo).join('|');
   const distintas = [...new Map(faltas.map((f) => [campos(f), f])).values()];
-  const sozinhos = new Set(distintas.filter((f) => f.alternativas.length === 1).map(campos));
+  const sozinhas = distintas.filter((f) => f.alternativas.length === 1);
+  const sozinhos = new Map(sozinhas.map((f) => [campos(f), atrasoDe(f)]));
   return distintas.filter(
     (f) =>
       f.alternativas.length === 1 ||
-      !f.caminhos.some((caminho) => caminho.every((campo) => sozinhos.has(campo))),
+      !f.caminhos.some((caminho) => representado(caminho, sozinhos, atrasoDe(f))),
   );
+}
+
+/**
+ * Se todos os campos do caminho são pedidos sozinhos e algum está tão atrasado quanto a escolha. O pedido
+ * sozinho pode estar cumprido com menos arquivos do que ela pede do mesmo documento.
+ */
+function representado(
+  caminho: readonly string[],
+  sozinhos: ReadonlyMap<string, number>,
+  atrasoDaEscolha: number,
+): boolean {
+  const atrasos = caminho.flatMap((campo) => sozinhos.get(campo) ?? []);
+  return atrasos.length === caminho.length && Math.max(...atrasos) >= atrasoDaEscolha;
 }
