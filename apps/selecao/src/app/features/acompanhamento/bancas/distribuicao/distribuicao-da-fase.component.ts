@@ -10,7 +10,6 @@ import { useApiResource } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   analisesComBancasRequest,
-  type AnaliseComBancasDto,
   type AnalisesComBancasDto,
 } from '@uniplus/shared-data/selecao';
 import {
@@ -23,12 +22,13 @@ import {
 import {
   AnaliseDaDistribuicaoComponent,
   distribuiPessoas,
+  type AnaliseComModo,
 } from './analise-da-distribuicao.component';
 import type { FaseComAnalises } from './fases-com-analises';
 
 /** Uma análise como o cartão a mostra: com o que a distingue das outras da mesma fase. */
 interface AnaliseNaTela {
-  readonly analise: AnaliseComBancasDto;
+  readonly analise: AnaliseComModo;
   readonly mostrarModalidades: boolean;
   readonly etapa: string | null;
 }
@@ -72,7 +72,7 @@ export class DistribuicaoDaFaseComponent {
     this.naTela((this.recurso.data()?.analises ?? []).filter(distribuiPessoas)),
   );
 
-  private naTela(analises: readonly AnaliseComBancasDto[]): readonly AnaliseNaTela[] {
+  private naTela(analises: readonly AnaliseComModo[]): readonly AnaliseNaTela[] {
     return analises.map((analise) => ({
       analise,
       mostrarModalidades:

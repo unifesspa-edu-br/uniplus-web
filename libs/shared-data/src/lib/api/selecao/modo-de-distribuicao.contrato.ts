@@ -4,7 +4,10 @@
  */
 import type { components } from './schema';
 
-export { FormaDeEncaminhamentoCodigo as ModoDeDistribuicaoCodigo } from './schema';
+export {
+  FormaDeEncaminhamentoCodigo as ModoDeDistribuicaoCodigo,
+  SituacaoDoFuncionamentoDaBancaCodigo,
+} from './schema';
 
 export type ModoComRotulo = components['schemas']['FormaDeEncaminhamento'];
 export type BancaDaAnaliseDto = components['schemas']['BancaDaAnaliseDto'];

@@ -29,7 +29,9 @@ const ENVIADO: PedidoDeVotoDto = {
 };
 const GRAVADO: VotoDto = {
   sentido: { codigo: SentidoDoMotivoCodigo.DESFAVORAVEL, rotulo: 'Desfavorável' },
-  marcacoes: [...ENVIADO.marcacoes].reverse(),
+  marcacoes: [...ENVIADO.marcacoes]
+    .reverse()
+    .map((marcacao) => ({ ...marcacao, texto: 'Item conferido' })),
   observacao: 'Não confere.'.normalize('NFD'),
 };
 const ANTERIOR: VotoDto = { ...GRAVADO, observacao: 'Voto anterior.' };

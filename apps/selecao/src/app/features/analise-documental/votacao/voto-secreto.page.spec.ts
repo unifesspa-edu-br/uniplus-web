@@ -12,7 +12,9 @@ import {
 const COM_O_MEU_VOTO = comParticipacao({
   meuVoto: {
     sentido: { codigo: SentidoDoMotivoCodigo.FAVORAVEL, rotulo: 'Favorável' },
-    marcacoes: [{ chave: 'c1', resposta: RespostaDaConferenciaCodigo.ATENDIDO }],
+    marcacoes: [
+      { chave: 'c1', texto: 'Comprovante', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+    ],
     observacao: 'Conferi o comprovante.',
   },
 });

@@ -1,7 +1,7 @@
 import {
   ResultadoDoDocumentoCodigo,
   type ItemDoParecerDto,
-  type MarcacaoDoParecerDto,
+  type MarcacaoDaConferenciaRequest,
   type PedidoDeParecerDto,
 } from '@uniplus/shared-data/selecao';
 
@@ -50,7 +50,10 @@ function itemDoPedido(
   return [{ itemId, resultado, motivoId, texto: texto.trim(), itensDoEdital }];
 }
 
-function marcacaoDoPedido(chave: string, valores: ValoresDoParecer): MarcacaoDoParecerDto[] {
+function marcacaoDoPedido(
+  chave: string,
+  valores: ValoresDoParecer,
+): MarcacaoDaConferenciaRequest[] {
   const resposta = valores.conferencia[chave];
   return resposta ? [{ chave, resposta }] : [];
 }

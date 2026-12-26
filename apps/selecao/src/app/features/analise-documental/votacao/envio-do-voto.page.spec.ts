@@ -22,7 +22,9 @@ const COM_O_ENVIADO = comParticipacao({
   podeVotar: true,
   meuVoto: {
     sentido: { codigo: SentidoDoMotivoCodigo.FAVORAVEL, rotulo: 'Favorável' },
-    marcacoes: [{ chave: 'c1', resposta: RespostaDaConferenciaCodigo.ATENDIDO }],
+    marcacoes: [
+      { chave: 'c1', texto: 'Item conferido', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+    ],
     observacao: OBSERVACAO,
   },
 });

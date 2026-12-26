@@ -47,7 +47,13 @@ export const PARECER: ParecerVigenteDto = {
     },
     { itemId: 'i2', resultado: ResultadoDoDocumentoCodigo.ACEITO, itensDoEdital: [] },
   ],
-  marcacoes: [{ chave: 'legivel', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO }],
+  marcacoes: [
+    {
+      chave: 'legivel',
+      texto: 'O documento está legível',
+      resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO,
+    },
+  ],
   registradoEm: '2027-02-05T12:00:00Z',
   registradoPor: { designacaoId: 'd1', nome: 'Pessoa Exemplo' },
 };

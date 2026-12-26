@@ -50,7 +50,9 @@ const COM_MEU_VOTO: VotacaoDto = {
   ...comParticipacao({
     meuVoto: {
       sentido: { codigo: SentidoDoMotivoCodigo.FAVORAVEL, rotulo: 'Favorável' },
-      marcacoes: [{ chave: 'c1', resposta: RespostaDaConferenciaCodigo.ATENDIDO }],
+      marcacoes: [
+        { chave: 'c1', resposta: RespostaDaConferenciaCodigo.ATENDIDO, texto: 'Item conferido' },
+      ],
       observacao: DO_MEU_VOTO,
     },
   }),
