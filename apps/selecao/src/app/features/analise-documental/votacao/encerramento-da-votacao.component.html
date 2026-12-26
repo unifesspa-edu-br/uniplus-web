@@ -2,7 +2,7 @@
   <section class="form-grid form-grid--1col" [id]="idDaSecao">
     <h2>Encerramento</h2>
     <ui-recusa-no-dialogo
-      [titulo]="tituloDaRecusa"
+      [titulo]="tituloDaRecusa()"
       [recusa]="recusa()"
       [textoIncerto]="atos.encerramento.aviso()"
     />
@@ -45,6 +45,10 @@
   (confirmed)="encerrar()"
 >
   @if (votoPorEnviar()) {
-    <p>O que você preencheu no seu voto não foi enviado.</p>
+    @if (atos.voto.semDesfecho()) {
+      <p>O que você preencheu no seu voto pode não ter sido registrado.</p>
+    } @else {
+      <p>O que você preencheu no seu voto não foi enviado.</p>
+    }
   }
 </ui-confirm-dialog>

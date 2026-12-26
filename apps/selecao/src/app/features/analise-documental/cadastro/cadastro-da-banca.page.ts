@@ -45,6 +45,7 @@ const AVISO_DE_SAIDA =
       [local]="local()"
       [avaliacaoId]="avaliacaoId()"
       [documentosNaAcao]="preenchimento.preenche()"
+      (retirado)="preenchimento.descartarOsDados()"
     >
       <sel-ultima-devolucao avisosDoCadastro />
       <sel-registro-do-parecer avisosDoCadastro />
@@ -54,6 +55,7 @@ const AVISO_DE_SAIDA =
         aposARetirada
         [textos]="estado.textos()"
         [textoDoAceite]="estado.textoDoAceite()"
+        [semDesfecho]="estado.semDesfecho()"
       />
     </sel-cadastro-aberto>
   `,

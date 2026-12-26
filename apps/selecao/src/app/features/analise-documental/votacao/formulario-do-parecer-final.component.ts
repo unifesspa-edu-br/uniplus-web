@@ -25,8 +25,10 @@ import {
 } from '@uniplus/shared-ui/components';
 import { map } from 'rxjs';
 
+import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
 import { cadastroDoComando } from '../cadastro/cadastro-do-comando';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { contadorDoTexto } from '../justificativa';
 import { opcoesDosMotivos } from '../parecer/opcoes-dos-motivos';
 import { TAMANHO_DO_ITEM_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
@@ -89,7 +91,9 @@ export class FormularioDoParecerFinalComponent {
   protected readonly preenchimento = inject(PreenchimentoDoParecerFinal);
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-parecer-final-da-votacao';
-  protected readonly tituloDaRecusa = TITULO_DA_RECUSA;
+  protected readonly tituloDaRecusa = computed(() =>
+    tituloDoRegistro(this.atos.parecer, TITULO_DA_RECUSA),
+  );
   private readonly ato = envioDoAto({
     envio: this.atos.parecer,
     tituloDaRecusa: TITULO_DA_RECUSA,
@@ -139,7 +143,7 @@ export class FormularioDoParecerFinalComponent {
     return this.oferecido() ? [] : votacao.minhaParticipacao.impedimentosDoParecer;
   });
   protected readonly recusa = computed(() =>
-    recusaVista(this.atos.parecer.recusa(), {}, TABELA_DA_VOTACAO),
+    recusaVista(comTextoDaPermissao(this.atos.parecer.recusa()), {}, TABELA_DA_VOTACAO),
   );
   protected readonly visivel = computed(
     () => this.oferecido() || this.impedimentos().length > 0 || this.atos.parecer.recusa() !== null,

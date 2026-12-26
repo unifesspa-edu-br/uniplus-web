@@ -11,7 +11,8 @@ import {
 import { SituacaoDoCadastroCodigo } from '@uniplus/shared-data/selecao';
 import { IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 
-import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { ehRecusaSoDaAcao } from '../../../acesso/recusa-de-acesso';
+import { LeituraDoCadastro, retiradaPorFaltaDeAcesso } from '../cadastro/leitura-do-cadastro';
 import { DevolucaoDoCadastro } from './devolucao-do-cadastro';
 import { DevolverCadastroDialogComponent } from './devolver-cadastro-dialog.component';
 
@@ -77,7 +78,22 @@ export class DevolverCadastroComponent {
     this.cadastroMudou.emit();
   }
 
-  protected reler(): void {
+  protected reagirARecusa(): void {
+    const problema = this.devolucao.envio.recusa()?.problema ?? null;
+    if (problema && ehRecusaSoDaAcao(problema)) {
+      void this.conferirAcesso();
+      return;
+    }
+    const retirada = retiradaPorFaltaDeAcesso(problema);
+    if (retirada) this.leitura.retirar(retirada);
+    else this.reler();
+  }
+
+  private async conferirAcesso(): Promise<void> {
+    if (await this.leitura.conferirAcesso()) this.cadastroMudou.emit();
+  }
+
+  private reler(): void {
     this.leitura.reler();
     this.cadastroMudou.emit();
   }

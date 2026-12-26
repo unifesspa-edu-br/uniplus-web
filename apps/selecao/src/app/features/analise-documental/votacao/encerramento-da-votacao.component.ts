@@ -17,7 +17,9 @@ import {
 } from '@uniplus/shared-ui/components';
 import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 
+import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { AtosDaVotacao } from './atos-da-votacao';
 import { envioDoAto } from './envio-do-ato';
 import { LeituraDaVotacao } from './leitura-da-votacao';
@@ -48,7 +50,9 @@ export class EncerramentoDaVotacaoComponent {
   protected readonly votoPorEnviar = this.preenchimento.porEnviar;
   protected readonly atos = inject(AtosDaVotacao);
   protected readonly idDaSecao = 'sel-encerramento-da-votacao';
-  protected readonly tituloDaRecusa = TITULO_DA_RECUSA;
+  protected readonly tituloDaRecusa = computed(() =>
+    tituloDoRegistro(this.atos.encerramento, TITULO_DA_RECUSA),
+  );
   private readonly ato = envioDoAto({
     envio: this.atos.encerramento,
     tituloDaRecusa: TITULO_DA_RECUSA,
@@ -76,7 +80,7 @@ export class EncerramentoDaVotacaoComponent {
     return participacao.impedimentosDoEncerramento;
   });
   protected readonly recusa = computed(() =>
-    recusaVista(this.atos.encerramento.recusa(), {}, TABELA_DA_VOTACAO),
+    recusaVista(comTextoDaPermissao(this.atos.encerramento.recusa()), {}, TABELA_DA_VOTACAO),
   );
   protected readonly visivel = computed(
     () =>

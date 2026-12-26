@@ -16,12 +16,13 @@ import {
 } from '@uniplus/shared-ui/components';
 import { firstValueFrom } from 'rxjs';
 
+import { ehRecusaSoDaAcao } from '../../../acesso/recusa-de-acesso';
+import { SEM_PERMISSAO_PARA_A_ACAO } from '../../../acesso/textos-da-recusa';
 import {
   AVISO_DE_REVELACAO_PENDENTE,
   DADO_NAO_DISPONIVEL,
 } from '../../inscricoes/textos-da-revelacao';
 import {
-  CADASTRO_SAIU,
   LeituraDoCadastro,
   retiradaPorFaltaDeAcesso,
   type CadastroAAbrir,
@@ -32,6 +33,7 @@ type EstadoDoCpf =
   | { readonly situacao: 'revelado'; readonly valor: string }
   | { readonly situacao: 'recusado'; readonly mensagem: string };
 
+const CADASTRO_NAO_ENCONTRADO = 'uniplus.selecao.avaliacao.nao_encontrada';
 const OCULTO: EstadoDoCpf = { situacao: 'oculto' };
 
 /**
@@ -112,17 +114,27 @@ export class CpfPelaBancaComponent {
   }
 
   private recusado(problema: ProblemDetails, emTela: CadastroAAbrir | null): EstadoDoCpf | null {
-    // O 404 não diz se faltou a permissão ou o dado; a tela também não.
-    if (problema.status === STATUS_HTTP.NAO_ENCONTRADO) {
+    // O 404 do campo não diz se faltou a permissão ou o dado; a tela também não. Já o do cadastro
+    // encerra o acesso.
+    const { status, code } = problema;
+    if (status === STATUS_HTTP.NAO_ENCONTRADO && code !== CADASTRO_NAO_ENCONTRADO) {
       return { situacao: 'recusado', mensagem: DADO_NAO_DISPONIVEL };
     }
-    const retirada = retiradaPorFaltaDeAcesso(problema, CADASTRO_SAIU);
-    if (!retirada) {
-      return { situacao: 'recusado', mensagem: this.problemI18n.resolve(problema).title };
-    }
+    if (ehRecusaSoDaAcao(problema)) return this.negado(emTela);
+    const retirada = retiradaPorFaltaDeAcesso(problema);
+    if (!retirada) return this.comOTituloDaApi(problema);
     // A recusa que chega depois de a pessoa trocar de cadastro não tira o outro da tela.
     if (this.leitura.emTela() === emTela) this.leitura.retirar(retirada);
     return null;
+  }
+
+  private comOTituloDaApi(problema: ProblemDetails): EstadoDoCpf {
+    return { situacao: 'recusado', mensagem: this.problemI18n.resolve(problema).title };
+  }
+
+  private negado(emTela: CadastroAAbrir | null): EstadoDoCpf {
+    if (this.leitura.emTela() === emTela) void this.leitura.conferirAcesso();
+    return { situacao: 'recusado', mensagem: SEM_PERMISSAO_PARA_A_ACAO };
   }
 }
 

@@ -23,6 +23,8 @@ interface VotoAlterado {
   readonly voto: VotoEmPreparo;
   /** A votação que estava em tela quando a pessoa começou a alterar. */
   readonly numeroDaVotacao: number;
+  /** A observação registrada nesse momento: igual a ela, a pessoa não a escreveu agora. */
+  readonly observacaoDeOrigem: string;
 }
 
 const SEM_VOTO: VotoEmPreparo = { sentido: '', marcacoes: {}, observacao: '' };
@@ -112,6 +114,8 @@ export function pedidoDoVoto(
 export class PreenchimentoDoVoto {
   private readonly leitura = inject(LeituraDaVotacao);
   private readonly alterado = signal<VotoAlterado | null>(null);
+  /** O que ficou para copiar depois de o cadastro sair da tela. */
+  private readonly paraCopiar = signal<string | null>(null);
   private readonly registrado = computed(() =>
     doVotoRegistrado(this.leitura.votacao()?.minhaParticipacao.meuVoto),
   );
@@ -129,19 +133,35 @@ export class PreenchimentoDoVoto {
     return alteradoNa !== emTela;
   });
   /** O que a pessoa escreveu e só existe na tela. */
-  readonly observacaoNaoEnviada = computed(() => {
-    const escrita = this.voto().observacao.trim();
-    return this.temMudanca() && escrita !== this.registrado().observacao ? escrita : '';
-  });
+  readonly observacaoNaoEnviada = computed(() => this.paraCopiar() ?? this.observacaoEscrita());
 
   alterar(mudanca: Partial<VotoEmPreparo>): void {
-    const numeroDaVotacao =
-      this.alterado()?.numeroDaVotacao ?? this.leitura.votacao()?.numeroDaVotacao;
+    const {
+      numeroDaVotacao = this.leitura.votacao()?.numeroDaVotacao,
+      observacaoDeOrigem = this.registrado().observacao,
+    } = this.alterado() ?? {};
     if (numeroDaVotacao === undefined) return;
-    this.alterado.set({ voto: { ...this.voto(), ...mudanca }, numeroDaVotacao });
+    const voto = { ...this.voto(), ...mudanca };
+    this.alterado.set({ voto, numeroDaVotacao, observacaoDeOrigem });
   }
 
   descartar(): void {
     this.alterado.set(null);
+    this.paraCopiar.set(null);
+  }
+
+  /** O acesso ao cadastro terminou: fica só a observação que a pessoa escreveu. */
+  descartarOsDados(): void {
+    const observacao = this.observacaoNaoEnviada();
+    this.descartar();
+    this.paraCopiar.set(observacao);
+  }
+
+  private observacaoEscrita(): string {
+    const alterado = this.alterado();
+    if (!alterado || !this.temMudanca()) return '';
+    const escrita = alterado.voto.observacao.trim();
+    const semNovidade = [alterado.observacaoDeOrigem, this.registrado().observacao];
+    return semNovidade.includes(escrita) ? '' : escrita;
   }
 }

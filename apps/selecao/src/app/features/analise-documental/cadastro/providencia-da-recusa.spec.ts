@@ -4,7 +4,8 @@ import { providenciaDaRecusa } from './providencia-da-recusa';
 
 describe('providenciaDaRecusa', () => {
   it.each([
-    [403, 'uniplus.auth.sem_permissao', 'retirar'],
+    [403, 'uniplus.auth.sem_permissao', 'conferir'],
+    [403, 'uniplus.auth.impedido_por_inscricao_no_processo', 'retirar'],
     [404, 'uniplus.recurso.nao_encontrado', 'retirar'],
     [409, 'uniplus.selecao.avaliacao.nao_atribuida_a_voce', 'retirar'],
     [422, 'uniplus.selecao.avaliacao.resultado_publicado', 'retirar'],

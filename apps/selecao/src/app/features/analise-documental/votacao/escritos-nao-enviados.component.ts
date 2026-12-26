@@ -5,6 +5,7 @@ import {
   type EscritoPorCopiar,
 } from '../cadastro/escritos-por-copiar.component';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { AtosDaVotacao } from './atos-da-votacao';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import { PreenchimentoDoParecerFinal, podeRegistrarAgora } from './preenchimento-do-parecer-final';
 import { PreenchimentoDoVoto, podeVotarAgora } from './preenchimento-do-voto';
@@ -15,10 +16,13 @@ import { PreenchimentoDoVoto, podeVotarAgora } from './preenchimento-do-voto';
   standalone: true,
   imports: [EscritosPorCopiarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<sel-escritos-por-copiar [escritos]="escritos()" />`,
+  template: `
+    <sel-escritos-por-copiar [escritos]="escritos()" [semDesfecho]="atos.semDesfecho()" />
+  `,
 })
 export class EscritosNaoEnviadosComponent {
   private readonly cadastro = inject(LeituraDoCadastro);
+  protected readonly atos = inject(AtosDaVotacao);
   private readonly leitura = inject(LeituraDaVotacao);
   private readonly voto = inject(PreenchimentoDoVoto);
   private readonly parecer = inject(PreenchimentoDoParecerFinal);

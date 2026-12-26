@@ -41,6 +41,12 @@ export class LeituraDaVotacao {
     this.pedido.set(pedido);
   }
 
+  /** A votação lida deixa de existir, e a que estiver em leitura é abandonada. */
+  descartar(): void {
+    this.leitura.descartar();
+    this.pedido.set(null);
+  }
+
   /** Uma leitura em curso é abandonada: pedida antes, ela pode não trazer o voto mais recente. */
   reler(): void {
     this.leitura.reler();

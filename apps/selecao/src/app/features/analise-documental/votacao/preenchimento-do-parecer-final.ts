@@ -37,16 +37,27 @@ export function parecerDoRegistro(
   };
 }
 
-function mesmoTexto(a: ParecerEmPreparo, b: ParecerEmPreparo): boolean {
+function mesmaFundamentacao(a: ParecerEmPreparo, b: ParecerEmPreparo): boolean {
+  return a.fundamentacao.trim() === b.fundamentacao.trim();
+}
+
+function mesmosItens(a: ParecerEmPreparo, b: ParecerEmPreparo): boolean {
   return (
-    a.fundamentacao.trim() === b.fundamentacao.trim() &&
     a.itemEmDigitacao.trim() === b.itemEmDigitacao.trim() &&
     a.itensDoEdital.join('\n') === b.itensDoEdital.join('\n')
   );
 }
 
 function mesmoParecer(a: ParecerEmPreparo, b: ParecerEmPreparo): boolean {
-  return a.motivoId === b.motivoId && mesmoTexto(a, b);
+  return a.motivoId === b.motivoId && mesmaFundamentacao(a, b) && mesmosItens(a, b);
+}
+
+/** Só o que difere do registrado, um por linha: o resto a pessoa não escreveu. */
+function escritoPelaPessoa({ parecer, base }: ParecerAlterado): readonly string[] {
+  const fundamentacao = mesmaFundamentacao(parecer, base) ? '' : parecer.fundamentacao.trim();
+  const informados = [...parecer.itensDoEdital, parecer.itemEmDigitacao.trim()].filter(Boolean);
+  const itens = mesmosItens(parecer, base) ? '' : informados.join('; ');
+  return [fundamentacao, itens && `Itens do edital: ${itens}`].filter(Boolean);
 }
 
 export function podeRegistrarAgora(votacao: VotacaoDto | null): boolean {
@@ -87,6 +98,8 @@ export function pedidoDoParecer(
 export class PreenchimentoDoParecerFinal {
   private readonly leitura = inject(LeituraDaVotacao);
   private readonly alterado = signal<ParecerAlterado | null>(null);
+  /** O que ficou para copiar depois de o cadastro sair da tela. */
+  private readonly paraCopiar = signal<readonly string[] | null>(null);
   readonly temMudanca = computed(() => {
     const alterado = this.alterado();
     return alterado !== null && !mesmoParecer(alterado.parecer, alterado.base);
@@ -94,10 +107,7 @@ export class PreenchimentoDoParecerFinal {
   /** O texto e os itens que só existem na tela, um por linha. */
   readonly escrito = computed<readonly string[]>(() => {
     const alterado = this.alterado();
-    if (!alterado || mesmoTexto(alterado.parecer, alterado.base)) return [];
-    const { fundamentacao, itensDoEdital, itemEmDigitacao } = alterado.parecer;
-    const itens = [...itensDoEdital, itemEmDigitacao.trim()].filter(Boolean).join('; ');
-    return [fundamentacao.trim(), itens && `Itens do edital: ${itens}`].filter(Boolean);
+    return this.paraCopiar() ?? (alterado ? escritoPelaPessoa(alterado) : []);
   });
 
   /** A devolução seguida de nova decisão deixa o escrito diante de outra votação. */
@@ -129,5 +139,13 @@ export class PreenchimentoDoParecerFinal {
 
   descartar(): void {
     this.alterado.set(null);
+    this.paraCopiar.set(null);
+  }
+
+  /** O acesso ao cadastro terminou: fica só o que a pessoa escreveu. */
+  descartarOsDados(): void {
+    const escrito = this.escrito();
+    this.descartar();
+    this.paraCopiar.set(escrito);
   }
 }

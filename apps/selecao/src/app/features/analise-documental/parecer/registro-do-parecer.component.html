@@ -25,7 +25,7 @@
       [parecer]="parecer"
       [motivos]="cadastro.motivosDeDecisao"
       [conferencia]="cadastro.itensDeConferencia"
-      [documentos]="documentos()"
+      [documentos]="cadastro | selDocumentosDoCadastro"
       [soResumo]="preenche()"
     />
   }

@@ -1,9 +1,14 @@
 import { DestroyRef, Injector, inject } from '@angular/core';
 import type { EnvioComDesfecho } from '@uniplus/shared-core/http';
-import { levarOFocoARecusa, mensagensDasRecusas } from '@uniplus/shared-ui/components';
+import { levarOFocoARecusa } from '@uniplus/shared-ui/components';
 
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
-import { providenciaDaRecusa } from '../cadastro/providencia-da-recusa';
+import {
+  providenciaDaRecusa,
+  retiradaPelaRecusaDoAto,
+  type ProvidenciaDaRecusa,
+} from '../cadastro/providencia-da-recusa';
+import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { AtosDaVotacao } from './atos-da-votacao';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import { TABELA_DA_VOTACAO } from './recusas-da-votacao';
@@ -29,23 +34,39 @@ function contextoDoAto() {
 
 type ContextoDoAto = ReturnType<typeof contextoDoAto>;
 
+async function conferirAcesso(titulo: string, { cadastro, votacao }: ContextoDoAto) {
+  if (await cadastro.conferirAcesso(titulo)) votacao.reler();
+}
+
+function acompanharARecusa(
+  providencia: ProvidenciaDaRecusa,
+  titulo: string,
+  contexto: ContextoDoAto,
+): void {
+  if (providencia === 'conferir') {
+    void conferirAcesso(titulo, contexto);
+    return;
+  }
+  contexto.votacao.reler();
+  if (providencia === 'reler') contexto.cadastro.reler();
+}
+
 /**
  * A recusa de um ato pode ser sinal de que a votação mudou: ela é lida de novo, e o cadastro é
- * relido ou retirado conforme a recusa. Devolve `false` quando o cadastro saiu da tela.
+ * relido, conferido ou retirado conforme a recusa. Devolve `false` quando o cadastro saiu da tela.
  */
 function reagirARecusa<T, R>(
   { envio, tituloDaRecusa }: AtoDaVotacao<T, R>,
-  { cadastro, votacao }: ContextoDoAto,
+  contexto: ContextoDoAto,
 ): boolean {
   const problema = envio.recusa()?.problema;
   const providencia = problema ? providenciaDaRecusa(problema) : 'nenhuma';
+  const titulo = tituloDoRegistro(envio, tituloDaRecusa);
   if (problema && providencia === 'retirar') {
-    const mensagens = mensagensDasRecusas(problema, TABELA_DA_VOTACAO);
-    cadastro.retirar({ titulo: tituloDaRecusa, mensagens });
+    contexto.cadastro.retirar(retiradaPelaRecusaDoAto(problema, titulo, TABELA_DA_VOTACAO));
     return false;
   }
-  votacao.reler();
-  if (providencia === 'reler') cadastro.reler();
+  acompanharARecusa(providencia, titulo, contexto);
   return true;
 }
 

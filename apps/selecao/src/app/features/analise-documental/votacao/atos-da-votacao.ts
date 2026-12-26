@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { EnvioComDesfecho } from '@uniplus/shared-core/http';
 import {
   VotacaoDaBancaApi,
@@ -33,9 +33,22 @@ export class AtosDaVotacao {
     identificar: () => 'parecer',
   });
   private readonly todos = [this.voto, this.encerramento, this.parecer];
+  private readonly descartadoSemDesfecho = signal(false);
+  /** Algum ato pode ter sido gravado sem a tela saber. */
+  readonly semDesfecho = computed(
+    () => this.descartadoSemDesfecho() || this.todos.some((envio) => envio.semDesfecho()),
+  );
 
   descartar(): void {
     this.todos.forEach((envio) => envio.descartar());
+    this.descartadoSemDesfecho.set(false);
+  }
+
+  /** O acesso terminou: os envios saem, e fica a dúvida sobre o que não teve resposta. */
+  descartarOsDados(): void {
+    const semDesfecho = this.semDesfecho();
+    this.descartar();
+    this.descartadoSemDesfecho.set(semDesfecho);
   }
 
   /** A recusa de um ato sai da tela quando se envia outro; o que está sem desfecho fica. */

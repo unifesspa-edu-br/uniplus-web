@@ -14,3 +14,8 @@ export function ehRecusaDeAcesso(problema: ProblemDetails | null): problema is P
 export function ehImpedimentoPorInscricao(problema: ProblemDetails): boolean {
   return problema.code === CODIGO_DE_INSCRITO;
 }
+
+/** O 403 que não é o da inscrição, numa ação, não diz se a pessoa deixou de ler o recurso. */
+export function ehRecusaSoDaAcao(problema: ProblemDetails): boolean {
+  return problema.status === STATUS_HTTP.SEM_PERMISSAO && !ehImpedimentoPorInscricao(problema);
+}

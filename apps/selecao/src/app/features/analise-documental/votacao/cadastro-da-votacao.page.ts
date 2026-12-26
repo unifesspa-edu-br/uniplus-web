@@ -61,7 +61,11 @@ export const AVISO_DE_SAIDA_DA_VOTACAO =
         <a class="btn btn--tertiary" [routerLink]="rotaDaLista()">Voltar aos cadastros da banca</a>
       </div>
     </ui-page-header>
-    <sel-cadastro-aberto [local]="local()" [avaliacaoId]="avaliacaoId()">
+    <sel-cadastro-aberto
+      [local]="local()"
+      [avaliacaoId]="avaliacaoId()"
+      (retirado)="descartarOsDados()"
+    >
       <sel-ultima-devolucao avisosDoCadastro />
       <sel-situacao-da-votacao avisosDoCadastro />
       <sel-parecer-da-votacao avisosDoCadastro />
@@ -122,6 +126,14 @@ export class CadastroDaVotacaoPage {
   /** A devolução muda a votação junto com o cadastro. */
   protected relerVotacao(): void {
     this.votacao.reler();
+  }
+
+  /** O acesso ao cadastro terminou: fica só o que a pessoa escreveu, para copiar. */
+  protected descartarOsDados(): void {
+    this.preenchimento.descartarOsDados();
+    this.parecer.descartarOsDados();
+    this.atos.descartarOsDados();
+    this.votacao.descartar();
   }
 
   /** O que foi preenchido para um cadastro não passa para outro. */

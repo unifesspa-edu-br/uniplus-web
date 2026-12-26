@@ -1,4 +1,4 @@
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, type ParamMap } from '@angular/router';
 import {
   type CadastroAbertoDto,
   type ParecerVigenteDto,
@@ -6,7 +6,7 @@ import {
   RespostaDaConferenciaCodigo,
   ResultadoDoDocumentoCodigo,
 } from '@uniplus/shared-data/selecao';
-import { of } from 'rxjs';
+import { of, type Observable } from 'rxjs';
 
 import { CadastroDaBancaPage } from '../cadastro/cadastro-da-banca.page';
 import {
@@ -54,9 +54,9 @@ export const PARECER: ParecerVigenteDto = {
 
 /** A página do cadastro, com o parecer. */
 export class ParecerNaTela extends TelaDoCadastro<CadastroDaBancaPage> {
-  constructor() {
+  constructor(paramMap: Observable<ParamMap> = of(ROTA)) {
     super(CadastroDaBancaPage, cadastroAberto, [
-      { provide: ActivatedRoute, useValue: { paramMap: of(ROTA) } },
+      { provide: ActivatedRoute, useValue: { paramMap } },
     ]);
   }
 
