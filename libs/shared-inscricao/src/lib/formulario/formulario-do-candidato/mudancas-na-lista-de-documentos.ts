@@ -1,15 +1,48 @@
 import type { DocumentoAvaliado } from './documentos-avaliados';
-import type { DocumentoNaTela, ItemDeComprovacao } from './regras-de-documentos';
+import { temObrigatorioExigido } from './documentos-que-faltam';
+import { campoDaExigencia } from './envio-de-documentos';
+import {
+  type DocumentoNaTela,
+  type ExigenciaPedida,
+  exigenciasPedidas,
+  type GrupoDeDocumentos,
+  type ItemDeComprovacao,
+} from './regras-de-documentos';
 import { ehEscolha, textoDaUnidade } from './textos-das-regras-de-documentos';
 
 /** O que mudou num documento pedido, ou numa escolha entre documentos, de uma avaliação para outra. */
 export interface MudancaNaLista {
   /** A exigência e a pessoa ou, na escolha, o grupo dela. */
   readonly id: string;
-  readonly tipo: 'PASSOU' | 'DEIXOU' | 'MUDOU_A_ESCOLHA';
+  readonly tipo:
+    | 'PASSOU'
+    | 'DEIXOU'
+    | 'FICOU_OBRIGATORIO'
+    | 'FICOU_FACULTATIVO'
+    /** O mesmo documento, pedido por outra exigência: só há o que dizer do arquivo. */
+    | 'CONTINUA'
+    | 'MUDOU_A_ESCOLHA';
   readonly escolha: boolean;
   /** O nome do documento e o da pessoa; na escolha, as alternativas. */
   readonly texto: string;
+  readonly obrigatorio: boolean;
+  /** O que houve com o arquivo que a pessoa já tinha anexado; nulo quando não há o que dizer. */
+  readonly arquivo: 'MANTIDO' | 'ANEXAR_DE_NOVO' | null;
+  /** Onde anexar de novo. */
+  readonly campo: string | null;
+}
+
+/** Os documentos em que esta página viu arquivo, pedidos agora ou não, pela chave da exigência e da pessoa. */
+export type DocumentosComArquivo = ReadonlyMap<
+  string,
+  Pick<DocumentoAvaliado, 'tipoDocumentoCodigo' | 'ocorrenciaId'>
+>;
+
+/** Duas avaliações seguidas e o que se sabia dos arquivos quando a segunda chegou. */
+export interface ListasComparadas {
+  readonly antes: readonly DocumentoAvaliado[];
+  readonly depois: readonly DocumentoAvaliado[];
+  readonly comArquivo: DocumentosComArquivo;
 }
 
 /** Monta a estrutura de regras dos documentos com os integrantes que o formulário tem agora. */
@@ -20,47 +53,153 @@ export type MontagemDasRegras = (
 /**
  * O que mudou entre duas listas de documentos: cada documento fora de escolha, por integrante quando se
  * repete, e cada escolha inteira. A escolha que continua só muda quando muda o conteúdo dela — as
- * exigências e os integrantes, não o nome que eles têm na tela, que muda quando outro integrante sai. A
- * primeira avaliação não é mudança.
+ * exigências e os integrantes, não o nome que eles têm na tela, que muda quando outro integrante sai.
  *
  * As duas listas são montadas com os integrantes de agora. Assim, o que era de quem a pessoa tirou do
  * formulário fica fora das duas: foi ela quem tirou, e não há o que lhe dizer.
  */
 export function mudancasNaLista(
-  anteriores: readonly DocumentoAvaliado[] | null,
-  atuais: readonly DocumentoAvaliado[] | null,
+  listas: ListasComparadas,
   emRegras: MontagemDasRegras,
 ): readonly MudancaNaLista[] {
-  if (anteriores === null || atuais === null) return [];
-  const antes = unidadesPorId(emRegras(anteriores));
-  const depois = unidadesPorId(emRegras(atuais));
-  return [...oQueEntrou(antes, depois), ...oQueSaiu(antes, depois)];
+  const antes = unidadesPorId(emRegras(listas.antes));
+  const depois = unidadesPorId(emRegras(listas.depois));
+  const trocas = trocasDeExigencia(ausentesEm(antes, depois), ausentesEm(depois, antes));
+  const emUnidades = { antes, depois, trocas };
+  return [...oQueEPedido(emUnidades, listas.comArquivo), ...oQueSaiu(emUnidades)];
 }
 
-function unidadesPorId(regras: readonly ItemDeComprovacao[]): ReadonlyMap<string, Unidade> {
-  return new Map(regras.flatMap(unidades).map((u) => [u.id, u]));
+interface ListasEmUnidades {
+  readonly antes: UnidadesPorId;
+  readonly depois: UnidadesPorId;
+  /** A exigência que entrou e a que saiu no lugar dela. */
+  readonly trocas: ReadonlyMap<Unidade, Unidade>;
 }
 
-function oQueEntrou(
-  antes: ReadonlyMap<string, Unidade>,
-  depois: ReadonlyMap<string, Unidade>,
+function oQueEPedido(
+  { antes, depois, trocas }: ListasEmUnidades,
+  comArquivo: DocumentosComArquivo,
 ): readonly MudancaNaLista[] {
+  const arquivos = { comArquivo, antes: chavesPedidas(antes), depois: chavesPedidas(depois) };
   return [...depois.values()].flatMap((atual) => {
-    const anterior = antes.get(atual.id);
-    if (!anterior) return [mudanca('PASSOU', atual)];
-    return anterior.conteudo === atual.conteudo ? [] : [mudanca('MUDOU_A_ESCOLHA', atual)];
+    const tipo = tipoDaMudanca(atual, antes.get(atual.id), trocas.get(atual));
+    if (tipo === null) return [];
+    const nota = arquivoDa(atual, arquivos);
+    if (tipo === 'CONTINUA' && nota.arquivo === null) return [];
+    return [{ ...descrita(tipo, atual), ...nota }];
   });
 }
 
-function oQueSaiu(
-  antes: ReadonlyMap<string, Unidade>,
-  depois: ReadonlyMap<string, Unidade>,
-): readonly MudancaNaLista[] {
-  return [...antes.values()].filter((u) => !depois.has(u.id)).map((u) => mudanca('DEIXOU', u));
+function oQueSaiu({ antes, depois, trocas }: ListasEmUnidades): readonly MudancaNaLista[] {
+  const trocadas = new Set(trocas.values());
+  return ausentesEm(depois, antes)
+    .filter((u) => !trocadas.has(u))
+    .map((u) => ({ ...descrita('DEIXOU', u), ...SEM_NOTA }));
 }
 
-function mudanca(tipo: MudancaNaLista['tipo'], { id, escolha, texto }: Unidade): MudancaNaLista {
-  return { id, tipo, escolha, texto };
+function unidadesPorId(regras: readonly ItemDeComprovacao[]): UnidadesPorId {
+  return new Map(regras.flatMap(unidades).map((u) => [u.id, u]));
+}
+
+/** O que há na outra lista e falta nesta. */
+function ausentesEm(esta: UnidadesPorId, outra: UnidadesPorId): readonly Unidade[] {
+  return [...outra.values()].filter((u) => !esta.has(u.id));
+}
+
+/**
+ * A obrigatoriedade é fixa em cada exigência: o documento que muda de obrigatório para facultativo é uma
+ * exigência que sai e outra que entra, do mesmo tipo e da mesma pessoa. Com mais de uma de um dos lados,
+ * não se sabe qual tomou o lugar de qual, e elas ficam separadas.
+ */
+function trocasDeExigencia(
+  entraram: readonly Unidade[],
+  sairam: readonly Unidade[],
+): ReadonlyMap<Unidade, Unidade> {
+  const queEntraram = unicasPorDocumento(entraram);
+  const queSairam = unicasPorDocumento(sairam);
+  return new Map(
+    [...queEntraram].flatMap(([documento, entrou]) => {
+      const saiu = queSairam.get(documento);
+      return saiu ? [[entrou, saiu]] : [];
+    }),
+  );
+}
+
+/** As unidades fora de escolha que são as únicas do tipo de documento e da pessoa. */
+function unicasPorDocumento(lista: readonly Unidade[]): ReadonlyMap<string, Unidade> {
+  const porDocumento = new Map<string, Unidade[]>();
+  for (const unidade of lista.filter((u) => !u.escolha)) {
+    const [{ tipoDocumentoCodigo, ocorrenciaId }] = unidade.exigidas;
+    const documento = JSON.stringify([tipoDocumentoCodigo, ocorrenciaId]);
+    porDocumento.set(documento, [...(porDocumento.get(documento) ?? []), unidade]);
+  }
+  return new Map(
+    [...porDocumento].flatMap(([documento, doMesmo]) =>
+      doMesmo.length === 1 ? [[documento, doMesmo[0]]] : [],
+    ),
+  );
+}
+
+function tipoDaMudanca(
+  atual: Unidade,
+  anterior: Unidade | undefined,
+  trocada: Unidade | undefined,
+): MudancaNaLista['tipo'] | null {
+  if (anterior) return anterior.conteudo === atual.conteudo ? null : 'MUDOU_A_ESCOLHA';
+  if (!trocada) return 'PASSOU';
+  if (trocada.obrigatorio === atual.obrigatorio) return 'CONTINUA';
+  return atual.obrigatorio ? 'FICOU_OBRIGATORIO' : 'FICOU_FACULTATIVO';
+}
+
+function descrita(
+  tipo: MudancaNaLista['tipo'],
+  { id, escolha, texto, obrigatorio }: Unidade,
+): Omit<MudancaNaLista, 'arquivo' | 'campo'> {
+  return { id, tipo, escolha, texto, obrigatorio };
+}
+
+type NotaDoArquivo = Pick<MudancaNaLista, 'arquivo' | 'campo'>;
+
+const SEM_NOTA: NotaDoArquivo = { arquivo: null, campo: null };
+
+/** Os documentos com arquivo e as exigências pedidas antes e depois, pela chave delas. */
+interface ArquivosNaMudanca {
+  readonly comArquivo: DocumentosComArquivo;
+  readonly antes: ReadonlySet<string>;
+  readonly depois: ReadonlySet<string>;
+}
+
+/**
+ * O que houve com o arquivo no que passou a ser pedido. O arquivo é da exigência e da pessoa, e volta com
+ * ela (UNI-REQ-0168): se ela já o tem, foi mantido, ainda que a página tenha visto outro do mesmo tipo de
+ * documento. Só sem arquivo algum se pede para anexar de novo.
+ */
+function arquivoDa(unidade: Unidade, arquivos: ArquivosNaMudanca): NotaDoArquivo {
+  const entraram = unidade.exigidas.filter((e) => !arquivos.antes.has(e.chave));
+  const temArquivo = (e: ExigenciaPedida): boolean => arquivos.comArquivo.has(e.chave);
+  if (entraram.some(temArquivo)) return { arquivo: 'MANTIDO', campo: null };
+  if (unidade.exigidas.some(temArquivo)) return SEM_NOTA;
+  const semOArquivo = entraram.find((e) => haviaArquivoEmOutra(e, arquivos));
+  if (!semOArquivo) return SEM_NOTA;
+  const { exigenciaId, ocorrenciaId } = semOArquivo;
+  return { arquivo: 'ANEXAR_DE_NOVO', campo: campoDaExigencia(exigenciaId, ocorrenciaId) };
+}
+
+/** Se a página viu arquivo em outra exigência do mesmo tipo e da mesma pessoa, que já não é pedida. */
+function haviaArquivoEmOutra(
+  { tipoDocumentoCodigo, ocorrenciaId }: ExigenciaPedida,
+  { comArquivo, depois }: ArquivosNaMudanca,
+): boolean {
+  return [...comArquivo].some(
+    ([chave, outra]) =>
+      outra.tipoDocumentoCodigo === tipoDocumentoCodigo &&
+      outra.ocorrenciaId === ocorrenciaId &&
+      !depois.has(chave),
+  );
+}
+
+function chavesPedidas(lista: UnidadesPorId): ReadonlySet<string> {
+  return new Set([...lista.values()].flatMap((u) => u.exigidas.map((e) => e.chave)));
 }
 
 /**
@@ -72,7 +211,12 @@ interface Unidade {
   readonly escolha: boolean;
   readonly texto: string;
   readonly conteudo: string;
+  readonly obrigatorio: boolean;
+  /** As exigências já pedidas: uma só, fora de escolha. */
+  readonly exigidas: readonly ExigenciaPedida[];
 }
+
+type UnidadesPorId = ReadonlyMap<string, Unidade>;
 
 function unidades(elemento: ItemDeComprovacao): readonly Unidade[] {
   if (elemento.forma === 'DOCUMENTO') return unidadesDoDocumento(elemento.documento);
@@ -80,21 +224,25 @@ function unidades(elemento: ItemDeComprovacao): readonly Unidade[] {
   return algoPedido(elemento) ? [unidadeDaEscolha(elemento)] : [];
 }
 
-function unidadesDoDocumento(documento: DocumentoNaTela): readonly Unidade[] {
-  return documento.exigidas.map((exigencia) => ({
+function unidadesDoDocumento({ exigidas, obrigatorio }: DocumentoNaTela): readonly Unidade[] {
+  return exigidas.map((exigencia) => ({
     id: exigencia.chave,
     escolha: false,
     texto: exigencia.texto,
     conteudo: exigencia.chave,
+    obrigatorio,
+    exigidas: [exigencia],
   }));
 }
 
-function unidadeDaEscolha(elemento: Exclude<ItemDeComprovacao, { forma: 'DOCUMENTO' }>): Unidade {
+function unidadeDaEscolha(elemento: GrupoDeDocumentos): Unidade {
   return {
     id: elemento.chave,
     escolha: true,
     texto: textoDaUnidade(elemento).texto,
     conteudo: conteudoDe(elemento),
+    obrigatorio: temObrigatorioExigido(elemento),
+    exigidas: exigenciasPedidas(elemento.itens),
   };
 }
 

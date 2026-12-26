@@ -14,7 +14,10 @@ describe('as mudanças na lista de documentos', () => {
     antes: DocumentoAvaliado[],
     depois: DocumentoAvaliado[],
     ocorrencias: Ocorrencias = familia,
-  ) => anuncioDasMudancas(mudancasNaLista(antes, depois, comIntegrantes(ocorrencias)));
+  ) =>
+    anuncioDasMudancas(
+      mudancasNaLista({ antes, depois, comArquivo: new Map() }, comIntegrantes(ocorrencias)),
+    );
   const P = 'PODE_SER_EXIGIDO';
   const naEscolha = (nome: string, situacao = 'PENDENTE', ...grupos: GrupoDoDocumento[]) =>
     documento(nome, { situacao, grupos: grupos.length > 0 ? grupos : [ou('id')] });
@@ -38,16 +41,12 @@ describe('as mudanças na lista de documentos', () => {
       grupos: [ou('b1')],
     });
 
-  it('a primeira avaliação não é mudança', () => {
-    expect(mudancasNaLista(null, [documento('Histórico')], comIntegrantes(familia))).toEqual([]);
-  });
-
   it('cada documento que passou a ser ou deixou de ser exigido tem a sua frase', () => {
     expect(anuncio([documento('Histórico')], [documento('Laudo médico')])).toBe(
-      'Passou a ser exigido: Laudo médico. Deixou de ser exigido: Histórico.',
+      'Passou a ser pedido: Laudo médico (obrigatório). Deixou de ser pedido: Histórico.',
     );
     expect(anuncio([documento('Laudo médico', { situacao: P })], [documento('Laudo médico')])).toBe(
-      'Passou a ser exigido: Laudo médico.',
+      'Passou a ser pedido: Laudo médico (obrigatório).',
     );
   });
 
@@ -58,13 +57,15 @@ describe('as mudanças na lista de documentos', () => {
         [documento('Histórico', { situacao: P }), naEscolha('RG', P), naEscolha('CNH', P)],
         [documento('Histórico'), naEscolha('RG'), naEscolha('CNH')],
       ),
-    ).toBe('Passou a ser exigido: Histórico. Passou a ser exigido, à sua escolha: RG ou CNH.');
+    ).toBe(
+      'Passou a ser pedido: Histórico (obrigatório). Passou a ser pedido, à sua escolha (obrigatório): RG ou CNH.',
+    );
   });
 
   it('a escolha que deixa de ser pedida é dita inteira', () => {
     expect(
       anuncio([naEscolha('RG'), naEscolha('CNH')], [naEscolha('RG', P), naEscolha('CNH', P)]),
-    ).toBe('Deixou de ser exigido: RG ou CNH.');
+    ).toBe('Deixou de ser pedido: RG ou CNH.');
   });
 
   /** Na escolha, basta a autodeclaração: o laudo passar a ser pedido não o torna obrigatório. */
@@ -88,10 +89,10 @@ describe('as mudanças na lista de documentos', () => {
       ['A', 'B', 'C'].map((n) => naEscolha(n, situacao, ou('n', 2)));
 
     expect(anuncio(comGrupoInterno(P), comGrupoInterno('PENDENTE'))).toBe(
-      'Passou a ser exigido, à sua escolha: RG ou CNH, ou Passaporte.',
+      'Passou a ser pedido, à sua escolha (obrigatório): RG ou CNH, ou Passaporte.',
     );
     expect(anuncio(quantidadeMinima(P), quantidadeMinima('PENDENTE'))).toBe(
-      'Passou a ser exigido, à sua escolha: 2 entre A, B e C.',
+      'Passou a ser pedido, à sua escolha (obrigatório): 2 entre A, B e C.',
     );
   });
 
@@ -100,10 +101,10 @@ describe('as mudanças na lista de documentos', () => {
     const daMae = [doIntegrante('RG', 'o2'), doIntegrante('CNH', 'o2')];
 
     expect(anuncio(doCandidato, [...doCandidato, ...daMae])).toBe(
-      'Passou a ser exigido, à sua escolha: RG — Integrante 1 ou CNH — Integrante 1.',
+      'Passou a ser pedido, à sua escolha (obrigatório): RG — Integrante 1 ou CNH — Integrante 1.',
     );
     expect(anuncio([...doCandidato, ...daMae], doCandidato)).toBe(
-      'Deixou de ser exigido: RG — Integrante 1 ou CNH — Integrante 1.',
+      'Deixou de ser pedido: RG — Integrante 1 ou CNH — Integrante 1.',
     );
   });
 
@@ -152,7 +153,7 @@ describe('as mudanças na lista de documentos', () => {
       });
 
       expect(anuncio([renda], [documento('Laudo médico')], semAMae)).toBe(
-        'Passou a ser exigido: Laudo médico.',
+        'Passou a ser pedido: Laudo médico (obrigatório).',
       );
     });
   });
@@ -193,7 +194,61 @@ describe('as mudanças na lista de documentos', () => {
       });
 
     expect(anuncio([renda('o1')], [renda('o1'), renda('o3')])).toBe(
-      'Passou a ser exigido: Comprovante de renda — Integrante 2.',
+      'Passou a ser pedido: Comprovante de renda — Integrante 2 (obrigatório).',
+    );
+  });
+
+  describe('o mesmo documento pedido por outra exigência', () => {
+    const comprovante = (exigenciaId: string, outros: Parameters<typeof documento>[1] = {}) =>
+      documento('Comprovante de pensão', {
+        exigenciaId,
+        grupoCodigo: 'FAMILIA',
+        ocorrenciaId: 'o2',
+        ...outros,
+      });
+    const obrigatorio = comprovante('e1');
+    const facultativo = comprovante('e2', { obrigatorio: false });
+
+    it('diz que passou a ser facultativo ou obrigatório, sem dizer que saiu e entrou', () => {
+      expect(anuncio([obrigatorio], [facultativo])).toBe(
+        'Passou a ser facultativo: Comprovante de pensão — Integrante 1.',
+      );
+      expect(anuncio([facultativo], [obrigatorio])).toBe(
+        'Passou a ser obrigatório: Comprovante de pensão — Integrante 1.',
+      );
+    });
+
+    it('sem mudar a obrigatoriedade nem haver arquivo, não há o que dizer', () => {
+      expect(anuncio([obrigatorio], [comprovante('e3')])).toBe('');
+    });
+
+    it('com duas exigências do mesmo tipo de um lado, não diz qual tomou o lugar de qual', () => {
+      const segunda = comprovante('e4', { nome: 'Comprovante de renda' });
+
+      expect(anuncio([obrigatorio, segunda], [facultativo])).toBe(
+        'Passou a ser pedido: Comprovante de pensão — Integrante 1 (facultativo). ' +
+          'Deixou de ser pedido: Comprovante de pensão — Integrante 1. ' +
+          'Deixou de ser pedido: Comprovante de renda — Integrante 1.',
+      );
+    });
+
+    it('não junta a exigência de uma pessoa com a de outra', () => {
+      const doPai = comprovante('e2', { ocorrenciaId: 'o3', obrigatorio: false });
+
+      expect(anuncio([obrigatorio], [doPai])).toBe(
+        'Passou a ser pedido: Comprovante de pensão — Integrante 2 (facultativo). ' +
+          'Deixou de ser pedido: Comprovante de pensão — Integrante 1.',
+      );
+    });
+  });
+
+  it('a escolha entre documentos facultativos é dita facultativa', () => {
+    const facultativa = ['RG', 'CNH'].map((nome) =>
+      documento(nome, { obrigatorio: false, grupos: [ou('id')] }),
+    );
+
+    expect(anuncio([], facultativa)).toBe(
+      'Passou a ser pedido, à sua escolha (facultativo): RG ou CNH.',
     );
   });
 });

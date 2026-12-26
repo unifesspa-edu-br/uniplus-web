@@ -120,7 +120,7 @@ describe('a seção dos documentos com documento obrigatório sem arquivo', () =
     atualizar();
 
     const ouvido = tela.querySelectorAll('ui-regiao-de-aviso')[1].textContent;
-    expect(ouvido).toContain('Deixou de ser exigido: Contracheque.');
+    expect(ouvido).toContain('Deixou de ser pedido: Contracheque.');
     expect(ouvido).toContain('Nenhum documento obrigatório falta enviar.');
     expect(ouvido).not.toContain('anexados');
     tela.remove();

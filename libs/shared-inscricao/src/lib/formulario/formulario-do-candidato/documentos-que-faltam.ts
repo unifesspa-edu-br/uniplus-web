@@ -201,7 +201,8 @@ function obrigatorioDaEscolha(
   ];
 }
 
-function temObrigatorioExigido({ itens }: GrupoDeDocumentos): boolean {
+/** Se a escolha já pede algum documento obrigatório: sem isso, ela é facultativa. */
+export function temObrigatorioExigido({ itens }: GrupoDeDocumentos): boolean {
   return documentosDosItens(itens).some((d) => d.obrigatorio && d.exigidas.length > 0);
 }
 

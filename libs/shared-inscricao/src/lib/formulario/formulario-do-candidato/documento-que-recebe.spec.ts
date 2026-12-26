@@ -12,6 +12,7 @@ const exigida = (
 ): ExigenciaPedida => ({
   chave: chaveDaExigencia({ exigenciaId, ocorrenciaId }),
   exigenciaId,
+  tipoDocumentoCodigo: exigenciaId,
   exigenciaDeEnvioId: null,
   ocorrenciaId,
   enviavel: true,

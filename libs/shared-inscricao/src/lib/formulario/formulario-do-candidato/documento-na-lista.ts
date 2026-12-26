@@ -74,6 +74,7 @@ function exigidaDoIntegrante(
   return {
     chave: chaveDaExigencia({ exigenciaId: documento.exigenciaId, ocorrenciaId }),
     exigenciaId: documento.exigenciaId,
+    tipoDocumentoCodigo: documento.tipoDocumentoCodigo,
     exigenciaDeEnvioId: documento.exigenciaDeEnvioId ?? null,
     ocorrenciaId,
     enviavel: ocorrenciaId !== null,
@@ -181,6 +182,7 @@ function exigidasDoDocumento(documento: DocumentoAvaliado, rotulo: string): Exig
   const exigencia: ExigenciaPedida = {
     chave: chaveDaExigencia(documento),
     exigenciaId: documento.exigenciaId,
+    tipoDocumentoCodigo: documento.tipoDocumentoCodigo,
     ocorrenciaId: documento.ocorrenciaId,
     enviavel: ehEnviavel(documento),
     acoes: documento.acoes,

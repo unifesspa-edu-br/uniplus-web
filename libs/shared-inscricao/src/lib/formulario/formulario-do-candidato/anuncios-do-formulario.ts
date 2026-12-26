@@ -5,8 +5,7 @@ import { VERDADEIRO } from './interpretador/logica';
 import { textoDosDocumentosQueFaltam } from './documentos-que-faltam';
 import { rotuloDoSubitem } from './pendencias-do-passo';
 import type { GrupoNoPasso, PassoDoFormulario } from './passos-do-formulario';
-import type { DocumentoAvaliado } from './documentos-avaliados';
-import { type MontagemDasRegras, mudancasNaLista } from './mudancas-na-lista-de-documentos';
+import type { ListasComparadas, MudancaNaLista } from './mudancas-na-lista-de-documentos';
 import { anuncioDasMudancas } from './textos-das-mudancas-na-lista';
 import { anunciarMudancaDasModalidades, type ModalidadesAvaliadas } from './modalidades-avaliadas';
 
@@ -110,8 +109,9 @@ export function anuncioDosCampos(
 export interface DecisaoDaAvaliacao {
   readonly modalidades: ModalidadesAvaliadas | null;
   readonly modalidadesDaSegundaOpcao: ModalidadesAvaliadas | null;
-  readonly documentos: readonly DocumentoAvaliado[] | null;
-  readonly emRegras: MontagemDasRegras;
+  /** A última mudança na lista de documentos: o mesmo objeto enquanto ela não muda outra vez. */
+  readonly ultimaMudancaNaLista: ListasComparadas | null;
+  readonly mudancasNaLista: readonly MudancaNaLista[];
   /** Quantos documentos obrigatórios faltam enviar; nulo enquanto a tela não os conta. */
   readonly documentosQueFaltam: number | null;
   /** Há documento obrigatório à espera do resultado da verificação. */
@@ -140,8 +140,8 @@ function mudancaDaSegundaOpcao(atual: DecisaoDaAvaliacao, antes: DecisaoDaAvalia
 }
 
 function mudancaDosDocumentos(atual: DecisaoDaAvaliacao, antes: DecisaoDaAvaliacao): string {
-  if (atual.documentos === antes.documentos) return '';
-  return anuncioDasMudancas(mudancasNaLista(antes.documentos, atual.documentos, atual.emRegras));
+  if (atual.ultimaMudancaNaLista === antes.ultimaMudancaNaLista) return '';
+  return anuncioDasMudancas(atual.mudancasNaLista);
 }
 
 /** Sem arquivo novo que explique o zero, como quando o documento deixa de ser pedido, não se diz que foi anexado. */

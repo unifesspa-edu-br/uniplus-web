@@ -220,7 +220,7 @@ describe('a seção dos documentos logo depois de a API confirmar um envio ou um
 
       avaliar();
 
-      expect(ouvido()).toContain(`Deixou de ser exigido: ${NOME}.`);
+      expect(ouvido()).toContain(`Deixou de ser pedido: ${NOME}.`);
       expect(ouvido()).not.toContain(TERMINOU);
     });
   });

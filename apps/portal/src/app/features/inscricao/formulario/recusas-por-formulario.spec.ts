@@ -7,6 +7,7 @@ import { recusasPorFormulario } from './recusas-por-formulario';
 
 const avaliado = (outros: Partial<DocumentoAvaliado>): DocumentoAvaliado => ({
   exigenciaId: 'exigencia-1',
+  tipoDocumentoCodigo: 'DOCUMENTO',
   nome: 'Histórico escolar',
   ocorrenciaId: null,
   formularioCodigo: 'DADOS_ACADEMICOS',
