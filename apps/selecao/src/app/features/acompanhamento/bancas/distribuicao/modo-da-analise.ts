@@ -58,7 +58,10 @@ export class ModoDaAnalise {
   readonly enviando = signal(false);
 
   /** Começa pelo que a lista da fase trouxe; o histórico, só se o modo já foi definido. */
-  iniciar(local: LocalDaBanca, daLista: AnaliseComBancasDto['formaDeEncaminhamento']): void {
+  iniciar(
+    local: LocalDaBanca,
+    daLista: NonNullable<AnaliseComBancasDto['formaDeEncaminhamento']>,
+  ): void {
     const { etag, ...modo } = daLista;
     this.local = local;
     this.descartarLeitura();

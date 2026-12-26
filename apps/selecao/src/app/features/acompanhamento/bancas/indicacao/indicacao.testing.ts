@@ -16,7 +16,7 @@ import {
 
 import { botaoComTexto, provedoresDosDialogos, recusar } from '../dialogos.testing';
 import { FASE, PROCESSO } from '../bancas.testing';
-import { definida } from '../distribuicao/distribuicao.testing';
+import { analise, bancaDaAnalise, definida } from '../distribuicao/distribuicao.testing';
 import { IndicacaoDaBancaPage } from './indicacao-da-banca.page';
 
 export const ANALISE = 'analise';
@@ -107,19 +107,18 @@ export function recusarPessoa(pedido: TestRequest, codigo: string, posicao: numb
   recusar(pedido, 409, [codigo], { campo: `convocacaoIds[${posicao}]` });
 }
 
-const ANALISE_MANUAL: AnaliseComBancasDto = {
+const ANALISE_MANUAL: AnaliseComBancasDto = analise({
   bancaDeclaradaId: ANALISE,
-  etapaId: null,
-  podeAlterar: true,
   rotulo: 'Banca de avaliação biopsicossocial',
   tipo: { codigo: TipoDeBancaCodigo.BANCA_ANALISE_DOCUMENTAL, rotulo: 'Análise documental' },
   modalidades: [],
+  modalidadesAtendidas: [],
   bancas: [
-    { bancaId: 'banca-1', numero: 1, prontaParaReceber: true, integrantes: INTEGRANTES },
-    { bancaId: 'banca-2', numero: 2, prontaParaReceber: false, integrantes: [] },
+    { ...bancaDaAnalise('banca-1', 1), integrantes: INTEGRANTES },
+    { ...bancaDaAnalise('banca-2', 2), prontaParaReceber: false },
   ],
   formaDeEncaminhamento: definida(ModoDeDistribuicaoCodigo.MANUAL),
-};
+});
 
 export const ANALISE_AUTOMATICA: AnaliseComBancasDto = {
   ...ANALISE_MANUAL,

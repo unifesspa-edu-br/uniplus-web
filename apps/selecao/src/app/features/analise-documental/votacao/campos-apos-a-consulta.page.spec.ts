@@ -26,16 +26,20 @@ const COM_DOIS_CRITERIOS: CadastroAbertoDto = {
 const ENVIADO: VotoDto = {
   sentido: { codigo: SentidoDoMotivoCodigo.DESFAVORAVEL, rotulo: 'Desfavorável' },
   marcacoes: [
-    { chave: 'c1', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
-    { chave: 'c2', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO },
+    { chave: 'c1', texto: 'Documento legível', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+    {
+      chave: 'c2',
+      texto: 'Documento assinado',
+      resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO,
+    },
   ],
   observacao: OBSERVACAO,
 };
 const OUTRO: VotoDto = {
   sentido: { codigo: SentidoDoMotivoCodigo.FAVORAVEL, rotulo: 'Favorável' },
   marcacoes: [
-    { chave: 'c1', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO },
-    { chave: 'c2', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+    { chave: 'c1', texto: 'Documento legível', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO },
+    { chave: 'c2', texto: 'Documento assinado', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
   ],
   observacao: 'Registrado por outro caminho.',
 };

@@ -69,7 +69,7 @@ function fraseDaUltimaMudanca(mudanca: MudancaDoModoDto): string {
 })
 export class AnaliseDaDistribuicaoComponent {
   readonly local = input.required<LocalDaFase>();
-  readonly analise = input.required<AnaliseComBancasDto>();
+  readonly analise = input.required<AnaliseComModo>();
   readonly etapa = input<string | null>(null);
   readonly mostrarModalidades = input(false);
   readonly podeAlterar = input(false);

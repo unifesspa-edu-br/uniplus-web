@@ -66,12 +66,21 @@ async function conferirQueNaoRecebeAsFases(conta: string, id: string): Promise<v
   expect(resposta.corpo.cronogramaFases ?? []).toHaveLength(0);
 }
 
-async function lerOModo(id: string): Promise<AnalisesComBancasDto['analises'][number]> {
+type AnaliseDaFase = AnalisesComBancasDto['analises'][number];
+type AnaliseComModo = AnaliseDaFase & {
+  readonly formaDeEncaminhamento: NonNullable<AnaliseDaFase['formaDeEncaminhamento']>;
+};
+
+/** A fase também lista as análises que não distribuem pessoas; o modo é da que distribui. */
+async function lerOModo(id: string): Promise<AnaliseComModo> {
   const caminho = `${processos}/${id}/fases/${await faseDeHabilitacao(id)}/analises-com-bancas`;
   const resposta = await chamarApi<AnalisesComBancasDto>(QUEM_DEFINE, 'GET', caminho);
   expect(resposta.status).toBe(200);
-  expect(resposta.corpo.analises).toHaveLength(1);
-  return resposta.corpo.analises[0];
+  const comModo = resposta.corpo.analises.filter(
+    (analise): analise is AnaliseComModo => analise.formaDeEncaminhamento !== null,
+  );
+  expect(comModo).toHaveLength(1);
+  return comModo[0];
 }
 
 async function abrirAsBancas(browser: Browser, conta: string, id: string): Promise<Page> {

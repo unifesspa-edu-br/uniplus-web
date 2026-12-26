@@ -2,9 +2,14 @@ import { HttpTestingController, type TestRequest } from '@angular/common/http/te
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { ModoDeDistribuicaoCodigo, TipoDeBancaCodigo } from '@uniplus/shared-data/selecao';
+import {
+  ModoDeDistribuicaoCodigo,
+  SituacaoDoFuncionamentoDaBancaCodigo,
+  TipoDeBancaCodigo,
+} from '@uniplus/shared-data/selecao';
 import type {
   AnaliseComBancasDto,
+  BancaDaAnaliseDto,
   ModoDeDistribuicaoDaAnaliseDto,
 } from '@uniplus/shared-data/selecao';
 
@@ -34,8 +39,27 @@ export function faseComAnalises(): FaseComAnalises {
   };
 }
 
-export function bancaDaAnalise(bancaId: string, numero: number) {
-  return { bancaId, numero, prontaParaReceber: true, integrantes: [] };
+const BANCA_PADRAO: Omit<BancaDaAnaliseDto, 'bancaId' | 'numero'> = {
+  prontaParaReceber: true,
+  integrantes: [],
+  nome: null,
+  local: null,
+  localDoEdital: null,
+  periodosDeTrabalho: [],
+  situacao: {
+    codigo: SituacaoDoFuncionamentoDaBancaCodigo.EM_FUNCIONAMENTO,
+    rotulo: 'Em funcionamento',
+  },
+  bancaDeOrigemId: null,
+  etag: '"0"',
+  regraDeDeliberacao: null,
+  consequenciaDaAusencia: null,
+  encerraRecursoNaPrimeiraInstancia: false,
+  impedeQuemAvaliouDeJulgarORecurso: null,
+};
+
+export function bancaDaAnalise(bancaId: string, numero: number): BancaDaAnaliseDto {
+  return { ...BANCA_PADRAO, bancaId, numero };
 }
 
 const ANALISE_SEM_DEFINICAO: AnaliseComBancasDto = {
@@ -45,6 +69,32 @@ const ANALISE_SEM_DEFINICAO: AnaliseComBancasDto = {
   rotulo: 'Banca de heteroidentificação',
   tipo: { codigo: TipoDeBancaCodigo.BANCA_HETEROIDENTIFICACAO, rotulo: 'Heteroidentificação' },
   modalidades: ['LB_PPI', 'LI_PPI'],
+  nomeDaFase: 'Habilitação',
+  nomeDaEtapa: null,
+  julgaRecurso: false,
+  unidade: { sigla: 'CEPS', nome: 'Centro de Processos Seletivos' },
+  inicioDoPeriodo: null,
+  fimDoPeriodo: null,
+  aceitaOutraBanca: true,
+  faltaSegundaBanca: false,
+  temEntrevista: false,
+  duracaoDaEntrevistaEmMinutos: null,
+  toleranciaDeAtrasoDaPessoaCandidataEmMinutos: null,
+  toleranciaDeAtrasoDaBancaEmMinutos: null,
+  antecedenciaMinimaDeAvisoEmHoras: null,
+  etagDosParametrosDaEntrevista: '"0"',
+  faseOrganizadaEmChamadas: true,
+  categorias: [],
+  modalidadesAtendidas: [
+    { codigo: 'LB_PPI', nome: 'Renda, pretos, pardos e indígenas' },
+    { codigo: 'LI_PPI', nome: 'Independentemente de renda, pretos, pardos e indígenas' },
+  ],
+  atendeTodasAsModalidades: false,
+  regraDeRecursoDaFase: null,
+  regrasDeRecursoDaEtapa: [],
+  listaDeConferencia: null,
+  etagDaListaDeConferencia: '"0"',
+  avisoDaListaDeConferencia: null,
   bancas: [bancaDaAnalise('banca-1', 1), bancaDaAnalise('banca-2', 2)],
   formaDeEncaminhamento: {
     forma: comRotulo(ModoDeDistribuicaoCodigo.MANUAL),

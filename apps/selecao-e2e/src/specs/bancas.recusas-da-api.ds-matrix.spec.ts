@@ -192,8 +192,8 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
   test('a recusa da publicação a uma banca da fase leva à banca, que recebe o foco', async ({
     page,
   }, testInfo) => {
-    const codigo = 'uniplus.selecao.banca.tipo_exige_mais_de_uma_banca';
-    const mensagem = 'O tipo Banca de heteroidentificação exige duas ou mais bancas.';
+    const codigo = 'uniplus.selecao.banca.consequencia_da_ausencia_so_em_banca_que_avalia_o_merito';
+    const mensagem = 'A consequência da ausência só se declara em banca que avalia o mérito.';
     const unica = bancaDaFaseDoServidor(HETEROIDENTIFICACAO, { id: idDaBancaGravada(1) });
     const servidor = novoServidorDasBancas({ bancasDaFase: [unica] });
     servidor.recusaDaPublicacao = () => [
@@ -220,8 +220,8 @@ test.describe('Recusas da API às bancas — matriz DS @ds', () => {
   test('a recusa da publicação a uma banca que saiu da tela vai ao bloco da seção, com a nota', async ({
     page,
   }, testInfo) => {
-    const codigo = 'uniplus.selecao.banca.tipo_exige_mais_de_uma_banca';
-    const mensagem = 'O tipo Banca de heteroidentificação exige duas ou mais bancas.';
+    const codigo = 'uniplus.selecao.banca.consequencia_da_ausencia_so_em_banca_que_avalia_o_merito';
+    const mensagem = 'A consequência da ausência só se declara em banca que avalia o mérito.';
     const unica = bancaDaFaseDoServidor(HETEROIDENTIFICACAO, { id: idDaBancaGravada(1) });
     const servidor = novoServidorDasBancas({ bancasDaFase: [unica] });
     servidor.recusaDaPublicacao = () => [

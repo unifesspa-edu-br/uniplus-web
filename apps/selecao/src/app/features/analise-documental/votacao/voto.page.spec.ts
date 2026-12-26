@@ -19,7 +19,9 @@ const confirmarSaida = vi.fn(() => false);
 const COM_MEU_VOTO = comParticipacao({
   meuVoto: {
     sentido: { codigo: SentidoDoMotivoCodigo.FAVORAVEL, rotulo: 'Favorável' },
-    marcacoes: [{ chave: 'c1', resposta: RespostaDaConferenciaCodigo.ATENDIDO }],
+    marcacoes: [
+      { chave: 'c1', texto: 'Comprovante', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+    ],
     observacao: 'Confere.',
   },
 });

@@ -67,8 +67,8 @@ describe('lista de conferência no parecer', () => {
 
   it('a resposta lida do item vale sobre a do parecer vigente, inclusive no item sem resposta', async () => {
     const marcacoes = [
-      { chave: 'legivel', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO },
-      { chave: 'assinado', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+      { chave: 'legivel', texto: 'Legível', resposta: RespostaDaConferenciaCodigo.NAO_ATENDIDO },
+      { chave: 'assinado', texto: 'Assinado', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
     ];
     await tela.abrir(
       cadastroAberto({

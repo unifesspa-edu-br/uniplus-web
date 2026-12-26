@@ -17,7 +17,6 @@ import {
   type PainelMontado,
   bancaDaAnalise,
 } from './distribuicao.testing';
-import type { AnaliseComBancasDto } from '@uniplus/shared-data/selecao';
 
 describe('DistribuicaoEntreBancasComponent', () => {
   let painel: PainelMontado;
@@ -67,7 +66,7 @@ describe('DistribuicaoEntreBancasComponent', () => {
     const semModo = analise({
       bancaDeclaradaId: 'banca-de-recurso',
       rotulo: 'Banca de recurso',
-      formaDeEncaminhamento: null as unknown as AnaliseComBancasDto['formaDeEncaminhamento'],
+      formaDeEncaminhamento: null,
     });
 
     painel = await montarComAnalises([analise(), semModo]);

@@ -30,7 +30,8 @@ export interface OpcoesDaVotacao {
 
 function meuVoto({ sentido, marcacoes, observacao }: PedidoDeVotoDto) {
   const rotulo = sentido === 'FAVORAVEL' ? 'Favorável' : 'Desfavorável';
-  return { sentido: { codigo: sentido, rotulo }, marcacoes, observacao };
+  const comTexto = marcacoes.map((marcacao) => ({ ...marcacao, texto: 'Item conferido' }));
+  return { sentido: { codigo: sentido, rotulo }, marcacoes: comTexto, observacao };
 }
 
 /** Alcançados os votos necessários, quem conduz passa a poder encerrar. */
