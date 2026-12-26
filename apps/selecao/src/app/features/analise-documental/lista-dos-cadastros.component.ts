@@ -38,18 +38,13 @@ import { BarraDaAtribuicaoComponent } from './barra-da-atribuicao.component';
 import { BuscaNosCadastrosComponent } from './busca-nos-cadastros.component';
 import { EstadoDaAnalise, OPCOES_DE_CADASTROS_POR_PAGINA, SEM_FILTRO } from './estado-da-analise';
 import { FiltrosDosCadastrosComponent } from './filtros-dos-cadastros.component';
-import { podeConduzir, type LinhaDoCadastro } from './linha-do-cadastro';
+import type { LinhaDoCadastro } from './linha-do-cadastro';
 import { avisoDeListaVazia, nenhumDisponivel, temFiltro } from './lista-vazia';
 import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
 import { quantidadeDeCadastros } from './regras-para-assumir';
 import { RegrasDaBancaComponent } from './regras-da-banca.component';
-import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
+import { TRABALHO_DA_BANCA, podeConduzir } from './trabalho-da-banca';
 import { TabelaDosCadastrosComponent } from './tabela-dos-cadastros.component';
-
-const AGUARDE_O_ENVIO = 'Aguarde o envio anterior terminar.';
-const HA_ENVIO_SEM_CONFIRMACAO =
-  'Há um envio sem confirmação. Repita-o antes de assumir outro cadastro.';
-const CADASTRO_ASSUMIDO = 'Cadastro assumido. Ele está com você.';
 
 /**
  * Os cadastros da banca e o que se faz com eles. Só existe enquanto a pessoa tem acesso à banca:
@@ -73,7 +68,7 @@ const CADASTRO_ASSUMIDO = 'Cadastro assumido. Ele está com você.';
     RegrasDaBancaComponent,
     TabelaDosCadastrosComponent,
   ],
-  providers: [EstadoDaAnalise, AssuncaoDeCadastro, MarcacaoDeCadastros, AtribuicaoDeCadastros],
+  providers: [EstadoDaAnalise, MarcacaoDeCadastros, AtribuicaoDeCadastros],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lista-dos-cadastros.component.html',
 })
@@ -89,7 +84,11 @@ export class ListaDosCadastrosComponent {
   private readonly acesso = inject(AcessoAAnalise);
   protected readonly trabalho = inject(TRABALHO_DA_BANCA);
   protected readonly estado = inject(EstadoDaAnalise);
-  protected readonly assuncao = inject(AssuncaoDeCadastro);
+  protected readonly assuncao = new AssuncaoDeCadastro({
+    descricao: (avaliacaoId) =>
+      this.estado.linhas().find((linha) => linha.avaliacaoId === avaliacaoId)?.descricao ?? null,
+    conduz: () => this.podeConduzir(),
+  });
   protected readonly marcacao = inject(MarcacaoDeCadastros);
   private readonly atribuicao = inject(AtribuicaoDeCadastros);
   protected readonly anunciador = new AnunciadorAoLeitorDeTela();
@@ -105,22 +104,17 @@ export class ListaDosCadastrosComponent {
   );
   protected readonly rotaDaBanca = computed(() => this.trabalho.rota(this.local()));
   protected readonly vazio = computed(() => avisoDeListaVazia(this.estado.filtro()));
-  protected readonly impedimentoGeral = computed(() => {
-    if (this.assuncao.envio.enviando()) return AGUARDE_O_ENVIO;
-    return this.assuncao.envio.semConfirmacao() ? HA_ENVIO_SEM_CONFIRMACAO : null;
-  });
+  protected readonly impedimentoGeral = this.assuncao.impedimentoGeral;
   protected readonly semCadastroDisponivel = computed(() => this.nadaParaAssumir());
   protected readonly situacaoDaLista = computed(() => this.textoDaSituacao());
   protected readonly podeConduzir = computed(() =>
-    podeConduzir({ trabalho: this.trabalho, resumo: this.estado.resumo() }),
+    podeConduzir(this.trabalho, this.estado.resumo()),
   );
   /** Só afirma que a lista mudou depois que a releitura terminou bem. */
   protected readonly complementoDaRecusa = computed(() =>
     this.estado.relida() && !this.assuncao.recusa().incerta ? 'A lista foi atualizada.' : '',
   );
-  protected readonly textoIncerto = computed(
-    () => `${this.assuncao.envio.aviso()} O sistema não assume o mesmo cadastro duas vezes.`,
-  );
+  protected readonly textoIncerto = this.assuncao.textoIncerto;
   protected readonly leituraDaLista = acompanharLeitura({
     assunto: 'cadastros',
     falha: computed(() => {
@@ -228,8 +222,7 @@ export class ListaDosCadastrosComponent {
   }
 
   private confirmar({ avaliacaoId }: CadastroEmAssuncao): void {
-    const nome = this.assuncao.nomeNaTela(avaliacaoId);
-    this.anunciar(nome ? `Cadastro assumido: ${nome}. Ele está com você.` : CADASTRO_ASSUMIDO);
+    this.anunciar(this.assuncao.confirmacao(avaliacaoId));
   }
 
   private anunciar(texto: string): void {

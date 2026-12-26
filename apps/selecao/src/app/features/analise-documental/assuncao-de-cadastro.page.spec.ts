@@ -271,7 +271,27 @@ describe('AnaliseDocumentalPage — assumir', () => {
     await assentar(fixture);
     await responder(fixture, http, [cadastro()]);
 
-    errors.forEach((erro) => expect(texto(fixture)).toContain(erro.message));
+    expect(texto(fixture)).toContain('Prazo aberto.');
+    expect(texto(fixture)).toContain('Limite atingido.');
+    // Desta recusa a tela diz o que fazer conforme quem lê, no lugar do texto da API.
+    expect(texto(fixture)).toContain(
+      'Nesta banca quem avalia não escolhe os cadastros. Peça a atribuição à presidência.',
+    );
+    expect(texto(fixture)).not.toContain('Banca sem escolha.');
+  });
+
+  it('a quem conduz a banca, a recusa da escolha manda atribuir, e não pedir', async () => {
+    const fixture = await abrirCom(http, [cadastro()], { ...resumo(), podeConduzir: true });
+    await clicar(fixture, 'Assumir');
+    const codigo = 'uniplus.selecao.banca.nao_permite_assumir';
+    recusar(pedidoDeAssuncao(http), 422, { code: codigo, detail: 'Banca sem escolha.' });
+    await assentar(fixture);
+    await responder(fixture, http, [cadastro()], { ...resumo(), podeConduzir: true });
+
+    expect(texto(fixture)).toContain(
+      'Nesta banca quem avalia não escolhe os cadastros. Você pode atribuir este cadastro na lista de cadastros da banca.',
+    );
+    expect(texto(fixture)).not.toContain('Peça a atribuição à presidência.');
   });
 
   it('ao trocar de banca, a resposta do envio anterior é ignorada', async () => {

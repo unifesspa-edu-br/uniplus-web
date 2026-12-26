@@ -1,5 +1,9 @@
 import { InjectionToken } from '@angular/core';
-import type { BancaDeAvaliacaoDto, LocalDaBancaDeAvaliacao } from '@uniplus/shared-data/selecao';
+import type {
+  BancaDeAvaliacaoDto,
+  LocalDaBancaDeAvaliacao,
+  ResumoDosCadastrosDaBancaDto,
+} from '@uniplus/shared-data/selecao';
 
 import { decidePorVotacao, fazAnalisePorUmaPessoa } from '../../acesso/capacidades-na-banca';
 import {
@@ -35,6 +39,14 @@ export const VOTACAO_DA_BANCA: TrabalhoDaBanca = {
   atende: decidePorVotacao,
   rota: rotaDaVotacao,
 };
+
+/** Presidência e vice conduzem a banca que distribui: veem e atribuem os cadastros dela. */
+export function podeConduzir(
+  trabalho: TrabalhoDaBanca,
+  resumo: ResumoDosCadastrosDaBancaDto | null | undefined,
+): boolean {
+  return trabalho.distribui && resumo?.podeConduzir === true;
+}
 
 /** O trabalho da rota em tela; sem indicação, a análise documental. */
 export const TRABALHO_DA_BANCA = new InjectionToken<TrabalhoDaBanca>('trabalho da banca', {
