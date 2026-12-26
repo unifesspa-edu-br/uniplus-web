@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
+import { horizontalOverflow, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { abrirEditor, colarTexto } from '../support/demonstracao-do-editor';
 import {
   conferirPreferenciaAplicada,
@@ -276,7 +276,8 @@ test('aviso em tela estreita permanece até a próxima edição sem rolagem hori
   await abrirEditor(page);
   await selecionarLinkCortado(page);
   await recusarItalico(page);
-  await assertReflowContract(page);
+  // Só a rolagem: abrir o menu tiraria o foco do campo, e sair do campo apaga o aviso.
+  expect(await horizontalOverflow(page)).toEqual([]);
   await expect(regiaoDeAvisos(page).getByText(mensagemDeItalico)).toBeVisible();
   await page.keyboard.type('a');
   await expect(regiaoDeAvisos(page).getByText(mensagemDeItalico)).toHaveCount(0);
