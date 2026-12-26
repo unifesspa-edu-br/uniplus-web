@@ -8,6 +8,7 @@ import {
 
 import { ABERTO, comEnvio, reciboDoEnvio } from './convocacao.testing';
 import {
+  ATENDIDO,
   LAUDO,
   PaginaComDocumentos,
   abertoComDocumentos,
@@ -27,8 +28,9 @@ const PARA_A_ESCOLA = documentoPedido('Comprovante de escola pública', {
   exigenciaId: 'exigencia-da-escola',
   exigenciaDeEnvioId: `exigencia-${LAUDO}`,
   acoes: { podeEnviarArquivo: false },
+  ...ATENDIDO,
 });
-const DOCUMENTOS = documentosDaFase(documentoPedido(LAUDO), PARA_A_ESCOLA);
+const DOCUMENTOS = documentosDaFase(documentoPedido(LAUDO, ATENDIDO), PARA_A_ESCOLA);
 const COM_ITENS: FormularioDaConvocacaoResumoDto = {
   ...comEnvio(ABERTO),
   aceitaEnvio: true,

@@ -48,14 +48,20 @@ export function novoArquivoEmEnvio(id: string, arquivo: File): ArquivoEmEnvio {
   };
 }
 
-/** O arquivo da avaliação, completado com o tamanho que o envio desta sessão já conhecia. */
+/**
+ * O arquivo da avaliação, completado com o tamanho que o envio desta sessão já conhecia. A avaliação que
+ * ainda o dá como pendente é anterior à confirmação: vale o que o envio guardou ao confirmar.
+ */
 function daAvaliacaoSobreOEnvio(
   daAvaliacao: ArquivoEnviado,
   doEnvio: ArquivoEnviado | undefined,
 ): ArquivoEnviado {
   if (doEnvio === undefined) return daAvaliacao;
+  const atual = daAvaliacao.situacao === 'PENDENTE' ? doEnvio : daAvaliacao;
   return {
     ...daAvaliacao,
+    situacao: atual.situacao,
+    confirmadoEm: atual.confirmadoEm,
     tamanhoBytes: daAvaliacao.tamanhoBytes ?? doEnvio.tamanhoBytes,
   };
 }

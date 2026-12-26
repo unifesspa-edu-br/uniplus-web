@@ -29,11 +29,11 @@ import { CamposDaSecaoComponent } from './campos-da-secao';
 import {
   ConferenciaDasSecoes,
   type AvisosDaTela,
-  tituloDasPerguntasQueFaltam,
+  tituloDoQueFalta,
 } from './conferencia-das-secoes';
 import { documentosAnexadosPorOcorrencia } from './documentos-anexados';
 import { AGUARDE_A_VERIFICACAO } from './documentos-avaliados';
-import { cartaoDoDocumento, tituloDoCartao } from './documento-que-recebe';
+import { cartaoDoDocumento } from './documento-que-recebe';
 import { DocumentosDaInscricaoComponent } from './documentos-da-inscricao';
 import { type EnvioDeDocumentos } from './envio-de-documentos';
 import { type PedidoDeCorrecao } from './pedido-de-correcao';
@@ -208,7 +208,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   protected readonly BLOCO_COMPROVACAO_DOCUMENTAL = BLOCO_COMPROVACAO_DOCUMENTAL;
   protected readonly BLOCO_REVISAO_E_ACEITE = BLOCO_REVISAO_E_ACEITE;
   protected readonly tituloDasRecusas = tituloDasRecusas;
-  protected readonly tituloDasPerguntasQueFaltam = tituloDasPerguntasQueFaltam;
+  protected readonly tituloDoQueFalta = tituloDoQueFalta;
   protected readonly partida = computed(() => ({
     formulario: this.formulario(),
     inicial: this.inicial(),
@@ -251,6 +251,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     permissao: this.permissao,
     gravadas: this.gravadas,
     exigirSecaoValida: this.exigirSecaoValida,
+    documentosQueFaltam: () => this.decisoes.documentosQueFaltam(),
     aguardaVerificacaoDosDocumentos: () => this.aguardaVerificacaoDosDocumentos(),
     avisoDaVerificacao: this.avisoDaVerificacao,
     passosComPaginasConcluidas: (paginas) => this.interpretacao.passosComPaginasConcluidas(paginas),
@@ -271,6 +272,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     passosPrefixados: this.passosPrefixados,
     tituloDoProximoFormulario: this.tituloDoProximoFormulario,
     comPendencia: () => this.conferencia.chavesComPendencia(),
+    semConclusao: () => this.conferencia.chavesSemConclusao(),
     comPerguntaSemResposta: () => this.conferencia.chavesComPerguntaSemResposta(),
     comRecusa: (passo) => this.comErro(passo),
   });
@@ -299,6 +301,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     formulario: this.formulario,
     noProcesso: this.noProcesso,
     grupos: () => this.dados.grupos(),
+    envioDeDocumentos: this.envioDeDocumentos,
+    permissao: this.permissao,
   });
   /** O que a retirada de cada pessoa da lista deixaria de enviar. */
   protected readonly documentosAnexados = computed(() =>
@@ -339,11 +343,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   /** Abre o cartão em que o arquivo do documento se troca; falso enquanto ele não está na lista. */
   irAoDocumento(campo: string): boolean {
     const cartao = cartaoDoDocumento(campo, this.decisoes.exigidasPorChave());
-    const passo = this.passos().find((p) => p.bloco === BLOCO_COMPROVACAO_DOCUMENTAL);
-    if (!cartao || !passo) return false;
-    const titulo = () => tituloDoCartao(this.elemento.nativeElement, cartao);
-    untracked(() => this.navegacao.irAoPasso(passo.chave, titulo, true));
-    return true;
+    return cartao !== null && untracked(() => this.navegacao.irAoDocumento(cartao, true));
   }
 
   readonly simulacao = computed<SimulacaoDoFormulario>(() => ({

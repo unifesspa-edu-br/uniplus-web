@@ -8,7 +8,8 @@ import {
 
 import { codigoPrincipalDoCaminho } from './caminho-da-recusa-do-grupo';
 import { aCadaPartida } from './a-cada-partida';
-import type { PassoPrefixado } from './formulario-do-candidato.model';
+import { tituloDoCartao } from './documento-que-recebe';
+import { BLOCO_COMPROVACAO_DOCUMENTAL, type PassoPrefixado } from './formulario-do-candidato.model';
 import { contemOCampo } from './recusas-do-servidor';
 import type { SimulacaoDoFormulario } from './interpretador/regras-do-formulario';
 import type { PassoDoFormulario } from './passos-do-formulario';
@@ -124,6 +125,18 @@ export class NavegacaoDosPassos {
   irAoPasso(chave: string, foco?: () => HTMLElement | null, depoisDeRenderizar = false): void {
     const indice = this.chaves().indexOf(chave);
     if (indice >= 0) this.irPara(indice, foco, depoisDeRenderizar);
+  }
+
+  /**
+   * Vai à seção dos documentos e põe o foco no título do cartão, depois de a tela o desenhar quando ele
+   * ainda não está nela. Falso quando o formulário não tem essa seção.
+   */
+  irAoDocumento(cartao: string, depoisDeRenderizar = false): boolean {
+    const passo = this.fontes.passos().find((p) => p.bloco === BLOCO_COMPROVACAO_DOCUMENTAL);
+    if (!passo) return false;
+    const titulo = () => tituloDoCartao(this.fontes.raiz(), cartao);
+    this.irAoPasso(passo.chave, titulo, depoisDeRenderizar || titulo() === null);
+    return true;
   }
 
   /**

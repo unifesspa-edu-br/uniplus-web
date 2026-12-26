@@ -16,7 +16,7 @@ export interface IntegranteDoItem {
 function situacaoDosIntegrantes(
   documento: DocumentoAvaliado,
   integrantes: readonly IntegranteDoItem[],
-): Pick<DocumentoNaTela, 'exigido' | 'situacao'> & { readonly unica: boolean } {
+): Pick<DocumentoNaTela, 'exigido' | 'semDecisao' | 'situacao'> & { readonly unica: boolean } {
   const situacoes = new Set(integrantes.map((i) => (i.exigido ? '' : i.rotuloDaSituacao)));
   const pendente = integrantes
     .filter((integrante) => integrante.exigido && !integrante.atendido)
@@ -24,8 +24,17 @@ function situacaoDosIntegrantes(
     .sort()[0];
   return {
     situacao: rotulosDosIntegrantes(integrantes, pendente) || documento.situacao.rotulo,
-    exigido: integrantes.some((i) => i.exigido),
+    ...decisaoDosIntegrantes(integrantes),
     unica: situacoes.size === 1,
+  };
+}
+
+function decisaoDosIntegrantes(
+  integrantes: readonly IntegranteDoItem[],
+): Pick<DocumentoNaTela, 'exigido' | 'semDecisao'> {
+  return {
+    exigido: integrantes.some((i) => i.exigido),
+    semDecisao: integrantes.some((i) => !i.exigido),
   };
 }
 
@@ -131,9 +140,10 @@ export function comPreposicao(titulos: readonly string[]): string {
 
 function situacaoNaLista(
   documento: DocumentoAvaliado,
-): Pick<DocumentoNaTela, 'exigido' | 'situacao'> {
+): Pick<DocumentoNaTela, 'exigido' | 'semDecisao' | 'situacao'> {
   return {
     exigido: documento.exigido,
+    semDecisao: !documento.exigido,
     situacao: documento.situacao.rotulo,
   };
 }

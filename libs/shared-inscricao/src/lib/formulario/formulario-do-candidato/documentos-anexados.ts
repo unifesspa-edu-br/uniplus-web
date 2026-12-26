@@ -9,21 +9,26 @@ const SITUACOES_ANEXADAS: ReadonlySet<SituacaoDoArquivo> = new Set([
 ]);
 
 /**
+ * Os arquivos que seguem com o que a pessoa envia: o que a avaliação da API traz e o que o envio
+ * confirmou e ela ainda não trouxe.
+ */
+export function arquivosAnexados(
+  avaliados: readonly ArquivoEnviado[],
+  envio: EnvioDeDocumentos | null,
+): readonly ArquivoEnviado[] {
+  const confirmados = new Map((envio?.arquivos() ?? []).map((a) => [a.arquivoId, a]));
+  return arquivosConfirmados(avaliados, confirmados).filter(anexado);
+}
+
+/**
  * Quantos documentos de cada pessoa têm arquivo anexado, pela chave dela na lista: é o que deixa de ser
- * enviado quando ela sai. Um documento conta uma vez, qualquer que seja o número de arquivos. Vale o que
- * a avaliação da API traz e o que o envio confirmou e ela ainda não trouxe.
+ * enviado quando ela sai. Um documento conta uma vez, qualquer que seja o número de arquivos.
  */
 export function documentosAnexadosPorOcorrencia(
   avaliados: readonly ArquivoEnviado[],
   envio: EnvioDeDocumentos | null,
 ): ReadonlyMap<string, number> {
-  const confirmados = new Map((envio?.arquivos() ?? []).map((a) => [a.arquivoId, a]));
-  const documentos = new Set(
-    arquivosConfirmados(avaliados, confirmados)
-      .filter(anexado)
-      .map((a) => a.chave),
-  );
-  return contarPorOcorrencia(documentos);
+  return contarPorOcorrencia(new Set(arquivosAnexados(avaliados, envio).map((a) => a.chave)));
 }
 
 function anexado(arquivo: ArquivoEnviado): boolean {

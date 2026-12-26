@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { recusaDaApi } from './convocacao.testing';
 import {
+  ATENDIDO,
   LAUDO,
   PaginaComDocumentos,
   RENDA,
@@ -96,7 +97,7 @@ describe('a recusa do envio por causa de um documento, na convocação', () => {
   });
 
   it('sai quando o documento que entrou na lista depois sai dela', async () => {
-    const soRenda = documentosDaFase(documentoPedido(RENDA));
+    const soRenda = documentosDaFase(documentoPedido(RENDA, ATENDIDO));
     await recusar(soRenda, DO_LAUDO);
     await reavaliar(SEM_DECISAO);
 

@@ -1,7 +1,11 @@
 import { type EstadoDaConfirmacao, rotuloDaConfirmacao } from './confirmacao-do-campo';
+import type { DocumentoQueFalta } from './documentos-que-faltam';
 import { partesQueFaltamNoEndereco } from './endereco-do-campo';
 import { estaVazia, INDETERMINADO, RESOLVIDO, VERDADEIRO } from './interpretador/logica';
-import type { GrupoApresentado } from './formulario-do-candidato.model';
+import {
+  BLOCO_COMPROVACAO_DOCUMENTAL,
+  type GrupoApresentado,
+} from './formulario-do-candidato.model';
 import { problemasDasEscolhas } from './validacao-das-escolhas';
 import { indiceDaOcorrenciaDoCandidato } from './interpretador/ocorrencia-do-candidato';
 import { type OcorrenciaNaTela, ocorrenciasNaTela } from './ocorrencias-na-tela';
@@ -54,6 +58,8 @@ export interface PreenchimentoDoPasso {
   readonly respostas: Readonly<Record<string, ValorJson>>;
   /** As ocorrências de cada grupo, com as respostas de cada uma. */
   readonly grupos: Readonly<Record<string, readonly OcorrenciaSimulada[]>>;
+  /** Os documentos obrigatórios sem arquivo, que contam na seção dos documentos. */
+  readonly documentosQueFaltam: readonly DocumentoQueFalta[];
 }
 
 /**
@@ -64,18 +70,28 @@ export interface PreenchimentoDoPasso {
  * cada subitem pendente conta, inclusive quando o grupo também está fora da contagem — e o termo
  * obrigatório sem aceite. A confirmação que falta ou não confere, dada pelo mesmo código, vem logo
  * depois da resposta do campo. `semResposta` olha a presença da resposta, não o estado da avaliação.
+ * Na seção dos documentos, o obrigatório sem arquivo vem primeiro, pelo campo do cartão que o recebe.
  */
 export function pendenciasDo(
   passo: PassoDoFormulario,
   preenchimento: PreenchimentoDoPasso,
 ): PendenciaDoPasso[] {
   return [
+    ...pendenciasDosDocumentos(passo, preenchimento),
     ...passo.campos.flatMap((c) => pendenciasDoCampo(c, preenchimento)),
     ...passo.grupos.flatMap((g) => pendenciasDoGrupo(g, preenchimento)),
     ...passo.termos
       .filter((t) => termoSemAceite(t, preenchimento.aceitos))
       .map((t) => pendenciaDe(t.termo.codigoNasRegras, t.termo.conteudo.nome, true)),
   ];
+}
+
+function pendenciasDosDocumentos(
+  passo: PassoDoFormulario,
+  { documentosQueFaltam }: PreenchimentoDoPasso,
+): PendenciaDoPasso[] {
+  if (passo.bloco !== BLOCO_COMPROVACAO_DOCUMENTAL) return [];
+  return documentosQueFaltam.map((d) => pendenciaDe(d.campo, d.rotulo, true));
 }
 
 function pendenciasDoCampo(

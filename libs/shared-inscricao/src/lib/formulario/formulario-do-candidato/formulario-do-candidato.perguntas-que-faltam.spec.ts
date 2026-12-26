@@ -167,6 +167,19 @@ describe('FormularioDoCandidatoComponent: perguntas que faltam', () => {
     expect(document.activeElement).toBe(tela.querySelector('insc-grupo-do-candidato input'));
   });
 
+  it('cada item da lista é um botão que leva à pergunta', () => {
+    const tela = cenario.montar(FORMULARIO_DA_FAMILIA_COM_DOIS_SUBCAMPOS, {
+      exigirSecaoValida: true,
+    });
+    cenario.clicar(cenario.botao('Acrescentar'));
+    cenario.clicar(cenario.botao('Concluir'));
+    const campos = tela.querySelectorAll('insc-grupo-do-candidato input');
+
+    cenario.clicar(tela.querySelectorAll<HTMLButtonElement>('.alert li button')[1]);
+
+    expect(document.activeElement).toBe(campos[1]);
+  });
+
   it('a pergunta que sai com "Não" sai da lista, e "Avançar para" avança', () => {
     tentarAvancarComAldeia(ALDEIA_E_UMA_SECAO_DEPOIS);
 

@@ -7,9 +7,13 @@ import {
   haArquivoEmVerificacao,
   situacoesEArquivosDosDocumentos,
 } from './documentos-avaliados';
+import { arquivosAnexados } from './documentos-anexados';
 import { documentosDaAvaliacao, documentosDaFase, iguaisPorJson } from './documentos-na-avaliacao';
+import { type DocumentoQueFalta, documentosQueFaltam } from './documentos-que-faltam';
+import type { EnvioDeDocumentos } from './envio-de-documentos';
 import type { FormularioDoCandidato, FormularioNoProcesso } from './formulario-do-candidato.model';
 import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
+import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { exigenciasPedidas } from './regras-de-documentos';
 import {
   type AvaliacaoNaTela,
@@ -24,6 +28,8 @@ export interface FontesDasDecisoes {
   readonly formulario: Signal<FormularioDoCandidato>;
   readonly noProcesso: Signal<FormularioNoProcesso | null>;
   readonly grupos: () => Readonly<Record<string, readonly OcorrenciaSimulada[]>>;
+  readonly envioDeDocumentos: Signal<EnvioDeDocumentos | null>;
+  readonly permissao: Signal<PermissaoDeEdicao | null>;
 }
 
 /**
@@ -93,6 +99,23 @@ export class DecisoesDaAvaliacao {
   );
   readonly situacoes = computed(() => this.situacaoEArquivos().situacoes);
   readonly arquivos = computed(() => this.situacaoEArquivos().arquivos);
+  /** Os documentos obrigatórios ainda por enviar; nenhum na tela que não envia arquivo. */
+  readonly documentosQueFaltam = computed<readonly DocumentoQueFalta[]>(() => {
+    const envio = this.fontes.envioDeDocumentos();
+    if (envio === null) return [];
+    return documentosQueFaltam({
+      regras: this.documentosDaAvaliacao()?.regras ?? [],
+      situacoes: this.situacoes(),
+      arquivos: arquivosAnexados(this.arquivos(), envio),
+      permissao: this.fontes.permissao(),
+    });
+  });
+  /** Antes da primeira avaliação e na tela que não envia arquivo não há o que contar. */
+  private readonly quantidadeQueFalta = computed(() =>
+    this.fontes.envioDeDocumentos() === null || this.documentosDaAvaliacao() === null
+      ? null
+      : this.documentosQueFaltam().length,
+  );
   /**
    * Há documento obrigatório com o arquivo em verificação: a inscrição só segue depois do resultado
    * (UNI-REQ-0028). Quem hospeda usa para barrar o envio.
@@ -113,6 +136,7 @@ export class DecisoesDaAvaliacao {
       modalidades: this.conjuntoConhecido(),
       modalidadesDaSegundaOpcao: this.conjuntoConhecidoDaSegundaOpcao(),
       documentos: this.documentosDaAvaliacao()?.regras ?? null,
+      documentosQueFaltam: this.quantidadeQueFalta(),
       integrantes: new Set(
         Object.values(this.fontes.grupos()).flatMap((lista) => lista.map((o) => o.id)),
       ),

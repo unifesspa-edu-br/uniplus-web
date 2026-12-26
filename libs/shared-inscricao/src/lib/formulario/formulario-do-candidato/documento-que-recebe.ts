@@ -1,6 +1,7 @@
 /** A regra do arquivo que um documento recebe e outros usam, e o caminho até o cartão dele. */
 import { chaveDaExigencia } from './documentos-avaliados';
 import { campoDaExigencia } from './envio-de-documentos';
+import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import { type ExigenciaPedida } from './regras-de-documentos';
 
 export type ExigidasPorChave = ReadonlyMap<string, ExigenciaPedida>;
@@ -29,6 +30,17 @@ export function comOMesmoArquivo(
       outra.ocorrenciaId === exigida.ocorrenciaId,
   );
   return [exigida, ...queUsam];
+}
+
+/** O arquivo só se lê quando nenhum documento que o usa pode ser mudado. */
+export function soParaLeitura(
+  exigida: ExigenciaPedida,
+  exigidas: ExigidasPorChave,
+  permissao: PermissaoDeEdicao | null,
+): boolean {
+  return comOMesmoArquivo(exigida, exigidas).every(
+    (outra) => permissao?.motivoDaLeitura(enderecoDe(outra)) != null,
+  );
 }
 
 /**

@@ -1,5 +1,60 @@
 import { QUANTIDADE_MINIMA_DE_ITENS } from './documentos-avaliados';
-import type { DocumentoNaTela, ItemDeComprovacao } from './regras-de-documentos';
+import type { DocumentoNaTela, ExigenciaPedida, ItemDeComprovacao } from './regras-de-documentos';
+
+/** Como está o que se pede de uma pessoa; `EM_VERIFICACAO` é o enviado que espera o resultado. */
+export type SituacaoDaExigida = 'CUMPRIDO' | 'EM_VERIFICACAO' | 'PENDENTE';
+
+/**
+ * Como está um documento ou um grupo deles: além do que vale para uma exigência, o que uma resposta
+ * ainda não dada decide e o grupo cujos itens já não alcançam o mínimo.
+ */
+export type SituacaoDoItem = SituacaoDaExigida | 'SEM_DECISAO' | 'SEM_POSSIBILIDADE';
+
+export type SituacaoDeCadaExigida = (
+  exigida: ExigenciaPedida,
+  documento: DocumentoNaTela,
+) => SituacaoDaExigida;
+
+/** Onde todos são pedidos, o primeiro que houver, nesta ordem, diz como o conjunto está. */
+const PRECEDENCIA: readonly SituacaoDoItem[] = [
+  'SEM_POSSIBILIDADE',
+  'PENDENTE',
+  'EM_VERIFICACAO',
+  'SEM_DECISAO',
+];
+
+/** A conta da API: o documento que junta pessoas e o grupo "todos" pedem cada um dos seus. */
+export function situacaoDoItem(
+  item: ItemDeComprovacao,
+  daExigida: SituacaoDeCadaExigida,
+): SituacaoDoItem {
+  if (item.forma === 'DOCUMENTO') return situacaoDoDocumento(item.documento, daExigida);
+  const itens = item.itens.map((i) => situacaoDoItem(i, daExigida));
+  return item.forma === QUANTIDADE_MINIMA_DE_ITENS
+    ? situacaoDaEscolha(itens, item.minimo)
+    : situacaoDeTodos(itens);
+}
+
+function situacaoDoDocumento(
+  documento: DocumentoNaTela,
+  daExigida: SituacaoDeCadaExigida,
+): SituacaoDoItem {
+  const dasPessoas = documento.exigidas.map((exigida) => daExigida(exigida, documento));
+  return situacaoDeTodos(documento.semDecisao ? [...dasPessoas, 'SEM_DECISAO'] : dasPessoas);
+}
+
+function situacaoDeTodos(itens: readonly SituacaoDoItem[]): SituacaoDoItem {
+  return PRECEDENCIA.find((situacao) => itens.includes(situacao)) ?? 'CUMPRIDO';
+}
+
+function situacaoDaEscolha(itens: readonly SituacaoDoItem[], minimo: number): SituacaoDoItem {
+  const quantos = (...situacoes: readonly SituacaoDoItem[]): number =>
+    itens.filter((situacao) => situacoes.includes(situacao)).length;
+  if (quantos('CUMPRIDO') >= minimo) return 'CUMPRIDO';
+  if (itens.length - quantos('SEM_POSSIBILIDADE') < minimo) return 'SEM_POSSIBILIDADE';
+  if (itens.includes('SEM_DECISAO')) return 'SEM_DECISAO';
+  return quantos('CUMPRIDO', 'EM_VERIFICACAO') >= minimo ? 'EM_VERIFICACAO' : 'PENDENTE';
+}
 
 /**
  * Se a exigência está atendida, dado o conjunto das exigências que a avaliação deu por satisfeitas. Num
@@ -14,20 +69,11 @@ export function exigenciaAtendida(
   const grupos = gruposQueContem(chave, regras);
   // Exigência que as respostas atuais já não pedem está fora da recusa antiga.
   if (grupos === null) return true;
-  return atendidas.has(chave) || grupos.some((grupo) => atendido(grupo, atendidas));
-}
-
-function atendido(elemento: ItemDeComprovacao, atendidas: ReadonlySet<string>): boolean {
-  if (elemento.forma === 'DOCUMENTO') return documentoAtendido(elemento.documento, atendidas);
-  return elemento.forma === QUANTIDADE_MINIMA_DE_ITENS
-    ? elemento.itens.filter((item) => atendido(item, atendidas)).length >= elemento.minimo
-    : elemento.itens.every((item) => atendido(item, atendidas));
-}
-
-function documentoAtendido(documento: DocumentoNaTela, atendidas: ReadonlySet<string>): boolean {
-  const chaves =
-    documento.exigidas.length > 0 ? documento.exigidas.map((e) => e.chave) : [documento.chave];
-  return chaves.every((c) => atendidas.has(c));
+  const daExigida: SituacaoDeCadaExigida = (e) =>
+    atendidas.has(e.chave) ? 'CUMPRIDO' : 'PENDENTE';
+  return (
+    atendidas.has(chave) || grupos.some((grupo) => situacaoDoItem(grupo, daExigida) === 'CUMPRIDO')
+  );
 }
 
 /**

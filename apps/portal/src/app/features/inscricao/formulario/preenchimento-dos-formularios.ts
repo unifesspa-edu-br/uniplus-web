@@ -252,22 +252,26 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
 
   /**
    * A escolha do formulário: cada um com a posição entre os formulários, a pendência e a recusa, sem
-   * depender só de cor. Sem pendência, o formulário conta como concluído.
+   * depender só de cor. Sem seção por concluir, o formulário conta como concluído.
    */
   readonly escolha = computed<readonly StepItem[]>(() => {
     const formularios = this.leitura.formularios();
     return formularios.map((f, indice) => {
       const codigo = f.formulario.codigo;
-      const pendente = this.pendencias().some((p) => p.formularioCodigo === codigo);
+      const concluido = !this.instanciaDe(codigo)?.conferencia.chavesSemConclusao().size;
       return {
         chave: codigo,
         rotulo: `Formulário ${indice + 1} de ${formularios.length}: ${tituloDoFormulario(f.formulario)}`,
-        status: codigo === this.ativo() ? 'active' : pendente ? 'pending' : 'done',
-        concluido: !pendente,
+        status: codigo === this.ativo() ? 'active' : concluido ? 'done' : 'pending',
+        concluido,
         comErro: this.temRecusaNo(codigo),
       };
     });
   });
+
+  private instanciaDe(codigo: string): Instancia | undefined {
+    return this.instancias().find((i) => codigoDe(i) === codigo);
+  }
 
   private temRecusaNo(codigo: string): boolean {
     return this.recusasVigentes().some(
@@ -372,7 +376,7 @@ export class PreenchimentoDosFormularios implements FormularioParaGravar, Formul
     this.ativo.set(codigo);
     if (!depois) return;
     const agir = (): void => {
-      const instancia = this.instancias().find((i) => codigoDe(i) === codigo);
+      const instancia = this.instanciaDe(codigo);
       if (instancia) depois(instancia);
     };
     if (jaAberto) agir();

@@ -54,7 +54,7 @@ describe('primeira pendência da inscrição', () => {
     const controle = tela.querySelector(
       '#inscricao-pendencias-titulo .recolhivel__alternar',
     ) as HTMLButtonElement;
-    expect(controle.textContent).toMatch(/Falt(a 1 resposta|am \d+ respostas)/);
+    expect(controle.textContent).toMatch(/Falt(a 1 item|am \d+ itens)/);
     if (controle.getAttribute('aria-expanded') === 'false') await cenario.clicar(controle);
   };
 
