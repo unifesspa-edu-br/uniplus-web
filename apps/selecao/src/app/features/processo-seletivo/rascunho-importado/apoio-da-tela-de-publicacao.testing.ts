@@ -98,7 +98,22 @@ export async function carregarTela(tela: Awaited<ReturnType<typeof montarTela>>)
     await aguardar();
     tela.http.match(() => true).forEach(responderLeitura);
   }
-  tela.fixture.detectChanges();
+  await aguardarODocumento(tela);
+}
+
+/**
+ * A publicação só é liberada depois do `import()` dos esquemas do documento, que leva um tempo que as
+ * voltas acima não cobrem com a máquina carregada: espera-se o documento aparecer, o que só acontece
+ * com o rascunho aberto e os esquemas carregados.
+ */
+async function aguardarODocumento(tela: Awaited<ReturnType<typeof montarTela>>) {
+  await vi.waitFor(
+    () => {
+      tela.fixture.detectChanges();
+      expect(tela.elemento.querySelector('sel-visualizacao-do-documento')).not.toBeNull();
+    },
+    { timeout: 4000 },
+  );
 }
 
 export function botao(tela: Awaited<ReturnType<typeof montarTela>>, texto: string) {
