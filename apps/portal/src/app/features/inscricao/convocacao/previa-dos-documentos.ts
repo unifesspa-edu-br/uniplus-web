@@ -181,9 +181,12 @@ export class PreviaDosDocumentos {
     });
   }
 
-  /** Durante uma gravação ou uma releitura, os documentos chegam com ela: a consulta espera. */
+  /**
+   * Durante uma gravação ou uma releitura, os documentos chegam com ela: a consulta espera. A releitura que
+   * falhou não a impede, e o resultado da verificação aparece mesmo assim.
+   */
   private consultarVerificacao(): void {
-    if (this.gravacao.ocupada() || this.releitura.bloqueada()) this.verificacao.adiar();
+    if (this.gravacao.ocupada() || this.releitura.relendo()) this.verificacao.adiar();
     else this.pedirDeNovo();
   }
 }
