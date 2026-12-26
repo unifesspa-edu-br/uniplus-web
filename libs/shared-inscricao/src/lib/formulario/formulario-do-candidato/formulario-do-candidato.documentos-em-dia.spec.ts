@@ -149,4 +149,46 @@ describe('a seção dos documentos logo depois de a API confirmar um envio ou um
     avaliar(atendido(NOME, 'outro'));
     expect(avancar()).toContain('Outra seção');
   });
+
+  describe('o que o leitor de tela ouve', () => {
+    const FALTA_UM = 'Falta enviar 1 documento.';
+    const TERMINOU = 'A verificação dos documentos obrigatórios terminou.';
+    const ouvido = (): string =>
+      tela.querySelectorAll('ui-regiao-de-aviso')[1].textContent?.trim() ?? '';
+    const comArquivo = (situacao: 'EM_VERIFICACAO' | 'RECUSADO'): DocumentoAvaliado =>
+      documento(NOME, { arquivos: [{ ...arquivoVerificado('a1'), situacao }] });
+
+    it('na retirada, que o documento falta', async () => {
+      montar(atendido(NOME, 'a1'));
+
+      await remover();
+
+      expect(ouvido()).toBe(FALTA_UM);
+    });
+
+    it('no fim da verificação, que ela terminou', () => {
+      montar(comArquivo('EM_VERIFICACAO'));
+
+      avaliar(atendido(NOME, 'a1'));
+
+      expect(ouvido()).toBe(TERMINOU);
+    });
+
+    it('na recusa, que o documento falta, sem dizer que a verificação terminou', () => {
+      montar(comArquivo('EM_VERIFICACAO'));
+
+      avaliar(comArquivo('RECUSADO'));
+
+      expect(ouvido()).toBe(FALTA_UM);
+    });
+
+    it('do documento que deixou de ser pedido, só isso', () => {
+      montar(comArquivo('EM_VERIFICACAO'));
+
+      avaliar();
+
+      expect(ouvido()).toContain(`Deixou de ser exigido: ${NOME}.`);
+      expect(ouvido()).not.toContain(TERMINOU);
+    });
+  });
 });

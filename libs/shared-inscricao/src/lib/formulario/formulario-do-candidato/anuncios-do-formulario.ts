@@ -112,6 +112,8 @@ export interface DecisaoDaAvaliacao {
   readonly documentos: readonly ItemDeComprovacao[] | null;
   /** Quantos documentos obrigatórios faltam enviar; nulo enquanto a tela não os conta. */
   readonly documentosQueFaltam: number | null;
+  /** Há documento obrigatório à espera do resultado da verificação. */
+  readonly aguardaVerificacao: boolean;
   readonly integrantes: ReadonlySet<string>;
 }
 
@@ -156,6 +158,18 @@ function mudancaDoQueFalta(
     : 'Todos os documentos obrigatórios foram anexados.';
 }
 
+/** O arquivo recusado já é dito como documento que falta; o que deixou de ser pedido não foi verificado. */
+function fimDaVerificacao(
+  atual: DecisaoDaAvaliacao,
+  antes: DecisaoDaAvaliacao,
+  exigenciasMudaram: boolean,
+): string {
+  const terminou = antes.aguardaVerificacao && !atual.aguardaVerificacao;
+  return terminou && atual.documentosQueFaltam === 0 && !exigenciasMudaram
+    ? 'A verificação dos documentos obrigatórios terminou.'
+    : '';
+}
+
 /**
  * Só o que mudou desta vez entra no anúncio: o de antes não volta a ser lido. A primeira avaliação não
  * é mudança.
@@ -170,6 +184,7 @@ export function anunciarMudancaDaAvaliacao(
     mudancaDaSegundaOpcao(atual, antes),
     dosDocumentos,
     mudancaDoQueFalta(atual, antes, dosDocumentos !== ''),
+    fimDaVerificacao(atual, antes, dosDocumentos !== ''),
   ]
     .filter((parte) => parte)
     .join(' ');
