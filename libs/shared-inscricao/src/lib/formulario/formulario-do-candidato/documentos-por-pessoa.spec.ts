@@ -6,7 +6,12 @@ import { situacoesEArquivosDosDocumentos } from './documentos-avaliados';
 import { exigidasDe } from './documento-que-recebe';
 import { contarObrigatorios } from './documentos-que-faltam';
 import { arquivoVerificado } from './documentos-da-inscricao.testing';
-import { documentosPorPessoa, temODocumento, tituloDoGrupoDaPessoa } from './documentos-por-pessoa';
+import {
+  documentosPorPessoa,
+  regrasNaOrdemDaTela,
+  temODocumento,
+  tituloDoGrupoDaPessoa,
+} from './documentos-por-pessoa';
 import { COMPOSICAO_FAMILIAR, daPessoa, TRES_PESSOAS } from './documentos-por-pessoa.testing';
 import {
   documentosDosItens,
@@ -148,8 +153,7 @@ describe('contagem da escolha única da família com um documento também pedido
       documentoRepetido('CNH', 'o2'),
       documentoRepetido('CNH', 'o3'),
     ];
-    const { semPessoa, pessoas } = separar(documentos);
-    const regras = [...semPessoa, ...pessoas.flatMap((pessoa) => pessoa.regras)];
+    const regras = regrasNaOrdemDaTela(separar(documentos));
     const { situacoes, arquivos } = situacoesEArquivosDosDocumentos(documentos);
     const fontes = { regras, exigidas: exigidasDe(regras), situacoes, arquivos, permissao: null };
 

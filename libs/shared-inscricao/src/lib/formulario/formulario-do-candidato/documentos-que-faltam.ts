@@ -36,7 +36,7 @@ export interface FontesDosDocumentosQueFaltam {
   /** As regras do que se conta: as do formulário todo ou as de uma pessoa. */
   readonly regras: readonly ItemDeComprovacao[];
   /**
-   * As exigências de todo o formulário, ainda que se conte uma pessoa só: o documento dela pode usar o
+   * As exigências de todo o formulário, na ordem em que a tela as mostra, ainda que se conte uma pessoa só: o documento dela pode usar o
    * arquivo de outro que está fora do grupo.
    */
   readonly exigidas: ExigidasPorChave;
@@ -76,16 +76,19 @@ interface Obrigatorio extends Falta {
  * Os documentos obrigatórios sem arquivo que impedem o envio (UNI-REQ-0028), contados como a API os
  * conta: fora de escolha, cada um; numa escolha, uma falta só, decidida pela escolha mais externa. Não é
  * falta o que só se lê, o que espera a verificação, o que uma resposta ainda decide nem a escolha que já
- * não se pode cumprir: na dúvida, a tela não barra.
+ * não se pode cumprir: na dúvida, a tela não barra. Saem na ordem dos cartões que recebem os arquivos.
  */
 export function documentosQueFaltam(
   fontes: FontesDosDocumentosQueFaltam,
 ): readonly DocumentoQueFalta[] {
   const faltas = unidadesPedidas(fontes.regras).flatMap((u) => faltasDaUnidade(u, fontes));
-  return semRepetidas(faltas).map(({ alternativas }) => ({
-    campo: alternativas[0].campo,
-    rotulo: alternativas.map((a) => a.rotulo).join(' ou '),
-  }));
+  const cartoes = [...fontes.exigidas.values()].map((e) => ondeSeEnvia(e).campo);
+  return semRepetidas(faltas)
+    .map(({ alternativas }) => ({
+      campo: alternativas[0].campo,
+      rotulo: alternativas.map((a) => a.rotulo).join(' ou '),
+    }))
+    .sort((a, b) => cartoes.indexOf(a.campo) - cartoes.indexOf(b.campo));
 }
 
 /**

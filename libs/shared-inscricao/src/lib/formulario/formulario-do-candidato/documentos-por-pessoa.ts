@@ -1,15 +1,20 @@
-import type { DocumentoAvaliado } from './documentos-avaliados';
-import { QUANTIDADE_MINIMA_DE_ITENS } from './documentos-avaliados';
+import {
+  chaveDaExigencia,
+  type DocumentoAvaliado,
+  QUANTIDADE_MINIMA_DE_ITENS,
+} from './documentos-avaliados';
 import type { ContagemDosObrigatorios } from './documentos-que-faltam';
 import { apontaODocumento, ehCampoDeDocumento } from './envio-de-documentos';
 import type { GrupoApresentado } from './formulario-do-candidato.model';
 import { titulosDasOcorrencias } from './interpretador/ocorrencia-do-candidato';
-import type { OcorrenciaSimulada } from './interpretador/regras-do-formulario';
 import {
+  chaveDeTodos,
   documentosDosItens,
   type ItemDeComprovacao,
   nivelDaRepeticao,
+  type Ocorrencias,
   regrasDeDocumentos,
+  tituloDoDocumento,
 } from './regras-de-documentos';
 
 /** Os documentos de uma pessoa da lista, com a estrutura de regras que vale só para ela. */
@@ -27,8 +32,6 @@ export interface DocumentosPorPessoa {
    */
   readonly semPessoa: readonly ItemDeComprovacao[];
 }
-
-type Ocorrencias = Readonly<Record<string, readonly OcorrenciaSimulada[]>>;
 
 /**
  * Os documentos pedidos, separados pela pessoa a que se ligam, na ordem em que o formulário as lista.
@@ -48,6 +51,34 @@ export function documentosPorPessoa(
     return dela.length === 0 ? [] : [{ ocorrenciaId, titulo, regras: emRegras(dela) }];
   });
   return { pessoas, semPessoa: emRegras(documentos.filter((d) => !deUmaPessoa.includes(d))) };
+}
+
+/** As regras na ordem em que a tela as mostra: o que não é de uma pessoa só e, depois, o de cada uma. */
+export function regrasNaOrdemDaTela({
+  semPessoa,
+  pessoas,
+}: DocumentosPorPessoa): readonly ItemDeComprovacao[] {
+  return [...semPessoa, ...pessoas.flatMap((pessoa) => pessoa.regras)];
+}
+
+/**
+ * O nome de cada documento com a pessoa de quem se pede, na ordem em que a tela os mostra. O item que
+ * junta os integrantes guarda, aqui, um nome por integrante.
+ */
+export function titulosNaOrdemDaLista(
+  documentos: readonly DocumentoAvaliado[],
+  gruposDoFormulario: readonly GrupoApresentado[],
+  ocorrencias: Ocorrencias,
+): ReadonlyMap<DocumentoAvaliado, string> {
+  const porPessoa = documentosPorPessoa(documentos, gruposDoFormulario, ocorrencias);
+  const itens = documentosDosItens(regrasNaOrdemDaTela(porPessoa));
+  const posicao = new Map(itens.map((item, i) => [item.chave, i]));
+  const posicaoDe = (d: DocumentoAvaliado): number =>
+    posicao.get(chaveDaExigencia(d)) ?? posicao.get(chaveDeTodos(d)) ?? itens.length;
+  const titulos = [...documentos]
+    .sort((a, b) => posicaoDe(a) - posicaoDe(b))
+    .flatMap((d) => tituloDoDocumento(d, gruposDoFormulario, ocorrencias));
+  return new Map(titulos);
 }
 
 /** O nome de cada pessoa informada, pela ocorrência dela. */

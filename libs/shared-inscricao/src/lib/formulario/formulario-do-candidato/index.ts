@@ -91,5 +91,5 @@ export {
   localizarRecusaDaOcorrencia,
   classificarRecusaDoGrupo,
 } from './caminho-da-recusa-do-grupo';
-export { titulosNaOrdemDaLista } from './regras-de-documentos';
+export { titulosNaOrdemDaLista } from './documentos-por-pessoa';
 export { type PedidoDeCorrecao } from './pedido-de-correcao';
