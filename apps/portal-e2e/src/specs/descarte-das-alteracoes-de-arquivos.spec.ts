@@ -10,6 +10,7 @@ import {
   irParaSecao,
   preencherDadosDoCandidato,
   preencherEtapasDaInscricao,
+  revisarEAceitarTermos,
 } from '../support/preenchimento-da-inscricao';
 import {
   comprovante,
@@ -80,6 +81,7 @@ async function primeiroEnvio(page: Page): Promise<string> {
   await irParaSecao(page, 'Documentos');
   await enviarArquivo(page, 'primeiro.pdf', 1);
   await enviarArquivo(page, 'segundo.pdf', 2);
+  await revisarEAceitarTermos(page);
   await enviarPeloTeclado(page);
   await esperarComprovanteDoEnvio(page);
   await expect(comprovante(page)).toContainText('Envio 1 de 1');
@@ -166,7 +168,6 @@ async function conferirAcessibilidadeEComprovante(page: Page): Promise<void> {
   const acessibilidade = await runAxeWcagAA(page, { exclude: ['vlibras-widget, [vw]'] });
   expect(acessibilidade.violations).toEqual([]);
   await page.goto(urlDoComprovante);
-  await expect(comprovante(page)).toContainText('Envio 1 de 1');
 }
 
 async function reabrirEAlterar(page: Page): Promise<void> {
@@ -183,6 +184,7 @@ test('descarta as alterações de arquivo com confirmação pelo teclado', async
   await test.step('Confirmar o descarte e conferir os arquivos', () => confirmarEConferir(page));
   await test.step('Verificar acessibilidade e comprovante anterior', () =>
     conferirAcessibilidadeEComprovante(page));
+  await expect(comprovante(page)).toContainText('Envio 1 de 1');
 });
 
 async function abrirConfirmacaoComAlteracao(page: Page): Promise<void> {
@@ -202,9 +204,8 @@ async function descartarNaOutraAba(context: BrowserContext): Promise<void> {
   await outra.close();
 }
 
-async function confirmarSemErro(page: Page): Promise<void> {
+async function confirmarEConferirOsArquivos(page: Page): Promise<void> {
   await confirmarDescarte(page);
-  await expect(page.getByRole('alert')).toHaveCount(0);
   await conferirArquivosOriginais(page);
 }
 
@@ -214,5 +215,7 @@ test('outra aba já descartou: a tela só se atualiza, sem erro', async ({ page,
     abrirConfirmacaoComAlteracao(page));
   await test.step('Descartar a alteração na segunda aba da mesma sessão', () =>
     descartarNaOutraAba(context));
-  await test.step('Confirmar na primeira aba sem apresentar erro', () => confirmarSemErro(page));
+  await test.step('Confirmar na primeira aba sem apresentar erro', () =>
+    confirmarEConferirOsArquivos(page));
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });

@@ -83,6 +83,8 @@ export interface DocumentoExigidoAjustado {
   readonly faseCodigo: string;
   /** O grupo do formulário por cuja ocorrência o documento se repete. */
   readonly grupoDoFormularioParaRepeticao?: string;
+  /** Sem o arquivo, a inscrição segue; sem a marca, o documento é obrigatório e elimina. */
+  readonly facultativo?: boolean;
   readonly formatosPermitidos?: readonly {
     readonly formato: `${FormatoPermitidoCodigo}`;
     readonly tamanhoMaximoBytesMax: number | null;
@@ -161,7 +163,7 @@ api() {
           [.documentosExigidos[] | . as $pedido |
             ($fases.cronogramaFases | map(select(.codigo == $pedido.faseCodigo))[0].id // error("Fase não encontrada")) as $fase |
             ($tipos | map(select(.codigo == $pedido.codigoDoTipo))[0].id // error("Tipo de documento não encontrado")) as $tipo |
-            {forma:"DOCUMENTO",grupoDoFormularioParaRepeticao:$pedido.grupoDoFormularioParaRepeticao,documento:{tipoDocumento:{id:$tipo},momento:{faseId:$fase,etapaId:null,formularioCodigo:$pedido.formularioCodigo},aplicabilidade:{tipo:"GERAL",condicoes:[]},indeferimento:{obrigatorio:true,consequenciaDoDescumprimento:"ELIMINA_DO_PROCESSO",basesLegais:[{referencia:"Edital sintético de teste",abrangencia:"INTERNA_EDITAL",situacao:"RESOLVIDO",observacao:null}]},requisitos:{formatosPermitidos:($pedido.formatosPermitidos // "QUALQUER"),tamanhoMaximoBytes:null,prazoDeEmissao:{escolha:"SEM_PRAZO"},validade:{escolha:"NAO_EXIGE_DOCUMENTO_VALIDO"},modelo:null}}}]' <<< "$AJUSTES_DO_ROTEIRO")
+            {forma:"DOCUMENTO",grupoDoFormularioParaRepeticao:$pedido.grupoDoFormularioParaRepeticao,documento:{tipoDocumento:{id:$tipo},momento:{faseId:$fase,etapaId:null,formularioCodigo:$pedido.formularioCodigo},aplicabilidade:{tipo:"GERAL",condicoes:[]},indeferimento:{obrigatorio:($pedido.facultativo != true),consequenciaDoDescumprimento:(if $pedido.facultativo then null else "ELIMINA_DO_PROCESSO" end),basesLegais:[{referencia:"Edital sintético de teste",abrangencia:"INTERNA_EDITAL",situacao:"RESOLVIDO",observacao:null}]},requisitos:{formatosPermitidos:($pedido.formatosPermitidos // "QUALQUER"),tamanhoMaximoBytes:null,prazoDeEmissao:{escolha:"SEM_PRAZO"},validade:{escolha:"NAO_EXIGE_DOCUMENTO_VALIDO"},modelo:null}}}]' <<< "$AJUSTES_DO_ROTEIRO")
         set -- "$1" "$2" "$(jq -c --argjson regras "$regras" '. + $regras' <<< "$3")"
     fi
     api_do_roteiro "$@"

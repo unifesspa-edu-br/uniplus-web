@@ -356,7 +356,7 @@ export async function conferirExigenciaDeComprovanteDeResidencia(
   }
 }
 
-async function revisarEAceitarTermos(page: Page): Promise<void> {
+export async function revisarEAceitarTermos(page: Page): Promise<void> {
   await irParaSecao(page, 'Revisão e aceite');
   await expect(
     page
@@ -380,6 +380,7 @@ export async function aceitarTermos(page: Page): Promise<void> {
   }
 }
 
+/** Com comprovante exigido, para nos Documentos: a revisão só abre depois do envio, que é do cenário. */
 export async function preencherEtapasDaInscricao(
   page: Page,
   exigeComprovante = false,
@@ -392,5 +393,5 @@ export async function preencherEtapasDaInscricao(
   await conferirSemAtendimentoEspecializado(page);
   await conferirModalidades(page);
   await conferirExigenciaDeComprovanteDeResidencia(page, exigeComprovante);
-  await revisarEAceitarTermos(page);
+  if (!exigeComprovante) await revisarEAceitarTermos(page);
 }
