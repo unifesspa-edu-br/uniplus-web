@@ -59,6 +59,21 @@ describe('agenda das sessões: conteúdo', () => {
     expect(texto(montagem.tela)).not.toContain('http');
   });
 
+  it('oferece abrir as salas só a quem a API diz que pode', async () => {
+    const montagem = await montar(ENDERECO, [{ ...BANCA, podeAbrirLinks: true }]);
+    await responder(montagem);
+
+    expect(texto(montagem.tela)).toContain('Abrir a sala da entrevista');
+    expect(texto(montagem.tela)).not.toContain('Abrir a sala da discussão');
+  });
+
+  it('não oferece abrir salas a quem não pode', async () => {
+    const montagem = await montar();
+    await responder(montagem);
+
+    expect(texto(montagem.tela)).not.toContain('Abrir a sala');
+  });
+
   it('a sessão sem participante diz que não há nenhum', async () => {
     const montagem = await montar();
     await responder(montagem, { sessoes: [sessaoPresencial({ participantes: [] })] });

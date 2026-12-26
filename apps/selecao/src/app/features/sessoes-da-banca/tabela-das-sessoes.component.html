@@ -9,7 +9,7 @@
         <th scope="col">Chamada</th>
         <th scope="col">Forma</th>
         <th scope="col">Local ou links</th>
-        <th scope="col">Número da inscrição</th>
+        <th scope="col">{{ tituloDaIdentificacao }}</th>
       </tr>
     </thead>
     <tbody>
@@ -26,13 +26,22 @@
           <td data-label="Chamada">{{ linha.chamada }}</td>
           <td data-label="Forma">{{ linha.sessao.forma.rotulo }}</td>
           <td data-label="Local ou links">
-            <sel-local-da-sessao [sessao]="linha.sessao" />
+            <div class="table-responsive__pilha">
+              <sel-local-da-sessao [sessao]="linha.sessao" />
+              @if (podeAbrirLinks()) {
+                <sel-salas-da-sessao
+                  [local]="local()"
+                  [linha]="linha"
+                  (sessaoNaoEncontrada)="releituraPedida.emit()"
+                />
+              }
+            </div>
           </td>
-          <td data-label="Número da inscrição">
+          <td [attr.data-label]="tituloDaIdentificacao">
             @if (linha.sessao.participantes.length > 0) {
               <ul class="table-responsive__pilha m-0 list-none p-0">
                 @for (pessoa of linha.sessao.participantes; track pessoa.participacaoId) {
-                  <li>{{ pessoa.numeroInscricao }}</li>
+                  <li>{{ identificacao(pessoa) }}</li>
                 }
               </ul>
             } @else {

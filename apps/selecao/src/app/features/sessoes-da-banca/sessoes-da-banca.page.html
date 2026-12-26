@@ -55,7 +55,12 @@
 <p class="sr-only" role="status">{{ situacaoDaLista() }}</p>
 <ui-falha-de-leitura titulo="Não foi possível carregar as sessões" [leitura]="leituraDaLista" />
 @if (estado.linhas().length > 0) {
-<sel-tabela-das-sessoes [linhas]="estado.linhas()" />
+<sel-tabela-das-sessoes
+  [linhas]="estado.linhas()"
+  [local]="estado.local()"
+  [podeAbrirLinks]="estado.banca()?.podeAbrirLinks === true"
+  (releituraPedida)="estado.lista.reler()"
+/>
 } @else if (estado.lista.situacao().estado === 'lendo') {
 <p><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando as sessões</p>
 } @else if (estado.lista.situacao().estado === 'lido') {

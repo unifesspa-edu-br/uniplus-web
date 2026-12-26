@@ -55,3 +55,9 @@ export interface SessaoAgendadaDto {
   readonly precisaRemarcar: boolean;
   readonly participantes: readonly ParticipanteDaSessaoDto[];
 }
+
+/** Endereços das salas da videoconferência; o que não foi informado vem omitido. */
+export interface LinksDaSessaoDto {
+  readonly linkDaEntrevista?: string;
+  readonly linkDaDiscussao?: string;
+}
