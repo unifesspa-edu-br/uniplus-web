@@ -10,7 +10,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
 import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
-import { APURADA, CADASTRO_EM_VOTACAO, TelaDaVotacao, comParticipacao } from './votacao.testing';
+import {
+  APURADA,
+  APURADA_FAVORAVEL,
+  CADASTRO_EM_VOTACAO,
+  TelaDaVotacao,
+  comParticipacao,
+} from './votacao.testing';
 
 const URL_DOS_PARECERES = `${URL_DO_CADASTRO}/pareceres-da-votacao`;
 const PARECER: ParecerVigenteDto = {
@@ -29,6 +35,11 @@ const AGUARDA = comParticipacao(
   { podeVotar: false, conduz: true, podeRegistrarParecer: true },
   APURADA,
 );
+const AGUARDA_FAVORAVEL = {
+  ...AGUARDA,
+  numeroDaVotacao: 3,
+  apuracao: APURADA_FAVORAVEL.apuracao,
+};
 const CONCLUIDA = {
   ...AGUARDA,
   situacao: { codigo: SituacaoDaVotacaoCodigo.CONCLUIDA, rotulo: 'Concluída' },
@@ -102,6 +113,16 @@ describe('CadastroDaVotacaoPage: parecer final', () => {
     expect(tela.botao('Corrigir parecer')).toBeDefined();
   });
 
+  it('não limita a quantidade de itens do edital', async () => {
+    const lista = Array.from({ length: 25 }, (_, indice) => `8.${indice}`);
+    await tela.abrirCom(AGUARDA);
+    await incluirItem(lista.join(';'));
+
+    const pedido = await enviarPreenchido();
+
+    expect(pedido.request.body.itensDoEdital).toEqual([...lista, '9.14']);
+  });
+
   it('aponta juntos o motivo e a justificativa que faltam, sem enviar', async () => {
     await tela.abrirCom(AGUARDA);
 
@@ -110,6 +131,51 @@ describe('CadastroDaVotacaoPage: parecer final', () => {
     tela.http.expectNone(URL_DOS_PARECERES);
     expect(tela.texto()).toContain('Escolha o motivo.');
     expect(tela.texto()).toContain('Escreva a justificativa.');
+  });
+
+  const semItens = () => tela.todos('sel-formulario-do-parecer-final ui-campo-de-etiquetas');
+
+  async function passarA(votacao: typeof AGUARDA): Promise<void> {
+    await tela.clicar('Atualizar votação');
+    await tela.responderVotacao(votacao);
+  }
+
+  it('no favorável não pede itens do edital e não envia os do parecer anterior', async () => {
+    await tela.abrirCom(AGUARDA_FAVORAVEL, COM_PARECER);
+    expect(semItens()).toHaveLength(0);
+
+    await tela.escolher(motivo(), 'favoravel');
+    await tela.clicar('Corrigir parecer');
+
+    const { body } = tela.http.expectOne(URL_DOS_PARECERES).request;
+    expect(body).toMatchObject({ numeroDaVotacao: 3, itensDoEdital: [] });
+  });
+
+  it('o item recusado que saiu da tela não impede o registro nem volta como erro', async () => {
+    await tela.abrirCom(AGUARDA);
+    await incluirItem('9'.repeat(21));
+    await passarA(AGUARDA_FAVORAVEL);
+    await tela.escolher(motivo(), 'favoravel');
+    await tela.escrever(justificativa(), 'Documento completo.');
+
+    await tela.clicar('Registrar parecer');
+
+    const { body } = tela.http.expectOne(URL_DOS_PARECERES).request;
+    expect(body.itensDoEdital).toEqual([]);
+  });
+
+  it('o texto recusado volta ao campo quando o resultado volta a desfavorável', async () => {
+    await tela.abrirCom(AGUARDA);
+    await incluirItem('9'.repeat(21));
+    await passarA(AGUARDA_FAVORAVEL);
+
+    await passarA({ ...AGUARDA, numeroDaVotacao: 4 });
+
+    expect(itens().value).toBe('9'.repeat(21));
+    expect(tela.texto()).toContain('Encurte para até 20.');
+    await tela.escrever(itens(), '');
+    const { body } = (await enviarPreenchido()).request;
+    expect(body.itensDoEdital).toEqual(['9.14']);
   });
 
   it('com item do edital recusado no campo, espera a correção', async () => {

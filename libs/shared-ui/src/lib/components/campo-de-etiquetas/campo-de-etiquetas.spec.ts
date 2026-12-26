@@ -119,6 +119,33 @@ describe('campo de etiquetas: recusas', () => {
     expect(tela.campo.value).toBe('casa');
   });
 
+  it.each([
+    ['maiúscula', '9.39.1 a)', '9.39.1 A)'],
+    ['acento', 'Seção 1', 'secao 1'],
+  ])('trata como repetido o item que só difere por %s', (_, primeiro, segundo) => {
+    tela.incluir(primeiro);
+    tela.incluir(segundo);
+
+    expect(tela.etiquetas()).toEqual([primeiro]);
+    expect(tela.recusas()).toEqual([`«${segundo}» já está na lista. Apague a repetição.`]);
+  });
+
+  it('não trata como repetido o item que difere pela pontuação', () => {
+    tela.incluir('3.8');
+    tela.incluir('3.8.');
+
+    expect(tela.etiquetas()).toEqual(['3.8', '3.8.']);
+  });
+
+  it('conta como um só o caractere colado com o acento separado', () => {
+    const item = 'açúcar 1.2';
+
+    tela.incluir(item.normalize('NFD'));
+
+    expect(tela.recusas()).toEqual([]);
+    expect(tela.controle.value).toEqual([item]);
+  });
+
   it('na colagem, os itens bons entram e os recusados ficam com todas as recusas juntas', () => {
     tela.escrever('casa;paralelepípedo;casa;rio', 'insertFromPaste');
 
@@ -339,14 +366,14 @@ describe('campo de etiquetas: rótulo, dica e formulário', () => {
 
 describe('campo de etiquetas: erro de quem usa o campo', () => {
   it('mostra o erro recebido, marca o campo como inválido e o liga à descrição', () => {
-    tela.fixture.componentInstance.erro.set('Informe no máximo 20 itens.');
+    tela.fixture.componentInstance.erro.set('Informe ao menos um item.');
     tela.fixture.detectChanges();
 
-    expect(tela.recusas()).toEqual(['Informe no máximo 20 itens.']);
+    expect(tela.recusas()).toEqual(['Informe ao menos um item.']);
     expect(tela.campo.getAttribute('aria-invalid')).toBe('true');
     const descricoes = tela.campo.getAttribute('aria-describedby')?.split(' ') ?? [];
     const textos = descricoes.map((id) => document.getElementById(id)?.textContent?.trim());
-    expect(textos).toContain('Informe no máximo 20 itens.');
+    expect(textos).toContain('Informe ao menos um item.');
   });
 });
 

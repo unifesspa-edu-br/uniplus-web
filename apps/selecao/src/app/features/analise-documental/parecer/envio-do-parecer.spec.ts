@@ -75,22 +75,15 @@ describe('envio do parecer', () => {
     tela.http.expectNone(() => true);
   });
 
-  it('recusa na tela o texto acima de 2.000 caracteres e mais de 20 itens do edital', async () => {
+  it('recusa na tela o texto acima de 2.000 caracteres', async () => {
     await tela.abrir();
     await tela.naoAceitar('Comprovante de renda', 'a'.repeat(2001));
-    const campo = tela
-      .documento('Comprovante de renda')
-      .querySelector('ui-campo-de-etiquetas input');
-    const itens = Array.from({ length: 21 }, (_, indice) => `9.${indice}`).join(';');
-    await tela.escrever(campo as HTMLInputElement, itens);
-    campo?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await tela.decidir('Documento de identidade', 'Aceito');
 
     await tela.registrar();
 
     const cartao = tela.documento('Comprovante de renda').textContent;
     expect(cartao).toContain('O texto pode ter no máximo 2.000 caracteres.');
-    expect(cartao).toContain('Informe no máximo 20 itens do edital por documento.');
     tela.http.expectNone(() => true);
   });
 

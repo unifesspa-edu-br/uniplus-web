@@ -1,4 +1,4 @@
-import { contarCaracteres } from '@uniplus/shared-utils';
+import { contarCaracteres, normalizarParaBusca } from '@uniplus/shared-utils';
 
 export const SEPARADOR = ';';
 
@@ -47,8 +47,17 @@ export function separarItens(
 function itensEscritos(texto: string): readonly string[] {
   return texto
     .split(SEPARADOR)
-    .map((parte) => parte.trim())
+    .map(semInvisiveis)
     .filter((parte) => parte !== '');
+}
+
+/** O que vem colado de um PDF traz caracteres que não se veem; a tabulação vale um espaço. */
+function semInvisiveis(parte: string): string {
+  return parte
+    .replace(/\t/g, ' ')
+    .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')
+    .normalize('NFC')
+    .trim();
 }
 
 function motivoDaRecusa(
@@ -60,5 +69,11 @@ function motivoDaRecusa(
   if (tamanho > maximoPorItem) {
     return `«${item}» tem ${tamanho} caracteres. Encurte para até ${maximoPorItem}.`;
   }
-  return incluidos.includes(item) ? `«${item}» já está na lista. Apague a repetição.` : null;
+  return repete(item, incluidos) ? `«${item}» já está na lista. Apague a repetição.` : null;
+}
+
+/** «9.39.1 a)» e «9.39.1 A)» são o mesmo item, com ou sem acento; «3.8» e «3.8.» não são. */
+function repete(item: string, incluidos: readonly string[]): boolean {
+  const forma = normalizarParaBusca(item);
+  return incluidos.some((outro) => normalizarParaBusca(outro) === forma);
 }

@@ -1,8 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type {
-  ParecerVigenteDto,
-  PedidoDeParecerDaVotacaoDto,
-  VotacaoDto,
+import {
+  type ParecerVigenteDto,
+  type PedidoDeParecerDaVotacaoDto,
+  SentidoDoMotivoCodigo,
+  type VotacaoDto,
 } from '@uniplus/shared-data/selecao';
 
 import { erroDaJustificativa } from '../justificativa';
@@ -53,6 +54,11 @@ export function podeRegistrarAgora(votacao: VotacaoDto | null): boolean {
   return Boolean(votacao?.apuracao && votacao.minhaParticipacao.podeRegistrarParecer);
 }
 
+/** O edital só é citado no parecer desfavorável: no favorável, a API recusa os itens. */
+export function levaItensDoEdital(votacao: VotacaoDto | null): boolean {
+  return votacao?.apuracao?.sentido.codigo === SentidoDoMotivoCodigo.DESFAVORAVEL;
+}
+
 interface ReferenciasDoParecer {
   /** Os motivos do sentido apurado. */
   readonly motivos: ReadonlySet<string>;
@@ -67,16 +73,25 @@ export function problemasDoParecer(
   return {
     motivoId: erroDoMotivo(parecer.motivoId, motivos),
     fundamentacao: erroDaJustificativa(parecer.fundamentacao, TAMANHO_MAXIMO_DO_TEXTO),
-    itensDoEdital: erroDosItens(parecer.itensDoEdital, itemRecusado),
+    itensDoEdital: erroDosItens(itemRecusado),
   };
 }
 
+/**
+ * Os itens vão vazios quando o campo não está em tela: um parecer desfavorável devolvido pode dar
+ * lugar a uma votação favorável.
+ */
 export function pedidoDoParecer(
   parecer: ParecerEmPreparo,
-  numeroDaVotacao: number,
+  votacao: VotacaoDto,
 ): PedidoDeParecerDaVotacaoDto {
-  const { motivoId, fundamentacao, itensDoEdital } = parecer;
-  return { numeroDaVotacao, motivoId, fundamentacao: fundamentacao.trim(), itensDoEdital };
+  const { motivoId, fundamentacao } = parecer;
+  return {
+    numeroDaVotacao: votacao.numeroDaVotacao,
+    motivoId,
+    fundamentacao: fundamentacao.trim(),
+    itensDoEdital: levaItensDoEdital(votacao) ? parecer.itensDoEdital : [],
+  };
 }
 
 /**
