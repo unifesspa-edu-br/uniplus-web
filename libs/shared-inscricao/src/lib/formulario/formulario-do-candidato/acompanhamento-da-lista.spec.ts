@@ -57,7 +57,7 @@ describe('o acompanhamento da lista de documentos', () => {
   });
 
   describe('o arquivo já anexado', () => {
-    it('não vale para a outra exigência do mesmo documento, e o aviso leva ao campo dela', () => {
+    it('não vale para a outra exigência do mesmo documento, e o aviso guarda o campo dela', () => {
       avaliar(comprovante('e1', COM_ARQUIVO));
 
       expect(avaliar(comprovante('e2', FACULTATIVO))).toBe(
