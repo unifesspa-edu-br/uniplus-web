@@ -28,11 +28,26 @@ describe('DistribuicaoEntreBancasComponent', () => {
   it('mostra o modo em vigor de cada análise, com o aviso de que falta definir', async () => {
     painel = await montarComAnalises();
 
+    expect(tela()).toContain('Para qual banca vai cada pessoa');
+    expect(tela()).toContain(
+      'Em cada análise, escolha quem define a banca de cada pessoa: o sistema ou a unidade. Vale só para a banca. Quem avalia cada cadastro dentro dela segue o edital e não muda aqui.',
+    );
     expect(tela()).toContain('Banca de heteroidentificação');
     expect(tela()).toContain('Quantidade de bancas: 2');
-    expect(tela()).toContain('ainda não definido pela unidade');
+    expect(tela()).toContain('ainda não definida pela unidade');
     expect(tela()).toContain(AVISO);
     expect(tela()).not.toContain('Modalidades atendidas');
+  });
+
+  it.each([
+    [ModoDeDistribuicaoCodigo.AUTOMATICA, 'escolha automática'],
+    [ModoDeDistribuicaoCodigo.MANUAL, 'escolha manual'],
+  ])('mostra a escolha pelo código %s, sem usar o rótulo da API', async (codigo, texto) => {
+    const formaDeEncaminhamento = { ...definida(codigo), definida: false };
+    formaDeEncaminhamento.forma.rotulo = 'Automático';
+    painel = await montarComAnalises([analise({ formaDeEncaminhamento })]);
+
+    expect(tela()).toContain(`Banca de cada pessoa: ${texto}`);
   });
 
   it('oferece a escolha do modo também na análise com uma só banca', async () => {

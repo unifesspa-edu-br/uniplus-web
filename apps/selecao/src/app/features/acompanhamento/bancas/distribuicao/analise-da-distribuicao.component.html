@@ -10,9 +10,9 @@
   <p>Quantidade de bancas: {{ analise().bancas.length }}</p>
   @if (vigente !== null) {
     <p>
-      Modo de distribuição: <strong>{{ vigente.modo.forma.rotulo }}</strong>
+      Banca de cada pessoa: <strong>{{ textosDaEscolha[vigente.modo.forma.codigo] }}</strong>
       @if (!vigente.modo.definida) {
-        (ainda não definido pela unidade)
+        (ainda não definida pela unidade)
       }
     </p>
     @if (vigente.modo.aviso) {

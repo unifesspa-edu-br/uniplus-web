@@ -29,6 +29,7 @@ import {
 import { ModoDaAnalise, type DesfechoDaDefinicao } from './modo-da-analise';
 import {
   OPCOES_DO_MODO,
+  TEXTOS_DA_ESCOLHA,
   TEXTOS_DAS_RECUSAS_DO_MODO,
   TEXTO_A_QUEM_SE_APLICA,
   TEXTO_DA_MUDANCA_PARA_AUTOMATICA,
@@ -43,10 +44,9 @@ function ehModo(codigo: string): codigo is Modo {
   return Object.values<string>(ModoDeDistribuicaoCodigo).includes(codigo);
 }
 
-/** O rótulo é o do modo em vigor, o mesmo que o painel mostra. */
-function mensagemDoSucesso(tipo: 'gravado' | 'ja-em-vigor', rotulo: string): string {
+function mensagemDoSucesso(tipo: 'gravado' | 'ja-em-vigor', rotulo: string, codigo?: Modo): string {
   return tipo === 'gravado'
-    ? `Modo de distribuição: ${rotulo}`
+    ? `Banca de cada pessoa: ${codigo ? TEXTOS_DA_ESCOLHA[codigo] : ''}`
     : `O modo «${rotulo}» já está em vigor`;
 }
 
@@ -177,7 +177,11 @@ export class MudarModoDialogComponent {
   private concluir(desfecho: DesfechoDaDefinicao): void {
     if (desfecho.tipo === 'gravado' || desfecho.tipo === 'ja-em-vigor')
       return this.encerrar(
-        mensagemDoSucesso(desfecho.tipo, this.modo.vigente()?.modo.forma.rotulo ?? ''),
+        mensagemDoSucesso(
+          desfecho.tipo,
+          this.modo.vigente()?.modo.forma.rotulo ?? '',
+          this.modo.vigente()?.modo.forma.codigo,
+        ),
       );
     if (desfecho.tipo === 'recusado') this.recusaDoEnvio.set(desfecho);
     else this.situacao.set(desfecho);

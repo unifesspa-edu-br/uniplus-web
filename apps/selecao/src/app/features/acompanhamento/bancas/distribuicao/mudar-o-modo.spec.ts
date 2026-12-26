@@ -43,6 +43,12 @@ describe('Mudar o modo de distribuição', () => {
   it('diz a quem a mudança se aplica e, na automática, quando quem espera é distribuído', async () => {
     await abrir();
 
+    expect(tela()).toContain('Banca de cada pessoa — Banca de heteroidentificação');
+    expect(tela()).toContain('Como se define a banca de cada pessoa');
+    expect(tela()).toContain(
+      'O sistema escolhe a banca de cada pessoa, entre as prontas, quando ela conclui o envio. Na entrevista por videoconferência, escolhe a banca com o primeiro horário livre. Não define quem avalia.',
+    );
+    expect(tela()).toContain('A unidade indica a banca de cada pessoa. Não define quem avalia.');
     expect(tela()).toContain('Quem já foi encaminhado continua na mesma banca.');
     expect(tela()).not.toContain('são distribuídas em até 1 hora');
     await escolherModo(painel.fixture, ModoDeDistribuicaoCodigo.AUTOMATICA);
@@ -69,9 +75,9 @@ describe('Mudar o modo de distribuição', () => {
     responderModo(pedido, ModoDeDistribuicaoCodigo.MANUAL, '"1"');
     await assentarTela();
 
-    expect(sucesso).toHaveBeenCalledWith('Modo de distribuição: Manual');
+    expect(sucesso).toHaveBeenCalledWith('Banca de cada pessoa: escolha manual');
     expect(tela()).toContain('Definido por Fernanda Teste em');
-    expect(tela()).not.toContain('ainda não definido pela unidade');
+    expect(tela()).not.toContain('ainda não definida pela unidade');
   });
 
   it('não envia o modo que já está em vigor', async () => {
@@ -86,6 +92,16 @@ describe('Mudar o modo de distribuição', () => {
 
     painel.http.expectNone({ method: 'PUT', url: MODO });
     expect(tela()).toContain('O modo escolhido já está em vigor.');
+  });
+
+  it('avisa que a escolha automática foi gravada', async () => {
+    await abrir();
+    const sucesso = vi.spyOn(TestBed.inject(NotificationService), 'success');
+    await confirmar(ModoDeDistribuicaoCodigo.AUTOMATICA);
+    responderModo(pedidoDeGravacao(), ModoDeDistribuicaoCodigo.AUTOMATICA, '"1"');
+    await assentarTela();
+
+    expect(sucesso).toHaveBeenCalledWith('Banca de cada pessoa: escolha automática');
   });
 
   it('com a revisão desatualizada, lê de novo, mostra o modo e só grava com nova confirmação', async () => {

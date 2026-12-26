@@ -150,7 +150,7 @@ async function mockar(page: Page, servidor: ServidorDoModo): Promise<void> {
 
 export const painelDoModo = (page: Page): Locator => page.locator('sel-distribuicao-entre-bancas');
 export const janelaDoModo = (page: Page): Locator =>
-  page.getByRole('dialog', { name: /^Modo de distribuição/ });
+  page.getByRole('dialog', { name: /^Banca de cada pessoa —/ });
 export const botaoDoModo = (page: Page): Locator =>
   painelDoModo(page).getByRole('button', { name: /^(Definir|Mudar) o modo/ });
 

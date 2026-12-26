@@ -15,7 +15,7 @@ test.describe('Modo de distribuição das pessoas entre as bancas — matriz DS 
   }, testInfo) => {
     await instalarPreferencia(page, temaDoProject(testInfo.project.name));
     await abrirADistribuicao(page, servidorDoModo());
-    await expect(painelDoModo(page)).toContainText('ainda não definido pela unidade');
+    await expect(painelDoModo(page)).toContainText('ainda não definida pela unidade');
     await conferirAcessibilidadeDaTela(page);
 
     await botaoDoModo(page).press('Enter');

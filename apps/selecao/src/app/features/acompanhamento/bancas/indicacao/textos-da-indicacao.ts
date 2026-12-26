@@ -3,7 +3,7 @@ import type { TabelaDeRecusas } from '@uniplus/shared-ui/components';
 export const PREFIXO_DAS_RECUSAS = 'uniplus.selecao.indicacao_de_banca.';
 
 export const TEXTO_DO_MODO_AUTOMATICO =
-  'O sistema distribui as pessoas desta análise. Para indicar, mude o modo de distribuição para manual, na aba Bancas do processo.';
+  'O sistema escolhe a banca das pessoas desta análise. Para indicar, mude para a escolha manual, na aba Bancas do processo.';
 
 export const TEXTO_DO_ENCAMINHAMENTO_PELO_SISTEMA =
   'O sistema encaminha as pessoas desta análise às bancas.';

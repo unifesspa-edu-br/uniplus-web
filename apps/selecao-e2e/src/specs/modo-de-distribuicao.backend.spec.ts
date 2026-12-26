@@ -87,7 +87,7 @@ async function abrirAsBancas(browser: Browser, conta: string, id: string): Promi
   const rota = `/acompanhamento/processos/${id}?aba=bancas`;
   const pagina = await entrarComoPersona(browser, APLICACAO, conta, rota);
   await pagina.goto(rota);
-  await expect(painelDoModo(pagina)).toContainText('Modo de distribuição');
+  await expect(painelDoModo(pagina)).toContainText('Banca de cada pessoa');
   return pagina;
 }
 
@@ -96,7 +96,7 @@ async function escolherAutomatica(pagina: Page): Promise<void> {
   await janelaDoModo(pagina).locator('label.radio').filter({ hasText: 'Automática' }).click();
   await janelaDoModo(pagina).getByRole('button', { name: 'Confirmar' }).click();
   await expect(janelaDoModo(pagina)).toBeHidden();
-  await expect(painelDoModo(pagina)).toContainText('Modo de distribuição: Automático');
+  await expect(painelDoModo(pagina)).toContainText('Banca de cada pessoa: escolha automática');
 }
 
 test.beforeAll(async () => {
@@ -123,7 +123,7 @@ test('grava o modo de distribuição na API e não o oferece a quem só consulta
   try {
     await escolherAutomatica(daUnidade);
     await daUnidade.reload();
-    await expect(painelDoModo(daUnidade)).toContainText('Modo de distribuição: Automático');
+    await expect(painelDoModo(daUnidade)).toContainText('Banca de cada pessoa: escolha automática');
   } finally {
     await daUnidade.context().close();
   }
@@ -134,7 +134,9 @@ test('grava o modo de distribuição na API e não o oferece a quem só consulta
   await conferirQueNaoRecebeAsFases(QUEM_SO_CONSULTA, id);
   const soConsulta = await abrirAsBancas(browser, QUEM_SO_CONSULTA, id);
   try {
-    await expect(painelDoModo(soConsulta)).toContainText('Modo de distribuição: Automático');
+    await expect(painelDoModo(soConsulta)).toContainText(
+      'Banca de cada pessoa: escolha automática',
+    );
     await expect(botaoDoModo(soConsulta)).toHaveCount(0);
   } finally {
     await soConsulta.context().close();
