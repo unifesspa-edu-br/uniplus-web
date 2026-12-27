@@ -34,6 +34,10 @@ const bancaEsperada = {
   formaDeAtribuicaoAosAvaliadores: 'MANUAL',
   declaracaoDeParticipacao: { liberacao: { data: '2026-05-01T12:00:00Z' } },
   impedeQuemAvaliouDeJulgarORecurso: true,
+  criterioDeAtribuicaoDoRecurso: 'SOMENTE_OUTRO_AVALIADOR',
+  presidenciaPodeRedesignarAnalise: true,
+  presidenciaPodeRedesignarRecurso: false,
+  bancaQueJulgaORecurso: 'OUTRA_BANCA_DA_ANALISE',
   itensDeConferencia: [
     {
       chave: 'primeiro',

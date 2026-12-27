@@ -171,12 +171,35 @@ definir_cronograma_fases; escolher_motivo_da_homologacao
 echo "PROCESSO_ID=$PROCESSO_ID"`;
 
 const SNIPPET_DO_RASCUNHO_COM_ETAPA = SNIPPET_DO_RASCUNHO_PARA_A_TELA.replace(
-  'criar_processo; conferir_periodo_da_inscricao',
-  'obter_fase_classificacao; criar_processo; conferir_periodo_da_inscricao',
-).replace(
-  'escolher_motivo_da_homologacao',
-  'escolher_motivo_da_homologacao; definir_etapa_nota_do_enem',
-);
+  'source "$3"',
+  `source "$3"
+eval "$(declare -f banca_requerida | sed '1s/banca_requerida/banca_requerida_original/')"
+eval "$(declare -f api | sed '1s/api/api_original/')"
+banca_requerida() {
+  banca_requerida_original "$@" | jq -c '. + {
+    criterioDeAtribuicaoDoRecurso: "SOMENTE_OUTRO_AVALIADOR",
+    presidenciaPodeRedesignarAnalise: true, presidenciaPodeRedesignarRecurso: false,
+    bancaQueJulgaORecurso: "OUTRA_BANCA_DA_ANALISE"}'
+}
+api() {
+  if [ "$1" = PUT ] && [[ "$2" = /api/selecao/processos-seletivos/*/etapas ]]; then
+    local banca corpo
+    banca=$(banca_requerida BANCA_IMPORTACAO_NOTAS_INEP | jq -c 'del(.categoriasDocumentoIds)')
+    corpo=$(jq -c --argjson banca "$banca" 'map(.bancas = [$banca])' <<< "$3")
+    api_original "$1" "$2" "$corpo"
+  else
+    api_original "$@"
+  fi
+}`,
+)
+  .replace(
+    'criar_processo; conferir_periodo_da_inscricao',
+    'obter_fase_classificacao; criar_processo; conferir_periodo_da_inscricao',
+  )
+  .replace(
+    'escolher_motivo_da_homologacao',
+    'escolher_motivo_da_homologacao; definir_etapa_nota_do_enem',
+  );
 
 export function novoRascunhoComEtapa(nome: string): Promise<string> {
   return criarRascunho(nome, SNIPPET_DO_RASCUNHO_COM_ETAPA);
