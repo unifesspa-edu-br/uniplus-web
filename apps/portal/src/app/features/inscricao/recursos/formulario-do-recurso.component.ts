@@ -25,6 +25,7 @@ import { DocumentosDoRecursoComponent } from './documentos-do-recurso.component'
 import { EnvioDeDocumentosDoRecurso } from './envio-de-documentos-do-recurso';
 import { decisoesDoEnvio } from './decisoes-do-recurso';
 import { instanteEmBelem } from '../instante-em-belem';
+import { VerificacaoDosAnexos } from './verificacao-dos-anexos';
 
 @Component({
   selector: 'ptl-formulario-do-recurso',
@@ -36,7 +37,7 @@ import { instanteEmBelem } from '../instante-em-belem';
     IndisponivelPeloMotivoDirective,
     RouterLink,
   ],
-  providers: [EnvioDeDocumentosDoRecurso],
+  providers: [EnvioDeDocumentosDoRecurso, VerificacaoDosAnexos],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './formulario-do-recurso.component.html',
   styleUrl: './formulario-do-recurso.component.css',
@@ -46,6 +47,8 @@ export class FormularioDoRecursoComponent {
   protected readonly leitura = inject(LeituraDoRecurso);
   protected readonly envio = inject(EnvioDoRecurso);
   private readonly envioDeDocumentos = inject(EnvioDeDocumentosDoRecurso);
+  protected readonly verificacao = inject(VerificacaoDosAnexos);
+  private readonly documentosNaTela = viewChild(DocumentosDoRecursoComponent);
   protected readonly anexos = computed(() => {
     const identificacao = this.leitura.identificacao();
     return identificacao ? this.envioDeDocumentos.paraORecurso(identificacao) : null;
@@ -86,6 +89,13 @@ export class FormularioDoRecursoComponent {
   protected readonly caminhoDaVersao = caminhoDaVersao;
   protected readonly ultimaVersaoCarregada = signal(false);
   protected readonly documentosAlterados = signal(false);
+  protected readonly arquivosEmVerificacaoNoEnvio = signal<readonly string[]>([]);
+  private readonly arquivosEmVerificacao = computed(() => {
+    const nomes = this.anexos()?.nomesEscolhidos();
+    return (this.documentosNaTela()?.arquivosVisiveis() ?? [])
+      .filter((arquivo) => arquivo.situacao === 'EM_VERIFICACAO')
+      .map((arquivo) => nomes?.get(arquivo.arquivoId) ?? arquivo.rotulo);
+  });
   protected readonly caminhoDoComprovante = computed(() => {
     const identificacao = this.leitura.identificacao();
     const recibo = this.envio.recibo();
@@ -94,8 +104,22 @@ export class FormularioDoRecursoComponent {
   protected readonly bloqueado = computed(
     () => this.envio.enviando() || this.envio.edicaoBloqueada() || this.envio.relendo(),
   );
+  private readonly consultaDisponivel = computed(
+    () =>
+      this.leitura.modo() !== 'soLeitura' &&
+      !this.envio.recibo() &&
+      !this.envio.relendo() &&
+      !this.envio.enviando() &&
+      !this.anexos()?.ocupado(),
+  );
 
   constructor() {
+    this.verificacao.acompanhar(
+      () => this.leitura.identificacao(),
+      () => this.documentosNaTela()?.arquivosVisiveis() ?? [],
+      this.consultaDisponivel,
+      () => this.leitura.documentos(),
+    );
     effect(() => {
       if (!this.envio.recusas()) return;
       afterNextRender(() => this.resumo()?.nativeElement.focus(), { injector: this.injector });
@@ -111,6 +135,7 @@ export class FormularioDoRecursoComponent {
     if (anexos?.ocupado()) return;
     this.documentosAlterados.set(false);
     const anteriores = this.idsDosDocumentos();
+    this.verificacao.iniciarReleitura();
     if (!(await this.envio.carregarUltimaVersao())) return;
     if (this.leitura.modo() !== 'soLeitura') {
       anexos?.adotarDocumentosDoServidor();
@@ -140,6 +165,7 @@ export class FormularioDoRecursoComponent {
       return;
     if (formulario.conferencia.concluirTodas() > 0)
       return formulario.conferencia.irAPrimeiraPendencia();
+    this.arquivosEmVerificacaoNoEnvio.set(this.arquivosEmVerificacao());
     void this.envio.enviar({
       simulacao: formulario.simulacao(),
       termosAceitos: formulario.termosAceitos(),

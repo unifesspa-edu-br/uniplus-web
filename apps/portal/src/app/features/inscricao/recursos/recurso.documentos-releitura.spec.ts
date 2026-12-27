@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { SignedUploadClient } from '@uniplus/shared-core/http';
 import {
   FormatoPermitidoCodigo,
@@ -70,6 +70,7 @@ async function prepararTela() {
     versaoGravada: signal({ numero: 2, enviadaEm: '2026-12-20T15:30:00Z' }),
   };
   const conflito = signal(true);
+  const consultar = vi.fn();
   let documentosLidos: DocumentoDoRecursoDto[] = [];
   const envio = {
     recibo: signal(null),
@@ -96,6 +97,7 @@ async function prepararTela() {
         useValue: {
           iniciarEnvioDeDocumento: () => of(okResult(DESTINO)),
           confirmarEnvioDeDocumento: () => of(okResult(CONFIRMADO)),
+          obterFormulario: consultar,
         },
       },
       { provide: SignedUploadClient, useValue: { enviar: () => respostaDoArmazenamento() } },
@@ -108,6 +110,7 @@ async function prepararTela() {
   return {
     tela,
     conflito,
+    consultar,
     definirDocumentos: (lista: DocumentoDoRecursoDto[]) => {
       documentosLidos = lista;
     },
@@ -145,6 +148,53 @@ it('mostra arquivo acrescentado em outra aba e conserva texto e decisão marcada
   );
   expect(texto.value).toBe('Texto preservado');
   expect(decisao.checked).toBe(true);
+});
+
+it('conserva texto, decisão e foco quando a consulta da verificação falha e depois responde', async () => {
+  const { tela, consultar, definirDocumentos } = await prepararTela();
+  definirDocumentos([documento]);
+  await carregar(tela);
+  const elemento = tela.nativeElement as HTMLElement;
+  document.body.appendChild(elemento);
+  const texto = elemento.querySelector<HTMLInputElement>(
+    'input:not([type="file"]):not([type="checkbox"])',
+  );
+  const decisao = elemento.querySelector<HTMLInputElement>('ptl-decisoes-do-recurso input');
+  if (!texto || !decisao) throw new Error('Campos do recurso não apareceram.');
+  texto.value = 'Texto preservado';
+  texto.dispatchEvent(new Event('input'));
+  decisao.click();
+  texto.focus();
+  consultar.mockReturnValueOnce(throwError(() => new Error('Sem resposta')));
+  consultar.mockReturnValue(
+    of(
+      okResult({
+        documentos: [
+          {
+            ...documento,
+            situacao: {
+              codigo: SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO,
+              rotulo: 'Verificado',
+            },
+            mensagem: null,
+          },
+        ],
+        documentosNaoAceitos: [],
+      }),
+    ),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 3300));
+  tela.detectChanges();
+  expect(consultar).toHaveBeenCalledTimes(2);
+  expect(texto.value).toBe('Texto preservado');
+  expect(decisao.checked).toBe(true);
+  expect(document.activeElement).toBe(texto);
+  expect(elemento.querySelectorAll('[data-remover="arquivo-1"]')).toHaveLength(1);
+  expect(elemento.querySelector('[role="status"][aria-live="polite"]')?.textContent).toContain(
+    'Verificado',
+  );
+  tela.destroy();
+  elemento.remove();
 });
 
 it('não duplica arquivo confirmado nesta aba e o retira quando outra aba o remove', async () => {

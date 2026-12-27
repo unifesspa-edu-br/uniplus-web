@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type {
   DocumentoAceitoNoRecursoDto,
   DocumentoDoRecursoDto,
@@ -12,6 +12,7 @@ import {
   type ErroDoServidor,
 } from '@uniplus/shared-inscricao/formulario';
 import type { EnvioDeArquivos } from '../formulario/envio-de-arquivos';
+import { atualizarArquivo } from './verificacao-dos-anexos';
 
 @Component({
   selector: 'ptl-documentos-do-recurso',
@@ -20,6 +21,11 @@ import type { EnvioDeArquivos } from '../formulario/envio-de-arquivos';
   templateUrl: './documentos-do-recurso.component.html',
 })
 export class DocumentosDoRecursoComponent {
+  readonly resultados = input<ReadonlyMap<string, DocumentoDoRecursoDto>>(new Map());
+  readonly arquivosVisiveis = computed(() => [
+    ...this.documentosAceitos().flatMap((documento) => this.arquivos(documento.exigenciaId)),
+    ...this.documentosNaoAceitos().flatMap((documento) => this.arquivosNaoAceitos(documento)),
+  ]);
   readonly documentosAceitos = input.required<readonly DocumentoAceitoNoRecursoDto[]>();
   readonly documentosNaoAceitos = input<readonly DocumentoNaoAceitoNoRecursoDto[]>([]);
   readonly documentos = input.required<readonly DocumentoDoRecursoDto[]>();
@@ -64,7 +70,7 @@ export class DocumentosDoRecursoComponent {
       ...this.envio()
         .arquivos()
         .filter((a) => a.chave === chave && !idsDoServidor.has(a.arquivoId)),
-    ];
+    ].map((arquivo) => atualizarArquivo(arquivo, this.resultados()));
   }
 
   protected arquivos(exigenciaId: string): readonly ArquivoEnviado[] {
@@ -77,7 +83,7 @@ export class DocumentosDoRecursoComponent {
     return [
       ...anteriores,
       ...envio.arquivos().filter((a) => a.chave === exigenciaId && !idsDoServidor.has(a.arquivoId)),
-    ];
+    ].map((arquivo) => atualizarArquivo(arquivo, this.resultados()));
   }
 }
 
