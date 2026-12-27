@@ -8,54 +8,15 @@ import {
 import { aguardarLiberacao } from './aguardar-liberacao';
 import { keycloakLogin } from './keycloak-login';
 import { API_URL, PERSONA, PROCESSO_ID, somenteDigitos } from './persona-da-inscricao';
+export {
+  botaoDeEnvio,
+  irAoUltimoPasso,
+  enviarPeloTeclado,
+  esperarComprovanteDoEnvio,
+} from '@uniplus/shared-e2e';
+export type { EnvioDaInscricao } from '@uniplus/shared-e2e';
 
 /** O botão muda após o primeiro envio e conforme a pessoa alterou algo na tela. */
-export type EnvioDaInscricao = 'primeiro' | 'reenvio' | 'reenvio-com-alteracao';
-
-const nomesDoBotaoDeEnvio: Record<EnvioDaInscricao, string> = {
-  primeiro: 'Enviar inscrição',
-  reenvio: 'Reenviar inscrição',
-  'reenvio-com-alteracao': 'Enviar as alterações',
-};
-
-export function botaoDeEnvio(page: Page, envio: EnvioDaInscricao = 'primeiro'): Locator {
-  return page.getByRole('button', { name: nomesDoBotaoDeEnvio[envio], exact: true });
-}
-
-/**
- * Os formulários ficam todos no documento, e só o atual aparece: sem esperar a troca, o passo seguinte
- * pode pegar o botão do formulário que está saindo.
- */
-async function abrirUltimo(formularios: Locator): Promise<void> {
-  const ultimo = formularios.getByRole('button').last();
-  await ultimo.click();
-  await expect(ultimo).toHaveAttribute('aria-current', 'step');
-}
-
-export async function irAoUltimoPasso(
-  page: Page,
-  envio: EnvioDaInscricao = 'primeiro',
-): Promise<void> {
-  const formularios = page.getByRole('navigation', { name: 'Formulários da inscrição' });
-  if (await formularios.isVisible()) await abrirUltimo(formularios);
-  const passos = page.getByRole('navigation', { name: /Passos da inscrição|Seções do formulário/ });
-  await passos.getByRole('button').last().click();
-  await expect(botaoDeEnvio(page, envio)).toBeVisible();
-}
-
-export async function enviarPeloTeclado(
-  page: Page,
-  envio: EnvioDaInscricao = 'primeiro',
-): Promise<void> {
-  await irAoUltimoPasso(page, envio);
-  const enviar = botaoDeEnvio(page, envio);
-  // O botão só se ativa com o formulário válido; o foco só se fixa nele depois disso.
-  await expect(enviar).toBeEnabled();
-  await enviar.focus();
-  await expect(enviar).toBeFocused();
-  await page.keyboard.press('Enter');
-}
-
 /**
  * A vitrine pagina os certames por data de encerramento, e a base local acumula processos de
  * teste: a busca traz o processo da execução à primeira página.
@@ -107,11 +68,6 @@ export const tituloDoComprovante = (page: Page): Locator =>
   page.getByRole('heading', { level: 1, name: 'Comprovante de inscrição' });
 
 /** O envio confirmado abre o comprovante dele, sem passar pelas minhas inscrições. */
-export async function esperarComprovanteDoEnvio(page: Page): Promise<void> {
-  await expect(page).toHaveURL(/\/inscricao\/comprovante\/[^/]+\/\d+$/);
-  await expect(tituloDoComprovante(page)).toBeVisible();
-}
-
 /** O documento do comprovante fica no conteúdo principal da página. */
 export const comprovante = (page: Page): Locator => page.getByRole('main');
 

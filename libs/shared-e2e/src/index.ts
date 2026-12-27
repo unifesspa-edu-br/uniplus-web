@@ -130,3 +130,34 @@ export {
 export type { BuscaDoConvite } from './lib/convite-de-assinante';
 export { prepararSeletorDeArquivo } from './lib/seletor-de-arquivo';
 export { conferirBotaoInteiro } from './lib/botao-inteiro';
+export { criarProcessoComManifestacao } from './lib/processo-com-manifestacao';
+export * from './lib/preenchimento-da-inscricao';
+export { buscarCepNaApi } from './lib/busca-de-cep';
+export { esperarListaCarregada } from './lib/lista-carregada';
+export * from './lib/nome-social-da-conta';
+export {
+  PROCESSO_ID as PROCESSO_DA_INSCRICAO,
+  API_URL as URL_DA_API_DA_INSCRICAO,
+  somenteDigitos,
+  PERSONA,
+  HELENA,
+  CAMILA,
+  CECILIA,
+  BARBARA,
+  BRUNA,
+  PAULA,
+  LARA,
+  NOME_SOCIAL_DA_HELENA,
+  EDICAO_DO_ENEM,
+  MUNICIPIO_DO_FATOR,
+  MUNICIPIO_DE_RESIDENCIA_DO_FATOR,
+  ORGAO_EMISSOR,
+} from './lib/persona-da-inscricao';
+export type { Persona } from './lib/persona-da-inscricao';
+export {
+  botaoDeEnvio,
+  irAoUltimoPasso,
+  enviarPeloTeclado,
+  esperarComprovanteDoEnvio,
+} from './lib/envio-da-inscricao';
+export type { EnvioDaInscricao } from './lib/envio-da-inscricao';
