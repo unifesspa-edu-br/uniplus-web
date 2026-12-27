@@ -109,6 +109,8 @@ export interface UseApiResourceRef<T> {
    * andamento, mantém o valor atual até a resposta chegar.
    */
   reler(): void;
+  /** Aplica uma resposta já recebida, sem iniciar outra leitura. */
+  aplicar(resposta: ApiResult<T>): void;
   /**
    * Esquece o que foi lido e abandona a leitura em andamento. Chame antes de o pedido passar a
    * `undefined`: só assim o recurso do Angular não conserva a resposta anterior na memória.
@@ -216,8 +218,17 @@ function repasseDoResource<T>(
     error: resource.error,
     hasValue: () => resource.hasValue(),
     reload: () => resource.reload(),
-    descartar: () => resource.set(undefined),
+    ...escritaDoResource(resource),
     destroy: () => resource.destroy(),
+  };
+}
+
+function escritaDoResource<T>(
+  resource: ResourceRef<ApiResult<T> | undefined>,
+): Pick<UseApiResourceRef<T>, 'aplicar' | 'descartar'> {
+  return {
+    aplicar: (resposta) => resource.set(resposta),
+    descartar: () => resource.set(undefined),
   };
 }
 
