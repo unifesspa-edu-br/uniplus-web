@@ -77,6 +77,7 @@ export * from './convocacoes.api';
 export * from './convocacoes.contrato';
 export * from './pedidos-de-reenvio.contrato';
 export { InscricoesApi } from './inscricoes.api';
+export * from './recursos';
 export { formulariosDaInscricaoRequest } from './formularios-da-inscricao.request';
 export { ArquivosDaInscricaoDoProcessoApi } from './arquivos-da-inscricao-do-processo.api';
 export { CamposDaInscricaoDoProcessoApi } from './campos-da-inscricao-do-processo.api';
