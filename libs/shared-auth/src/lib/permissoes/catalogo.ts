@@ -101,6 +101,8 @@ export const PERMISSAO = {
     processosAcompanhar: 'selecao:processos:acompanhar',
     processosConfigurar: 'selecao:processos:configurar',
     processosPublicar: 'selecao:processos:publicar',
+    recursosJulgar: 'selecao:recursos:julgar',
+    recursosPresidirJulgamento: 'selecao:recursos:presidir-julgamento',
     regrasCatalogoConsultar: 'selecao:regras-catalogo:consultar',
   },
 } as const;

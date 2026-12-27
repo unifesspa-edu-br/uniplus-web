@@ -9,6 +9,7 @@ import {
   SEM_CAPACIDADES,
   bancaComSessoes,
   bancaDeAvaliacao,
+  bancaDeRecurso,
   podeAbrirSessoes,
   podeAgirNasNotasDoEnem,
   podeAnalisarDocumentos,
@@ -16,6 +17,8 @@ import {
   podeEntrarNasNotasDoEnem,
   podeResolverConflitoDoInep,
   podeVotarNaBanca,
+  recursoPorVotacao,
+  rotaDosRecursos,
 } from './capacidades-na-banca';
 
 const BANCA_DE_AVALIACAO: BancaDeAvaliacaoDto = {
@@ -34,6 +37,42 @@ const com = (campos: Partial<CapacidadesNaBanca>): CapacidadesNaBanca => ({
 });
 
 describe('regras das capacidades na banca', () => {
+  it('oferece somente recurso por votação e monta o endereço da banca', () => {
+    const banca = {
+      faseId: 'f',
+      bancaId: 'b',
+      nome: 'Banca',
+      podePresidir: false,
+      decididoPorUmaPessoa: false,
+    };
+    expect(recursoPorVotacao(banca)).toBe(true);
+    expect(recursoPorVotacao({ ...banca, decididoPorUmaPessoa: true })).toBe(false);
+    expect(rotaDosRecursos('p', banca)).toEqual([
+      '/processo-seletivo',
+      'p',
+      'fases',
+      'f',
+      'bancas',
+      'b',
+      'recursos',
+    ]);
+  });
+  it('reconhece somente a banca de recurso da fase e com votação', () => {
+    const banca = {
+      faseId: 'f',
+      bancaId: 'b',
+      nome: 'Banca',
+      podePresidir: false,
+      decididoPorUmaPessoa: false,
+    };
+    const capacidades = com({ bancasDeRecurso: [banca] });
+    expect(bancaDeRecurso(capacidades, 'f', 'b')).toEqual(banca);
+    expect(bancaDeRecurso(capacidades, 'outra', 'b')).toBeNull();
+    expect(bancaDeRecurso(capacidades, 'f', 'outra')).toBeNull();
+    const individual = com({ bancasDeRecurso: [{ ...banca, decididoPorUmaPessoa: true }] });
+    expect(bancaDeRecurso(individual, 'f', 'b')).toBeNull();
+    expect(bancaDeRecurso(com({ bancasDeRecurso: undefined }), 'f', 'b')).toBeNull();
+  });
   it('sem nenhuma capacidade, não age nem entra nas notas do ENEM', () => {
     expect(podeAgirNasNotasDoEnem(SEM_CAPACIDADES)).toBe(false);
     expect(podeEntrarNasNotasDoEnem(SEM_CAPACIDADES)).toBe(false);

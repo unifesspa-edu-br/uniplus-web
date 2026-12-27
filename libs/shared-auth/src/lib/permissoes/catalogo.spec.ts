@@ -53,6 +53,13 @@ describe('PERMISSAO.selecao na manifestação de interesse', () => {
 });
 
 describe('PERMISSAO.selecao nas bancas', () => {
+  it('declara as permissões do julgamento de recursos', () => {
+    expect([
+      PERMISSAO.selecao.recursosJulgar,
+      PERMISSAO.selecao.recursosPresidirJulgamento,
+    ]).toEqual(['selecao:recursos:julgar', 'selecao:recursos:presidir-julgamento']);
+  });
+
   it('declara a indicação da banca de cada pessoa pela unidade', () => {
     expect(PERMISSAO.selecao.bancasIndicar).toBe('selecao:bancas:indicar');
   });

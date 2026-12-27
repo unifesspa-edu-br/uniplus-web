@@ -3,6 +3,7 @@ import {
   PapelDaBancaCodigo,
   type BancaComSessoesDto,
   type BancaDeAvaliacaoDto,
+  type BancaDeRecursoDto,
   type CapacidadesNaBancaDto,
   type LocalDaBancaDeAvaliacao,
 } from '@uniplus/shared-data/selecao';
@@ -28,6 +29,34 @@ export const SEM_CAPACIDADES: CapacidadesNaBanca = {
   bancasDeRecurso: [],
   bancasComSessoes: [],
 };
+
+export function recursoPorVotacao(banca: BancaDeRecursoDto): boolean {
+  return !banca.decididoPorUmaPessoa;
+}
+
+export function rotaDosRecursos(processoId: string, banca: BancaDeRecursoDto): string[] {
+  return [
+    '/processo-seletivo',
+    processoId,
+    'fases',
+    banca.faseId,
+    'bancas',
+    banca.bancaId,
+    'recursos',
+  ];
+}
+
+export function bancaDeRecurso(
+  capacidades: CapacidadesNaBanca,
+  faseId: string,
+  bancaId: string,
+): BancaDeRecursoDto | null {
+  return (
+    (capacidades.bancasDeRecurso ?? []).find(
+      (banca) => banca.faseId === faseId && banca.bancaId === bancaId && recursoPorVotacao(banca),
+    ) ?? null
+  );
+}
 
 /** A entrada nas notas do ENEM é oferecida a quem gera o envio ou importa o retorno. */
 export function podeAgirNasNotasDoEnem(capacidades: CapacidadesNaBanca): boolean {
