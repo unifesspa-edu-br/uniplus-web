@@ -15,7 +15,10 @@ export interface LocalDaBancaDeAvaliacao {
 
 export type BancaDeAvaliacaoDto = Schemas['BancaDeAvaliacaoDto'];
 /** `nome` é o de exibição da pessoa candidata: o social, quando ela o escolheu. */
-export type CadastroDaBancaDto = Schemas['CadastroDaBancaDto'];
+export type CadastroDaBancaDto = Schemas['CadastroDaBancaDto'] & {
+  /** Só na pré-análise: a pessoa candidata enviou algo novo depois da conclusão. O contrato ainda não declara o campo. */
+  readonly temReenvioParaRever?: boolean;
+};
 
 export type RegrasDaChamadaDto = Schemas['ChamadaNoResumoDto'] & {
   /**
@@ -27,6 +30,8 @@ export type RegrasDaChamadaDto = Schemas['ChamadaNoResumoDto'] & {
 
 export type ResumoDosCadastrosDaBancaDto = Omit<Schemas['ResumoDosCadastrosDto'], 'chamadas'> & {
   readonly chamadas: readonly RegrasDaChamadaDto[];
+  /** Só na pré-análise. */
+  readonly minhasComReenvioParaRever?: number;
 };
 
 export type CadastroAssumidoDto = Schemas['CadastroAssumidoDto'];
