@@ -39,7 +39,10 @@
       </p>
     }
     @if (servico.etapa() === 'falha-na-leitura') {
-      <p role="alert">
+      <p
+        role="alert"
+        [id]="servico.resultadoPublicado() ? identificadores.resultadoPublicado : null"
+      >
         {{
           servico.resultadoPublicado() ? textoDoResultadoPublicado : servico.textoDaFalhaNaLeitura
         }}

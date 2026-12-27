@@ -148,7 +148,7 @@ export class ParecerDaClassificacaoPage {
 
   protected tratarRecusa(problema: ProblemDetails): void {
     if (pedeNovaLeitura(problema)) this.estado.reler();
-    else if (ehRecusaDeAcesso(problema)) this.estado.tentarDeNovo();
+    else if (ehRecusaDeAcesso(problema)) this.estado.revalidarAcesso();
   }
 
   protected mostrarTodas(): void {

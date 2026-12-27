@@ -144,6 +144,7 @@ export class ParecerEmConjuntoDialogComponent {
     falha: `${this.idDoCorpo}-falha`,
     escolhaOMotivo: `${this.idDoCorpo}-escolha-o-motivo`,
     interrompido: `${this.idDoCorpo}-interrompido`,
+    resultadoPublicado: `${this.idDoCorpo}-resultado-publicado`,
   };
   protected readonly textoCarregandoOsMotivos = TEXTO_CARREGANDO_DOS_MOTIVOS;
   protected readonly semMotivoCadastrado = computed(
@@ -170,6 +171,10 @@ export class ParecerEmConjuntoDialogComponent {
   private readonly idDaOperacao = (): string | null => this.dialogo()?.idDaOperacao ?? null;
   protected readonly bloqueioDoBotao = bloqueioComMotivo([
     ...razoesDoBotaoEmConjunto(this.estadoDasRazoes, this.identificadores, this.idDaOperacao),
+    {
+      ativa: this.servico.resultadoPublicado,
+      valor: () => this.identificadores.resultadoPublicado,
+    },
     { ativa: () => this.impedimento() !== null, valor: () => this.impedimento() },
   ]);
   protected readonly bloqueioDoCampo = bloqueioComMotivo(

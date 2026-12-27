@@ -159,6 +159,14 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
     if (local) void this.banca.ler(local);
   }
 
+  revalidarAcesso(): void {
+    this.situacao.descartar();
+    this.situacao.reler();
+    this.lista.descartar();
+    this.banca.negar();
+    this.tentarDeNovo();
+  }
+
   atualizar(): void {
     this.configuracaoMudou.set(false);
     this.calculoRefeito.set(false);
