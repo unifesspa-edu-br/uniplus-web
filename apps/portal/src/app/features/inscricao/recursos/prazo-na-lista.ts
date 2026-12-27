@@ -2,7 +2,7 @@ import type { IdentificacaoDoRecurso, RecursoDaInscricaoDto } from '@uniplus/sha
 
 import { type Caminho, caminhoDoRecurso } from './caminhos-do-recurso';
 import { fimDoPrazoPorExtenso } from './prazo-do-recurso';
-import { dataDoEnvioPorExtenso } from './situacao-do-recurso';
+import { instanteEmBelem } from '../instante-em-belem';
 
 export interface AcaoDoPrazo {
   readonly texto: string;
@@ -27,7 +27,7 @@ export function prazoNaLista(processoId: string, recurso: RecursoDaInscricaoDto)
   return {
     id: prazoDeRecursoId,
     resultado: resultado.tipoNome,
-    publicadoEm: dataDoEnvioPorExtenso(resultado.publicadoEm),
+    publicadoEm: instanteEmBelem(resultado.publicadoEm),
     fimDoPrazo: fimDoPrazoPorExtenso(recurso.prazo.encerraEm),
     decisoes: nomesDasDecisoes(recurso),
     enviado: oQueFoiEnviado(recurso),
@@ -42,7 +42,7 @@ function nomesDasDecisoes({ decisoesContestaveis }: RecursoDaInscricaoDto): read
 
 function oQueFoiEnviado({ recurso }: RecursoDaInscricaoDto): string {
   return recurso
-    ? `Versão ${recurso.versaoAtual}, enviada em ${dataDoEnvioPorExtenso(recurso.ultimaVersaoEm)}`
+    ? `Versão ${recurso.versaoAtual}, enviada em ${instanteEmBelem(recurso.ultimaVersaoEm)}`
     : 'Você ainda não enviou recurso';
 }
 

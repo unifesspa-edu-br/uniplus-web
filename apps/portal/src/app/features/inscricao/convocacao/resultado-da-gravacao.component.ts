@@ -24,7 +24,7 @@ import { AvisosDoConflitoComponent } from './avisos-do-conflito.component';
 import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import type { ConvocacaoCarregada } from './leitura-da-convocacao';
 import { rotaDoComprovante } from './rota-do-comprovante';
-import { instantePorExtenso } from './situacao-do-envio';
+import { instanteEmBelem } from '../instante-em-belem';
 
 /**
  * O que resultou de salvar, de enviar ou de reler o formulário: o recibo, as recusas ou o que mudou no
@@ -78,7 +78,7 @@ export class ResultadoDaGravacaoComponent {
     const { identificacao, resumo } = this.carga();
     return acessoAoReenvio(identificacao, [resumo]);
   });
-  protected readonly porExtenso = instantePorExtenso;
+  protected readonly porExtenso = instanteEmBelem;
   protected readonly rotaDoComprovante = rotaDoComprovante;
 
   constructor() {

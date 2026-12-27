@@ -4,7 +4,8 @@ import {
   SituacaoDoPreenchimentoCodigo,
 } from '@uniplus/shared-data/selecao';
 import type { UiAlertVariant } from '@uniplus/shared-ui/components';
-import { FUSO_INSTITUCIONAL, formatarDataBr, formatarDataComFuso } from '@uniplus/shared-utils';
+import { FUSO_INSTITUCIONAL, formatarDataBr } from '@uniplus/shared-utils';
+import { instanteEmBelem } from '../instante-em-belem';
 
 /** Em que ponto está o envio de um formulário da convocação, como a pessoa lê na página. */
 export interface SituacaoDoEnvio {
@@ -14,9 +15,6 @@ export interface SituacaoDoEnvio {
   /** Só com o prazo aberto as respostas podem ser vistas em campos e alteradas. */
   readonly mostraFormulario: boolean;
 }
-
-/** A API devolve os prazos sem o fuso; a tela os escreve no da Unifesspa, e nunca no do aparelho. */
-const HORARIO_DA_UNIFESSPA = { id: FUSO_INSTITUCIONAL, nome: 'Belém' };
 
 /**
  * Traduz o prazo e o envio em texto. Quem diz se o prazo está aberto é a API, pelo relógio do
@@ -57,7 +55,7 @@ export function periodoDoEnvio(resumo: FormularioDaConvocacaoResumoDto): string 
   const { inicioDoEnvio, fimDoEnvio } = resumo;
   if (inicioDoEnvio === null || fimDoEnvio === null) return null;
   const inicio = formatarDataBr(inicioDoEnvio, 'datetime', FUSO_INSTITUCIONAL);
-  return `De ${inicio} até ${instantePorExtenso(fimDoEnvio)}`;
+  return `De ${inicio} até ${instanteEmBelem(fimDoEnvio)}`;
 }
 
 const PRAZO_NAO_DEFINIDO: SituacaoDoEnvio = {
@@ -74,7 +72,7 @@ function comPrazoNaoAberto(resumo: FormularioDaConvocacaoResumoDto): SituacaoDoE
   return {
     variante: 'info',
     titulo: 'O prazo de envio ainda não começou',
-    texto: `Você poderá preencher este formulário a partir de ${instantePorExtenso(inicioDoEnvio)}. O prazo termina em ${instantePorExtenso(fimDoEnvio)}.`,
+    texto: `Você poderá preencher este formulário a partir de ${instanteEmBelem(inicioDoEnvio)}. O prazo termina em ${instanteEmBelem(fimDoEnvio)}.`,
     mostraFormulario: false,
   };
 }
@@ -130,14 +128,9 @@ function encerradoSemEnvio({ fimDoEnvio }: FormularioDaConvocacaoResumoDto): Sit
   };
 }
 
-/** Data e hora no fuso da Unifesspa, com o fuso escrito. */
-export function instantePorExtenso(instante: string): string {
-  return formatarDataComFuso(instante, HORARIO_DA_UNIFESSPA);
-}
-
 /** A frase com a data, ou nada quando a API não informa a data. */
 function fraseComData(inicio: string, instante: string | null): string {
-  return instante === null ? '' : `${inicio} ${instantePorExtenso(instante)}.`;
+  return instante === null ? '' : `${inicio} ${instanteEmBelem(instante)}.`;
 }
 
 function juntarFrases(...frases: readonly string[]): string {

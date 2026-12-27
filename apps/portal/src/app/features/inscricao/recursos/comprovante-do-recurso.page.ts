@@ -29,7 +29,7 @@ import { caminhoDaVersao, caminhoDosRecursos } from './caminhos-do-recurso';
 import { desfechoDe } from './carga-do-recurso';
 import { lerNaPagina } from './leitura-da-pagina';
 import { ReciboDoRecursoComponent } from './recibo-do-recurso.component';
-import { dataDoEnvioPorExtenso } from './situacao-do-recurso';
+import { instanteEmBelem } from '../instante-em-belem';
 
 function desfechoDaConsulta<T>(resultado: ApiResult<T>) {
   const desfecho = desfechoDe(resultado);
@@ -99,7 +99,7 @@ export class ComprovanteDoRecursoPage {
   protected readonly versoes = computed(() =>
     (this.leituraDasVersoes.dado() ?? []).map((item) => ({
       ...item,
-      data: dataDoEnvioPorExtenso(item.apresentadaEm),
+      data: instanteEmBelem(item.apresentadaEm),
       caminho: caminhoDaVersao(this.identificacao(), item.versao),
     })),
   );

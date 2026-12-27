@@ -1,6 +1,6 @@
 import type { ReciboDoRecursoDto } from '@uniplus/shared-data/selecao';
-import { dataDoEnvioPorExtenso } from './situacao-do-recurso';
+import { instanteEmBelem } from '../instante-em-belem';
 
 export function textoDoEnvioRecebido(recibo: ReciboDoRecursoDto): string {
-  return `Versão ${recibo.versao}, recebida em ${dataDoEnvioPorExtenso(recibo.apresentadaEm)}. Código de verificação: ${recibo.codigoDeVerificacao}.`;
+  return `Versão ${recibo.versao}, recebida em ${instanteEmBelem(recibo.apresentadaEm)}. Código de verificação: ${recibo.codigoDeVerificacao}.`;
 }

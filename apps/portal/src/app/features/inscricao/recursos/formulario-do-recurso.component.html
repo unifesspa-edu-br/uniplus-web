@@ -31,8 +31,8 @@
     }
     @if (ultimaVersaoCarregada() && leitura.versaoGravada(); as versao) {
       <ui-alert variant="info" heading="Há uma versão mais nova enviada">
-        A versão {{ versao.numero }} foi enviada em {{ dataDoEnvioPorExtenso(versao.enviadaEm) }}.
-        Ao enviar, o que está nesta página passa a valer.
+        A versão {{ versao.numero }} foi enviada em {{ instanteEmBelem(versao.enviadaEm) }}. Ao
+        enviar, o que está nesta página passa a valer.
         @if (leitura.identificacao(); as identificacao) {
           <a [routerLink]="caminhoDaVersao(identificacao, versao.numero)"
             >Ver comprovante desta versão</a

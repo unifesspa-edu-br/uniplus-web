@@ -4,7 +4,7 @@ import type {
 } from '@uniplus/shared-data/selecao';
 
 import { motivoDeNaoEnviar } from './impedimento-do-envio';
-import { instantePorExtenso } from './situacao-do-envio';
+import { instanteEmBelem } from '../instante-em-belem';
 
 /** O caminho até a página dos pedidos de reenvio de uma convocação. */
 export interface AcessoAoReenvio {
@@ -59,7 +59,7 @@ export function avisoNoFormulario(
 
 /** Na pré-análise a pessoa corrige no próprio formulário, pelo envio comum, até o fim do prazo. */
 function orientacaoDaCorrecao(fimDoEnvio: string | null): string {
-  const ate = fimDoEnvio === null ? 'o fim do prazo' : instantePorExtenso(fimDoEnvio);
+  const ate = fimDoEnvio === null ? 'o fim do prazo' : instanteEmBelem(fimDoEnvio);
   return `Corrija os itens pedidos neste formulário e envie de novo até ${ate}.`;
 }
 

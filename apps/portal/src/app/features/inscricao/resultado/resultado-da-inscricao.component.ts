@@ -18,7 +18,7 @@ import { desfechoDe } from '../recursos/carga-do-recurso';
 import { lerNaPagina } from '../recursos/leitura-da-pagina';
 import { prazoNaLista } from '../recursos/prazo-na-lista';
 import { fimDoPrazoPorExtenso } from '../recursos/prazo-do-recurso';
-import { dataDoEnvioPorExtenso } from '../recursos/situacao-do-recurso';
+import { instanteEmBelem } from '../instante-em-belem';
 
 @Component({
   selector: 'ptl-resultado-da-inscricao',
@@ -32,7 +32,7 @@ export class ResultadoDaInscricaoComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly processoId = input.required<string>();
   readonly nomeDoProcesso = input.required<string>();
-  protected readonly data = dataDoEnvioPorExtenso;
+  protected readonly data = instanteEmBelem;
   protected readonly fimDoPrazo = fimDoPrazoPorExtenso;
 
   protected readonly resultados = lerNaPagina({

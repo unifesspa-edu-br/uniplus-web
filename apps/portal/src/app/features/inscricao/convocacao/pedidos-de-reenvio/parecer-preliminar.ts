@@ -1,6 +1,5 @@
 import type { ParecerPreliminarDto } from '@uniplus/shared-data/selecao';
-
-import { instantePorExtenso } from '../situacao-do-envio';
+import { instanteEmBelem } from '../../instante-em-belem';
 
 export interface ParecerNaTela {
   /** A API não identifica o parecer: a etapa e a data da conclusão o distinguem. */
@@ -17,7 +16,7 @@ export function pareceresNaTela(
   return pareceres.map(({ etapaNome, concluidaEm, motivo, texto }) => ({
     chave: `${etapaNome} ${concluidaEm}`,
     etapa: etapaNome,
-    concluidoEm: instantePorExtenso(concluidaEm),
+    concluidoEm: instanteEmBelem(concluidaEm),
     motivo: motivo.descricao,
     texto: texto ?? null,
   }));
