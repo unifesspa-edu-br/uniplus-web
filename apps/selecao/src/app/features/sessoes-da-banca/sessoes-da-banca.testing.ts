@@ -126,6 +126,14 @@ export const SEM_SESSAO: readonly ConvocacaoSemSessaoDto[] = [
   { convocacaoId: 'v6', chamadaId: 'c2', numeroInscricao: '20270000333' },
 ];
 
+export const DADOS_PARA_QUEM_MARCA = {
+  curso: 'Curso de Exemplo',
+  cidadeDoLocalDeOferta: 'Cidade de Exemplo',
+  gmail: 'pessoa.exemplo@gmail.com',
+  modalidade: { codigo: 'M1', nome: 'Modalidade de Exemplo' },
+  deficiencias: [{ codigo: 'D1', nome: 'Deficiência de Exemplo' }],
+};
+
 export interface Montagem {
   readonly http: HttpTestingController;
   readonly tela: RouterTestingHarness;

@@ -21,6 +21,7 @@
         } @else {
           {{ identificacao(pessoa) }}
         }
+        <sel-dados-da-pessoa [pessoa]="pessoa" />
         @if (pessoa.presenca; as presenca) {
           <div class="table-responsive__pilha">
             <span>{{ presenca.situacao.rotulo }}</span>
