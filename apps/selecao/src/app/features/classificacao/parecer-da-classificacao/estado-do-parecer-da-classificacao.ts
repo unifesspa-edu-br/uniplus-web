@@ -1,4 +1,12 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Injectable,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ListaPorCursor, useApiResource, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
@@ -58,6 +66,10 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
     return local ? situacaoDosPareceresRequest(this.basePath, local) : undefined;
   });
   readonly resultados = computed(() => this.situacao.data() ?? []);
+  readonly publicacaoPendente = linkedSignal(() => {
+    this.situacao.data();
+    return false;
+  });
   readonly resultado = computed(() => resultadoEmTela(this.resultados(), this.produtoEscolhido()));
   readonly calculoId = computed(() => this.resultado()?.calculo?.id ?? null);
   readonly filtro = signal(FILTRO_INICIAL_DOS_PARECERES);
@@ -89,7 +101,11 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
   readonly total = this.lista.total;
   /** Quem vê os botões de parecer; o cálculo que não aceita os mostra indisponíveis. */
   readonly mostraAcoes = computed(
-    () => !this.configuracaoMudou() && !this.resultadoPublicado() && this.calculoId() !== null,
+    () =>
+      !this.publicacaoPendente() &&
+      !this.configuracaoMudou() &&
+      !this.resultadoPublicado() &&
+      this.calculoId() !== null,
   );
   readonly aceitaParecer = computed(() => this.resultado()?.aceitaParecer === true);
 
@@ -178,5 +194,10 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
   reler(): void {
     this.lista.tentarNovamente();
     this.situacao.reler();
+  }
+
+  relerAposPublicacao(): void {
+    this.publicacaoPendente.set(true);
+    this.reler();
   }
 }
