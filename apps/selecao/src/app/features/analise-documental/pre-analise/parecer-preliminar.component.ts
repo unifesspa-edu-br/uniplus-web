@@ -25,7 +25,7 @@ import { GravacaoDoRascunho } from '../cadastro/gravacao-do-rascunho';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { podeDescartarAlteracao } from '../cadastro/mudancas-por-gravar';
 import { CHAVE_DO_PARECER } from '../cadastro/partes-do-rascunho';
-import { opcoesDosMotivos } from '../parecer/opcoes-dos-motivos';
+import { opcoesDosMotivos } from '../../comum-das-bancas/opcoes-dos-motivos';
 import { AtosDaPreAnalise } from './atos-da-pre-analise';
 import { acompanharEdicao } from './edicao-da-pre-analise';
 import {

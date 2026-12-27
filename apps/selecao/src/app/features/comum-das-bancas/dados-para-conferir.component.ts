@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import type { DocumentoDoCadastro } from './documento-do-cadastro';
+import type { DocumentoADecidir } from './documento-a-decidir';
 import { ItensDeDadosDeclaradosComponent } from './itens-de-dados-declarados.component';
 
 /** O que quem avalia compara com o documento: o CPF de quem ele é e os dados que ele comprova. */
@@ -25,5 +25,5 @@ import { ItensDeDadosDeclaradosComponent } from './itens-de-dados-declarados.com
   `,
 })
 export class DadosParaConferirComponent {
-  readonly documento = input.required<DocumentoDoCadastro>();
+  readonly documento = input.required<Pick<DocumentoADecidir, 'cpfDoDono' | 'dadosComprovados'>>();
 }

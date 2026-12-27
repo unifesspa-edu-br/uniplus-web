@@ -1,12 +1,9 @@
 import type { AbstractControl } from '@angular/forms';
 import type { CadastroAbertoDto, ItemDoParecerRegistradoDto } from '@uniplus/shared-data/selecao';
 
+import type { ValoresDoDocumento } from '../../comum-das-bancas/formulario-do-documento';
 import type { DocumentoDoParecer } from './documento-do-parecer';
-import type {
-  FormularioDoParecer,
-  ValoresDoDocumento,
-  ValoresDoParecer,
-} from './formulario-do-parecer';
+import type { FormularioDoParecer, ValoresDoParecer } from './formulario-do-parecer';
 
 const SEM_DECISAO: ValoresDoDocumento = {
   resultado: '',

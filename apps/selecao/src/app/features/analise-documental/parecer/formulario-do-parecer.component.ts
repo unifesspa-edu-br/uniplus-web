@@ -19,24 +19,24 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
+import { DocumentosPorSituacaoComponent } from '../../comum-das-bancas/documentos-por-situacao.component';
 import type { EnvioConferido } from '../../comum-das-bancas/envio-conferido';
-import type { CadastroDosArquivos } from '../cadastro/arquivos-do-documento.component';
+import { opcoesDosMotivos } from '../../comum-das-bancas/opcoes-dos-motivos';
+import { documentosADecidir } from '../../comum-das-bancas/situacao-dos-documentos';
 import { ListaDeConferenciaComponent } from '../cadastro/lista-de-conferencia.component';
 import { DocumentosDoCadastroComponent } from '../cadastro/documentos-do-cadastro.component';
-import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { PedidosFeitosComponent } from '../cadastro/pedidos-feitos.component';
+import { LeituraDoCadastro, type CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
 import { aceiteSegundoARecusa } from './aceite-do-cadastro';
 import { BlocoDoAceiteComponent } from './bloco-do-aceite.component';
 import { documentosDoCadastro } from '../cadastro/documento-do-cadastro';
 import { conclusaoDoParecer } from './conclusao-do-parecer';
 import { seDecide } from './documento-do-parecer';
-import { DocumentosPorSituacaoComponent } from './documentos-por-situacao.component';
 import { SEM_ERROS, juntarErros, temErros } from './erros-do-parecer';
 import type { ParecerAEnviar } from './envio-do-parecer';
 import { EstadoDoParecer } from './estado-do-parecer';
 import { impedimentosDoRegistro } from './impedimentos-do-registro';
-import { opcoesDosMotivos } from './opcoes-dos-motivos';
 import { recusaDoParecer } from './recusas-do-parecer';
-import { documentosADecidir } from './situacao-dos-documentos';
 
 const ACEITE_FORA_DO_ENVIO =
   'A justificativa do aceite que você escreveu não vai neste parecer. Se ele for registrado assim, o texto não fica guardado.';
@@ -53,6 +53,7 @@ let semente = 0;
     BlocoDoAceiteComponent,
     DocumentosDoCadastroComponent,
     DocumentosPorSituacaoComponent,
+    PedidosFeitosComponent,
     ListaDeConferenciaComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,7 +61,7 @@ let semente = 0;
 })
 export class FormularioDoParecerComponent {
   readonly cadastro = input.required<CadastroAbertoDto>();
-  readonly arquivosDe = input.required<CadastroDosArquivos>();
+  readonly arquivosDe = input.required<CadastroAAbrir>();
   /** A versão do cadastro em tela, que o envio manda em `If-Match`. */
   readonly etag = input.required<string>();
   readonly carregando = input.required<boolean>();
@@ -100,6 +101,11 @@ export class FormularioDoParecerComponent {
   protected readonly soParaConferir = computed(() =>
     documentosDoCadastro(this.cadastro()).filter((documento) => documento.soParaConferir),
   );
+  protected readonly pedidosPorItem = computed(() =>
+    Object.fromEntries(
+      documentosDoCadastro(this.cadastro()).map((item) => [item.itemId, item.pedidos]),
+    ),
+  );
   protected readonly semDecisaoPrevista = computed(() =>
     documentosDoCadastro(this.cadastro()).filter(
       (documento) => !seDecide(documento) && !documento.soParaConferir,
@@ -114,10 +120,10 @@ export class FormularioDoParecerComponent {
     return escrito && !this.estado.cabeAceite() ? ACEITE_FORA_DO_ENVIO : '';
   });
   protected readonly aDecidir = computed(() =>
-    documentosADecidir(this.estado.documentos(), this.estado.valores()),
+    documentosADecidir(this.estado.decisoes.documentos(), this.estado.decisoes.valores()),
   );
   protected readonly impedimentos = computed(() =>
-    impedimentosDoRegistro(this.cadastro(), this.estado.documentos(), this.etag()),
+    impedimentosDoRegistro(this.cadastro(), this.estado.decisoes.documentos(), this.etag()),
   );
   /** Enquanto o resultado do envio não é conhecido, o digitado não muda. */
   protected readonly travado = computed(() => this.envio().emAndamento());
@@ -185,9 +191,8 @@ export class FormularioDoParecerComponent {
 
   private camposEmTela() {
     return {
-      documentos: this.estado.documentos(),
+      decisoes: this.estado.decisoes,
       chaves: this.estado.conferencia().map((item) => item.chave),
-      valores: this.estado.valores(),
     };
   }
 }

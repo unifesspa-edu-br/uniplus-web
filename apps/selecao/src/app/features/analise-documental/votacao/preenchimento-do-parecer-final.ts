@@ -6,8 +6,12 @@ import {
   type VotacaoDto,
 } from '@uniplus/shared-data/selecao';
 
-import { erroDaJustificativa } from '../justificativa';
-import { TAMANHO_MAXIMO_DO_TEXTO, erroDoMotivo, erroDosItens } from '../parecer/regras-do-parecer';
+import { erroDaJustificativa } from '../../comum-das-bancas/justificativa';
+import {
+  TAMANHO_MAXIMO_DO_TEXTO,
+  erroDoMotivo,
+  erroDosItens,
+} from '../../comum-das-bancas/regras-do-parecer';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import type { ErrosDoParecerFinal } from './recusas-da-votacao';
 

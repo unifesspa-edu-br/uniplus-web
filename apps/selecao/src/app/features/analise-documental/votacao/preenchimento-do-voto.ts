@@ -9,7 +9,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import type { RespostasDaConferencia } from '../cadastro/conferencia';
-import { TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
+import { TAMANHO_MAXIMO_DO_TEXTO } from '../../comum-das-bancas/regras-do-parecer';
 import { LeituraDaVotacao } from './leitura-da-votacao';
 import type { ErrosDoVoto } from './recusas-da-votacao';
 

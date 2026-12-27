@@ -50,7 +50,11 @@ import {
 
 import { ehRecusaDeAcesso } from '../../acesso/recusa-de-acesso';
 import { AtribuicaoDeCadastros, type PedidoDaAtribuicao } from './atribuicao-de-cadastros';
-import { contadorDoTexto, erroAVistaDaJustificativa, erroDaJustificativa } from './justificativa';
+import {
+  contadorDoTexto,
+  erroAVistaDaJustificativa,
+  erroDaJustificativa,
+} from '../comum-das-bancas/justificativa';
 import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
 import { opcoesDeDestino } from './opcoes-de-destino';
 

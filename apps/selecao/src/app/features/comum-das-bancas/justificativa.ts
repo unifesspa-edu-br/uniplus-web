@@ -18,7 +18,11 @@ export function erroDaJustificativa(texto: string, limite = LIMITE_DA_JUSTIFICAT
 }
 
 /** A falta do texto só é apontada depois da tentativa de envio; o excesso, na hora. */
-export function erroAVistaDaJustificativa(texto: string, tentouEnviar: boolean): string {
-  const erro = erroDaJustificativa(texto);
+export function erroAVistaDaJustificativa(
+  texto: string,
+  tentouEnviar: boolean,
+  limite = LIMITE_DA_JUSTIFICATIVA,
+): string {
+  const erro = erroDaJustificativa(texto, limite);
   return erro === ESCREVA_A_JUSTIFICATIVA && !tentouEnviar ? '' : erro;
 }

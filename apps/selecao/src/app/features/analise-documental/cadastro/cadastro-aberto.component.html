@@ -66,10 +66,7 @@
           }}
         </p>
       } @else if (!documentosNaAcao()) {
-        <sel-documentos-do-cadastro
-          [documentos]="cadastro | selDocumentosDoCadastro"
-          [cadastro]="cadastroEmTela()"
-        />
+        <sel-documentos-do-cadastro [documentos]="cadastro | selDocumentosDoCadastro" />
       }
       <ng-content />
     } @else if (leitura.carregando()) {

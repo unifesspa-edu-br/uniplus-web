@@ -1,8 +1,8 @@
 import { ResultadoDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 
-import { porPessoa } from '../cadastro/documento-do-cadastro';
-import type { DocumentoDoParecer } from './documento-do-parecer';
-import type { ValoresDoParecer } from './formulario-do-parecer';
+import type { DocumentoADecidir } from './documento-a-decidir';
+import type { ValoresDosDocumentos } from './formulario-do-documento';
+import { porPessoa } from './por-pessoa';
 
 export type SituacaoDoDocumento = 'pendente' | 'aceito' | 'nao-aceito';
 
@@ -17,16 +17,16 @@ const GRUPOS_DOS_DOCUMENTOS: readonly {
 
 export function situacaoDoDocumento(
   itemId: string,
-  valores: ValoresDoParecer,
+  valores: ValoresDosDocumentos,
 ): SituacaoDoDocumento {
-  const resultado = valores.documentos[itemId]?.resultado;
+  const resultado = valores[itemId]?.resultado;
   if (!resultado) return 'pendente';
   return resultado === ResultadoDoDocumentoCodigo.ACEITO ? 'aceito' : 'nao-aceito';
 }
 
 export function todosAceitos(
-  documentos: readonly DocumentoDoParecer[],
-  valores: ValoresDoParecer,
+  documentos: readonly DocumentoADecidir[],
+  valores: ValoresDosDocumentos,
 ): boolean {
   return (
     documentos.length > 0 &&
@@ -36,8 +36,8 @@ export function todosAceitos(
 
 /** Quantos documentos faltam decidir; vazio quando nenhum. O resultado quem calcula é a API. */
 export function documentosADecidir(
-  documentos: readonly DocumentoDoParecer[],
-  valores: ValoresDoParecer,
+  documentos: readonly DocumentoADecidir[],
+  valores: ValoresDosDocumentos,
 ): string {
   const faltam = documentos.filter(
     ({ itemId }) => situacaoDoDocumento(itemId, valores) === 'pendente',
@@ -49,15 +49,15 @@ export function documentosADecidir(
 export type LinhaDosDocumentos =
   | { readonly tipo: 'situacao'; readonly chave: string; readonly texto: string }
   | { readonly tipo: 'pessoa'; readonly chave: string; readonly texto: string }
-  | { readonly tipo: 'documento'; readonly chave: string; readonly documento: DocumentoDoParecer };
+  | { readonly tipo: 'documento'; readonly chave: string; readonly documento: DocumentoADecidir };
 
 /**
  * Os títulos e os documentos em uma sequência só, para o documento que muda de grupo ser movido na
  * tela em vez de recriado: o que foi digitado nele continua lá.
  */
 export function linhasPorSituacao(
-  documentos: readonly DocumentoDoParecer[],
-  valores: ValoresDoParecer,
+  documentos: readonly DocumentoADecidir[],
+  valores: ValoresDosDocumentos,
 ): readonly LinhaDosDocumentos[] {
   return GRUPOS_DOS_DOCUMENTOS.flatMap(({ situacao, titulo }) => {
     const doGrupo = documentos.filter(
@@ -73,7 +73,7 @@ export function linhasPorSituacao(
 
 function linhasDoGrupo(
   situacao: SituacaoDoDocumento,
-  documentos: readonly DocumentoDoParecer[],
+  documentos: readonly DocumentoADecidir[],
 ): readonly LinhaDosDocumentos[] {
   return porPessoa(documentos).flatMap((grupo) => [
     { tipo: 'pessoa', chave: `${situacao}:${grupo.id}`, texto: grupo.rotulo } as const,

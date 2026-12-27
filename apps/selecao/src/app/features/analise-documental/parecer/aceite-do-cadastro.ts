@@ -1,9 +1,9 @@
 import { ResultadoDaAnaliseCodigo, type ParecerVigenteDto } from '@uniplus/shared-data/selecao';
 import type { ProblemDetails, ProblemValidationError } from '@uniplus/shared-core/http';
 
-import type { DocumentoDoParecer } from './documento-do-parecer';
+import type { DocumentoADecidir } from '../../comum-das-bancas/documento-a-decidir';
+import { todosAceitos } from '../../comum-das-bancas/situacao-dos-documentos';
 import type { ValoresDoParecer } from './formulario-do-parecer';
-import { todosAceitos } from './situacao-dos-documentos';
 
 const NAO_INFORMADO = 'uniplus.validacao.obrigatorio';
 const NAO_CABE = 'parecer_da_banca.aceite_com_exigencia_nao_atendida';
@@ -47,7 +47,7 @@ export function respostaDoVigente(
 /** Sem resposta da API para as decisões em tela, o aceite só cabe com todos aceitos. */
 export function aceiteCabe(
   resposta: RespostaDoAceite | null,
-  documentos: readonly DocumentoDoParecer[],
+  documentos: readonly DocumentoADecidir[],
   valores: ValoresDoParecer,
 ): boolean {
   const emTela = documentos.map(({ itemId }) => ({
@@ -56,7 +56,7 @@ export function aceiteCabe(
   }));
   return resposta?.decisoes === chaveDas(emTela)
     ? resposta.cabe
-    : todosAceitos(documentos, valores);
+    : todosAceitos(documentos, valores.documentos);
 }
 
 export function ehCampoDoAceite(campo: string): campo is 'motivoFavoravelId' | 'textoDoAceite' {

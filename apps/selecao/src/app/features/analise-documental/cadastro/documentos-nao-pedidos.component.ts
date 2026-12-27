@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import type { DocumentoDispensadoDto, RespostaQueDispensouDto } from '@uniplus/shared-data/selecao';
 
 import { idDaPessoa } from './documento-do-cadastro';
-import { ItensDeDadosDeclaradosComponent } from './itens-de-dados-declarados.component';
+import { ItensDeDadosDeclaradosComponent } from '../../comum-das-bancas/itens-de-dados-declarados.component';
 
 type Pessoa = NonNullable<RespostaQueDispensouDto['pessoa']>;
 

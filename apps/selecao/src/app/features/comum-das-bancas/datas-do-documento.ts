@@ -1,8 +1,4 @@
-import {
-  ResultadoDoDocumentoCodigo,
-  SituacaoDaEntregaCodigo,
-  type ItemDoCadastroDto,
-} from '@uniplus/shared-data/selecao';
+import { ResultadoDoDocumentoCodigo, SituacaoDaEntregaCodigo } from '@uniplus/shared-data/selecao';
 
 /** As datas que o parecer pode pedir de um documento aceito, com os nomes que a API usa. */
 export const DATAS_DO_DOCUMENTO = {
@@ -20,8 +16,14 @@ export type CampoDeData = keyof typeof DATAS_DO_DOCUMENTO;
 
 type Datas = Readonly<Record<CampoDeData, string>>;
 
+interface EntregaComDatas {
+  readonly situacao: { readonly codigo: string };
+  readonly pedeDataDeEmissao?: boolean;
+  readonly pedeDataDeVencimento?: boolean;
+}
+
 /** As datas a informar quando o documento é aceito: as que a exigência do edital pede dele. */
-export function datasQuandoAceito(item: ItemDoCadastroDto): readonly CampoDeData[] {
+export function datasQuandoAceito(item: EntregaComDatas): readonly CampoDeData[] {
   if (item.situacao.codigo === SituacaoDaEntregaCodigo.NAO_ENTREGUE) return [];
   const pedidas = {
     dataDeEmissao: item.pedeDataDeEmissao,

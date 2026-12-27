@@ -4,7 +4,7 @@ import { rotuloGravado } from '../cadastro/conferencia';
 import {
   EscritosPorCopiarComponent,
   type EscritoPorCopiar,
-} from '../cadastro/escritos-por-copiar.component';
+} from '../../comum-das-bancas/escritos-por-copiar.component';
 import { GravacaoDoRascunho } from '../cadastro/gravacao-do-rascunho';
 import { motivoPorExtenso } from './escrito-no-rascunho.component';
 import { ParecerPreliminarEmPreparo } from './parecer-preliminar-em-preparo';

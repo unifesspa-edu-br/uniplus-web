@@ -49,10 +49,6 @@ export class TrabalhoDaPreAnaliseComponent {
   private readonly gravacao = inject(GravacaoDoRascunho);
   private readonly atos = inject(AtosDaPreAnalise);
   protected readonly anunciador = new AnunciadorAoLeitorDeTela();
-  protected readonly emTela = computed(() => {
-    const emTela = this.leitura.emTela();
-    return emTela ? { local: emTela.local, avaliacaoId: emTela.avaliacaoId } : null;
-  });
   protected readonly documentos = computed(() => {
     const cadastro = this.leitura.cadastro();
     return cadastro ? documentosDoCadastro(cadastro) : [];

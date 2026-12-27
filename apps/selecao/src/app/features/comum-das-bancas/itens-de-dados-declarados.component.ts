@@ -8,45 +8,30 @@ import {
 } from '@uniplus/shared-inscricao/resposta-da-inscricao';
 import { DadoDirective, ListaDeDadosComponent } from '@uniplus/shared-ui/components';
 
-import { PedidosFeitosComponent } from './pedidos-feitos.component';
-import type { PontoEnviado } from './ponto-enviado';
-import { pontoDoDado, type OcorrenciaDosDados } from './pontos-do-cadastro';
-
 interface DadoNaTela {
   readonly chave: string;
   readonly rotulo: string;
   /** Nulo quando não há valor a mostrar, e a situação diz por quê. */
   readonly exibido: ValorExibido | null;
   readonly situacao: string;
-  readonly ponto: PontoEnviado;
+  readonly dado: DadoDeclaradoDto;
 }
 
-function dadoNaTela(
-  dado: DadoDeclaradoDto,
-  ocorrencia: OcorrenciaDosDados | null,
-  semResposta: string,
-  formularioCodigo: string,
-): DadoNaTela {
+function dadoNaTela(dado: DadoDeclaradoDto, semResposta: string): DadoNaTela {
   const semValor = dado.semAcesso || dado.valor === undefined || dado.valor === null;
   return {
     chave: dado.dadoCodigo,
     rotulo: dado.rotulo,
     exibido: semValor ? null : valorExibido(dado.tipo.codigo, dado.valor, dado.componente.codigo),
     situacao: dado.semAcesso ? 'Sem acesso' : semResposta,
-    ponto: pontoDoDado(dado, ocorrencia, formularioCodigo),
+    dado,
   };
 }
 
 @Component({
   selector: 'sel-itens-de-dados-declarados',
   standalone: true,
-  imports: [
-    NgTemplateOutlet,
-    DadoDirective,
-    ListaDeDadosComponent,
-    PedidosFeitosComponent,
-    RespostaExibidaComponent,
-  ],
+  imports: [NgTemplateOutlet, DadoDirective, ListaDeDadosComponent, RespostaExibidaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-lista-de-dados [colunas]="2">
@@ -57,9 +42,8 @@ function dadoNaTela(
           } @else {
             {{ dado.situacao }}
           }
-          <sel-pedidos-feitos [titulo]="dado.ponto.titulo" [pedidos]="dado.ponto.pedidos" />
           @if (acao(); as modelo) {
-            <ng-container *ngTemplateOutlet="modelo; context: { $implicit: dado.ponto }" />
+            <ng-container *ngTemplateOutlet="modelo; context: { $implicit: dado.dado }" />
           }
         </ng-template>
       }
@@ -68,13 +52,9 @@ function dadoNaTela(
 })
 export class ItensDeDadosDeclaradosComponent {
   readonly itens = input.required<readonly DadoDeclaradoDto[]>();
-  readonly formularioCodigo = input('');
   readonly textoSemResposta = input('Sem resposta');
-  readonly ocorrencia = input<OcorrenciaDosDados | null>(null);
-  readonly acao = input<TemplateRef<{ $implicit: PontoEnviado }> | null>(null);
+  readonly acao = input<TemplateRef<{ $implicit: DadoDeclaradoDto }> | null>(null);
   protected readonly dados = computed(() =>
-    this.itens().map((item) =>
-      dadoNaTela(item, this.ocorrencia(), this.textoSemResposta(), this.formularioCodigo()),
-    ),
+    this.itens().map((item) => dadoNaTela(item, this.textoSemResposta())),
   );
 }

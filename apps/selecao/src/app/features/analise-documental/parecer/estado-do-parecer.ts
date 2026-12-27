@@ -8,6 +8,10 @@ import {
   type PedidoDeParecerDto,
 } from '@uniplus/shared-data/selecao';
 
+import { DecisoesDosDocumentos } from '../../comum-das-bancas/decisoes-dos-documentos';
+import type { DocumentoADecidir } from '../../comum-das-bancas/documento-a-decidir';
+import type { ValoresDoDocumento } from '../../comum-das-bancas/formulario-do-documento';
+import { todosAceitos } from '../../comum-das-bancas/situacao-dos-documentos';
 import { documentosDoCadastro } from '../cadastro/documento-do-cadastro';
 import {
   aceiteCabe,
@@ -15,13 +19,11 @@ import {
   respostaDoVigente,
   type RespostaDoAceite,
 } from './aceite-do-cadastro';
-import { seDecide, type DocumentoDoParecer } from './documento-do-parecer';
+import { seDecide } from './documento-do-parecer';
 import { retratoDosCampos, temEscolhaDiferente } from './escolhas-por-enviar';
 import {
-  acrescentarCampos,
   novoFormularioDoParecer,
   type FormularioDoParecer,
-  type ValoresDoDocumento,
   type ValoresDoParecer,
 } from './formulario-do-parecer';
 import {
@@ -31,7 +33,6 @@ import {
 } from '../cadastro/conferencia';
 import { SEM_PARECER, seguirOVigente, valoresDoVigente } from './parecer-vigente';
 import { pedidoDoParecer } from './pedido-do-parecer';
-import { todosAceitos } from './situacao-dos-documentos';
 import { errosDePreenchimento, type PreenchimentoDoParecer } from './validacao-do-parecer';
 
 /** O que foi digitado em um documento e ainda não está registrado. */
@@ -73,7 +74,7 @@ function semORegistrado(
 function somada(
   anterior: MudancaNosDocumentos | null,
   atual: MudancaNosDocumentos,
-  documentos: readonly DocumentoDoParecer[],
+  documentos: readonly DocumentoADecidir[],
 ): MudancaNosDocumentos {
   if (!anterior) return atual;
   const presentes = new Set(documentos.map((documento) => documento.titulo));
@@ -104,7 +105,8 @@ interface DigitadoNoParecer {
 /** O que a pessoa está preenchendo no parecer de um cadastro. Nada disso vai ao navegador. */
 @Injectable()
 export class EstadoDoParecer {
-  readonly formulario: FormularioDoParecer = novoFormularioDoParecer();
+  readonly decisoes = new DecisoesDosDocumentos();
+  readonly formulario: FormularioDoParecer = novoFormularioDoParecer(this.decisoes.campos);
   private readonly preenchido = signal(this.formulario.getRawValue());
   private readonly marcas = signal<RespostasDaConferencia>({});
   private readonly marcasAlteradas = new Set<string>();
@@ -124,21 +126,21 @@ export class EstadoDoParecer {
   /** O que ficou para copiar pode ter sido gravado por um envio sem resposta. */
   readonly semDesfecho = this.copiaSemDesfecho.asReadonly();
   readonly respostas = this.marcas.asReadonly();
-  readonly documentos = signal<readonly DocumentoDoParecer[]>([]);
   readonly conferencia = computed<readonly ItemDeConferenciaDto[]>(
     () => this.cadastroLido()?.itensDeConferencia ?? [],
   );
   private readonly motivos = computed(() => this.cadastroLido()?.motivosDeDecisao ?? []);
   readonly mudanca = signal<MudancaNosDocumentos | null>(null);
   readonly motivosFavoraveis = computed(() => this.motivosDe(SentidoDoMotivoCodigo.FAVORAVEL));
-  readonly motivosDesfavoraveis = computed(() =>
-    this.motivosDe(SentidoDoMotivoCodigo.DESFAVORAVEL),
+  readonly tudoAceito = computed(() =>
+    todosAceitos(this.decisoes.documentos(), this.decisoes.valores()),
   );
-  readonly tudoAceito = computed(() => todosAceitos(this.documentos(), this.valores()));
   readonly cabeAceite = computed(() =>
-    aceiteCabe(this.resposta(), this.documentos(), this.valores()),
+    aceiteCabe(this.resposta(), this.decisoes.documentos(), this.valores()),
   );
-  readonly errosDaTela = computed(() => errosDePreenchimento(this.preenchimento()));
+  readonly errosDaTela = computed(() =>
+    errosDePreenchimento(this.decisoes.erros(), this.preenchimento()),
+  );
   readonly textos = computed(() => this.paraCopiar()?.textos ?? this.textosDigitados());
   readonly textoDoAceite = computed(
     () => this.paraCopiar()?.textoDoAceite ?? this.aceiteDigitado(),
@@ -156,7 +158,8 @@ export class EstadoDoParecer {
 
   /** Os campos e a lista de conferência; calculados a cada leitura, sem cópia guardada. */
   valores(): ValoresDoParecer {
-    return { ...this.preenchido(), conferencia: this.marcas() };
+    const documentos = this.decisoes.valores();
+    return { ...this.preenchido(), documentos, conferencia: this.marcas() };
   }
 
   /** A pessoa marcou ou limpou um item: ele já não acompanha o parecer registrado. */
@@ -176,13 +179,9 @@ export class EstadoDoParecer {
     const documentos = documentosDoCadastro(cadastro).filter(seDecide);
     const chaves = cadastro.itensDeConferencia.map((item) => item.chave);
     if (this.cadastroLido()) this.registrarMudanca(documentos, chaves);
-    acrescentarCampos(
-      this.formulario,
-      documentos.map((documento) => documento.itemId),
-    );
+    this.decisoes.receber(documentos, cadastro.motivosDeDecisao);
     for (const { itemId, titulo } of documentos) this.titulos.set(itemId, titulo);
     this.seguirORegistrado(valoresDoVigente(cadastro, documentos));
-    this.documentos.set(documentos);
     this.cadastroLido.set(cadastro);
     this.resposta.set(respostaDoVigente(cadastro.parecerVigente));
   }
@@ -204,7 +203,7 @@ export class EstadoDoParecer {
   /** O parecer foi registrado: o que está nos campos deixa de ser alteração por enviar. */
   confirmarRegistro(): void {
     this.camposDaPessoa = false;
-    const presentes = new Set(this.documentos().map((documento) => documento.itemId));
+    const presentes = new Set(this.decisoes.documentos().map((documento) => documento.itemId));
     const { documentos, ...resto } = this.valores();
     const enviados = Object.entries(documentos).filter(([id]) => presentes.has(id));
     this.registrado.set({ ...resto, documentos: Object.fromEntries(enviados) });
@@ -219,13 +218,13 @@ export class EstadoDoParecer {
     this.enviado = null;
     this.camposDaPessoa = false;
     this.formulario.reset();
+    this.decisoes.limpar();
     this.marcas.set({});
     this.marcasAlteradas.clear();
     this.titulos.clear();
     this.resposta.set(null);
     this.mudanca.set(null);
     this.cadastroLido.set(null);
-    this.documentos.set([]);
     this.paraCopiar.set(null);
     this.copiaSemDesfecho.set(false);
   }
@@ -239,7 +238,8 @@ export class EstadoDoParecer {
   }
 
   pedido(): PedidoDeParecerDto {
-    return pedidoDoParecer(this.documentosEChaves(), this.valores());
+    const decisoes = { ...this.chavesEAceite(), itens: this.decisoes.itensDoPedido() };
+    return pedidoDoParecer(decisoes, this.valores());
   }
 
   /** O que foi digitado em documento fora da lista não foi no pedido: continua por enviar. */
@@ -263,35 +263,20 @@ export class EstadoDoParecer {
     this.marcas.set({ ...registradas, ...Object.fromEntries(alteradas) });
   }
 
-  private documentosEChaves() {
+  private chavesEAceite() {
     return {
-      documentos: this.documentos(),
       chaves: this.conferencia().map((item) => item.chave),
       comAceite: this.cabeAceite(),
     };
   }
 
   private preenchimento(): PreenchimentoDoParecer {
-    const ids = (motivos: readonly MotivoOferecidoABancaDto[]) =>
-      new Set(motivos.map((motivo) => motivo.motivoDeDecisaoId));
+    const favoraveis = this.motivosFavoraveis().map((motivo) => motivo.motivoDeDecisaoId);
     return {
-      ...this.documentosEChaves(),
+      ...this.chavesEAceite(),
       valores: this.valores(),
-      motivosFavoraveis: ids(this.motivosFavoraveis()),
-      motivosDesfavoraveis: ids(this.motivosDesfavoraveis()),
-      comItemRecusado: this.documentosComItemRecusado(),
+      motivosFavoraveis: new Set(favoraveis),
     };
-  }
-
-  private documentosComItemRecusado(): ReadonlySet<string> {
-    const campos = this.formulario.controls.documentos.controls;
-    const recusado = ([, campo]: [string, (typeof campos)[string]]) =>
-      campo.controls.itensDoEdital.hasError('itensRecusados');
-    return new Set(
-      Object.entries(campos)
-        .filter(recusado)
-        .map(([id]) => id),
-    );
   }
 
   private motivosDe(sentido: SentidoDoMotivoCodigo): readonly MotivoOferecidoABancaDto[] {
@@ -301,22 +286,22 @@ export class EstadoDoParecer {
   /** Inclui o texto de documento que saiu da lista: ele não se perde sem a pessoa saber. */
   private textosDigitados(): readonly TextoDigitado[] {
     this.preenchido();
-    this.documentos();
+    this.decisoes.documentos();
     return [...this.titulos].flatMap(([id, titulo]) => this.digitadoEm(id, titulo) ?? []);
   }
 
   /** O texto alterado em um documento, que o parecer registrado ainda não tem. */
   private digitadoEm(id: string, titulo: string): TextoDigitado | null {
     const registrado = textoDe(titulo, this.registrado().documentos[id]);
-    const campo = this.formulario.controls.documentos.controls[id];
+    const campo = this.decisoes.campos.controls[id];
     if (!campo || campo.pristine) return null;
     return semORegistrado(textoDe(titulo, campo.getRawValue()), registrado);
   }
 
   private temEscolhaNova(): boolean {
-    const { documentos, chaves } = this.documentosEChaves();
-    const emTela = { itemIds: documentos.map((documento) => documento.itemId), chaves };
-    return temEscolhaDiferente(this.valores(), this.registrado(), emTela);
+    const itemIds = this.decisoes.documentos().map((documento) => documento.itemId);
+    const { chaves } = this.chavesEAceite();
+    return temEscolhaDiferente(this.valores(), this.registrado(), { itemIds, chaves });
   }
 
   private aceiteDigitado(): string {
@@ -325,14 +310,14 @@ export class EstadoDoParecer {
   }
 
   private registrarMudanca(
-    documentos: readonly DocumentoDoParecer[],
+    documentos: readonly DocumentoADecidir[],
     chaves: readonly string[],
   ): void {
-    const antes = new Set(this.documentos().map((d) => d.itemId));
+    const antes = new Set(this.decisoes.documentos().map((d) => d.itemId));
     const depois = new Set(documentos.map((d) => d.itemId));
     const retirados = this.retiradosDe(depois);
     const novos = documentos.filter((d) => !antes.has(d.itemId)).map((d) => d.titulo);
-    const conferenciaMudou = !mesmasChaves(this.documentosEChaves().chaves, chaves);
+    const conferenciaMudou = !mesmasChaves(this.chavesEAceite().chaves, chaves);
     // Uma releitura sem diferença não apaga o aviso da anterior.
     if (retirados.length === 0 && novos.length === 0 && !conferenciaMudou) return;
     const atual = { retirados, novos, conferenciaMudou };
@@ -341,7 +326,8 @@ export class EstadoDoParecer {
 
   /** O documento que saiu aparece no aviso mesmo sem texto, para a pessoa saber qual foi. */
   private retiradosDe(presentes: ReadonlySet<string>): readonly TextoDigitado[] {
-    return this.documentos()
+    return this.decisoes
+      .documentos()
       .filter((documento) => !presentes.has(documento.itemId))
       .map(({ itemId, titulo }) => {
         const semTexto = { titulo, texto: '', itensDoEdital: [] };
