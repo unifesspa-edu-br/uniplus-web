@@ -32,6 +32,7 @@ let semente = 0;
 })
 export class DecisaoDoDocumentoComponent {
   readonly titulo = input.required<string>();
+  readonly arquivoReenviado = input(false);
   /** A pessoa da família, dita na legenda para distinguir documentos de mesmo nome. */
   readonly pessoa = input('');
   /** A situação de entrega por escrito. */

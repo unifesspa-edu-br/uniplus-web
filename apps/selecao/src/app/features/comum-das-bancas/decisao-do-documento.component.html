@@ -1,5 +1,10 @@
 <article class="field-group form-grid form-grid--1col" [attr.aria-labelledby]="id + '-titulo'">
-  <h5 [id]="id + '-titulo'">{{ titulo() }}</h5>
+  <h5 [id]="id + '-titulo'">
+    {{ titulo() }}
+    @if (arquivoReenviado()) {
+      <span class="tag">Arquivo reenviado</span>
+    }
+  </h5>
   @if (situacaoDeEntrega()) {
     <p>Situação da entrega: {{ situacaoDeEntrega() }}</p>
   }

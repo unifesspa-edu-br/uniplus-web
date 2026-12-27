@@ -28,7 +28,12 @@ import type { PontoEnviado } from './ponto-enviado';
         <h3>{{ pessoa.rotulo }}</h3>
         @for (documento of pessoa.documentos; track documento.chave) {
           <article class="field-group">
-            <h4>{{ documento.exigencia }}</h4>
+            <h4>
+              {{ documento.exigencia }}
+              @if (documento.arquivoReenviado) {
+                <span class="tag">Arquivo reenviado</span>
+              }
+            </h4>
             <p>Situação da entrega: {{ documento.entrega }}</p>
             @if (documento.aviso) {
               <ui-alert variant="warning" [dynamic]="false">{{ documento.aviso }}</ui-alert>

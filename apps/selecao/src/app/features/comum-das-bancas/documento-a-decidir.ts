@@ -19,6 +19,8 @@ export interface DocumentoADecidir {
   /** A situação de entrega por escrito. */
   readonly entrega: string;
   readonly aviso?: string;
+  /** Só as consultas que informam o reenvio a trazem. */
+  readonly arquivoReenviado?: boolean;
   readonly semAcesso: boolean;
   readonly datasQuandoAceito: readonly CampoDeData[];
   readonly arquivos: readonly ArquivoNaBanca[];

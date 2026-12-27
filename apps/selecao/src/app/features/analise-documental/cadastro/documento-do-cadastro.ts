@@ -28,6 +28,7 @@ export interface DocumentoDoCadastro extends PontoEnviado {
   readonly semAcesso: boolean;
   readonly soParaConferir: boolean;
   readonly arquivos: readonly ArquivoDoDocumentoDto[];
+  readonly arquivoReenviado: boolean;
   readonly datasQuandoAceito: readonly CampoDeData[];
   readonly cpfDoDono: CpfDoDono | null;
   readonly dadosComprovados: readonly DadoDeclaradoDto[];
@@ -51,6 +52,7 @@ function documento(item: ItemDoCadastroDto, cadastro: CadastroAbertoDto): Docume
     semAcesso: item.situacao.codigo === SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
     soParaConferir: item.soParaConferir === true,
     arquivos: item.arquivos ?? [],
+    arquivoReenviado: item.arquivoReenviado === true,
     datasQuandoAceito: datasQuandoAceito(item),
     ...doReenvio(item),
   };
