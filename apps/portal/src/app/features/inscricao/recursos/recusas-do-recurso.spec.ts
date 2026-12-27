@@ -2,8 +2,42 @@ import { describe, expect, it } from 'vitest';
 import { mockProblemDetails, mockValidationError } from '@uniplus/shared-testing';
 import { FORMULARIO_DE_INSCRICAO_MOCK } from '../formulario/inscricao-do-candidato.testing';
 import { recusasDoRecurso } from './recusas-do-recurso';
+import { DOCUMENTO_NAO_ACEITO } from './recurso.testing';
 
 describe('recusas do recurso', () => {
+  it('reconhece o campo indexado enviado pela API para decisão não contestável', () => {
+    const errors = [
+      mockValidationError({
+        field: 'decisoes[0]',
+        code: 'uniplus.selecao.recurso.decisao_nao_contestavel',
+        message: 'Esta decisão não está entre as que você pode contestar neste prazo.',
+      }),
+    ];
+    const recusas = recusasDoRecurso(mockProblemDetails({ errors }), {
+      formulario: FORMULARIO_DE_INSCRICAO_MOCK,
+      simulacao: { respostas: {} },
+      nomesDasDecisoes: ['Classificação'],
+    });
+    expect(recusas.dasDecisoes).toEqual([
+      'Classificação: Esta decisão não está entre as que você pode contestar neste prazo.',
+    ]);
+  });
+  it('identifica documento e pessoa na mensagem da API', () => {
+    const errors = [
+      mockValidationError({
+        field: 'documentos.exigencia.pessoa-1',
+        code: 'uniplus.selecao.recurso.documento_indeferido_nao_anexado',
+        message: 'Anexe o documento.',
+      }),
+    ];
+    const recusas = recusasDoRecurso(mockProblemDetails({ errors }), {
+      formulario: FORMULARIO_DE_INSCRICAO_MOCK,
+      simulacao: { respostas: {} },
+      nomesDasDecisoes: [],
+      documentosNaoAceitos: [DOCUMENTO_NAO_ACEITO],
+    });
+    expect(recusas.emTexto).toEqual(['Comprovante — Pessoa um: Anexe o documento.']);
+  });
   it('mantém duas recusas do mesmo campo do formulário', () => {
     const errors = [
       mockValidationError({ field: 'NOME', code: 'a', message: 'Primeira.' }),
@@ -47,6 +81,7 @@ describe('recusas do recurso', () => {
       nomesDasDecisoes: [],
     });
     expect(recusas.foraDoPrazo).toBe(true);
+    expect(recusas.emTexto).toContain('Prazo.');
     expect(recusas.gerais).toContain('Outra recusa.');
   });
 });

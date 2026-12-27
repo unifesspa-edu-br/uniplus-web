@@ -98,6 +98,8 @@ export class EnvioDoRecurso {
       formulario,
       simulacao: preenchimento.simulacao,
       nomesDasDecisoes: decisoes.map((d) => nomeDaDecisao(this.leitura.decisoesContestaveis(), d)),
+      documentosNaoAceitos: this.leitura.documentos()?.documentosNaoAceitos ?? [],
+      documentosAceitos: this.leitura.documentos()?.documentosAceitos ?? [],
     };
   }
 

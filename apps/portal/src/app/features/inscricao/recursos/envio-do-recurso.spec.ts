@@ -27,6 +27,7 @@ function preparar() {
         useValue: {
           identificacao: () => ({ processoSeletivoId: 'processo', prazoDeRecursoId: 'prazo' }),
           partida: () => ({ formulario: FORMULARIO_DE_INSCRICAO_MOCK }),
+          documentos: () => null,
           modo: () => 'apresentar',
           eTag: () => null,
           contestadasNoGravado: () => [],

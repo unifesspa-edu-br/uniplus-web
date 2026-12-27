@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
+import { RecursosDaInscricaoApi } from '@uniplus/shared-data/selecao';
 import { BUSCA_DE_CEP, BUSCA_DE_MUNICIPIOS } from '@uniplus/shared-ui/components';
 import { FORMULARIO_DE_INSCRICAO_MOCK } from '../formulario/inscricao-do-candidato.testing';
 import { EnvioDoRecurso } from './envio-do-recurso';
@@ -55,7 +56,7 @@ describe('página do recurso', () => {
   });
 });
 
-it('conserva o texto ao carregar a última versão depois de uma recusa', async () => {
+it('mostra a versão carregada e seu comprovante sem apagar o texto', async () => {
   const conflito = signal(true);
   const leitura = {
     partida: signal({
@@ -67,8 +68,10 @@ it('conserva o texto ao carregar a última versão depois de uma recusa', async 
     }),
     decisoesJaContestadas: signal([]),
     decisoesMarcaveis: signal([]),
-    prazoEncerrado: signal(false),
     modo: signal('alterar'),
+    documentos: signal(null),
+    identificacao: signal({ processoSeletivoId: 'processo', prazoDeRecursoId: 'prazo' }),
+    versaoGravada: signal({ numero: 3, enviadaEm: '2026-12-20T15:30:00Z' }),
   };
   const envio = {
     recibo: signal(null),
@@ -77,13 +80,18 @@ it('conserva o texto ao carregar a última versão depois de uma recusa', async 
     edicaoBloqueada: signal(false),
     conflito,
     falhaDaLeitura: signal(false),
-    carregarUltimaVersao: vi.fn(() => conflito.set(false)),
+    carregarUltimaVersao: vi.fn(async () => {
+      conflito.set(false);
+      return true;
+    }),
   };
   await TestBed.configureTestingModule({
     imports: [FormularioDoRecursoComponent],
     providers: [
+      provideRouter([]),
       { provide: LeituraDoRecurso, useValue: leitura },
       { provide: EnvioDoRecurso, useValue: envio },
+      { provide: RecursosDaInscricaoApi, useValue: {} },
       { provide: BUSCA_DE_CEP, useValue: vi.fn() },
       { provide: BUSCA_DE_MUNICIPIOS, useValue: vi.fn() },
     ],
@@ -93,16 +101,19 @@ it('conserva o texto ao carregar a última versão depois de uma recusa', async 
   const elemento = tela.nativeElement as HTMLElement;
   const campo = elemento.querySelector<HTMLInputElement>('input');
   if (!campo) throw new Error('O campo não apareceu.');
-  expect(tela.componentInstance.temConteudoNaoEnviado()).toBe(false);
-  campo.value = 'Resposta de teste';
+  campo.value = 'Texto preservado';
   campo.dispatchEvent(new Event('input'));
+  [...elemento.querySelectorAll('button')]
+    .find((b) => b.textContent?.includes('Carregar a última versão'))
+    ?.click();
+  await tela.whenStable();
   tela.detectChanges();
-  expect(tela.componentInstance.temConteudoNaoEnviado()).toBe(true);
-  const botao = [...elemento.querySelectorAll('button')].find((b) =>
-    b.textContent?.includes('Carregar a última versão'),
+  expect(campo.value).toBe('Texto preservado');
+  expect(elemento.textContent).toContain('versão mais nova enviada');
+  expect(elemento.textContent).toContain('versão 3');
+  expect(elemento.textContent).toContain('20/12/2026');
+  expect(elemento.textContent).toContain('o que está nesta página passa a valer');
+  expect(elemento.querySelector<HTMLAnchorElement>('ui-alert a')?.getAttribute('href')).toBe(
+    '/inscricao/processo/recursos/prazo/versoes/3',
   );
-  botao?.click();
-  tela.detectChanges();
-  expect(envio.carregarUltimaVersao).toHaveBeenCalledOnce();
-  expect(campo.value).toBe('Resposta de teste');
 });

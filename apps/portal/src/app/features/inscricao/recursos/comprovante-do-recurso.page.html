@@ -63,13 +63,28 @@
   /></ui-secao-de-documento>
   } @if (c.documentos.length > 0) {
   <ui-secao-de-documento titulo="Documentos enviados" largura="inteira">
+    @if (falhaAoBaixar()) {
+    <p role="alert">Não foi possível baixar o arquivo. Tente novamente.</p>
+    }
     <ul class="u-list">
       @for (documento of c.documentos; track documento.arquivoId) {
       <li>
         <strong>{{ documento.nome }}</strong>
         @if (documento.pessoaDaFamilia) { — {{ documento.pessoaDaFamilia }} } : {{ documento.rotulo
         }} — {{ documento.situacao.rotulo }} @if (documento.mensagem) { — {{ documento.mensagem }} }
-        @if (documento.hashSha256) {
+        @if (documento.podeAbrir) {
+        <button
+          type="button"
+          class="btn btn--tertiary u-no-print"
+          [attr.aria-label]="
+            'Baixar ' + documento.rotulo + ' de ' + documento.nome +
+            (documento.pessoaDaFamilia ? ' — ' + documento.pessoaDaFamilia : '')
+          "
+          (click)="baixar(documento.arquivoId)"
+        >
+          Baixar
+        </button>
+        } @if (documento.hashSha256) {
         <p>
           Código de verificação:
           <code style="overflow-wrap: anywhere">{{ documento.hashSha256 }}</code>
