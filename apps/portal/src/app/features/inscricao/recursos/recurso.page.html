@@ -1,0 +1,25 @@
+<ui-page-header [heading]="titulo()" [level]="1" />
+<ptl-confirmacao-de-saida
+  [alterada]="alterada()"
+  titulo="Sair sem enviar o recurso?"
+  mensagem="O que você escreveu e não enviou será perdido."
+  rotuloParaContinuar="Continuar no recurso"
+/>
+<ui-falha-de-leitura titulo="Não foi possível abrir o recurso" [leitura]="acompanhamento" />
+@switch (leitura.estado()) { @case ('carregando') {
+<p role="status">Carregando o recurso...</p>
+} @case ('falha') { @if (leitura.falha()?.definitiva) {
+<ui-alert variant="danger" heading="Não foi possível abrir o recurso"
+  >{{ leitura.falha()?.mensagem }}</ui-alert
+>
+} } @case ('pronto') {
+<dl>
+  <dt>Resultado</dt>
+  <dd>{{ leitura.resultado()?.tipoNome }}</dd>
+  <dt>Prazo do recurso</dt>
+  <dd>{{ leitura.fimDoPrazo() }}</dd>
+</dl>
+@if (leitura.partida()) {
+<ptl-formulario-do-recurso />
+} @if (leitura.avisoDeSoLeitura(); as aviso) {
+<ui-alert variant="info" heading="Este recurso só pode ser consultado">{{ aviso }}</ui-alert> } } }

@@ -1,0 +1,11 @@
+:host,
+.recurso-formulario {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+.recurso-formulario {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

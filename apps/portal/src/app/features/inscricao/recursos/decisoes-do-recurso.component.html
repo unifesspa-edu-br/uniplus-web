@@ -1,0 +1,47 @@
+<h2>Decisões que você contesta</h2>
+@if (recusas().length > 0) {
+  <div
+    #resumo
+    class="alert alert--danger"
+    role="group"
+    aria-labelledby="recusas-titulo"
+    tabindex="-1"
+  >
+    <div class="alert__body">
+      <p id="recusas-titulo" class="alert__title">Confira as decisões</p>
+      <ul id="recusas-das-decisoes" class="u-list alert__msg">
+        @for (recusa of recusas(); track $index) {
+          <li>{{ recusa }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+}
+@if (jaContestadas().length > 0) {
+  <p id="decisoes-ja-contestadas">As decisões já contestadas não podem ser retiradas.</p>
+  <ul class="u-list" aria-labelledby="decisoes-ja-contestadas">
+    @for (contestada of jaContestadas(); track $index) {
+      <li>{{ contestada.descricao }} ({{ contestada.lugar }})</li>
+    }
+  </ul>
+}
+@if (opcoes().length > 0) {
+  <fieldset
+    class="decisoes__opcoes"
+    [disabled]="bloqueadas()"
+    [attr.aria-describedby]="recusas().length > 0 ? 'recusas-das-decisoes' : null"
+  >
+    <legend class="field__label">Marque as decisões que você quer contestar.</legend>
+    @for (opcao of opcoes(); track $index) {
+      <label class="checkbox">
+        <input
+          type="checkbox"
+          [checked]="opcao.marcada"
+          (change)="alternar(opcao.decisao, $event)"
+        />
+        <span class="checkbox__box" aria-hidden="true"></span>
+        {{ opcao.descricao }} ({{ opcao.lugar }})
+      </label>
+    }
+  </fieldset>
+}

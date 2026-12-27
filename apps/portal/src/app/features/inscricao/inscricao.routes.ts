@@ -44,6 +44,19 @@ export const INSCRICAO_ROUTES: Routes = [
       ),
   },
   {
+    path: ':processoId/recursos',
+    title: 'Recursos da inscrição',
+    loadComponent: () =>
+      import('./recursos/recursos-da-inscricao.page').then((m) => m.RecursosDaInscricaoPage),
+  },
+  {
+    path: ':processoId/recursos/:prazoId',
+    title: 'Recurso',
+    loadComponent: () => import('./recursos/recurso.page').then((m) => m.RecursoPage),
+    canDeactivate: [confirmarSaidaDaPagina],
+    providers: ENDERECO_PELO_GEO,
+  },
+  {
     path: ':processoId',
     loadComponent: () =>
       import('./formulario/inscricao-do-candidato.page').then((m) => m.InscricaoDoCandidatoPage),
