@@ -80,7 +80,11 @@ async function preencherAChamada(pagina: Page): Promise<void> {
   await pagina.getByLabel('Quem assina').fill('Marina Teste');
   const principal = pagina.locator('ui-file-upload').first().locator('input[type=file]');
   await principal.setInputFiles(path.join(path.dirname(ARQUIVO_DO_CENARIO), 'ato.pdf'));
-  await expect(pagina.getByText('Envio concluído')).toBeVisible({
+  const arquivo = pagina
+    .getByRole('list', { name: 'Arquivos: Documento principal', exact: true })
+    .getByRole('listitem')
+    .filter({ has: pagina.getByText('ato.pdf', { exact: true }) });
+  await expect(arquivo.getByText('Envio concluído', { exact: true })).toBeVisible({
     timeout: PRAZO_DA_VERIFICACAO_DO_ARQUIVO_MS,
   });
 }
