@@ -1,6 +1,7 @@
 @for (entrada of entradas(); track entrada.codigo) { @if (entrada.tipo === 'campo') { @let campo =
 entrada.campo;
 <insc-campo-do-candidato
+  [apresentacaoDoTextoLivre]="apresentacaoDoTextoLivre()"
   [attr.data-campo]="campo.campo.dadoCodigo"
   [noPasso]="campo"
   [id]="idBase() + '-' + campo.campo.dadoCodigo"
@@ -20,6 +21,7 @@ entrada.campo;
 />
 } @else { @let grupo = entrada.grupo;
 <insc-grupo-do-candidato
+  [apresentacaoDoTextoLivre]="apresentacaoDoTextoLivre()"
   [attr.data-campo]="grupo.grupo.codigo"
   [noPasso]="grupo"
   [id]="idBase() + '-' + grupo.grupo.codigo"

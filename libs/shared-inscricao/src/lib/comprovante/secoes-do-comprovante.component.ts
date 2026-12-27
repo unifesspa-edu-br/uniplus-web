@@ -17,13 +17,22 @@ import { ItensDoComprovanteComponent } from './itens-do-comprovante.component';
         quebraDePagina="permitida"
       >
         @if (secao.itens.length > 0) {
-          <insc-itens-do-comprovante [itens]="secao.itens" />
+          <insc-itens-do-comprovante
+            [itens]="secao.itens"
+            [seVazio]="seVazio()"
+            [preservarLinhas]="preservarLinhas()"
+          />
         }
         @for (grupo of secao.grupos; track grupo.codigo) {
           <ui-secao-de-documento [titulo]="grupo.rotulo" [nivel]="4" largura="inteira">
             @for (ocorrencia of grupo.ocorrencias; track ocorrencia.id) {
               <ui-secao-de-documento [titulo]="ocorrencia.titulo" [nivel]="5">
-                <insc-itens-do-comprovante [itens]="ocorrencia.itens" [colunas]="1" />
+                <insc-itens-do-comprovante
+                  [itens]="ocorrencia.itens"
+                  [colunas]="1"
+                  [seVazio]="seVazio()"
+                  [preservarLinhas]="preservarLinhas()"
+                />
               </ui-secao-de-documento>
             }
           </ui-secao-de-documento>
@@ -34,4 +43,6 @@ import { ItensDoComprovanteComponent } from './itens-do-comprovante.component';
 })
 export class SecoesDoComprovanteComponent {
   readonly secoes = input.required<readonly SecaoDoComprovanteDto[]>();
+  readonly seVazio = input('Não informado');
+  readonly preservarLinhas = input(false);
 }

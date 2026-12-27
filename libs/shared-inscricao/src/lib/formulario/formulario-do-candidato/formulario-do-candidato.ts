@@ -14,8 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { AnteriorESeguinteComponent } from '@uniplus/shared-ui/components';
-import { AlertComponent } from '@uniplus/shared-ui/components';
+import { AlertComponent, AnteriorESeguinteComponent } from '@uniplus/shared-ui/components';
 import { NomesDeMunicipios } from '@uniplus/shared-ui/components';
 import {
   type DocumentoExigido,
@@ -27,6 +26,7 @@ import { anuncioDosCampos } from './anuncios-do-formulario';
 import { proximoAviso, RegiaoDeAvisoComponent } from '@uniplus/shared-ui/components';
 import { AvisoDaMudancaNaListaComponent } from './aviso-da-mudanca-na-lista';
 import { CamposDaSecaoComponent } from './campos-da-secao';
+import type { ApresentacaoDoTextoLivre } from './controle-do-campo';
 import {
   ConferenciaDasSecoes,
   type AvisosDaTela,
@@ -193,6 +193,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
    * tela estreita vira a barra da seção atual e o diálogo com a lista.
    */
   readonly apresentacaoDosPassos = input<'chips' | 'lateral'>('chips');
+  readonly apresentacaoDoTextoLivre = input<ApresentacaoDoTextoLivre>('uma-linha');
   /** A simulação a cada mudança: as respostas, as ocorrências, as seções concluídas e os pressupostos. */
   readonly simulacaoChange = output<SimulacaoDoFormulario>();
   /** O avanço que o passo prefixado, ainda não concluído, barrou: quem hospeda o leva ao que falta. */

@@ -91,7 +91,7 @@ export type DesfechoDoDownload =
   | { readonly ok: true }
   | { readonly ok: false; readonly mensagem: string };
 
-export type OQueSeEnvia = 'a inscrição' | 'o formulário';
+export type OQueSeEnvia = 'a inscrição' | 'o formulário' | 'o recurso';
 
 /** O que o passo de documentos pede a quem hospeda para enviar e remover arquivos. */
 export interface EnvioDeDocumentos {

@@ -8,8 +8,26 @@ import {
 import { DADO_DO_ENDERECO_DO_GMAIL } from './interpretador/formatos';
 import { lerLimiteDeData } from './interpretador/leitura-da-restricao';
 import type { ItemDasRegras, RestricaoDasRegras } from './interpretador/regras-do-formulario';
-import { diaDoLimite, FAIXA_DE_DATA } from './interpretador/restricoes';
+import {
+  diaDoLimite,
+  FAIXA_DE_DATA,
+  TAMANHO_TEXTO,
+  tamanhoDoTexto,
+} from './interpretador/restricoes';
 import { textoDa } from './texto-do-campo';
+
+export function textoDosCaracteresRestantes(
+  regra: ItemDasRegras | null,
+  texto: string,
+): string | null {
+  const maximo = regra?.regras.restricoes?.find((r) => r.tipo === TAMANHO_TEXTO)?.maximo ?? null;
+  if (maximo === null) return null;
+  const restantes = maximo - tamanhoDoTexto(texto);
+  const numero = (valor: number): string => valor.toLocaleString('pt-BR');
+  return restantes < 0
+    ? `Caracteres acima do limite: ${numero(-restantes)} (máximo de ${numero(maximo)}).`
+    : `Caracteres restantes: ${numero(restantes)} de ${numero(maximo)}.`;
+}
 
 /** Os dias `AAAA-MM-DD` que a faixa de data admite no dia do envio; o limite que não se sabe é nulo. */
 export interface LimitesDeData {
