@@ -10028,6 +10028,10 @@ export interface components {
             /** Format: int32 */
             readonly conflitosSemDecisao: number;
         };
+        readonly EdicaoQueAceitaNotaDto: {
+            readonly codigo: string;
+            readonly exigeAsCincoAreas: boolean;
+        };
         readonly EditalPublicadoCertameDto: {
             /** Format: uuid */
             readonly atoId: string;
@@ -11493,6 +11497,8 @@ export interface components {
             readonly decididoPorUmaPessoa: boolean;
             readonly motivosAceitos: readonly components["schemas"]["MotivoAceitoNoJulgamentoDto"][];
             readonly atribuicao: null | components["schemas"]["AtribuicaoNoJulgamentoDto"];
+            readonly edicoesDoEnemQueAceitamNota?: null | readonly components["schemas"]["EdicaoQueAceitaNotaDto"][];
+            readonly impedimentoDasNotas?: null | components["schemas"]["ImpedimentoDoAtoDto"];
             readonly decisaoDoRecurso?: null | components["schemas"]["DecisaoDoRecursoDto"];
             readonly ultimaDevolucao?: null | components["schemas"]["DevolucaoDaPropostaNoJulgamentoDto"];
         };
@@ -12079,6 +12085,20 @@ export interface components {
             readonly notaMaxima: null | number;
             /** Format: double */
             readonly passoDoLancamento: null | number;
+        };
+        readonly NotaDaPropostaDto: {
+            readonly edicaoCodigo: string;
+            readonly areaCodigo: string;
+            /** Format: double */
+            readonly nota: number;
+            readonly situacao: components["schemas"]["SituacaoDaProvaNoEnem"];
+        };
+        readonly NotaDaPropostaRequest: {
+            readonly edicaoCodigo: null | string;
+            readonly areaCodigo: null | string;
+            /** Format: double */
+            readonly nota: null | number;
+            readonly situacao: null | string;
         };
         readonly NotaDoConflitoDto: {
             readonly areaCodigo: string;
@@ -13215,6 +13235,7 @@ export interface components {
             readonly registradaEm: string;
             /** @description Se a proposta melhora o resultado que a pessoa contestou. */
             readonly melhora: boolean;
+            readonly notas?: readonly components["schemas"]["NotaDaPropostaDto"][];
         };
         readonly ProtecaoDeDadosDto: {
             readonly classificacao: string;
@@ -13737,7 +13758,9 @@ export interface components {
             readonly fundamentacao: string;
             readonly itensDoEdital?: null | readonly string[];
         };
-        readonly RegistrarPropostaDoJulgamentoRequest: Record<string, never>;
+        readonly RegistrarPropostaDoJulgamentoRequest: {
+            readonly notas?: null | readonly components["schemas"]["NotaDaPropostaRequest"][];
+        };
         readonly RegistrarVotoRequest: {
             /** Format: int32 */
             readonly numeroDaVotacao: number;
