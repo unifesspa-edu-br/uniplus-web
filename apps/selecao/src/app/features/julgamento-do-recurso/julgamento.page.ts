@@ -9,6 +9,7 @@ import {
   input,
   linkedSignal,
   signal,
+  Injector,
   viewChild,
 } from '@angular/core';
 import { AuthService } from '@uniplus/shared-auth/bootstrap';
@@ -28,6 +29,9 @@ import { VotoComponent } from './voto/voto.component';
 import { ConducaoComponent } from './conducao/conducao.component';
 import { DecisaoComponent } from './decisao/decisao.component';
 import { EscritosPorCopiarComponent } from '../comum-das-bancas/escritos-por-copiar.component';
+import { AtribuicaoDoRecursoComponent } from './atribuicao/atribuicao.component';
+import { CapacidadesNaBancaDoProcesso } from '../../acesso/capacidades-na-banca.service';
+import { bancaDeRecurso } from '../../acesso/capacidades-na-banca';
 import {
   ESCOLHAS_PERDIDAS,
   avisoDeSaida,
@@ -46,6 +50,7 @@ import {
     ConducaoComponent,
     DecisaoComponent,
     EscritosPorCopiarComponent,
+    AtribuicaoDoRecursoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './julgamento.page.html',
@@ -54,16 +59,18 @@ export class JulgamentoPage {
   protected readonly atualizacaoConcluida = signal('');
   private readonly atualizacaoPedida = signal(false);
   private readonly auth = inject(AuthService);
+  private readonly injector = inject(Injector);
+  private readonly capacidades = inject(CapacidadesNaBancaDoProcesso);
   private readonly conducao = viewChild(ConducaoComponent);
   private readonly conteudo = viewChild(ConteudoDoRecursoComponent);
   private readonly decisao = viewChild(DecisaoComponent);
   private readonly proposta = viewChild(PropostaComponent);
+  private readonly atribuicao = viewChild(AtribuicaoDoRecursoComponent);
   private readonly avisoDeSaida = computed(() => {
     if (this.auth.sessaoEncerrada()) return '';
-    const pendente =
-      this.conducao()?.temTextoNaoEnviado() ||
-      this.decisao()?.temTextoNaoEnviado() ||
-      this.proposta()?.temTextoNaoEnviado();
+    const pendente = [this.proposta(), this.conducao(), this.decisao(), this.atribuicao()].some(
+      (componente) => componente?.temTextoNaoEnviado(),
+    );
     return avisoDeSaida([], pendente ? [ESCOLHAS_PERDIDAS] : []);
   });
   readonly confirmarSaida = confirmacaoDeSaidaCom(this.avisoDeSaida);
@@ -77,6 +84,28 @@ export class JulgamentoPage {
   protected readonly notasAtuais = linkedSignal<string, NotaAtual[]>({
     source: this.identidade,
     computation: () => [],
+  });
+  protected readonly avisoDeAtribuicao = linkedSignal({
+    source: this.identidade,
+    computation: () => '',
+  });
+  protected atualizarAtribuicao(mensagem: string): void {
+    this.avisoDeAtribuicao.set(this.atribuicao()?.dialogoAberto() ? '' : mensagem);
+    this.consulta.reload();
+    afterNextRender(
+      () => {
+        const aviso = document.getElementById('aviso-da-atribuicao-dialogo');
+        (aviso ?? document.getElementById('aviso-da-atribuicao'))?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+  protected readonly podePresidir = computed(() => {
+    const leitura = this.capacidades.capacidadesDe(this.id());
+    return (
+      leitura.estado === 'lida' &&
+      !!bancaDeRecurso(leitura.capacidades, this.faseId(), this.bancaId())?.podePresidir
+    );
   });
   protected readonly escritos = computed(() => [
     ...(this.conducao()?.escritos() ?? []),

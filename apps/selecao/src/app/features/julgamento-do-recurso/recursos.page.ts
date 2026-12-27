@@ -74,6 +74,9 @@ export class RecursosPage {
       ),
   });
   protected readonly linhas = computed(() => this.lista.itens().map(linhaDoRecurso));
+  protected readonly mostraAtribuicao = computed(() =>
+    this.linhas().some((linha) => linha.decididoPorUmaPessoa),
+  );
   protected readonly vista = computed(() =>
     vistaDaLista(this.lista.situacao(), this.lista.problem()),
   );

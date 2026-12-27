@@ -53,7 +53,7 @@ const rotulos = (status: string, pode: PermissoesDosAtalhos) =>
   atalhosDoAcompanhamento(com(status), pode).map((a) => a.rotulo);
 
 describe('atalhosDoAcompanhamento', () => {
-  it('oferece recursos apenas nas bancas por votação informadas nas capacidades', () => {
+  it('oferece recursos nas duas formas de decisão informadas nas capacidades', () => {
     const banca = {
       faseId: 'f',
       bancaId: 'b',
@@ -70,6 +70,10 @@ describe('atalhosDoAcompanhamento', () => {
       {
         rotulo: 'Recursos — Recursos',
         destino: ['/processo-seletivo', 'p1', 'fases', 'f', 'bancas', 'b', 'recursos'],
+      },
+      {
+        rotulo: 'Recursos — Recursos',
+        destino: ['/processo-seletivo', 'p1', 'fases', 'f', 'bancas', 'outra', 'recursos'],
       },
     ]);
   });

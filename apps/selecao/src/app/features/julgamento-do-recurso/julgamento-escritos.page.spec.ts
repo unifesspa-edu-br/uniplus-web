@@ -8,6 +8,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { SEM_CAPACIDADES } from '../../acesso/capacidades-na-banca';
+import { CapacidadesNaBancaDoProcesso } from '../../acesso/capacidades-na-banca.service';
 import { ConfirmacaoDeSaida } from '../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
 import { JulgamentoPage } from './julgamento.page';
 import { DecisaoComponent } from './decisao/decisao.component';
@@ -105,6 +107,15 @@ describe('escritos no julgamento', () => {
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
         { provide: AuthService, useValue: { sessaoEncerrada: signal(false) } },
+        {
+          provide: CapacidadesNaBancaDoProcesso,
+          useValue: {
+            capacidadesDe: () => ({
+              estado: 'lida',
+              capacidades: { ...SEM_CAPACIDADES, bancasDeRecurso: [] },
+            }),
+          },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);

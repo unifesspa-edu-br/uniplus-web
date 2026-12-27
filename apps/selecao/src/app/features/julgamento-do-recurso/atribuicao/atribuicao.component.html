@@ -1,0 +1,102 @@
+@if (julgamento()?.decididoPorUmaPessoa && julgamento()?.atribuicao; as atribuicao) {
+  <section aria-labelledby="atribuicao-titulo">
+    <h2 id="atribuicao-titulo">Atribuição do recurso</h2>
+    <p>Situação: {{ atribuicao.situacao.rotulo }}</p>
+    @if (atribuicao.situacao.codigo === 'LIVRE' && !atribuicao.podeAssumir) {
+      <p>A presidência da banca vai atribuir este recurso.</p>
+    }
+    @if (atribuicao.podeAssumir || assumindo.semConfirmacao()) {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="motivoAssumir() ? 'motivo-assumir' : null"
+        (click)="assumir()"
+      >
+        {{ assumindo.semConfirmacao() ? 'Repetir envio' : 'Assumir' }}
+      </button>
+      @if (motivoAssumir()) {
+        <p id="motivo-assumir">{{ motivoAssumir() }}</p>
+      }
+    }
+    @if (podePresidir()) {
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [uiIndisponivelPeloMotivo]="motivoAbrir() ? 'motivo-abrir-atribuicao' : null"
+        (click)="abrir()"
+      >
+        Passar a outra pessoa
+      </button>
+      @if (motivoAbrir()) {
+        <p id="motivo-abrir-atribuicao">{{ motivoAbrir() }}</p>
+      }
+    }
+    @if (assumindo.semConfirmacao() && !aberto()) {
+      <p role="status">{{ mensagem() }}</p>
+    }
+  </section>
+}
+@if (aberto()) {
+  <ui-dialog
+    [(visible)]="aberto"
+    heading="Passar a outra pessoa"
+    [operacaoEmCurso]="passando.enviando() ? 'Aguarde a atribuição terminar.' : null"
+  >
+    <div class="form-grid form-grid--1col">
+      <p id="aviso-da-atribuicao-dialogo" role="status" tabindex="-1">{{ mensagem() }}</p>
+      @if (motivoPassar()) {
+        <p id="motivo-passar">{{ motivoPassar() }}</p>
+      }
+      @if (passando.semConfirmacao(); as pendente) {
+        <ui-valor-em-consulta rotulo="Pessoa escolhida" [valor]="nomeDoDestinoEnviado()" />
+        <ui-valor-em-consulta rotulo="Justificativa" [valor]="pendente.justificativa" />
+      } @else {
+        <ui-falha-de-leitura titulo="Não foi possível carregar as pessoas" [leitura]="leitura" />
+        @if (pessoasCarregando()) {
+          <p role="status">Carregando as pessoas que podem receber o recurso.</p>
+        } @else if (!leitura.visivel() && opcoes().length === 0) {
+          <p>Não há quem possa receber este recurso.</p>
+        } @else if (!leitura.visivel()) {
+          <ui-select
+            fieldLabel="Pessoa que vai receber"
+            idDoCampo="pessoa-que-recebe"
+            placeholderText="Escolha a pessoa"
+            [isRequired]="true"
+            [choices]="opcoes()"
+            [formControl]="destino"
+            [invalid]="!!erroDestino() || (tentou() && !destino.value)"
+            [errorMessage]="
+              erroDestino() ||
+              (tentou() && !destino.value ? 'Escolha a pessoa que vai receber.' : '')
+            "
+          />
+        }
+        <ui-textarea
+          fieldLabel="Justificativa"
+          [isRequired]="true"
+          [formControl]="justificativa"
+          [invalid]="!!erroDaJustificativa()"
+          [errorMessage]="erroDaJustificativa()"
+        />
+      }
+    </div>
+    <ng-container uiDialogFooter>
+      <button
+        type="button"
+        class="btn btn--tertiary"
+        [uiIndisponivelPeloMotivo]="passando.enviando() ? 'motivo-passar' : null"
+        (click)="!passando.enviando() && aberto.set(false)"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="motivoPassar() ? 'motivo-passar' : null"
+        (click)="passar()"
+      >
+        {{ passando.semConfirmacao() ? 'Repetir envio' : 'Confirmar atribuição' }}
+      </button>
+    </ng-container>
+  </ui-dialog>
+}

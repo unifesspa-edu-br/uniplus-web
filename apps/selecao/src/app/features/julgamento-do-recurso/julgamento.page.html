@@ -1,4 +1,14 @@
 <h1 id="julgamento-titulo" tabindex="-1">Julgamento do recurso</h1>
+<p id="aviso-da-atribuicao" role="status" tabindex="-1">{{ avisoDeAtribuicao() }}</p>
+<sel-atribuicao-do-recurso
+  [julgamento]="recusada() ? null : consulta.data() || null"
+  [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
+  [julgamentoId]="julgamentoId()"
+  [podePresidir]="podePresidir()"
+  [consultando]="consulta.isLoading()"
+  (atualizar)="atualizarAtribuicao($event)"
+  (semAcesso)="acessoEncerrado.set(true)"
+/>
 <div [attr.aria-busy]="consulta.isLoading() ? 'true' : null">
   @if (consulta.isLoading()) {
   <p role="status">Carregando julgamento.</p>
@@ -27,7 +37,8 @@
   @if (julgamento.situacao.codigo === 'AGUARDANDO_FIM_DO_PRAZO' || julgamento.situacao.codigo ===
   'AGUARDANDO_REEXAME') {
   <p>Aguarde a atualização da situação.</p>
-  } @else {
+  } @else if (!julgamento.decididoPorUmaPessoa || julgamento.atribuicao?.situacao?.codigo ===
+  'COM_VOCE' || podePresidir()) {
   <sel-conteudo-do-recurso
     [id]="id()"
     [faseId]="faseId()"
@@ -35,6 +46,11 @@
     [julgamentoId]="julgamentoId()"
     (notasAtuais)="notasAtuais.set($event)"
   />
+  } @else if (julgamento.atribuicao?.situacao?.codigo === 'LIVRE') { @if
+  (julgamento.atribuicao?.podeAssumir) {
+  <p>Assuma o recurso para ver o conteúdo.</p>
+  } } @else {
+  <p>Só quem está com o recurso e quem conduz a banca abrem o conteúdo.</p>
   } @if (julgamento.situacao.codigo !== 'DECIDIDO') {
   <button
     type="button"

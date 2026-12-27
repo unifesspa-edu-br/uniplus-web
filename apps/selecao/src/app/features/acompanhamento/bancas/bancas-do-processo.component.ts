@@ -26,7 +26,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { rotaDasSessoes } from '../../analise-documental/rota-da-analise-documental';
-import { recursoPorVotacao, rotaDosRecursos } from '../../../acesso/capacidades-na-banca';
+import { rotaDosRecursos } from '../../../acesso/capacidades-na-banca';
 import { fasesComBancas } from './bancas-do-processo';
 import { CadastroDasBancasComponent } from './cadastro/cadastro-das-bancas.component';
 import { DistribuicaoEntreBancasComponent } from './distribuicao/distribuicao-entre-bancas.component';
@@ -104,12 +104,10 @@ export class BancasDoProcessoComponent {
   protected readonly destinosDosRecursos = computed(
     () =>
       new Map(
-        this.bancasDeRecurso()
-          .filter(recursoPorVotacao)
-          .map((banca) => [
-            `${banca.faseId}/${banca.bancaId}`,
-            rotaDosRecursos(this.processoId(), banca),
-          ]),
+        this.bancasDeRecurso().map((banca) => [
+          `${banca.faseId}/${banca.bancaId}`,
+          rotaDosRecursos(this.processoId(), banca),
+        ]),
       ),
   );
   /** As fases em que a unidade pode ter recurso a encaminhar. */

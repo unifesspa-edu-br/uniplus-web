@@ -7,6 +7,8 @@ export function linhaDoRecurso(recurso: JulgamentoDeRecursoDaBancaDto) {
     nome: recurso.nome,
     analise: recurso.analiseContestada.nome,
     situacao: recurso.situacao.rotulo,
+    decididoPorUmaPessoa: recurso.decididoPorUmaPessoa,
+    atribuicao: recurso.atribuicao?.situacao.rotulo ?? '—',
     prazo: recurso.fimDoPrazoDeRecurso,
   };
 }
