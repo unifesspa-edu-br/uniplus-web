@@ -136,6 +136,49 @@ describe('Foco após a retirada de arquivo', () => {
     expect(document.activeElement).toBe(host.querySelector('[data-remover="a2"]'));
   });
 
+  it('ao retirar um entre vários, mantém o foco no arquivo da mesma posição', async () => {
+    const primeiro = item();
+    const segundo = item({ id: 'a2' });
+    const terceiro = item({ id: 'a3' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro, segundo, terceiro] });
+    botaoDeRemocao(host, 'a2').focus();
+    botaoDeRemocao(host, 'a2').click();
+    fixture.componentRef.setInput('itens', [
+      primeiro,
+      { ...segundo, podeRetirar: false },
+      terceiro,
+    ]);
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(botaoDeRemocao(host, 'a3'));
+    fixture.componentRef.setInput('itens', [primeiro, terceiro]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(botaoDeRemocao(host, 'a3'));
+  });
+
+  it('não retoma o foco quando a pessoa o muda durante a retirada do último arquivo', async () => {
+    const primeiro = item();
+    const { host, fixture } = montarModoControlado({ itens: [primeiro] });
+    const seguinte = document.createElement('button');
+    const escolhido = document.createElement('button');
+    document.body.append(seguinte, escolhido);
+    try {
+      botaoDeRemocao(host, 'a1').focus();
+      botaoDeRemocao(host, 'a1').click();
+      fixture.componentRef.setInput('itens', [{ ...primeiro, podeRetirar: false }]);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(seguinte);
+      escolhido.focus();
+      fixture.componentRef.setInput('itens', []);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(escolhido);
+    } finally {
+      seguinte.remove();
+      escolhido.remove();
+    }
+  });
+
   it('mantém o foco em outro arquivo quando o retirado é confirmado com aviso', async () => {
     const primeiro = item({ fase: 'verificando' });
     const segundo = item({ id: 'a2' });
