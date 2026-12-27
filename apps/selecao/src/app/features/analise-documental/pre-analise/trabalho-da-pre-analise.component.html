@@ -5,7 +5,11 @@
   }
   <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" [acao]="acaoDoPonto" />
   @if (documentos().length > 0) {
-    <sel-documentos-do-cadastro [documentos]="documentos()" [acao]="acaoDoPonto" />
+    <sel-documentos-do-cadastro
+      [documentos]="documentos()"
+      [acao]="acaoDoPonto"
+      [arquivosAlterados]="leitura.documentosComArquivosAlterados()"
+    />
   }
   @if (cadastro.itensDeConferencia.length > 0) {
     @for (id of [cadastro.avaliacaoId]; track id) {

@@ -70,7 +70,7 @@ export class FormularioDoParecerComponent {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly estado = inject(EstadoDoParecer);
-  private readonly leitura = inject(LeituraDoCadastro);
+  protected readonly leitura = inject(LeituraDoCadastro);
   private readonly conferido = signal(false);
 
   protected readonly id = `sel-parecer-${++semente}`;

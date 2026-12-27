@@ -241,6 +241,26 @@ describe('gravação das marcações', () => {
     expect(tela.gravacao().pendente()).toBe(false);
   });
 
+  it('descarta a pausa anterior sem liberar a pausa do novo cadastro', async () => {
+    await tela.abrir();
+    const anterior = tela.gravacao().pausarParaAtualizar();
+    tela.fixture.componentRef.setInput('avaliacaoId', 'a2');
+    await tela.assentar();
+    tela.http
+      .expectOne(URL_DO_CADASTRO.replace('/a1', '/a2'))
+      .flush(comItens({ avaliacaoId: 'a2' }));
+    await tela.assentar();
+    const atual = tela.gravacao().pausarParaAtualizar();
+    anterior.terminar();
+    await tela.marcar(0);
+    await tela.aguardarOEnvio();
+    const rascunhoDoNovo = `${URL_DO_CADASTRO.replace('/a1', '/a2')}/rascunho-da-conferencia`;
+    tela.http.expectNone(rascunhoDoNovo);
+    atual.terminar();
+    await tela.aguardarOEnvio();
+    await tela.gravado(tela.http.expectOne(rascunhoDoNovo));
+  });
+
   it('suspensa para outro comando, espera o envio em curso e não começa outro', async () => {
     await tela.abrir();
     await tela.marcar(0);
@@ -263,6 +283,48 @@ describe('gravação das marcações', () => {
     await tela.aguardarOEnvio();
     await tela.gravado(tela.envio(), 'v2');
   });
+
+  it.each([true, false])(
+    'a atualização espera a gravação e preserva marcações, leitura aceita: %s',
+    async (aceita) => {
+      await tela.abrir();
+      await tela.marcar(0);
+      await tela.aguardarOEnvio();
+      const primeiro = tela.envio();
+      const atualizacao = tela.leitura().atualizar();
+      await tela.marcar(1);
+      tela.http.expectNone(URL_DO_CADASTRO);
+      await tela.gravado(primeiro);
+      const consulta = tela.pedidoDoCadastro();
+      await tela.marcar(2);
+      await tela.aguardarOEnvio();
+      tela.semEnvio();
+      if (aceita) {
+        consulta.flush(
+          comItens({
+            itensDeConferencia: [
+              { ...ITENS[0], resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+              ITENS[1],
+              ITENS[2],
+            ],
+            rascunhoDaConferencia: { versaoDasMarcacoes: 'v1', gravadoEm: 'x' },
+          }),
+          { headers: { ETag: '"2"' } },
+        );
+      } else await tela.recusar(consulta, 500, {});
+      expect(await atualizacao).toBe(aceita ? 'mudou' : 'falhou');
+      await tela.assentar();
+      await tela.aguardarOEnvio();
+      const segundo = tela.envio();
+      expect(segundo.request.headers.get('If-Match')).toBe(aceita ? '"2"' : '"1"');
+      expect(segundo.request.body.marcacoes).toEqual([
+        { chave: 'c2', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+        { chave: 'c3', resposta: RespostaDaConferenciaCodigo.ATENDIDO },
+      ]);
+      await tela.gravado(segundo, 'v2');
+      expect(tela.gravacao().pendente()).toBe(false);
+    },
+  );
 
   it('avisa ao fechar a página enquanto há marcação não gravada', async () => {
     await tela.abrir();

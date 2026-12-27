@@ -24,7 +24,9 @@ import {
   type RespostaDaConsulta,
 } from '../../comum-das-bancas/envio-conferido';
 import type { RetiradaDoCadastro } from './cadastro-retirado.component';
+import { ArquivosVistos } from './arquivos-vistos';
 import { mesmosDados } from './comparacao-do-cadastro';
+import { documentosDoCadastro } from './documento-do-cadastro';
 import type { ResultadoDaAtualizacao } from '../../comum-das-bancas/atualizacao.component';
 
 export interface CadastroAAbrir {
@@ -85,12 +87,15 @@ export class LeituraDoCadastro {
   private readonly acao = signal<AcaoConcluida | null>(null);
   private readonly confirmacao = signal<CadastroAAbrir | null>(null);
   private readonly esperas = signal<readonly ((lido: boolean) => void)[]>([]);
+  private readonly arquivos = new ArquivosVistos();
+  readonly documentosComArquivosAlterados = this.arquivos.alterados;
   /** A leitura que estava em tela quando uma confirmação de acesso falhou. */
   private readonly semConfirmacao = signal<{ readonly naLeitura: number } | null>(null);
   private conferencias = 0;
   private leituras = 0;
   private gravacaoAtual: () => number | null = () => 0;
   private aoAtualizar: (cadastro: CadastroAbertoDto, etag: string) => void = () => undefined;
+  private pausarGravacao: (() => { envioEmCurso: Promise<unknown>; terminar(): void }) | undefined;
   /** Muda a cada resposta nova em tela: guarda-se o número, e não a resposta com os dados. */
   private readonly leituraEmTela = computed(() => {
     this.leitura.value();
@@ -131,20 +136,35 @@ export class LeituraDoCadastro {
   acompanharGravacao(
     atual: () => number | null,
     sincronizar: (cadastro: CadastroAbertoDto, etag: string) => void,
+    pausar?: () => { envioEmCurso: Promise<unknown>; terminar(): void },
   ): void {
     this.gravacaoAtual = atual;
     this.aoAtualizar = sincronizar;
+    this.pausarGravacao = pausar;
   }
 
   async atualizar(): Promise<ResultadoDaAtualizacao> {
     const pedido = this.pedido();
+    if (!pedido || !this.cadastro() || this.carregando()) return 'falhou';
+    if (!this.pausarGravacao) return this.consultarAtualizacao(pedido);
+    const pausa = this.pausarGravacao();
+    try {
+      await pausa.envioEmCurso;
+      if (this.pedido() !== pedido || this.retirada()) return 'retirado';
+      return await this.consultarAtualizacao(pedido);
+    } finally {
+      pausa.terminar();
+    }
+  }
+
+  private async consultarAtualizacao(pedido: CadastroAAbrir): Promise<ResultadoDaAtualizacao> {
     const leitura = this.leituraEmTela();
     const gravacao = this.gravacaoAtual();
-    if (!pedido || !this.cadastro() || gravacao === null || this.carregando()) return 'falhou';
+    if (!this.cadastro() || gravacao === null || this.carregando()) return 'falhou';
     const resposta = await this.consultar(pedido);
+    if (this.pedido() !== pedido) return 'retirado';
     if (this.retirada()) return 'retirado';
-    if (this.pedido() !== pedido || this.carregando() || leitura !== this.leituraEmTela())
-      return 'falhou';
+    if (this.carregando() || leitura !== this.leituraEmTela()) return 'falhou';
     if (gravacao !== this.gravacaoAtual()) return 'falhou';
     return this.receberAtualizacao(resposta);
   }
@@ -159,12 +179,17 @@ export class LeituraDoCadastro {
     }
     if (!resposta?.ok) return 'falhou';
     const mudou = !mesmosDados(this.cadastro(), resposta.data);
+    this.arquivos.comparar(documentosDoCadastro(resposta.data));
     this.leitura.aplicar(resposta);
     this.aoAtualizar(resposta.data, resposta.headers.get('ETag') ?? '');
     return mudou ? 'mudou' : 'igual';
   }
 
   constructor() {
+    effect(() => {
+      const cadastro = this.cadastro();
+      if (cadastro) untracked(() => this.arquivos.comparar(documentosDoCadastro(cadastro)));
+    });
     effect(() => {
       const esperas = this.esperas();
       if (this.carregando() || esperas.length === 0) return;
@@ -175,6 +200,7 @@ export class LeituraDoCadastro {
   }
 
   abrir(pedido: CadastroAAbrir): void {
+    this.arquivos.limpar();
     this.retiradaPorRecusa.set(null);
     this.acao.set(null);
     this.semConfirmacao.set(null);
@@ -194,6 +220,7 @@ export class LeituraDoCadastro {
 
   /** O cadastro lido deixa de existir, e não é lido de novo até ser aberto outra vez. */
   retirar(retirada: RetiradaDoCadastro): void {
+    this.arquivos.limpar();
     this.leitura.descartar();
     this.semConfirmacao.set(null);
     this.acao.set(null);

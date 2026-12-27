@@ -19,6 +19,7 @@ export interface DocumentoDoCadastro extends PontoEnviado {
   /** Ausente na exigência facultativa sem arquivo. */
   readonly itemId?: string;
   readonly chave: string;
+  readonly chaveSemItem: string;
   readonly exigencia: string;
   readonly pessoa: { readonly id: string; readonly rotulo: string } | null;
   /** A situação de entrega por escrito. */
@@ -98,9 +99,11 @@ function pessoaDe({ pessoa }: ItemDoCadastroDto): DocumentoDoCadastro['pessoa'] 
 function identificacaoDe(item: ItemDoCadastroDto) {
   const pessoa = pessoaDe(item);
   const exigencia = item.exigencia.nome;
+  const chaveSemItem = `${item.exigencia.id}:${pessoa?.id ?? ''}`;
   return {
     itemId: item.itemId ?? undefined,
-    chave: item.itemId ?? `${item.exigencia.id}:${pessoa?.id ?? ''}`,
+    chave: item.itemId ?? chaveSemItem,
+    chaveSemItem,
     exigencia,
     pessoa,
     titulo: pessoa ? `${exigencia}, ${pessoa.rotulo}` : exigencia,

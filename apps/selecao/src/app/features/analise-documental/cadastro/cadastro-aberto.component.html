@@ -22,11 +22,14 @@
     </div>
     @if (leitura.cadastro(); as cadastro) {
       @if (permiteAtualizar()) {
-        <sel-atualizacao
-          rotulo="Atualizar cadastro"
-          [acao]="atualizar"
-          [textos]="textosDaAtualizacao"
-        />
+        <!-- Cada cadastro tem o seu botão: a consulta do anterior não o deixa ocupado. -->
+        @for (id of [local().bancaId + ':' + avaliacaoId()]; track id) {
+          <sel-atualizacao
+            rotulo="Atualizar cadastro"
+            [acao]="atualizar"
+            [textos]="textosDaAtualizacao"
+          />
+        }
       }
       @if (cadastro.situacao === situacaoDisponivel && textoDaReserva(cadastro); as reserva) {
         <p>{{ reserva }}</p>
@@ -73,7 +76,10 @@
           }}
         </p>
       } @else if (!documentosNaAcao()) {
-        <sel-documentos-do-cadastro [documentos]="cadastro | selDocumentosDoCadastro" />
+        <sel-documentos-do-cadastro
+          [documentos]="cadastro | selDocumentosDoCadastro"
+          [arquivosAlterados]="leitura.documentosComArquivosAlterados()"
+        />
       }
       <ng-content />
     } @else if (leitura.carregando()) {

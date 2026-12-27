@@ -69,6 +69,7 @@ export class GravacaoDoRascunho {
   private espera: ReturnType<typeof setTimeout> | undefined;
   private suspensa = false;
   private lendo = false;
+  private readonly pausas = new Set<object>();
   /** O que está gravado deixou de ser conhecido: nada é enviado antes de uma leitura. */
   private aguardaLeitura: 'conferir' | 'reler' | null = null;
   private semEsperar = false;
@@ -207,6 +208,18 @@ export class GravacaoDoRascunho {
     this.agendar();
   }
 
+  pausarParaAtualizar(): { envioEmCurso: Promise<unknown>; terminar(): void } {
+    const pausa = {};
+    this.pausas.add(pausa);
+    clearTimeout(this.espera);
+    return {
+      envioEmCurso: this.envio ?? Promise.resolve(),
+      terminar: () => {
+        if (this.pausas.delete(pausa)) this.agendar();
+      },
+    };
+  }
+
   /** Enquanto o cadastro é lido, a versão dele pode estar vencida. */
   pausarEnquanto(lendo: boolean): void {
     this.lendo = lendo;
@@ -237,8 +250,8 @@ export class GravacaoDoRascunho {
   }
 
   descartar(): void {
-    this.recusaDoMotivo.set(undefined);
-    this.recusasDosPedidos.set({});
+    this.pausas.clear();
+    this.esquecerRecusas();
     this.geracao += 1;
     clearTimeout(this.espera);
     this.destino = null;
@@ -250,6 +263,11 @@ export class GravacaoDoRascunho {
     this.partes.descartar();
     this.nomes.set(SEM_ROTULOS);
     this.ultimoPedidoALeitura.set(null);
+  }
+
+  private esquecerRecusas(): void {
+    this.recusaDoMotivo.set(undefined);
+    this.recusasDosPedidos.set({});
   }
 
   /** Responde se outra aba gravou depois do último gravado que esta conhecia. */
@@ -273,7 +291,7 @@ export class GravacaoDoRascunho {
 
   private podeEnviar(): boolean {
     const parada = this.suspensa || this.encerrada();
-    return !parada && !this.envio && !this.lendo && !this.aguardaLeitura;
+    return !parada && !this.envio && !this.lendo && !this.aguardaLeitura && !this.pausas.size;
   }
 
   private enviar(): void {

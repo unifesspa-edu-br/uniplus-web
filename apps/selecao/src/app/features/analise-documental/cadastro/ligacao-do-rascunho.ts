@@ -32,6 +32,7 @@ function acompanharAtualizacao(gravacao: GravacaoDoRascunho, leitura: LeituraDoC
       const local = leitura.emTela()?.local;
       if (local) gravacao.sincronizar({ local, etag, cadastro });
     },
+    () => gravacao.pausarParaAtualizar(),
   );
 }
 
