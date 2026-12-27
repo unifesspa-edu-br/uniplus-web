@@ -139,6 +139,11 @@ describe('ConvitesDaInscricaoComponent', () => {
     ]);
   });
 
+  it('não oferece ação de recurso na convocação', async () => {
+    await receber(CONVOCACAO);
+    expect(links().some((link) => /recorrer|recurso/i.test(texto(link)))).toBe(false);
+  });
+
   it.each([
     ['sem rascunho', ABERTO, 'Preencher'],
     ['com rascunho', COM_RASCUNHO, 'Continuar'],

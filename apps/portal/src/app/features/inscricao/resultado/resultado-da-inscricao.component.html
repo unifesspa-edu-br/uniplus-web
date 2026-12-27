@@ -1,0 +1,99 @@
+@if (resultados.carregando() && !resultados.acompanhamento.visivel()) {
+  <div [uiIndicadorDaLeitura]="resultados.acompanhamento" aria-busy="true">
+    <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando os resultados...
+  </div>
+}
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar os resultados"
+  [leitura]="resultados.acompanhamento"
+/>
+@if ((resultados.dado()?.length ?? 0) > 0 || prazos().length > 0) {
+  <section>
+    <h3>Resultados e recursos</h3>
+    @for (resultado of resultados.dado() ?? []; track resultado.publicacao.atoId) {
+      <article>
+        <h4>{{ resultado.publicacao.tipoNome }}</h4>
+        <p>Publicado em {{ data(resultado.publicacao.publicadoEm) }}</p>
+        @if (resultado.participou === false) {
+          <p>Não participou do cálculo.</p>
+        } @else if (resultado.participou === null) {
+          <p>A situação não está disponível aqui. Consulte o documento publicado.</p>
+        }
+        @if (resultado.cursos.length) {
+          <ul>
+            @for (curso of resultado.cursos; track curso.opcao) {
+              <li>
+                {{ curso.opcao }}ª opção: {{ curso.curso }} — {{ curso.situacao.rotulo }}
+                @if (curso.modalidadeDaVaga) {
+                  — Vaga: {{ curso.modalidadeDaVaga.nome }}
+                }
+              </li>
+            }
+          </ul>
+        }
+        @if (resultado.parecer; as parecer) {
+          <p>Motivo: {{ parecer.motivo.nome }}</p>
+          @if (parecer.itensDescumpridos.length) {
+            <p>Itens do edital descumpridos</p>
+            <ul aria-label="Itens do edital descumpridos">
+              @for (item of parecer.itensDescumpridos; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+          @if (parecer.texto) {
+            <p>Parecer</p>
+            <p class="whitespace-pre-line">{{ parecer.texto }}</p>
+          }
+        }
+        @if (resultado.prazoDeRecurso; as prazo) {
+          <p>Prazo do recurso: {{ fimDoPrazo(prazo.prazo.encerraEm) }}</p>
+          @for (recurso of prazos(); track recurso.id) {
+            @if (recurso.id === prazo.prazoDeRecursoId) {
+              @if (recurso.impedimento) {
+                <p>{{ recurso.impedimento }}</p>
+              }
+              @for (acao of recurso.acoes; track acao.texto) {
+                <a class="btn" [routerLink]="acao.caminho"
+                  >{{ acao.texto
+                  }}<span class="sr-only"
+                    >: {{ resultado.publicacao.tipoNome }}, {{ nomeDoProcesso() }}</span
+                  ></a
+                >
+              }
+            }
+          }
+        }
+      </article>
+    }
+    @for (prazo of prazosSemResultado(); track prazo.id) {
+      <article>
+        <h4>{{ prazo.resultado }}</h4>
+        <p>Prazo do recurso: {{ prazo.fimDoPrazo }}</p>
+        @if (prazo.impedimento) {
+          <p>{{ prazo.impedimento }}</p>
+        }
+        @for (acao of prazo.acoes; track acao.texto) {
+          <a class="btn" [class.btn--secondary]="!acao.principal" [routerLink]="acao.caminho"
+            >{{ acao.texto
+            }}<span class="sr-only">: {{ prazo.resultado }}, {{ nomeDoProcesso() }}</span></a
+          >
+        }
+      </article>
+    }
+    @if (prazos().length > 0) {
+      <a class="btn btn--secondary" [routerLink]="['/inscricao', processoId(), 'recursos']"
+        >Ver recursos<span class="sr-only">: {{ nomeDoProcesso() }}</span></a
+      >
+    }
+  </section>
+}
+@if (recursos.carregando() && !recursos.acompanhamento.visivel()) {
+  <div [uiIndicadorDaLeitura]="recursos.acompanhamento" aria-busy="true">
+    <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando os recursos...
+  </div>
+}
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar os recursos"
+  [leitura]="recursos.acompanhamento"
+/>
