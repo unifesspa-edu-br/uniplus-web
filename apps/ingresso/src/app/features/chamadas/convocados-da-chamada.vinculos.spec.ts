@@ -110,6 +110,7 @@ describe('vínculos dos convocados da chamada', () => {
 
   it('retira a verificação quando a releitura da lista é recusada', async () => {
     await abrir([convocacao]);
+    botaoDeVerificar()?.focus();
     botaoDeVerificar()?.click();
     await tela.propagar();
     tela.api
@@ -118,6 +119,7 @@ describe('vínculos dos convocados da chamada', () => {
     await tela.propagar();
     await tela.responder(ROTA_DAS_CONVOCACOES, {}, 403);
     expect(botaoDeVerificar()).toBeNull();
+    expect(document.activeElement).toBe(tela.host.querySelector('h2'));
   });
 
   it('oferece verificar de novo após falha da verificação', async () => {

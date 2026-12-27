@@ -172,6 +172,58 @@ test.describe('situação do vínculo dos convocados', () => {
     await expect(page.getByRole('cell', { name: 'Ainda não verificado' })).toBeVisible();
   });
 
+  test('retira a ação e leva o foco ao título quando a releitura é recusada', async ({ page }) => {
+    let leituras = 0;
+    await page.route(
+      (url) => url.pathname.endsWith('/convocacoes'),
+      async (route) => {
+        if (route.request().method() !== 'OPTIONS') leituras += 1;
+        if (leituras < 2)
+          return responder(route, 'convocacao-da-chamada', convocados([SITUACOES[2]]));
+        await route.fulfill({
+          status: 404,
+          headers: CABECALHOS,
+          contentType: 'application/problem+json',
+          body: JSON.stringify({ title: 'Lista não encontrada', status: 404 }),
+        });
+      },
+    );
+    await page.route(
+      (url) => url.pathname.endsWith('/consulta-de-vinculo'),
+      (route) =>
+        responder(route, 'consulta-de-vinculo-dos-convocados', {
+          verificadas: 1,
+          pendentes: 0,
+        } satisfies ResultadoDaVerificacaoDeVinculos),
+    );
+    await page.goto(ENDERECO_DO_DETALHE);
+    const botao = page.getByRole('button', { name: 'Verificar vínculos pendentes', exact: true });
+    await tabularAte(page, botao);
+    await page.keyboard.press('Enter');
+    await expect(botao).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Convocados', exact: true })).toBeFocused();
+  });
+
+  test('leva o foco ao título quando o prazo de envio termina com o botão focado', async ({
+    page,
+  }) => {
+    await page.route(
+      (url) => url.pathname.endsWith('/convocacoes'),
+      (route) => responder(route, 'convocacao-da-chamada', convocados([SITUACOES[2]])),
+    );
+    await page.goto(ENDERECO_DO_DETALHE);
+    const botao = page.getByRole('button', { name: 'Verificar vínculos pendentes', exact: true });
+    await tabularAte(page, botao);
+    await page.clock.setFixedTime('2027-02-05T12:00:00Z');
+    // A tela reconfere o prazo quando a aba volta a ficar visível.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(botao).toHaveCount(0);
+    await expect(
+      page.getByText('O prazo de envio desta chamada terminou. Não é possível verificar vínculos.'),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Convocados', exact: true })).toBeFocused();
+  });
+
   test('não mostra a coluna nem o comando quando o vínculo não se aplica', async ({ page }) => {
     const situacao: Situacao = {
       codigo: 'NAO_SE_APLICA' as Situacao['codigo'],
