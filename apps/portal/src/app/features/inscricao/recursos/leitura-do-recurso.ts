@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { catchError, firstValueFrom, of, type Subscription } from 'rxjs';
 import {
   type DecisaoContestadaDto,
+  type FormularioDoRecursoDto,
   type IdentificacaoDoRecurso,
   RecursosDaInscricaoApi,
 } from '@uniplus/shared-data/selecao';
@@ -40,10 +41,12 @@ export class LeituraDoRecurso {
   private readonly identificacaoPedida = signal<IdentificacaoDoRecurso | null>(null);
   private readonly situacao = signal<SituacaoLida | null>(null);
   private readonly partidaDaAbertura = signal<PartidaDoRecurso | null>(null);
+  private readonly formularioDoRecurso = signal<FormularioDoRecursoDto | null>(null);
   private readonly falhaDaCarga = signal<FalhaDaLeitura | null>(null);
   private readonly prazoRecusado = signal(false);
   readonly identificacao = this.identificacaoPedida.asReadonly();
   readonly partida = this.partidaDaAbertura.asReadonly();
+  readonly documentos = this.formularioDoRecurso.asReadonly();
   readonly falha = this.falhaDaCarga.asReadonly();
   readonly estado = computed(() =>
     this.falha() ? 'falha' : this.situacao() ? 'pronto' : 'carregando',
@@ -98,6 +101,7 @@ export class LeituraDoRecurso {
     this.identificacaoPedida.set(identificacao);
     this.situacao.set(null);
     this.partidaDaAbertura.set(null);
+    this.formularioDoRecurso.set(null);
     this.falhaDaCarga.set(null);
     this.prazoRecusado.set(false);
     this.cargaEmCurso = lerCargaDoRecurso(this.api, identificacao).subscribe({
@@ -131,7 +135,8 @@ export class LeituraDoRecurso {
     this.situacao.set({ naLista, gravado });
     if (formulario === null || this.modo() === 'soLeitura') return;
     const marcadas = decisoesMarcadasDeInicio(this.decisoesMarcaveis(), this.modo());
-    const partida = partidaDoRecurso(formulario, gravado?.recurso ?? null, marcadas);
+    this.formularioDoRecurso.set(formulario);
+    const partida = partidaDoRecurso(formulario.formulario, gravado?.recurso ?? null, marcadas);
     this.nomes.carregar(partida.municipiosSemNome, this.lerMunicipio);
     this.partidaDaAbertura.set(partida);
   }

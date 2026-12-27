@@ -10,9 +10,6 @@
     @if (envio.recusas(); as recusas) {
       <section #resumo tabindex="-1" role="alert" aria-labelledby="resumo-das-recusas">
         <h2 id="resumo-das-recusas">Não foi possível enviar o recurso</h2>
-        @if (recusas.foraDoPrazo) {
-          <p>O prazo do recurso terminou.</p>
-        }
         <ul>
           @for (recusa of recusas.emTexto; track $index) {
             <li>{{ recusa }}</li>
@@ -25,12 +22,23 @@
         >O texto nesta página ainda não foi enviado. Carregue a última versão antes de
         enviar.</ui-alert
       >
-      <button type="button" class="btn btn--secondary" (click)="envio.carregarUltimaVersao()">
+      <button type="button" class="btn btn--secondary" (click)="carregarUltimaVersao()">
         Carregar a última versão
       </button>
       @if (envio.falhaDaLeitura()) {
         <p role="alert">Não foi possível carregar a última versão. Tente novamente.</p>
       }
+    }
+    @if (ultimaVersaoCarregada() && leitura.versaoGravada(); as versao) {
+      <ui-alert variant="info" heading="Há uma versão mais nova enviada">
+        A versão {{ versao.numero }} foi enviada em {{ dataDoEnvioPorExtenso(versao.enviadaEm) }}.
+        Ao enviar, o que está nesta página passa a valer.
+        @if (leitura.identificacao(); as identificacao) {
+          <a [routerLink]="caminhoDaVersao(identificacao, versao.numero)"
+            >Ver comprovante desta versão</a
+          >
+        }
+      </ui-alert>
     }
     @if (envio.edicaoBloqueada()) {
       <p id="envio-sem-resposta" role="alert">
@@ -49,6 +57,7 @@
       [jaContestadas]="leitura.decisoesJaContestadas()"
       [marcaveis]="leitura.decisoesMarcaveis()"
       [marcadas]="marcadas()"
+      [recusas]="envio.recusas()?.dasDecisoes ?? []"
       [bloqueadas]="bloqueado() || leitura.modo() === 'soLeitura'"
       (marcadasChange)="marcar($event)"
     />
@@ -69,6 +78,22 @@
         [exigirSecaoValida]="true"
       />
     </fieldset>
+    @if (leitura.documentos(); as documentos) {
+      @if (anexos(); as anexos) {
+        <ptl-documentos-do-recurso
+          [documentosAceitos]="documentos.documentosAceitos"
+          [documentosNaoAceitos]="documentos.documentosNaoAceitos"
+          [decisoes]="decisoesDoEnvio()"
+          [documentos]="documentos.documentos"
+          [errosDoServidor]="envio.recusas()?.dosDocumentos ?? []"
+          [envio]="anexos"
+          [podeEnviar]="!bloqueado() && leitura.modo() !== 'soLeitura'"
+        />
+      }
+    }
+    @if (anexos()?.ocupado()) {
+      <p id="anexo-em-andamento" role="status">Enviando ou retirando anexo...</p>
+    }
     @if (envio.enviando()) {
       <p id="envio-em-andamento" role="status">Enviando o recurso...</p>
     }
@@ -77,7 +102,13 @@
         type="button"
         class="btn"
         [uiIndisponivelPeloMotivo]="
-          envio.enviando() ? 'envio-em-andamento' : envio.conflito() ? 'recurso-conflito' : null
+          envio.enviando()
+            ? 'envio-em-andamento'
+            : envio.conflito()
+              ? 'recurso-conflito'
+              : anexos()?.ocupado()
+                ? 'anexo-em-andamento'
+                : null
         "
         (click)="enviar()"
       >

@@ -1,0 +1,93 @@
+@if (documentosAceitos().length || documentosNaoAceitos().length) {
+  <section aria-labelledby="documentos-do-recurso">
+    <h2 id="documentos-do-recurso">Anexos</h2>
+    <p>O anexo ou a exclusão só vale quando você enviar o recurso ou a alteração.</p>
+    @if (documentosAceitos().length) {
+      <h3>Documentos opcionais</h3>
+      <p>Os documentos desta parte são opcionais.</p>
+    }
+    @for (documento of documentosAceitos(); track documento.exigenciaId) {
+      <section>
+        <h4>{{ documento.nome }}</h4>
+        @if (arquivos(documento.exigenciaId).length === 0) {
+          <p>Não enviado</p>
+        }
+        <insc-envio-do-documento
+          [alvo]="{
+            chave: documento.exigenciaId,
+            exigenciaId: documento.exigenciaId,
+            ocorrenciaId: null,
+            nome: documento.nome,
+          }"
+          [obrigatorio]="false"
+          [erroDoServidor]="erroDoDocumento(documento.exigenciaId, null)"
+          [formatos]="formatos(documento)"
+          [tamanhoMaximoBytes]="documento.tamanhoMaximoBytes"
+          [arquivos]="arquivos(documento.exigenciaId)"
+          [envio]="envio()"
+          [podeEnviar]="podeEnviar()"
+        />
+      </section>
+    }
+    @if (documentosNaoAceitos().length) {
+      <h3>Documentos não aceitos</h3>
+      <p>
+        Estes documentos são obrigatórios quando você contesta a decisão da análise documental que
+        os recusou.
+      </p>
+    }
+    @for (
+      documento of documentosNaoAceitos();
+      track documento.exigenciaId + ':' + (documento.ocorrenciaId ?? '')
+    ) {
+      <section>
+        <h4>
+          {{ documento.nomeDoDocumento }}
+          @if (documento.pessoaDaFamilia) {
+            — {{ documento.pessoaDaFamilia }}
+          }
+        </h4>
+        @if (documento.ocorrenciaId && !documento.pessoaDaFamilia) {
+          <p>
+            Não foi possível identificar a pessoa da família; confira o documento e procure
+            atendimento para identificar a pessoa.
+          </p>
+        }
+        <div [id]="chave(documento) + '-parecer'">
+          @if (documento.motivo; as motivo) {
+            <p><strong>Motivo:</strong> {{ motivo.nome }}</p>
+          }
+          @if (documento.texto; as texto) {
+            <p>{{ texto }}</p>
+          }
+          @if (documento.itensDoEdital.length) {
+            <p><strong>Itens do edital:</strong> {{ documento.itensDoEdital.join(', ') }}</p>
+          }
+        </div>
+        <p>
+          Para contestar a análise deste documento, anexe-o novamente, mesmo que seja o mesmo
+          arquivo.
+        </p>
+        @if (arquivosNaoAceitos(documento).length === 0) {
+          <p>Não enviado</p>
+        }
+        <insc-envio-do-documento
+          [alvo]="{
+            chave: chave(documento),
+            exigenciaId: documento.exigenciaId,
+            ocorrenciaId: documento.ocorrenciaId,
+            nome: documento.nomeDoDocumento,
+          }"
+          [obrigatorio]="obrigatorio(documento)"
+          [descritoPor]="chave(documento) + '-parecer'"
+          [erroDoServidor]="erroDoDocumento(documento.exigenciaId, documento.ocorrenciaId)"
+          [formatos]="formatos(documento)"
+          [tamanhoMaximoBytes]="documento.tamanhoMaximoBytes"
+          [arquivos]="arquivosNaoAceitos(documento)"
+          [envio]="envio()"
+          [podeEnviar]="podeEnviar()"
+        />
+      </section>
+    }
+  </section>
+}

@@ -7,7 +7,7 @@ import {
   motivoDaRecusa,
 } from '@uniplus/shared-core/http';
 import type {
-  FormularioApresentadoDoProcessoDto,
+  FormularioDoRecursoDto,
   IdentificacaoDoRecurso,
   RecursoDaInscricaoDto,
   RecursosDaInscricaoApi,
@@ -22,7 +22,7 @@ export type DesfechoDaLeitura<T> =
   | { readonly ok: true; readonly dado: T }
   | { readonly ok: false; readonly falha: FalhaDaLeitura };
 export interface CargaDoRecurso extends SituacaoLida {
-  readonly formulario: FormularioApresentadoDoProcessoDto | null;
+  readonly formulario: FormularioDoRecursoDto | null;
 }
 export const FALHA_SEM_RESPOSTA: FalhaDaLeitura = {
   mensagem: MENSAGEM_SEM_RESPOSTA,
@@ -120,14 +120,14 @@ function completarCarga(
   const gravado = naLista.podeAlterar ? lerGravado(api, identificacao) : of(lido(null));
   const formulario = api
     .obterFormulario(identificacao)
-    .pipe(map((r) => (r.ok ? lido(r.data.formulario) : naoLido(r))));
+    .pipe(map((r) => (r.ok ? lido(r.data) : naoLido(r))));
   return forkJoin([gravado, formulario]).pipe(map(([g, f]) => juntarCarga(naLista, g, f)));
 }
 
 function juntarCarga(
   naLista: RecursoDaInscricaoDto,
   gravado: DesfechoDaLeitura<RecursoGravado | null>,
-  formulario: DesfechoDaLeitura<FormularioApresentadoDoProcessoDto>,
+  formulario: DesfechoDaLeitura<FormularioDoRecursoDto>,
 ): DesfechoDaLeitura<CargaDoRecurso> {
   if (!gravado.ok) return gravado;
   return formulario.ok

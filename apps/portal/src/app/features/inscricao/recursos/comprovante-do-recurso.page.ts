@@ -5,12 +5,13 @@ import {
   computed,
   inject,
   input,
+  signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { map, of } from 'rxjs';
+import { firstValueFrom, map, of } from 'rxjs';
 import { RecursosDaInscricaoApi } from '@uniplus/shared-data/selecao';
-import { MENSAGEM_SEM_RESPOSTA, type ApiResult } from '@uniplus/shared-core/http';
+import { baixarPeloAcesso, MENSAGEM_SEM_RESPOSTA, type ApiResult } from '@uniplus/shared-core/http';
 import {
   CodigoDoComprovanteComponent,
   SecoesDoComprovanteComponent,
@@ -75,6 +76,8 @@ export class ComprovanteDoRecursoPage {
     prazoDeRecursoId: this.prazoId(),
   }));
   protected readonly voltar = computed(() => caminhoDosRecursos(this.processoId()));
+  protected readonly falhaAoBaixar = signal(false);
+  private readonly arquivosEmDownload = new Set<string>();
   protected readonly leitura = lerNaPagina({
     parametros: () => ({ identificacao: this.identificacao(), numero: this.numero() }),
     ler: ({ identificacao, numero }) => {
@@ -102,5 +105,21 @@ export class ComprovanteDoRecursoPage {
   );
   protected imprimir(): void {
     this.documento().imprimir();
+  }
+
+  protected async baixar(arquivoId: string): Promise<void> {
+    if (this.arquivosEmDownload.has(arquivoId)) return;
+    this.arquivosEmDownload.add(arquivoId);
+    this.falhaAoBaixar.set(false);
+    try {
+      const resultado = await baixarPeloAcesso(() =>
+        firstValueFrom(this.api.obterAcessoAoArquivo(this.identificacao(), arquivoId)),
+      );
+      this.falhaAoBaixar.set(resultado.situacao !== 'iniciado');
+    } catch {
+      this.falhaAoBaixar.set(true);
+    } finally {
+      this.arquivosEmDownload.delete(arquivoId);
+    }
   }
 }

@@ -50,7 +50,12 @@ export class RecursoPage implements OnInit {
   });
   private readonly formulario = viewChild(FormularioDoRecursoComponent);
   private readonly confirmacao = viewChild(ConfirmacaoDeSaidaComponent);
-  protected readonly alterada = computed(() => this.formulario()?.temConteudoNaoEnviado() ?? false);
+  protected readonly alterada = computed(
+    () =>
+      (this.formulario()?.temConteudoNaoEnviado() ?? false) ||
+      (this.formulario()?.temAnexosNaoEnviados() ?? false) ||
+      (this.formulario()?.anexoEmAndamento() ?? false),
+  );
   protected readonly titulo = computed(
     () =>
       ({ apresentar: 'Apresentar recurso', alterar: 'Alterar recurso', soLeitura: 'Recurso' })[
