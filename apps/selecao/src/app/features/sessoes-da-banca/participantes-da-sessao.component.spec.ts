@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import type { PresencaNaSessaoDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { linhaDaSessao } from './linha-da-sessao';
 import { MarcacaoDePessoas } from './marcacao-de-pessoas';
 import { ParticipantesDaSessaoComponent } from './participantes-da-sessao.component';
-import { sessaoPorVideo } from './sessoes-da-banca.testing';
+import { ACOES, sessaoPorVideo, sessaoPresencial } from './sessoes-da-banca.testing';
 
 function mostrar(sessao: SessaoAgendadaDto): string {
   TestBed.configureTestingModule({ providers: [{ provide: MarcacaoDePessoas, useValue: {} }] });
@@ -21,6 +21,37 @@ function comPresenca(presenca: PresencaNaSessaoDto): SessaoAgendadaDto {
 }
 
 describe('presença dos participantes da sessão', () => {
+  it('impede a escolha de pessoa que não pode ser remarcada e mostra o motivo', () => {
+    const marcacao = { marcada: () => false, cheia: () => false, alternar: vi.fn() };
+    TestBed.configureTestingModule({
+      providers: [{ provide: MarcacaoDePessoas, useValue: marcacao }],
+    });
+    const sessao = sessaoPresencial({ acoes: ACOES });
+    const pessoa = {
+      ...sessao.participantes[0],
+      remarcar: {
+        permitida: false,
+        motivo: 'A remarcação não é permitida.',
+        exigeMotivoDaRemarcacao: false,
+      },
+    };
+    const fixture = TestBed.createComponent(ParticipantesDaSessaoComponent);
+    fixture.componentRef.setInput(
+      'linha',
+      linhaDaSessao({ ...sessao, participantes: [pessoa] }, []),
+    );
+    fixture.componentRef.setInput('podeAgendar', true);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const caixa = host.querySelector<HTMLInputElement>('input');
+    if (!caixa) throw new Error('Não há caixa de seleção para a pessoa.');
+    expect(caixa.getAttribute('aria-disabled')).toBe('true');
+    expect(host.querySelector(`#${caixa.getAttribute('aria-describedby')}`)?.textContent).toContain(
+      'A remarcação não é permitida.',
+    );
+    caixa.click();
+    expect(marcacao.alternar).not.toHaveBeenCalled();
+  });
   it.each(['Presente', 'Falta'])('mostra %s e a data do registro', (rotulo) => {
     const presenca: PresencaNaSessaoDto = {
       situacao: {

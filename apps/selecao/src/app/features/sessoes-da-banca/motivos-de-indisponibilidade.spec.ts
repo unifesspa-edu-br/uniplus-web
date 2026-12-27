@@ -5,7 +5,13 @@ import {
   motivoParaAlterar,
   motivoParaIncluir,
 } from './motivos-de-indisponibilidade';
-import { ACOES, RESUMO, sessaoPorVideo, sessaoPresencial } from './sessoes-da-banca.testing';
+import {
+  ACOES,
+  RESUMO,
+  acoesDaSessao,
+  sessaoPorVideo,
+  sessaoPresencial,
+} from './sessoes-da-banca.testing';
 
 const pessoa = (convocacaoId: string, chamadaId: string) => ({
   convocacaoId,
@@ -69,10 +75,7 @@ describe('por que as pessoas marcadas não entram na sessão', () => {
 });
 
 describe('por que não se altera', () => {
-  const semDados = {
-    ...ACOES,
-    alterarDados: { permitida: false, motivo: 'Já começou.', exigeMotivoDaRemarcacao: false },
-  };
+  const semDados = acoesDaSessao({ alterarDados: { permitida: false, motivo: 'Já começou.' } });
 
   it.each([
     ['presencial', sessaoPresencial],

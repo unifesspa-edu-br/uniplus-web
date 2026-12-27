@@ -21,7 +21,31 @@
           [formulario]="formulario"
           [presencial]="presencial()"
           [erros]="erros()"
+          [motivoDoHorario]="
+            alvo.sessao.acoes?.alterarHorario?.permitida
+              ? null
+              : (alvo.sessao.acoes?.alterarHorario?.motivo ?? 'Não é possível alterar o horário.')
+          "
         />
+        @if (exigeMotivo()) {
+          <div class="field">
+            <label class="field__label is-required" [for]="idDoCorpo + '-motivo'"
+              >Motivo da remarcação</label
+            >
+            <textarea
+              class="input"
+              [id]="idDoCorpo + '-motivo'"
+              [formControl]="motivo"
+              maxlength="500"
+              required
+              [attr.aria-invalid]="erroDoMotivo() ? 'true' : null"
+              [attr.aria-describedby]="erroDoMotivo() ? idDoCorpo + '-motivo-erro' : null"
+            ></textarea>
+            @if (erroDoMotivo(); as erro) {
+              <span class="field__error" [id]="idDoCorpo + '-motivo-erro'">{{ erro }}</span>
+            }
+          </div>
+        }
       </fieldset>
     }
   </div>
