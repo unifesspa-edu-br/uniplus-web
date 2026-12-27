@@ -110,7 +110,9 @@ describe('ConvocacoesApi', () => {
 
     const req = controller.expectOne(`${ROTA}/${FORMULARIO.convocacaoId}/pedidos-de-reenvio`);
     expect(req.request.method).toBe('GET');
-    expect(req.request.headers.get('Accept')).toBe(buildVendorMimeAccept('pedidos-de-reenvio', 1));
+    expect(req.request.headers.get('Accept')).toBe(
+      buildVendorMimeAccept('pedidos-de-reenvio-da-convocacao', 1),
+    );
     const vazio = { pedidos: [], pareceresPreliminares: [] };
     req.flush(vazio);
     expect(await promessa).toMatchObject({ ok: true, data: vazio });
