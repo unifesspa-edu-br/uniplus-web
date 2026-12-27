@@ -2,7 +2,6 @@ import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import { BLOCOS } from './blocos-da-configuracao';
 import { mesmoConteudo } from './mesmo-conteudo';
 import { semCamposSomenteDeLeitura } from './sem-campos-somente-de-leitura';
-import type { IdentificacaoComCamposNovos } from '../campos-novos-do-contrato';
 import { chaveDoTipoDeAto } from './opcoes-do-resumo.service';
 import { situacaoComDetalhes, type SituacaoNoArquivo } from './situacao-no-arquivo';
 
@@ -47,8 +46,8 @@ function partesNoResumo(situacao: string, mudam: typeof BLOCOS, detalhes: { text
 }
 
 function detalhesDaIdentificacao(
-  antes: IdentificacaoComCamposNovos | undefined,
-  depois: IdentificacaoComCamposNovos | undefined,
+  antes: Documento['identificacao'] | undefined,
+  depois: Documento['identificacao'] | undefined,
   nomes: ReadonlyMap<string, string>,
 ) {
   const anterior = antes?.tipoDeAtoDeReferenciaDaAnalise;

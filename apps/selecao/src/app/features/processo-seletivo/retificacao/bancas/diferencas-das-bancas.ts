@@ -12,7 +12,7 @@ import { diferencasDaConferencia } from './diferencas-da-conferencia';
 import { parametros } from './recurso-da-retificacao';
 import { itemCorrespondente } from './item-correspondente';
 import { camposDaSessaoEDeclaracao } from './diferencas-da-sessao-e-declaracao';
-import { CAMPOS_NOVOS_DA_BANCA, type BancaComCamposNovos } from '../campos-novos-do-contrato';
+import { CAMPOS_NOVOS_DA_BANCA } from '../campos-novos-do-contrato';
 
 type Banca = DocumentoDaConfiguracaoBanca;
 type Recurso = DocumentoDaConfiguracaoRegraRecurso | DocumentoDaConfiguracaoRecursoDaEtapa;
@@ -212,7 +212,7 @@ function camposDaBanca(anterior: Banca, atual: Banca): CampoAlterado[] {
   return [
     ...camposDaSessaoEDeclaracao(anterior, atual),
     ...compararCampos(anterior, atual, CAMPOS_DA_BANCA),
-    ...compararCampos<BancaComCamposNovos>(anterior, atual, CAMPOS_NOVOS_DA_BANCA),
+    ...compararCampos<Banca>(anterior, atual, CAMPOS_NOVOS_DA_BANCA),
     ...compararCampos(
       anterior.regraDeDeliberacao ?? {},
       atual.regraDeDeliberacao ?? {},

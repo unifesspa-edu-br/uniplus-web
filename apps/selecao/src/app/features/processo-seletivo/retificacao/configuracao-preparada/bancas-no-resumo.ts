@@ -16,7 +16,7 @@ import {
   type MapaDeNomes,
 } from '../bancas/texto-dos-campos-da-banca';
 import { modalidadesDoDocumento } from '../vagas/conjunto-do-documento';
-import { CAMPOS_NOVOS_DA_BANCA, type BancaComCamposNovos } from '../campos-novos-do-contrato';
+import { CAMPOS_NOVOS_DA_BANCA } from '../campos-novos-do-contrato';
 import { linhasDaOrdemDasBancas } from './ordem-das-bancas-no-resumo';
 import { MUDANCA_DE_ORDEM } from './ordem-no-resumo';
 import {
@@ -68,7 +68,7 @@ function bancasIncluidas(
 }
 
 function recurso(nomes: MapaDeNomes): LeituraDoDetalhe {
-  return (banca: BancaComCamposNovos) => {
+  return (banca: DocumentoDaConfiguracaoBanca) => {
     const campos = CAMPOS_NOVOS_DA_BANCA.filter((campo) => banca[campo] != null);
     const texto = campos
       .map((campo) => `${nomeDoCampoDaBanca(campo)}: ${valorDoCampo(campo, banca[campo], nomes)}`)
