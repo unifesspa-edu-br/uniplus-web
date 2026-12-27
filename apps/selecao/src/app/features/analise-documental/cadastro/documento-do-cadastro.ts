@@ -9,6 +9,7 @@ import { formatCpfProgressive, formatarDataBr } from '@uniplus/shared-utils';
 
 import { NOME_NAO_DISPONIVEL } from '../linha-do-cadastro';
 import { datasQuandoAceito, type CampoDeData } from './datas-do-documento';
+import type { PontoEnviado } from './ponto-enviado';
 
 type PessoaDoCadastro = NonNullable<ItemDoCadastroDto['pessoa']>;
 
@@ -19,16 +20,16 @@ export interface CpfDoDono {
 }
 
 /** Um documento do cadastro, pronto para a tela. */
-export interface DocumentoDoCadastro {
+export interface DocumentoDoCadastro extends PontoEnviado {
   /** Ausente na exigência facultativa sem arquivo. */
   readonly itemId?: string;
   readonly chave: string;
   readonly exigencia: string;
   readonly pessoa: { readonly id: string; readonly rotulo: string } | null;
-  /** Como as mensagens citam o documento: a exigência e, quando há, a pessoa da família. */
-  readonly titulo: string;
   /** A situação de entrega por escrito. */
   readonly entrega: string;
+  /** O que avisar a quem decide; vazio quando não há o que avisar. Não impede a decisão. */
+  readonly aviso: string;
   readonly semAcesso: boolean;
   readonly soParaConferir: boolean;
   readonly arquivos: readonly ArquivoDoDocumentoDto[];
@@ -36,6 +37,10 @@ export interface DocumentoDoCadastro {
   readonly cpfDoDono: CpfDoDono | null;
   readonly dadosComprovados: readonly DadoDeclaradoDto[];
 }
+
+export const AVISO_DE_VINCULO_NAO_VERIFICADO =
+  'O vínculo desta pessoa com outro curso de graduação da Unifesspa não foi verificado. ' +
+  'Não se sabe se este documento é exigido dela.';
 
 export function documentosDoCadastro(cadastro: CadastroAbertoDto): readonly DocumentoDoCadastro[] {
   return (cadastro.itens ?? []).map((item) => documento(item, cadastro));
@@ -47,10 +52,12 @@ function documento(item: ItemDoCadastroDto, cadastro: CadastroAbertoDto): Docume
     dadosComprovados: item.dadosComprovados ?? [],
     ...identificacaoDe(item),
     entrega: entregaPorEscrito(item),
+    aviso: item.vinculoNaoVerificado === true ? AVISO_DE_VINCULO_NAO_VERIFICADO : '',
     semAcesso: item.situacao.codigo === SituacaoDaEntregaCodigo.ENTREGUE_SEM_ACESSO,
     soParaConferir: item.soParaConferir === true,
     arquivos: item.arquivos ?? [],
     datasQuandoAceito: datasQuandoAceito(item),
+    ...doReenvio(item),
   };
 }
 
@@ -100,6 +107,15 @@ function identificacaoDe(item: ItemDoCadastroDto) {
     exigencia,
     pessoa,
     titulo: pessoa ? `${exigencia}, ${pessoa.rotulo}` : exigencia,
+  };
+}
+
+function doReenvio({ exigencia, pessoa, formularioCodigo, pedidosDeReenvio }: ItemDoCadastroDto) {
+  return {
+    exigenciaId: exigencia.id,
+    ocorrenciaId: pessoa?.ocorrenciaId,
+    formularioCodigo,
+    pedidos: pedidosDeReenvio ?? [],
   };
 }
 

@@ -15,6 +15,8 @@ import { MAXIMO_DE_MARCADOS } from './marcacao-de-cadastros';
 export class TabelaDosCadastrosComponent {
   readonly linhas = input.required<readonly LinhaDoCadastro[]>();
   readonly rotaDaBanca = input.required<readonly string[]>();
+  /** O que a tabela lista, para o leitor de tela. */
+  readonly nome = input('Cadastros para análise documental');
   /** `id` do texto que impede assumir qualquer cadastro agora; nulo quando não há. */
   readonly idDoImpedimentoGeral = input.required<string | null>();
   readonly assumir = output<LinhaDoCadastro>();

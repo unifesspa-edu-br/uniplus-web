@@ -12,7 +12,10 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import type { LocalDaBancaDeAvaliacao } from '@uniplus/shared-data/selecao';
+import {
+  SituacaoDoCadastroCodigo,
+  type LocalDaBancaDeAvaliacao,
+} from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
   AnunciadorAoLeitorDeTela,
@@ -33,7 +36,8 @@ import { DocumentosDoCadastroComponent } from './documentos-do-cadastro.componen
 import { DocumentosDoCadastroPipe } from './documentos-do-cadastro.pipe';
 import { DocumentosNaoPedidosComponent } from './documentos-nao-pedidos.component';
 import { LeituraDoCadastro, type AcaoConcluida, type CadastroAAbrir } from './leitura-do-cadastro';
-import { NOME_NAO_DISPONIVEL } from '../linha-do-cadastro';
+import { NOME_NAO_DISPONIVEL, textoDaReserva } from '../linha-do-cadastro';
+import { PareceresPreliminaresComponent } from './pareceres-preliminares.component';
 
 const ACESSO_CONFIRMADO = 'Seu acesso a este cadastro foi confirmado.';
 const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu acesso.';
@@ -61,6 +65,7 @@ const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu a
     DocumentosDoCadastroComponent,
     DocumentosDoCadastroPipe,
     DocumentosNaoPedidosComponent,
+    PareceresPreliminaresComponent,
   ],
   providers: [AberturaDoArquivo, LeituraDoCadastro],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,11 +73,15 @@ const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu a
 })
 export class CadastroAbertoComponent {
   protected readonly nomeNaoDisponivel = NOME_NAO_DISPONIVEL;
+  protected readonly situacaoDisponivel = SituacaoDoCadastroCodigo.DISPONIVEL;
+  protected readonly textoDaReserva = textoDaReserva;
   readonly local = input.required<LocalDaBancaDeAvaliacao>();
   readonly avaliacaoId = input.required<string>();
   /** A área de ação mostra os documentos ela mesma. */
   readonly documentosNaAcao = input(false);
   readonly retirado = output<void>();
+  /** A área de ação mostra os dados declarados ela mesma. */
+  readonly dadosNaAcao = input(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);

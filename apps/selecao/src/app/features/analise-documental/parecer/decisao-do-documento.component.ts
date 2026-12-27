@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { ReactiveFormsModule } from '@angular/forms';
 import { ResultadoDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
 import {
+  AlertComponent,
   CampoDeEtiquetasComponent,
   SelectComponent,
   TextareaComponent,
@@ -19,7 +20,13 @@ let semente = 0;
 @Component({
   selector: 'sel-decisao-do-documento',
   standalone: true,
-  imports: [ReactiveFormsModule, CampoDeEtiquetasComponent, SelectComponent, TextareaComponent],
+  imports: [
+    ReactiveFormsModule,
+    AlertComponent,
+    CampoDeEtiquetasComponent,
+    SelectComponent,
+    TextareaComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './decisao-do-documento.component.html',
 })
@@ -29,6 +36,8 @@ export class DecisaoDoDocumentoComponent {
   readonly pessoa = input('');
   /** A situação de entrega por escrito. */
   readonly situacaoDeEntrega = input('');
+  /** O que avisar a quem decide, sem impedir a decisão. */
+  readonly aviso = input('');
   /** Quem não tem acesso ao documento não o decide. */
   readonly semAcesso = input(false);
   readonly datasQuandoAceito = input<readonly CampoDeData[]>([]);

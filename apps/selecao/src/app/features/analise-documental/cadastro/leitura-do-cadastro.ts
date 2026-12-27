@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
   ProblemI18nService,
   STATUS_HTTP,
@@ -81,6 +81,8 @@ export class LeituraDoCadastro {
   private readonly pedido = signal<CadastroAAbrir | null>(null);
   private readonly retiradaPorRecusa = signal<RetiradaDoCadastro | null>(null);
   private readonly acao = signal<AcaoConcluida | null>(null);
+  private readonly confirmacao = signal<CadastroAAbrir | null>(null);
+  private readonly esperas = signal<readonly ((lido: boolean) => void)[]>([]);
   /** A leitura que estava em tela quando uma confirmação de acesso falhou. */
   private readonly semConfirmacao = signal<{ readonly naLeitura: number } | null>(null);
   private conferencias = 0;
@@ -102,6 +104,7 @@ export class LeituraDoCadastro {
   readonly emTela = this.pedido.asReadonly();
   /** A última ação concluída sobre o cadastro em tela, para anunciar. */
   readonly acaoConcluida = this.acao.asReadonly();
+  readonly acessoConfirmado = this.confirmacao.asReadonly();
 
   private readonly leitura = useApiResource<CadastroAbertoDto>(() => {
     const pedido = this.pedido();
@@ -120,6 +123,16 @@ export class LeituraDoCadastro {
   readonly falha = computed(() =>
     this.retirada() ? null : textoDaFalhaDaLeitura(this.leitura, this.problemI18n),
   );
+
+  constructor() {
+    effect(() => {
+      const esperas = this.esperas();
+      if (this.carregando() || esperas.length === 0) return;
+      const lido = this.cadastro() !== null;
+      untracked(() => this.esperas.set([]));
+      esperas.forEach((responder) => responder(lido));
+    });
+  }
 
   abrir(pedido: CadastroAAbrir): void {
     this.retiradaPorRecusa.set(null);
@@ -162,13 +175,15 @@ export class LeituraDoCadastro {
     const recusa = resposta && !resposta.ok ? resposta.problem : null;
     const retirada = retiradaPorFaltaDeAcesso(recusa, titulo);
     if (retirada) this.retirar(retirada);
-    else if (vez === this.conferencias) this.anotarConfirmacao(resposta?.ok === true, naLeitura);
+    else if (vez === this.conferencias)
+      this.anotarConfirmacao(resposta?.ok === true, naLeitura, pedido);
     return resposta?.ok === true;
   }
 
   /** Só a consulta mais recente diz se o acesso ficou confirmado. */
-  private anotarConfirmacao(confirmado: boolean, naLeitura: number): void {
+  private anotarConfirmacao(confirmado: boolean, naLeitura: number, pedido: CadastroAAbrir): void {
     this.semConfirmacao.set(confirmado ? null : { naLeitura });
+    if (confirmado) this.confirmacao.set({ ...pedido });
     // O aviso de uma ação anterior não fica ao lado do de acesso não confirmado.
     if (!confirmado) this.acao.set(null);
   }
@@ -202,5 +217,13 @@ export class LeituraDoCadastro {
     const { url, context } = cadastroAbertoRequest(this.basePath, local, avaliacaoId);
     const consulta = this.http.get<ApiResult<CadastroAbertoDto>>(url, { context });
     return firstValueFrom(consulta).catch(() => null);
+  }
+
+  /** Lê de novo e responde, ao fim, se o cadastro foi lido. */
+  relerEEsperar(): Promise<boolean> {
+    return new Promise((responder) => {
+      this.esperas.update((esperas) => [...esperas, responder]);
+      this.reler();
+    });
   }
 }

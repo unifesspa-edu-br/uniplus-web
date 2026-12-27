@@ -12,6 +12,8 @@ import { retiradaPorFaltaDeAcesso, retiradaPorFimDoAcesso } from './leitura-do-c
  */
 export type ProvidenciaDaRecusa = 'retirar' | 'conferir' | 'reler' | 'nenhuma';
 
+export const CODIGO_DE_PRAZO_ENCERRADO = 'uniplus.selecao.pre_analise.prazo_encerrado';
+
 const COM_OUTRA_PESSOA = 'uniplus.selecao.avaliacao.nao_atribuida_a_voce';
 const PUBLICADO = 'uniplus.selecao.avaliacao.resultado_publicado';
 const CODIGOS_QUE_RETIRAM = [COM_OUTRA_PESSOA, PUBLICADO];
@@ -45,7 +47,9 @@ export function recusaEncerraOAcesso(problema: ProblemDetails): boolean {
 
 function mudouNoServidor(status: number, codigos: readonly string[]): boolean {
   if (STATUS_DE_MUDANCA.includes(status)) return true;
-  return codigos.some((codigo) => codigo.endsWith('precondicao_malformada'));
+  return codigos.some(
+    (codigo) => codigo === CODIGO_DE_PRAZO_ENCERRADO || codigo.endsWith('precondicao_malformada'),
+  );
 }
 
 /**

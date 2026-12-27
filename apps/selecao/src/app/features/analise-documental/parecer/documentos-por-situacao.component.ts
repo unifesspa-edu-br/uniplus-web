@@ -14,6 +14,7 @@ import {
   type CadastroDosArquivos,
 } from '../cadastro/arquivos-do-documento.component';
 import { DadosParaConferirComponent } from '../cadastro/dados-para-conferir.component';
+import { PedidosFeitosComponent } from '../cadastro/pedidos-feitos.component';
 import { DecisaoDoDocumentoComponent } from './decisao-do-documento.component';
 import type { DocumentoDoParecer } from './documento-do-parecer';
 import type { ErrosDoParecer } from './erros-do-parecer';
@@ -29,6 +30,7 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
     ArquivosDoDocumentoComponent,
     DadosParaConferirComponent,
     DecisaoDoDocumentoComponent,
+    PedidosFeitosComponent,
     RegiaoDeAvisoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +51,7 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
               [titulo]="linha.documento.exigencia"
               [pessoa]="linha.documento.pessoa?.rotulo ?? ''"
               [situacaoDeEntrega]="linha.documento.entrega"
+              [aviso]="linha.documento.aviso"
               [semAcesso]="linha.documento.semAcesso"
               [datasQuandoAceito]="linha.documento.datasQuandoAceito"
               [formulario]="estado.formulario.controls.documentos.controls[linha.chave]"
@@ -62,6 +65,10 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
                 [cadastro]="cadastro()"
                 [documento]="linha.documento.titulo"
                 [arquivos]="linha.documento.arquivos"
+              />
+              <sel-pedidos-feitos
+                [titulo]="linha.documento.titulo"
+                [pedidos]="linha.documento.pedidos"
               />
             </sel-decisao-do-documento>
           }

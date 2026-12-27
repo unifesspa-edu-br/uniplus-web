@@ -1,0 +1,72 @@
+@if (preAnalise()) {
+  <section class="form-grid form-grid--1col" [id]="idDoCorpo">
+    <h2>{{ concluida() ? 'Reabertura' : 'Conclusão' }}</h2>
+    <ui-recusa-no-dialogo [titulo]="tituloDaRecusa()" [recusa]="recusa()" />
+    @if (atos.naoEntregues().length > 0) {
+      <ui-alert variant="warning" heading="Pedidos de reenvio que não foram entregues">
+        <p>O prazo do formulário terminou antes da conclusão. A pessoa candidata não os recebeu.</p>
+        <ul>
+          @for (nome of atos.naoEntregues(); track $index) {
+            <li>{{ nome }}</li>
+          }
+        </ul>
+      </ui-alert>
+    }
+    @if (temProblema()) {
+      <div data-recusa-geral tabindex="-1">
+        <ui-alert variant="warning" heading="Resolva antes de concluir">
+          @if (problemas().semMarcacao.length > 0) {
+            <p>Marque todos os itens antes de concluir. Faltam:</p>
+            <ul>
+              @for (item of problemas().semMarcacao; track item.chave) {
+                <li>{{ item.texto }}</li>
+              }
+            </ul>
+          }
+          @if (problemas().parecerPorGravar) {
+            <p>
+              O que você escreveu no parecer preliminar não foi gravado. Grave ou descarte o texto.
+            </p>
+          }
+          @if (problemas().naoGravados.length > 0) {
+            <p>Confira o que não foi gravado e grave de novo ou descarte a alteração:</p>
+            <ul>
+              @for (nome of problemas().naoGravados; track $index) {
+                <li>{{ nome }}</li>
+              }
+            </ul>
+          }
+        </ui-alert>
+      </div>
+    }
+    @if (andamento(); as texto) {
+      <p role="status" [id]="idDoCorpo + '-enviando'">{{ texto }}</p>
+    } @else if (motivos().length > 0) {
+      <p [id]="idDoCorpo + '-motivos'">{{ motivos().join(' ') }}</p>
+    }
+    @if (oferecido()) {
+      <div>
+        <button
+          type="button"
+          class="btn btn--primary"
+          [uiIndisponivelPeloMotivo]="idDoMotivo()"
+          [attr.aria-busy]="andamento() ? 'true' : null"
+          (click)="acionar()"
+        >
+          @if (andamento()) {
+            <ui-spinner spinnerSize="sm" [decorativo]="true" />
+          }
+          {{ rotulo() }}
+        </button>
+      </div>
+    }
+  </section>
+  @if (resumo(); as resumoDaConclusao) {
+    <sel-confirmar-conclusao-dialog
+      [(visivel)]="confirmando"
+      [resumo]="resumoDaConclusao"
+      (confirmada)="concluir()"
+      (cancelada)="voltarAEditar()"
+    />
+  }
+}

@@ -21,6 +21,9 @@
       }
     </div>
     @if (leitura.cadastro(); as cadastro) {
+      @if (cadastro.situacao === situacaoDisponivel && textoDaReserva(cadastro); as reserva) {
+        <p>{{ reserva }}</p>
+      }
       <ui-valor-em-consulta rotulo="Número da inscrição" [valor]="cadastro.numeroInscricao" />
       <ui-valor-em-consulta rotulo="Nome" [seVazio]="nomeNaoDisponivel" [valor]="cadastro.nome" />
       <ui-valor-em-consulta rotulo="Nome civil" [valor]="cadastro.nomeCivil" />
@@ -46,7 +49,10 @@
         <ui-valor-em-consulta rotulo="Documentos enviados em" [valor]="data(envioEm)" />
       }
       <ng-content select="[avisosDoCadastro]" />
-      <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" />
+      <sel-pareceres-preliminares [pareceres]="cadastro.pareceresPreliminares ?? []" />
+      @if (!dadosNaAcao()) {
+        <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" />
+      }
       <sel-dados-calculados [dados]="cadastro.dadosCalculados" />
       <sel-documentos-nao-pedidos [respostas]="cadastro.respostasQueDispensaram" />
       @if (!cadastro.itens) {

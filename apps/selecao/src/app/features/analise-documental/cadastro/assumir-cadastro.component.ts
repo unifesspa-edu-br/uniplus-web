@@ -124,7 +124,11 @@ export class AssumirCadastroComponent {
   protected readonly disponivel = computed(() => {
     const cadastro = this.cadastro();
     const daAnalise = !!cadastro?.impedimentosDoParecer;
-    return daAnalise && cadastro.situacao === SituacaoDoCadastroCodigo.DISPONIVEL;
+    return (
+      daAnalise &&
+      cadastro.situacao === SituacaoDoCadastroCodigo.DISPONIVEL &&
+      !(cadastro.reservado === true && cadastro.reservadoAMim !== true)
+    );
   });
   protected readonly regras = useApiResource<ResumoDosCadastrosDaBancaDto>(() =>
     this.disponivel()

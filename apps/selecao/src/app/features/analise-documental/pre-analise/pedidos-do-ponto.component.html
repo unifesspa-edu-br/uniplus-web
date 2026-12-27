@@ -1,0 +1,73 @@
+@if (prazo(); as frase) {
+  <p class="field__hint">{{ frase }}</p>
+}
+<div #area tabindex="-1" class="form-grid form-grid--1col">
+  @if (rascunho(); as pedido) {
+    <sel-escrito-no-rascunho
+      rotuloDoTexto="Explicação"
+      [escrito]="pedido.escrito"
+      [gravado]="pedido.gravado"
+      [situacao]="pedido.situacao"
+    />
+    @if (erroNaConclusao(); as erro) {
+      <p class="field__error">{{ erro }}</p>
+    }
+    @if (!aceita()) {
+      <p>{{ naoSeraEntregue }}</p>
+    }
+  }
+  @if (editavel()) {
+    <div class="pedido__acoes">
+      @if (podePedir()) {
+        <button
+          type="button"
+          class="btn btn--secondary btn--sm"
+          [attr.aria-label]="'Pedir reenvio: ' + ponto().titulo"
+          [uiIndisponivelPeloMotivo]="motivoGeral() === null ? null : preparo.idDoMotivoGeral"
+          (click)="pedir()"
+        >
+          Pedir reenvio
+        </button>
+      }
+      @if (podeAlterar()) {
+        <button
+          type="button"
+          class="btn btn--secondary btn--sm"
+          [attr.aria-label]="'Alterar pedido de reenvio: ' + ponto().titulo"
+          (click)="abrir()"
+        >
+          Alterar
+        </button>
+      }
+      @if (podeDescartar()) {
+        <button
+          type="button"
+          class="btn btn--tertiary btn--sm"
+          [attr.aria-label]="'Descartar alteração do pedido de reenvio: ' + ponto().titulo"
+          (click)="descartar()"
+        >
+          Descartar alteração
+        </button>
+      }
+      @if (podeRetirar()) {
+        <button
+          type="button"
+          class="btn btn--tertiary btn--sm"
+          [attr.aria-label]="'Retirar pedido de reenvio: ' + ponto().titulo"
+          (click)="confirmando.set(true)"
+        >
+          Retirar
+        </button>
+        <ui-confirm-dialog
+          heading="Retirar o pedido de reenvio?"
+          confirmLabel="Retirar pedido"
+          confirmVariant="danger"
+          [message]="'A pessoa candidata não receberá o pedido sobre ' + ponto().titulo + '.'"
+          [visible]="confirmando()"
+          (visibleChange)="confirmando.set($event)"
+          (confirmed)="retirar()"
+        />
+      }
+    </div>
+  }
+</div>
