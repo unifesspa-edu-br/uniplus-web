@@ -12,6 +12,7 @@ export interface PessoaMarcada extends PessoaConvocada {
   /** De quem já está numa sessão e passa para outra: a participação e a sessão que deixa. */
   readonly participacaoAnteriorId?: string;
   readonly sessaoDeOrigemId?: string;
+  readonly exigeMotivoDaRemarcacao?: boolean;
 }
 
 export function participanteDoPedido({

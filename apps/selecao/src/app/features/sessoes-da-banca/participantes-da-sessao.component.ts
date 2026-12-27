@@ -72,6 +72,7 @@ export class ParticipantesDaSessaoComponent {
       nome,
       participacaoAnteriorId: participacaoId,
       sessaoDeOrigemId,
+      exigeMotivoDaRemarcacao: pessoa.remarcar?.exigeMotivoDaRemarcacao === true,
     };
   }
 }

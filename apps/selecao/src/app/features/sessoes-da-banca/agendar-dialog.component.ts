@@ -9,6 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { FormControl } from '@angular/forms';
 import {
   FormaDaSessaoCodigo,
   SessoesDaBancaApi,
@@ -42,6 +43,8 @@ import { EstadoDaAgenda } from './estado-da-agenda';
 import { MarcacaoDePessoas, participanteDoPedido } from './marcacao-de-pessoas';
 import { PessoasDoEnvioComponent } from './pessoas-do-envio.component';
 import { recusaDaAgenda, recusasPorPessoa } from './recusas-da-agenda';
+import { erroDoMotivo } from './motivo-da-remarcacao';
+import { MotivoDaRemarcacaoComponent } from './motivo-da-remarcacao.component';
 
 const AJUDA_DA_SUGESTAO =
   'Horário sugerido a partir do término da sessão anterior. Você pode mudar.';
@@ -55,6 +58,7 @@ let semente = 0;
     CamposDaSessaoComponent,
     DialogComponent,
     IndisponivelPeloMotivoDirective,
+    MotivoDaRemarcacaoComponent,
     PessoasDoEnvioComponent,
     RecusaNoDialogoComponent,
     SpinnerComponent,
@@ -80,6 +84,10 @@ export class AgendarDialogComponent {
   protected readonly porPessoa = computed(() => recusasPorPessoa(this.envio.recusa()));
   protected readonly ajudaDoInicio = computed(() => this.textoDaAjudaDoInicio());
   protected readonly formulario = formularioDaSessao();
+  protected readonly motivo = new FormControl('', { nonNullable: true });
+  protected readonly exigeMotivo = computed(
+    () => this.alvo()?.pessoas.some((pessoa) => pessoa.exigeMotivoDaRemarcacao === true) ?? false,
+  );
   protected readonly idDoCorpo = `sel-agendar-${++semente}`;
   private readonly conferido = signal(false);
   private readonly preenchidoPelaSugestao = signal(false);
@@ -100,13 +108,25 @@ export class AgendarDialogComponent {
     if (!this.envio.enviando()) this.comandos.fechar();
   }
 
+  protected erroDoMotivo(): string | undefined {
+    return erroDoMotivo(
+      this.envio.recusa(),
+      this.motivo.value,
+      this.conferido(),
+      this.exigeMotivo(),
+    );
+  }
+
   protected async agendar(): Promise<void> {
     const alvo = this.alvo();
     if (this.envio.enviando() || !alvo) return;
     const retido = this.pedidoIncerto.retido();
     if (retido) return this.enviar(retido);
     this.conferido.set(true);
-    if (Object.keys(errosDePreenchimento(this.formulario, false)).length > 0) {
+    if (
+      Object.keys(errosDePreenchimento(this.formulario, false)).length > 0 ||
+      (this.exigeMotivo() && (!this.motivo.value.trim() || this.motivo.value.length > 500))
+    ) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
@@ -118,6 +138,7 @@ export class AgendarDialogComponent {
       chamadaId: alvo.chamadaId,
       ...periodoELocal(this.formulario.getRawValue(), this.presencial()),
       participantes: alvo.pessoas.map(participanteDoPedido),
+      ...(this.exigeMotivo() ? { motivoDaRemarcacao: this.motivo.value } : {}),
     };
     return { local: this.estado.local(), alvo, pedido };
   }
@@ -134,6 +155,7 @@ export class AgendarDialogComponent {
   }
 
   private concluir({ alvo, pedido }: AgendamentoEnviado): void {
+    this.motivo.reset('');
     this.comandos.sugestaoDaProximaSessao.set(sugestaoDaProximaSessao(pedido));
     this.comandos.concluir('Sessão agendada', alvo.pessoas);
   }
@@ -144,6 +166,7 @@ export class AgendarDialogComponent {
         this.preenchidoPelaSugestao.set(false);
         this.alvo.set(alvo);
         this.formulario.reset(valoresDoPedido(pedido));
+        this.motivo.reset(pedido.motivoDaRemarcacao ?? '');
       },
       () => this.limpar(),
     );

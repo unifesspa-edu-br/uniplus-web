@@ -32,6 +32,9 @@
           [erros]="erros()"
           [ajudaDoInicio]="ajudaDoInicio()"
         />
+        @if (exigeMotivo()) {
+          <sel-motivo-da-remarcacao [id]="idDoCorpo" [controle]="motivo" [erro]="erroDoMotivo()" />
+        }
       </fieldset>
     }
   </div>

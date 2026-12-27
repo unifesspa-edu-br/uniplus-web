@@ -9,6 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { FormControl } from '@angular/forms';
 import { SessoesDaBancaApi } from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
@@ -25,6 +26,8 @@ import { EstadoDaAgenda } from './estado-da-agenda';
 import { MarcacaoDePessoas, participanteDoPedido } from './marcacao-de-pessoas';
 import { PessoasDoEnvioComponent } from './pessoas-do-envio.component';
 import { recusaDaAgenda, recusasPorPessoa } from './recusas-da-agenda';
+import { erroDoMotivo } from './motivo-da-remarcacao';
+import { MotivoDaRemarcacaoComponent } from './motivo-da-remarcacao.component';
 
 let semente = 0;
 
@@ -34,6 +37,7 @@ let semente = 0;
   imports: [
     DialogComponent,
     IndisponivelPeloMotivoDirective,
+    MotivoDaRemarcacaoComponent,
     PessoasDoEnvioComponent,
     RecusaNoDialogoComponent,
     SpinnerComponent,
@@ -59,6 +63,11 @@ export class IncluirDialogComponent {
   protected readonly recusa = computed(() => recusaDaAgenda(this.envio.recusa()));
   protected readonly porPessoa = computed(() => recusasPorPessoa(this.envio.recusa()));
   protected readonly idDoCorpo = `sel-incluir-${++semente}`;
+  protected readonly motivo = new FormControl('', { nonNullable: true });
+  protected readonly exigeMotivo = computed(
+    () => this.alvo()?.pessoas.some((pessoa) => pessoa.exigeMotivoDaRemarcacao === true) ?? false,
+  );
+  private readonly conferido = signal(false);
 
   constructor() {
     effect(() => {
@@ -70,14 +79,33 @@ export class IncluirDialogComponent {
     if (!this.envio.enviando()) this.comandos.fechar();
   }
 
+  protected erroDoMotivo(): string | undefined {
+    return erroDoMotivo(
+      this.envio.recusa(),
+      this.motivo.value,
+      this.conferido(),
+      this.exigeMotivo(),
+    );
+  }
+
   protected async incluir(): Promise<void> {
     const alvo = this.alvo();
     if (this.envio.enviando() || !alvo) return;
-    await this.enviar(this.pedidoIncerto.retido() ?? this.montar(alvo));
+    const retido = this.pedidoIncerto.retido();
+    if (retido) return this.enviar(retido);
+    this.conferido.set(true);
+    if (this.exigeMotivo() && (!this.motivo.value.trim() || this.motivo.value.length > 500)) {
+      levarOFocoARecusa(this.injector, this.idDoCorpo);
+      return;
+    }
+    await this.enviar(this.montar(alvo));
   }
 
   private montar(alvo: AlvoDaInclusao): InclusaoEnviada {
-    const pedido = { participantes: alvo.pessoas.map(participanteDoPedido) };
+    const pedido = {
+      participantes: alvo.pessoas.map(participanteDoPedido),
+      ...(this.exigeMotivo() ? { motivoDaRemarcacao: this.motivo.value } : {}),
+    };
     return { local: this.estado.local(), alvo, pedido };
   }
 
@@ -88,6 +116,7 @@ export class IncluirDialogComponent {
     const aceito = await this.pedidoIncerto.enviar(inclusao, corpo, (contexto) =>
       this.api.incluir(local, alvo.sessao, pedido, contexto),
     );
+    if (aceito) this.motivo.reset('');
     if (aceito && this.comandos.daBancaEmVista(local))
       return this.comandos.concluir('Pessoas incluídas na sessão', alvo.pessoas);
     if (aceito || this.destroyRef.destroyed) return;
@@ -97,7 +126,10 @@ export class IncluirDialogComponent {
 
   private iniciar(): void {
     this.pedidoIncerto.reabrir(
-      ({ alvo }) => this.alvo.set(alvo),
+      ({ alvo, pedido }) => {
+        this.alvo.set(alvo);
+        this.motivo.reset(pedido.motivoDaRemarcacao ?? '');
+      },
       () => this.alvo.set(this.alvoDasMarcadas()),
     );
   }

@@ -10,7 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl } from '@angular/forms';
 import { FormaDaSessaoCodigo, SessoesDaBancaApi } from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
@@ -34,6 +34,8 @@ import { ComandosDaAgenda } from './comandos-da-agenda';
 import { EnviosDaAgenda, type AlteracaoEnviada, type AlvoDaAlteracao } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { recusaDaAgenda } from './recusas-da-agenda';
+import { MotivoDaRemarcacaoComponent } from './motivo-da-remarcacao.component';
+import { erroDoMotivo } from './motivo-da-remarcacao';
 
 let semente = 0;
 
@@ -45,7 +47,7 @@ let semente = 0;
     DialogComponent,
     IndisponivelPeloMotivoDirective,
     RecusaNoDialogoComponent,
-    ReactiveFormsModule,
+    MotivoDaRemarcacaoComponent,
     SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -97,23 +99,12 @@ export class AlterarDialogComponent {
   }
 
   protected erroDoMotivo(): string | undefined {
-    const problema = this.envio.recusa()?.problema;
-    const campo = this.recusa().campos['motivoDaRemarcacao'];
-    if (campo) return campo;
-    const causa = problema?.errors?.find(
-      ({ code }) => code === 'uniplus.selecao.sessao_da_banca.motivo_da_remarcacao_invalido',
+    return erroDoMotivo(
+      this.envio.recusa(),
+      this.motivo.value,
+      this.conferido(),
+      this.exigeMotivo(),
     );
-    if (causa) return causa.message;
-    if (problema?.code === 'uniplus.selecao.sessao_da_banca.motivo_da_remarcacao_invalido')
-      return problema.detail ?? problema.title;
-    return this.erroDePreenchimentoDoMotivo();
-  }
-
-  private erroDePreenchimentoDoMotivo(): string | undefined {
-    if (!this.conferido() || !this.exigeMotivo()) return undefined;
-    if (!this.motivo.value.trim()) return 'Informe o motivo da remarcação.';
-    if (this.motivo.value.length > 500) return 'O motivo deve ter até 500 caracteres.';
-    return undefined;
   }
 
   protected cancelar(): void {
