@@ -28,6 +28,9 @@
             <th scope="col">Nome</th>
             <th scope="col">Análise contestada</th>
             <th scope="col">Situação</th>
+            @if (mostraAtribuicao()) {
+            <th scope="col">Com quem está</th>
+            }
             <th scope="col">Fim do prazo de recurso</th>
           </tr>
         </thead>
@@ -42,6 +45,13 @@
             <td data-label="Nome">{{ linha.nome }}</td>
             <td data-label="Análise contestada">{{ linha.analise }}</td>
             <td data-label="Situação">{{ linha.situacao }}</td>
+            @if (mostraAtribuicao()) {
+            <td data-label="Com quem está">
+              @if (linha.decididoPorUmaPessoa) { {{ linha.atribuicao }} } @else {
+              <span aria-hidden="true">—</span><span class="sr-only">Banca decide por votação</span>
+              }
+            </td>
+            }
             <td data-label="Fim do prazo de recurso">
               {{ linha.prazo | date:'dd/MM/yyyy HH:mm' }}
             </td>

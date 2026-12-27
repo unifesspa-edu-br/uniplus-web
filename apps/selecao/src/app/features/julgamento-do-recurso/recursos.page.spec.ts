@@ -80,6 +80,30 @@ describe('RecursosPage', () => {
     expect(texto()).toContain('Documentos');
     expect(texto()).toContain('3 recursos no total');
   });
+  it('mostra a atribuição somente quando há decisão por uma pessoa', async () => {
+    await abrir();
+    await responder([
+      RECURSO,
+      {
+        ...RECURSO,
+        id: 'outro',
+        decididoPorUmaPessoa: true,
+        atribuicao: { situacao: { codigo: 'LIVRE', rotulo: 'Livre' } },
+      },
+      {
+        ...RECURSO,
+        id: 'aguarda',
+        decididoPorUmaPessoa: true,
+        atribuicao: {
+          situacao: { codigo: 'AGUARDA_NOVA_ATRIBUICAO', rotulo: 'Aguarda nova atribuição' },
+        },
+      },
+    ]);
+    expect(texto()).toContain('Com quem está');
+    expect(texto()).toContain('Livre');
+    expect(texto()).toContain('Aguarda nova atribuição');
+    expect(texto()).toContain('Banca decide por votação');
+  });
   it('oferece o número da inscrição como link para o julgamento', async () => {
     await abrir();
     await responder([RECURSO]);

@@ -25,11 +25,7 @@ import {
 import { lerEtapaDoEnemPublicada } from '../../processo-seletivo/notas-do-enem/leitura-da-etapa-do-enem';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
-import {
-  SEM_CAPACIDADES,
-  podeEntrarNasNotasDoEnem,
-  recursoPorVotacao,
-} from '../../../acesso/capacidades-na-banca';
+import { SEM_CAPACIDADES, podeEntrarNasNotasDoEnem } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import {
   PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO,
@@ -273,7 +269,7 @@ export class AcompanhamentoDoProcessoPage {
       resultadoPreliminar: this.concedidaAlguma(PERMISSOES_DO_RESULTADO_PRELIMINAR),
       convocadosDaBiopsicossocial: this.convocados.disponivel(),
       ...atalhosDasBancasDaPessoa(this.capacidadesLidas()),
-      recursos: this.bancasDeRecursoPermitidas().filter(recursoPorVotacao),
+      recursos: this.bancasDeRecursoPermitidas(),
     };
   }
 

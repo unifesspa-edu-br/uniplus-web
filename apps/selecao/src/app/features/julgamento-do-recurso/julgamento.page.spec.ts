@@ -13,7 +13,8 @@ import {
   type VotacaoNoJulgamentoDto,
 } from '@uniplus/shared-data/selecao';
 import { JulgamentoPage } from './julgamento.page';
-
+import { CapacidadesNaBancaDoProcesso } from '../../acesso/capacidades-na-banca.service';
+import { SEM_CAPACIDADES } from '../../acesso/capacidades-na-banca';
 const URL =
   '/api/selecao/processos-seletivos/processo/fases/fase/bancas/banca/julgamentos-de-recurso/julgamento';
 const JULGAMENTO = {
@@ -69,7 +70,6 @@ const VOTACAO = {
   placar: null,
   encerraSozinha: false,
 } satisfies VotacaoNoJulgamentoDto;
-
 describe('JulgamentoPage', () => {
   let fixture: ComponentFixture<JulgamentoPage>;
   let http: HttpTestingController;
@@ -107,6 +107,15 @@ describe('JulgamentoPage', () => {
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
         { provide: AuthService, useValue: { sessaoEncerrada } },
+        {
+          provide: CapacidadesNaBancaDoProcesso,
+          useValue: {
+            capacidadesDe: () => ({
+              estado: 'lida',
+              capacidades: { ...SEM_CAPACIDADES, bancasDeRecurso: [] },
+            }),
+          },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);

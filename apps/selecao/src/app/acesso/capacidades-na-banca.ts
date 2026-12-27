@@ -30,10 +30,6 @@ export const SEM_CAPACIDADES: CapacidadesNaBanca = {
   bancasComSessoes: [],
 };
 
-export function recursoPorVotacao(banca: BancaDeRecursoDto): boolean {
-  return !banca.decididoPorUmaPessoa;
-}
-
 export function rotaDosRecursos(processoId: string, banca: BancaDeRecursoDto): string[] {
   return [
     '/processo-seletivo',
@@ -53,7 +49,7 @@ export function bancaDeRecurso(
 ): BancaDeRecursoDto | null {
   return (
     (capacidades.bancasDeRecurso ?? []).find(
-      (banca) => banca.faseId === faseId && banca.bancaId === bancaId && recursoPorVotacao(banca),
+      (banca) => banca.faseId === faseId && banca.bancaId === bancaId,
     ) ?? null
   );
 }

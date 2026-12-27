@@ -117,23 +117,26 @@ describe('capacidadeNaBancaDeRecursoGuard', () => {
     ['fase', 'banca', false, true],
     ['outra', 'banca', false, false],
     ['fase', 'outra', false, false],
-    ['fase', 'banca', true, false],
-  ])('confere fase, banca e votação', async (faseId, bancaId, individual, permitido) => {
-    const banca = {
-      faseId: 'fase',
-      bancaId: 'banca',
-      nome: 'Banca',
-      podePresidir: false,
-      decididoPorUmaPessoa: individual,
-    };
-    ler.mockResolvedValue({
-      estado: 'lida',
-      capacidades: { ...SEM_CAPACIDADES, bancasDeRecurso: [banca] },
-    });
-    const rota = { paramMap: convertToParamMap({ id: PROCESSO, faseId, bancaId }) };
-    const resultado = await TestBed.runInInjectionContext(() =>
-      capacidadeNaBancaDeRecursoGuard(rota as ActivatedRouteSnapshot),
-    );
-    expect(resultado === true).toBe(permitido);
-  });
+    ['fase', 'banca', true, true],
+  ])(
+    'confere fase e banca para cada forma de decisão',
+    async (faseId, bancaId, individual, permitido) => {
+      const banca = {
+        faseId: 'fase',
+        bancaId: 'banca',
+        nome: 'Banca',
+        podePresidir: false,
+        decididoPorUmaPessoa: individual,
+      };
+      ler.mockResolvedValue({
+        estado: 'lida',
+        capacidades: { ...SEM_CAPACIDADES, bancasDeRecurso: [banca] },
+      });
+      const rota = { paramMap: convertToParamMap({ id: PROCESSO, faseId, bancaId }) };
+      const resultado = await TestBed.runInInjectionContext(() =>
+        capacidadeNaBancaDeRecursoGuard(rota as ActivatedRouteSnapshot),
+      );
+      expect(resultado === true).toBe(permitido);
+    },
+  );
 });

@@ -17,7 +17,6 @@ import {
   podeEntrarNasNotasDoEnem,
   podeResolverConflitoDoInep,
   podeVotarNaBanca,
-  recursoPorVotacao,
   rotaDosRecursos,
 } from './capacidades-na-banca';
 
@@ -37,7 +36,7 @@ const com = (campos: Partial<CapacidadesNaBanca>): CapacidadesNaBanca => ({
 });
 
 describe('regras das capacidades na banca', () => {
-  it('oferece somente recurso por votação e monta o endereço da banca', () => {
+  it('monta o endereço dos recursos da banca', () => {
     const banca = {
       faseId: 'f',
       bancaId: 'b',
@@ -45,8 +44,6 @@ describe('regras das capacidades na banca', () => {
       podePresidir: false,
       decididoPorUmaPessoa: false,
     };
-    expect(recursoPorVotacao(banca)).toBe(true);
-    expect(recursoPorVotacao({ ...banca, decididoPorUmaPessoa: true })).toBe(false);
     expect(rotaDosRecursos('p', banca)).toEqual([
       '/processo-seletivo',
       'p',
@@ -57,7 +54,7 @@ describe('regras das capacidades na banca', () => {
       'recursos',
     ]);
   });
-  it('reconhece somente a banca de recurso da fase e com votação', () => {
+  it('reconhece a banca de recurso da fase, inclusive quando uma pessoa decide', () => {
     const banca = {
       faseId: 'f',
       bancaId: 'b',
@@ -70,7 +67,7 @@ describe('regras das capacidades na banca', () => {
     expect(bancaDeRecurso(capacidades, 'outra', 'b')).toBeNull();
     expect(bancaDeRecurso(capacidades, 'f', 'outra')).toBeNull();
     const individual = com({ bancasDeRecurso: [{ ...banca, decididoPorUmaPessoa: true }] });
-    expect(bancaDeRecurso(individual, 'f', 'b')).toBeNull();
+    expect(bancaDeRecurso(individual, 'f', 'b')).toEqual(individual.bancasDeRecurso?.[0]);
     expect(bancaDeRecurso(com({ bancasDeRecurso: undefined }), 'f', 'b')).toBeNull();
   });
   it('sem nenhuma capacidade, não age nem entra nas notas do ENEM', () => {

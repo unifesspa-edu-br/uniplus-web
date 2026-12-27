@@ -10,7 +10,6 @@ import {
   podeAgirNasNotasDoEnem,
   podeDecidirAHomologacao,
   podeResolverConflitoDoInep,
-  recursoPorVotacao,
   rotaDosRecursos,
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
@@ -93,7 +92,7 @@ export function atalhosDasBancasDaPessoa(capacidades: CapacidadesNaBanca): Permi
     decisoesDaHomologacao: bancasDaDecisao(capacidades),
     analisesDocumentais: capacidades.bancasDeAvaliacao,
     agendas: capacidades.bancasComSessoes,
-    recursos: (capacidades.bancasDeRecurso ?? []).filter(recursoPorVotacao),
+    recursos: capacidades.bancasDeRecurso ?? [],
   };
 }
 
