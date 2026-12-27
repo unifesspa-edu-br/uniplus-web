@@ -61,6 +61,21 @@ function pedidoDosIdentificadores({ http }: TelaDeTeste) {
 }
 
 describe('parecer da classificação: todas as inscrições do filtro', () => {
+  it('descarta as inscrições e espera a nova lista após recusa de acesso', async () => {
+    const tela = await abrirComOFiltroDeFavoraveis();
+    expect(texto(tela)).toContain('2027-001');
+    expect(texto(tela)).toContain('2027-002');
+    await confirmar(tela);
+    recusar(pedidoDosIdentificadores(tela), 403, 'uniplus.acesso.negado');
+    await atualizar(tela);
+    expect(tela.fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(0);
+    await responderSituacao(tela);
+    expect(tela.fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(0);
+    await responderLista(tela, [inscricaoFavoravel('003')]);
+    expect(texto(tela)).toContain('2027-003');
+    expect(texto(tela)).not.toMatch(/2027-001|2027-002/);
+  });
+
   it.each([403, 404])(
     'revalida o acesso quando a leitura dos identificadores recebe %s',
     async (status) => {
