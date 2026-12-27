@@ -22,6 +22,19 @@ describe('documento obrigatório que falta na convocação', () => {
       .find((li) => semEspacos(li).includes('Documentos'))
       ?.closest('li');
 
+  it('mostra o facultativo sem arquivo como não enviado e permite enviá-lo', async () => {
+    const documentos = documentosDaFase(documentoPedido(LAUDO, { obrigatorio: false }));
+    pagina = await PaginaComDocumentos.abrir(abertoComDocumentos(1, { documentos }));
+    await pagina.irAosDocumentos();
+
+    const cartao = pagina.documento(LAUDO)?.closest('li');
+    expect(semEspacos(cartao?.querySelector('.lista-de-documentos__situacao'))).toBe('Não enviado');
+    expect(
+      pagina.documento(LAUDO)?.querySelector<HTMLInputElement>('input[type="file"]')?.disabled,
+    ).toBe(false);
+    expect(pagina.alerta('Falta enviar 1 documento')).toBeUndefined();
+  });
+
   it('a seção não se conclui, o avanço para no cartão e o envio não aparece', async () => {
     pagina = await PaginaComDocumentos.abrir();
     await pagina.irAosDocumentos();
