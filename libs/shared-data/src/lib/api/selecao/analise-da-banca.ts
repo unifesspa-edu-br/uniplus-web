@@ -11,3 +11,4 @@ export * from './cadastro-aberto.contrato';
 export * from './parecer-da-banca.api';
 export * from './votacao-da-banca';
 export type { ComandoSobreOCadastro } from './comando-sobre-o-cadastro';
+export * from './conferencia-da-banca';
