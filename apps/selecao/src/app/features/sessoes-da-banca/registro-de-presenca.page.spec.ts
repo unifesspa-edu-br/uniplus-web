@@ -9,6 +9,7 @@ import {
   assentar,
   clicar,
   montar,
+  recusar,
   responder,
   responderReleitura,
   sessaoPresencial,
@@ -198,6 +199,87 @@ describe('registro de presença', () => {
     await assentar(montagem.tela);
     await enviar(montagem, 'Repetir envio');
     expect(pedido(montagem).request.headers.get('Idempotency-Key')).toBe(chave);
+  });
+
+  it('associa a segunda posição enviada à terceira pessoa e mantém as escolhas', async () => {
+    const sessao = sessaoPresencial({ registrarPresenca: PERMITIDA, registrarFalta: PERMITIDA });
+    const terceira = { ...sessao.participantes[1], participacaoId: 'x3', convocacaoId: 'v3' };
+    const montagem = await abrir({ ...sessao, participantes: [...sessao.participantes, terceira] });
+    await escolher(montagem, 1, 'PRESENTE');
+    await escolher(montagem, 2, 'PRESENTE');
+    await enviar(montagem);
+    const requisicao = pedido(montagem);
+    expect(
+      requisicao.request.body.registros.map(
+        (item: { participacaoId: string }) => item.participacaoId,
+      ),
+    ).toEqual(['x2', 'x3']);
+    recusar(requisicao, 422, {
+      errors: [{ field: 'registros[1].situacao', code: 'teste', message: 'Situação recusada.' }],
+    });
+    await assentar(montagem.tela);
+    const campos = document.querySelectorAll<HTMLInputElement>(
+      `${DIALOGO} input[value="PRESENTE"]`,
+    );
+    expect(campos[1].checked).toBe(true);
+    expect(campos[2].checked).toBe(true);
+    expect(campos[1].getAttribute('aria-invalid')).toBeNull();
+    expect(campos[2].getAttribute('aria-invalid')).toBe('true');
+    expect(
+      document.getElementById(campos[2].getAttribute('aria-describedby') ?? '')?.textContent,
+    ).toContain('Situação recusada.');
+  });
+
+  it('mostra a recusa do motivo junto ao campo e mantém o preenchimento', async () => {
+    const montagem = await abrir();
+    await escolher(montagem, 1, 'FALTA');
+    const motivo = document.querySelector<HTMLSelectElement>(`${DIALOGO} select`);
+    if (!motivo) throw new Error('Campo de motivo não encontrado.');
+    motivo.value = 'm1';
+    motivo.dispatchEvent(new Event('change'));
+    await assentar(montagem.tela);
+    await enviar(montagem);
+    recusar(pedido(montagem), 422, {
+      errors: [{ field: 'registros[0].motivoId', code: 'teste', message: 'Motivo recusado.' }],
+    });
+    await assentar(montagem.tela);
+    expect(motivo.value).toBe('m1');
+    expect(motivo.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      document.getElementById(motivo.getAttribute('aria-describedby')?.trim() ?? '')?.textContent,
+    ).toContain('Motivo recusado.');
+  });
+
+  it('mantém a recusa sem campo no resumo', async () => {
+    const montagem = await abrir();
+    await escolher(montagem, 0, 'PRESENTE');
+    await enviar(montagem);
+    recusar(pedido(montagem), 422, { errors: [{ code: 'teste', message: 'Recusa geral.' }] });
+    await assentar(montagem.tela);
+    expect(document.querySelector(`${DIALOGO} [data-recusa-geral]`)?.textContent).toContain(
+      'Recusa geral.',
+    );
+    expect(document.querySelector(`${DIALOGO} fieldset .field__error`)).toBeNull();
+  });
+
+  it('associa a recusa ao pedido repetido depois de reabrir o diálogo', async () => {
+    const montagem = await abrir();
+    await escolher(montagem, 1, 'PRESENTE');
+    await enviar(montagem);
+    pedido(montagem).error(new ProgressEvent('error'));
+    await assentar(montagem.tela);
+    await clicar(montagem.tela, 'Cancelar', DIALOGO);
+    await clicar(montagem.tela, 'Registrar presença');
+    await enviar(montagem, 'Repetir envio');
+    recusar(pedido(montagem), 422, {
+      errors: [{ field: 'registros[0]', code: 'teste', message: 'Registro recusado.' }],
+    });
+    await assentar(montagem.tela);
+    const pessoas = document.querySelectorAll(`${DIALOGO} fieldset`);
+    expect(pessoas[0].textContent).not.toContain('Registro recusado.');
+    expect(pessoas[1].textContent).toContain('Registro recusado.');
+    await enviar(montagem);
+    expect(pessoas[1].textContent).not.toContain('Registro recusado.');
   });
 
   it('fecha o diálogo, relê a agenda e avisa quando o registro é aceito', async () => {
