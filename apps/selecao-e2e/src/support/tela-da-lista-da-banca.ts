@@ -23,6 +23,11 @@ export function linha(page: Page, numero: number): Locator {
   return page.getByRole('row').nth(numero);
 }
 
+/** Pelo número da inscrição: vale também na tela estreita, em que o cabeçalho não é linha. */
+export function linhaDaInscricao(page: Page, numero: number): Locator {
+  return page.getByRole('row', { name: new RegExp(numeroDaInscricao(numero)) });
+}
+
 export function celula(page: Page, numeroDaLinha: number, coluna: number): Locator {
   return linha(page, numeroDaLinha).getByRole('cell').nth(coluna);
 }
