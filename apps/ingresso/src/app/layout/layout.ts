@@ -2,7 +2,12 @@ import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/c
 import { RouterOutlet } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { UserHeaderInfoComponent } from '@uniplus/shared-auth/cabecalho';
-import { AppShellComponent, type UiShellNavGroup } from '@uniplus/shared-ui/shell';
+import {
+  AppShellComponent,
+  type UiShellNavGroup,
+  type UiShellNavItem,
+} from '@uniplus/shared-ui/shell';
+import { PERMISSOES_DA_MANIFESTACAO } from '../features/manifestacoes-de-interesse/permissoes-da-manifestacao';
 
 @Component({
   selector: 'ing-layout',
@@ -30,6 +35,7 @@ export class LayoutComponent {
       items: [
         { label: 'Dashboard', routerLink: '/dashboard', exact: true },
         ...this.itemDasChamadas(),
+        ...this.itensDaManifestacao(),
         { label: 'Matrículas', routerLink: '/matriculas' },
       ],
     },
@@ -38,5 +44,11 @@ export class LayoutComponent {
   private itemDasChamadas() {
     const consulta = this.permissoes.temAlguma(PERMISSAO.ingresso.chamadasConsultar);
     return consulta ? [{ label: 'Chamadas', routerLink: '/chamadas' }] : [];
+  }
+
+  private itensDaManifestacao(): readonly UiShellNavItem[] {
+    return this.permissoes.temAlguma(...PERMISSOES_DA_MANIFESTACAO)
+      ? [{ label: 'Manifestação de interesse', routerLink: '/manifestacoes-de-interesse' }]
+      : [];
   }
 }
