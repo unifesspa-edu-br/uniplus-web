@@ -1,0 +1,214 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { NotificationService } from '@uniplus/shared-core/notifications';
+import type { PresencaNaSessaoDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  RESUMO,
+  URL_DA_BANCA,
+  assentar,
+  clicar,
+  montar,
+  responder,
+  responderReleitura,
+  sessaoPresencial,
+  texto,
+  type Montagem,
+} from './sessoes-da-banca.testing';
+
+const DIALOGO = 'dialog[open]';
+const RESUMO_COM_MOTIVO = {
+  chamadas: RESUMO.chamadas.map((chamada) => ({
+    ...chamada,
+    motivosDaFalta: [{ id: 'm1', codigo: 'M1', descricao: 'Motivo de exemplo' }],
+  })),
+};
+const PERMITIDA = { permitida: true };
+
+afterEach(() => {
+  TestBed.inject(Router).dispose();
+  document.body.replaceChildren();
+});
+
+async function abrir(
+  sessao: SessaoAgendadaDto = sessaoPresencial({
+    registrarPresenca: PERMITIDA,
+    registrarFalta: PERMITIDA,
+  }),
+): Promise<Montagem> {
+  const montagem = await montar();
+  await responder(montagem, { sessoes: [sessao], resumo: RESUMO_COM_MOTIVO });
+  await clicar(montagem.tela, 'Registrar presença');
+  return montagem;
+}
+
+async function escolher(
+  montagem: Montagem,
+  indice: number,
+  situacao: 'PRESENTE' | 'FALTA',
+): Promise<void> {
+  const campos = document.querySelectorAll<HTMLInputElement>(
+    `${DIALOGO} input[value="${situacao}"]`,
+  );
+  campos[indice].click();
+  await assentar(montagem.tela);
+}
+
+async function enviar(montagem: Montagem, nome = 'Registrar presença'): Promise<void> {
+  await clicar(montagem.tela, nome, DIALOGO);
+}
+
+function pedido(montagem: Montagem) {
+  return montagem.http.expectOne((req) => req.url === `${URL_DA_BANCA}/sessoes/s1/presencas`);
+}
+
+describe('registro de presença', () => {
+  it('mostra o botão apenas quando a sessão traz a ação', async () => {
+    const montagem = await montar();
+    await responder(montagem, { sessoes: [sessaoPresencial()] });
+    expect(texto(montagem.tela)).not.toContain('Registrar presença');
+  });
+
+  it('mostra o motivo e não abre quando a ação está indisponível', async () => {
+    const montagem = await montar();
+    await responder(montagem, {
+      sessoes: [
+        sessaoPresencial({ registrarPresenca: { permitida: false, motivo: 'Ainda não começou.' } }),
+      ],
+    });
+    await clicar(montagem.tela, 'Registrar presença');
+    expect(texto(montagem.tela)).toContain('Ainda não começou.');
+    expect(document.querySelector(DIALOGO)).toBeNull();
+    expect(
+      document
+        .querySelector('sel-acoes-da-sessao button:last-of-type')
+        ?.getAttribute('aria-disabled'),
+    ).toBe('true');
+  });
+
+  it('envia apenas quem mudou, com a versão da sessão', async () => {
+    const montagem = await abrir();
+    await escolher(montagem, 0, 'PRESENTE');
+    await enviar(montagem);
+    const requisicao = pedido(montagem);
+    expect(requisicao.request.body).toEqual({
+      registros: [{ participacaoId: 'x1', situacao: 'PRESENTE' }],
+    });
+    expect(requisicao.request.headers.get('If-Match')).toBe('"1"');
+  });
+
+  it('exige motivo para a falta', async () => {
+    const montagem = await abrir();
+    await escolher(montagem, 0, 'FALTA');
+    await enviar(montagem);
+    expect(texto(montagem.tela)).toContain('Informe o motivo da falta.');
+    montagem.http.expectNone((req) => req.url.endsWith('/presencas'));
+  });
+
+  it('mostra a falta indisponível com o motivo informado', async () => {
+    await abrir(
+      sessaoPresencial({
+        registrarPresenca: PERMITIDA,
+        registrarFalta: { permitida: false, motivo: 'Ainda não é possível registrar falta.' },
+      }),
+    );
+    const falta = document.querySelector<HTMLInputElement>(`${DIALOGO} input[value="FALTA"]`);
+    if (!falta) throw new Error('Campo de falta não encontrado.');
+    const idDoMotivo = falta.getAttribute('aria-describedby');
+    if (!idDoMotivo) throw new Error('Motivo da indisponibilidade não associado.');
+    expect(falta.disabled).toBe(true);
+    expect(document.getElementById(idDoMotivo)?.textContent).toContain(
+      'Ainda não é possível registrar falta.',
+    );
+  });
+
+  it('não oferece falta quando a chamada não tem motivos', async () => {
+    const montagem = await montar();
+    await responder(montagem, {
+      sessoes: [sessaoPresencial({ registrarPresenca: PERMITIDA, registrarFalta: PERMITIDA })],
+    });
+    await clicar(montagem.tela, 'Registrar presença');
+    expect(document.querySelector(`${DIALOGO} input[value="FALTA"]`)).toBeNull();
+    expect(
+      document.querySelector<HTMLInputElement>(`${DIALOGO} input[value="PRESENTE"]`)?.checked,
+    ).toBe(false);
+  });
+
+  it('exige justificativa ao corrigir um registro', async () => {
+    const sessao = sessaoPresencial({ registrarPresenca: PERMITIDA, registrarFalta: PERMITIDA });
+    const participantes = sessao.participantes.map((pessoa, indice) =>
+      indice
+        ? pessoa
+        : {
+            ...pessoa,
+            presenca: {
+              situacao: {
+                codigo: 'FALTA' as PresencaNaSessaoDto['situacao']['codigo'],
+                rotulo: 'Falta',
+              },
+              motivo: { id: 'm1', descricao: 'Motivo de exemplo' },
+              registradaEm: '2027-02-03T12:00:00Z',
+              corrigida: false,
+            },
+          },
+    );
+    const montagem = await abrir({ ...sessao, participantes });
+    expect(
+      document.querySelector<HTMLInputElement>(`${DIALOGO} input[value="FALTA"]`)?.checked,
+    ).toBe(true);
+    await escolher(montagem, 0, 'PRESENTE');
+    await enviar(montagem);
+    expect(texto(montagem.tela)).toContain('Informe a justificativa da correção.');
+    montagem.http.expectNone((req) => req.url.endsWith('/presencas'));
+    const justificativa = document.querySelector<HTMLTextAreaElement>(`${DIALOGO} textarea`);
+    if (!justificativa) throw new Error('Campo de justificativa não encontrado.');
+    justificativa.value = 'Correção da presença informada.';
+    justificativa.dispatchEvent(new Event('input'));
+    await assentar(montagem.tela);
+    await enviar(montagem);
+    expect(pedido(montagem).request.body).toEqual({
+      registros: [{ participacaoId: 'x1', situacao: 'PRESENTE' }],
+      justificativaDaCorrecao: 'Correção da presença informada.',
+    });
+  });
+
+  it('pede confirmação quando há duas faltas', async () => {
+    const montagem = await abrir();
+    for (const indice of [0, 1]) {
+      await escolher(montagem, indice, 'FALTA');
+      const select = document.querySelectorAll<HTMLSelectElement>(`${DIALOGO} select`)[indice];
+      select.value = 'm1';
+      select.dispatchEvent(new Event('change'));
+      await assentar(montagem.tela);
+    }
+    await enviar(montagem);
+    montagem.http.expectNone((req) => req.url.endsWith('/presencas'));
+    expect(texto(montagem.tela)).toContain('Há mais de uma falta.');
+    await enviar(montagem, 'Confirmar envio');
+    expect(pedido(montagem).request.body.registros).toHaveLength(2);
+  });
+
+  it('repete o envio sem resposta com a mesma chave', async () => {
+    const montagem = await abrir();
+    await escolher(montagem, 0, 'PRESENTE');
+    await enviar(montagem);
+    const primeiro = pedido(montagem);
+    const chave = primeiro.request.headers.get('Idempotency-Key');
+    primeiro.error(new ProgressEvent('error'));
+    await assentar(montagem.tela);
+    await enviar(montagem, 'Repetir envio');
+    expect(pedido(montagem).request.headers.get('Idempotency-Key')).toBe(chave);
+  });
+
+  it('fecha o diálogo, relê a agenda e avisa quando o registro é aceito', async () => {
+    const montagem = await abrir();
+    const aviso = vi.spyOn(TestBed.inject(NotificationService), 'success');
+    await escolher(montagem, 0, 'PRESENTE');
+    await enviar(montagem);
+    pedido(montagem).flush({ id: 's1', versaoDaSessao: 2 }, { status: 201, statusText: 'Criado' });
+    await assentar(montagem.tela);
+    expect(document.querySelector(DIALOGO)).toBeNull();
+    expect(aviso).toHaveBeenCalledWith('Frequência registrada.');
+    await responderReleitura(montagem, { sessoes: [sessaoPresencial({ versaoDaSessao: 2 })] });
+  });
+});

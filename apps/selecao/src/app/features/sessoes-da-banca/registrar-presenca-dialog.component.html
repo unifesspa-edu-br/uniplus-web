@@ -1,0 +1,148 @@
+<ui-dialog
+  #dialogo
+  heading="Registrar presença"
+  size="largo"
+  [visible]="aberto()"
+  (visibleChange)="$event || cancelar()"
+  [restoreFocus]="comandos.devolverOFoco()"
+  [operacaoEmCurso]="envio.enviando() ? 'Aguarde o registro terminar.' : null"
+>
+  <div [id]="idDoCorpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [complemento]="pedidoIncerto.aviso()"
+      textoIncerto="Não sabemos se o registro foi feito. Pode repetir: o sistema não registra duas vezes o mesmo pedido."
+    />
+    @if (alvo(); as alvo) {
+      <p>Sessão de {{ alvo.periodo }}.</p>
+      @if (conferido() && pendencias().nadaAEnviar) {
+        <p role="alert">Escolha pelo menos uma alteração para enviar.</p>
+      }
+      @for (pessoa of alvo.sessao.participantes; track pessoa.participacaoId; let indice = $index) {
+        <fieldset
+          class="m-0 min-w-0"
+          [formGroup]="escolhas.controls[indice]"
+          [disabled]="envio.enviando() || envio.incerta()"
+        >
+          <legend>{{ descricaoDaPessoa(pessoa) }}</legend>
+          <div class="field">
+            <input
+              type="radio"
+              [id]="idDoCorpo + '-presente-' + indice"
+              [formControl]="escolhas.controls[indice].controls.situacao"
+              [name]="idDoCorpo + '-situacao-' + indice"
+              value="PRESENTE"
+              (change)="alterarEscolha()"
+            />
+            <label [for]="idDoCorpo + '-presente-' + indice">Presente</label>
+          </div>
+          @if (motivos().length > 0) {
+            <div class="field">
+              <input
+                type="radio"
+                [id]="idDoCorpo + '-falta-' + indice"
+                [formControl]="escolhas.controls[indice].controls.situacao"
+                [name]="idDoCorpo + '-situacao-' + indice"
+                value="FALTA"
+                [attr.aria-describedby]="
+                  !alvo.sessao.registrarFalta?.permitida ? idDoCorpo + '-impedida-' + indice : null
+                "
+                [attr.disabled]="!alvo.sessao.registrarFalta?.permitida ? '' : null"
+                (change)="alterarEscolha()"
+              />
+              <label [for]="idDoCorpo + '-falta-' + indice">Falta</label>
+              @if (!alvo.sessao.registrarFalta?.permitida) {
+                <p class="field__hint" [id]="idDoCorpo + '-impedida-' + indice">
+                  {{ alvo.sessao.registrarFalta?.motivo }}
+                </p>
+              }
+            </div>
+            @if (escolhas.controls[indice].controls.situacao.value === 'FALTA') {
+              <div class="field">
+                <label [for]="idDoCorpo + '-motivo-' + indice">Motivo da falta</label>
+                <select
+                  [id]="idDoCorpo + '-motivo-' + indice"
+                  formControlName="motivoId"
+                  (change)="alterarEscolha()"
+                  [attr.aria-invalid]="
+                    conferido() && !escolhas.controls[indice].controls.motivoId.value
+                      ? 'true'
+                      : null
+                  "
+                  [attr.aria-describedby]="
+                    conferido() && !escolhas.controls[indice].controls.motivoId.value
+                      ? idDoCorpo + '-erro-' + indice
+                      : null
+                  "
+                >
+                  <option [ngValue]="null">Selecione um motivo</option>
+                  @for (motivo of motivos(); track motivo.id) {
+                    <option [value]="motivo.id">{{ motivo.descricao }}</option>
+                  }
+                </select>
+                @if (conferido() && !escolhas.controls[indice].controls.motivoId.value) {
+                  <p role="alert" [id]="idDoCorpo + '-erro-' + indice">
+                    Informe o motivo da falta.
+                  </p>
+                }
+              </div>
+            }
+          }
+        </fieldset>
+      }
+      @if (exigeJustificativa()) {
+        <div class="field">
+          <label [for]="idDoCorpo + '-justificativa'">Justificativa da correção</label>
+          <textarea
+            [id]="idDoCorpo + '-justificativa'"
+            [formControl]="justificativa"
+            [readOnly]="envio.enviando() || envio.incerta()"
+            (input)="alterarEscolha()"
+            [attr.aria-invalid]="conferido() && pendencias().justificativaVazia ? 'true' : null"
+            [attr.aria-describedby]="
+              conferido() && pendencias().justificativaVazia
+                ? idDoCorpo + '-justificativa-erro'
+                : null
+            "
+          ></textarea>
+          @if (conferido() && pendencias().justificativaVazia) {
+            <p role="alert" [id]="idDoCorpo + '-justificativa-erro'">
+              Informe a justificativa da correção.
+            </p>
+          }
+        </div>
+      }
+      @if (confirmando()) {
+        <p role="alert">Há mais de uma falta. Confirme o envio.</p>
+      }
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [uiIndisponivelPeloMotivo]="envio.enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="envio.enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="envio.enviando() ? 'true' : null"
+      (click)="registrar()"
+    >
+      @if (envio.enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{
+        pedidoIncerto.retido()
+          ? 'Repetir envio'
+          : confirmando()
+            ? 'Confirmar envio'
+            : 'Registrar presença'
+      }}
+    </button>
+  </ng-container>
+</ui-dialog>

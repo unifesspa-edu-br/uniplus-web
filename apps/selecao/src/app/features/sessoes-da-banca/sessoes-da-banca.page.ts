@@ -33,6 +33,7 @@ import { FiltroDeChamadaComponent } from './filtro-de-chamada.component';
 import { IncluirDialogComponent } from './incluir-dialog.component';
 import { MarcacaoDePessoas } from './marcacao-de-pessoas';
 import { PessoasSemSessaoComponent } from './pessoas-sem-sessao.component';
+import { RegistrarPresencaDialogComponent } from './registrar-presenca-dialog.component';
 import { TabelaDasSessoesComponent } from './tabela-das-sessoes.component';
 
 const SEM_SESSAO = {
@@ -64,6 +65,7 @@ const SEM_SESSAO_NA_CHAMADA = {
     FiltroDeChamadaComponent,
     IncluirDialogComponent,
     PessoasSemSessaoComponent,
+    RegistrarPresencaDialogComponent,
     TabelaDasSessoesComponent,
   ],
   providers: [EstadoDaAgenda, MarcacaoDePessoas, EnviosDaAgenda, ComandosDaAgenda],
@@ -77,6 +79,11 @@ export class SessoesDaBancaPage {
   private readonly rota = inject(ActivatedRoute);
   protected readonly estado = inject(EstadoDaAgenda);
   protected readonly comandos = inject(ComandosDaAgenda);
+  protected readonly haRegistro = computed(
+    () =>
+      this.comandos.aberto()?.tipo === 'registrar' ||
+      this.estado.linhas().some(({ sessao }) => !!sessao.registrarPresenca),
+  );
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
   protected readonly titulo = computed(() => this.tituloDaPagina());
