@@ -66,7 +66,7 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
     return local ? situacaoDosPareceresRequest(this.basePath, local) : undefined;
   });
   readonly resultados = computed(() => this.situacao.data() ?? []);
-  readonly publicacaoPendente = linkedSignal(() => {
+  readonly releituraPendente = linkedSignal(() => {
     this.situacao.data();
     return false;
   });
@@ -102,7 +102,7 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
   /** Quem vê os botões de parecer; o cálculo que não aceita os mostra indisponíveis. */
   readonly mostraAcoes = computed(
     () =>
-      !this.publicacaoPendente() &&
+      !this.releituraPendente() &&
       !this.configuracaoMudou() &&
       !this.resultadoPublicado() &&
       this.calculoId() !== null,
@@ -196,8 +196,8 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
     this.situacao.reler();
   }
 
-  relerAposPublicacao(): void {
-    this.publicacaoPendente.set(true);
+  relerSemAcoes(): void {
+    this.releituraPendente.set(true);
     this.reler();
   }
 }

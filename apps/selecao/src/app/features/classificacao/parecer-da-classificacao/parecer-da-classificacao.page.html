@@ -31,7 +31,7 @@
     }
   </ng-template>
   <ng-template #tabela>
-    @if (estado.calculoId() && !estado.publicacaoPendente()) {
+    @if (estado.calculoId() && !estado.releituraPendente()) {
     <sel-tabela-do-parecer
       [linhas]="estado.linhas()"
       [carregando]="estado.lista.carregando()"
@@ -58,7 +58,7 @@
   (decidido)="concluido($event)"
   (mudouAConfiguracao)="atualizarConfiguracao()"
   (recusado)="tratarRecusa($event)"
-  (resultadoFoiPublicado)="estado.relerAposPublicacao()"
+  (resultadoFoiPublicado)="estado.relerSemAcoes()"
 >
   <sel-contexto-do-parecer selContextoDoParecer />
   <sel-campos-do-parecer selCamposDoParecer />

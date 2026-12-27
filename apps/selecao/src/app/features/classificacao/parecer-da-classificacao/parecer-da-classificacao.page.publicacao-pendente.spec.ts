@@ -9,6 +9,8 @@ import {
   confirmar,
   escolherMotivo,
   inscricaoFavoravel,
+  pedidoDeParecer,
+  recusar,
   responderLista,
   type TelaDeTeste,
 } from './parecer-da-classificacao.testing';
@@ -39,6 +41,24 @@ async function detectarPublicacao(tela: TelaDeTeste): Promise<void> {
 }
 
 describe('parecer da classificação após publicação', () => {
+  it('oculta as ações após recusa enquanto aguarda a nova situação', async () => {
+    configurarTela();
+    const tela = await carregar([inscricaoFavoravel('001')]);
+    await clicar(tela, 'Dar parecer');
+    await escolherMotivo(tela, 'favoravel');
+    await confirmar(tela);
+    recusar(
+      pedidoDeParecer(tela),
+      409,
+      'uniplus.selecao.parecer_da_inscricao.resultado_ja_publicado',
+    );
+    await atualizar(tela);
+    tela.http.expectOne(URL_DA_SITUACAO);
+    const pagina = tela.fixture.nativeElement as HTMLElement;
+    expect(pagina.querySelector('sel-acoes-do-parecer')).toBeNull();
+    expect(pagina.querySelector('sel-tabela-do-parecer')).toBeNull();
+  });
+
   it('oculta as ações enquanto aguarda a nova situação', async () => {
     configurarTela();
     const tela = await carregar([inscricaoFavoravel('001')]);
