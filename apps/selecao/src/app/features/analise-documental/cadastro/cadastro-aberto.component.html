@@ -21,6 +21,13 @@
       }
     </div>
     @if (leitura.cadastro(); as cadastro) {
+      @if (permiteAtualizar()) {
+        <sel-atualizacao
+          rotulo="Atualizar cadastro"
+          [acao]="atualizar"
+          [textos]="textosDaAtualizacao"
+        />
+      }
       @if (cadastro.situacao === situacaoDisponivel && textoDaReserva(cadastro); as reserva) {
         <p>{{ reserva }}</p>
       }

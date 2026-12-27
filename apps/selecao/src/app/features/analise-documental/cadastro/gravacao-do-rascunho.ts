@@ -73,6 +73,7 @@ export class GravacaoDoRascunho {
   private aguardaLeitura: 'conferir' | 'reler' | null = null;
   private semEsperar = false;
   private geracao = 0;
+  private gravacoes = 0;
 
   readonly marcacoes: LeituraDasMudancas<RespostaDaConferencia> = this.partes.marcacoes;
   readonly pedidos: LeituraDasMudancas<PedidoNoRascunhoDto> = this.partes.pedidos;
@@ -115,6 +116,10 @@ export class GravacaoDoRascunho {
   /** A versão do que está gravado, que a conclusão também envia. */
   versaoDasMarcacoes(): string | undefined {
     return this.versao;
+  }
+
+  gravacaoAtual(): number | null {
+    return this.envio ? null : this.gravacoes;
   }
 
   /** O que é de um cadastro não passa para outro. */
@@ -277,6 +282,7 @@ export class GravacaoDoRascunho {
     this.semEsperar = false;
     const corpo = this.partes.comecarEnvio();
     if (!corpo) return;
+    this.gravacoes += 1;
     this.recusaDoMotivo.set(undefined);
     this.limparRecusasDosPedidosEnviados(corpo);
     this.envio = this.transmitir(this.destino, corpo).then(() => {

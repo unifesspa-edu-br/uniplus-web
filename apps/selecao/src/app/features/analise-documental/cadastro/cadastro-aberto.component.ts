@@ -40,6 +40,7 @@ import { DocumentosNaoPedidosComponent } from './documentos-nao-pedidos.componen
 import { LeituraDoCadastro, type AcaoConcluida, type CadastroAAbrir } from './leitura-do-cadastro';
 import { NOME_NAO_DISPONIVEL, textoDaReserva } from '../linha-do-cadastro';
 import { PareceresPreliminaresComponent } from './pareceres-preliminares.component';
+import { AtualizacaoComponent } from '../../comum-das-bancas/atualizacao.component';
 
 const ACESSO_CONFIRMADO = 'Seu acesso a este cadastro foi confirmado.';
 const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu acesso.';
@@ -68,6 +69,7 @@ const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu a
     DocumentosDoCadastroPipe,
     DocumentosNaoPedidosComponent,
     PareceresPreliminaresComponent,
+    AtualizacaoComponent,
   ],
   providers: [
     AberturaDoArquivo,
@@ -88,6 +90,14 @@ export class CadastroAbertoComponent {
   readonly retirado = output<void>();
   /** A área de ação mostra os dados declarados ela mesma. */
   readonly dadosNaAcao = input(false);
+  readonly permiteAtualizar = input(false);
+  protected readonly atualizar = () => this.leitura.atualizar();
+  protected readonly textosDaAtualizacao = {
+    mudou: 'Cadastro atualizado. Há mudanças.',
+    igual: 'Cadastro atualizado. Não há mudanças.',
+    falhou:
+      'Não foi possível atualizar o cadastro agora. Tente de novo pelo botão Atualizar cadastro.',
+  };
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);

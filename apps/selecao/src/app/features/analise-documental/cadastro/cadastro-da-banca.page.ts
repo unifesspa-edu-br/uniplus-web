@@ -68,6 +68,7 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
     <sel-cadastro-aberto
       [local]="local()"
       [avaliacaoId]="avaliacaoId()"
+      [permiteAtualizar]="true"
       [documentosNaAcao]="preenchimento.preenche()"
       (retirado)="descartarOsDados()"
     >
