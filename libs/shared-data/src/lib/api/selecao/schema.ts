@@ -11359,6 +11359,7 @@ export interface components {
             readonly arquivos?: null | readonly components["schemas"]["ArquivoDoItemDto"][];
             readonly envio?: null | components["schemas"]["EnvioDoItemDto"];
             readonly pedidosDeReenvio?: null | readonly components["schemas"]["PedidoDeReenvioDoItemDto"][];
+            readonly arquivoReenviado?: boolean;
         };
         readonly ItemDoComprovanteDto: {
             readonly rotulo: string;
