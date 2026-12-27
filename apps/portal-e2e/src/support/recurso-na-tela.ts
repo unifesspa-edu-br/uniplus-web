@@ -2,17 +2,21 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 import { keycloakLogin } from './keycloak-login';
 
+// Login e primeira carga são mais lentos que o resto quando vários casos entram ao mesmo tempo.
+const PRAZO_DA_ENTRADA_MS = 30_000;
+
 export async function abrirInscricoes(page: Page): Promise<void> {
   await page.goto('/inscricao');
   const entrada = page.locator('#kc-login');
   const saudacao = page.getByRole('heading', { name: /^Olá, / });
-  await expect(entrada.or(saudacao)).toBeVisible();
+  await expect(entrada.or(saudacao)).toBeVisible({ timeout: PRAZO_DA_ENTRADA_MS });
   if (await entrada.isVisible()) {
     await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
       expectRedirectTo: /\/inscricao$/,
+      prazoMs: PRAZO_DA_ENTRADA_MS,
     });
   }
-  await expect(saudacao).toBeVisible();
+  await expect(saudacao).toBeVisible({ timeout: PRAZO_DA_ENTRADA_MS });
 }
 export async function conferirTextoProtegido(page: Page, texto: string): Promise<void> {
   const dados = await page.evaluate(() =>
