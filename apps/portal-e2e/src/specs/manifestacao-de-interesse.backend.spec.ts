@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import type {
   ManifestacaoDeInteresseDoCandidatoDto,
@@ -6,7 +5,7 @@ import type {
 } from '@uniplus/shared-data/selecao';
 import {
   aprovarCatalogoInicial,
-  caminhoDoRoteiro,
+  criarProcessoComManifestacao,
   chamarApi,
   descricaoDoErroDaApi,
   entrarComoPersona,
@@ -16,9 +15,7 @@ import {
   OPERADOR_DO_ROTEIRO,
   prepararAcessosDaSimulacao,
   resetPasswords,
-  rodarRoteiroDeProcesso,
   runAxeWcagAA,
-  SENHA_DAS_PERSONAS,
   tabAte,
 } from '@uniplus/shared-e2e';
 import { enviarPeloTeclado, esperarComprovanteDoEnvio } from '../support/passos-da-inscricao';
@@ -34,37 +31,6 @@ const RECURSO = 'application/vnd.uniplus.processo-seletivo.v1+json';
 function exigir<T>(valor: T | null | undefined, descricao: string): T {
   if (valor == null) throw new Error(`${descricao} não foi informado pela API.`);
   return valor;
-}
-
-const ROTEIRO = `set -euo pipefail
-source "$1"
-eval "$(declare -f publicar | sed '1s/^publicar /publicar_processo /')"
-publicar() {
-  local caminho="/api/selecao/processos-seletivos/$PROCESSO_ID/manifestacao-interesse" valor processo resposta codigo
-  for valor in '"UMA_VEZ"' null '"UMA_VEZ"'; do
-    resposta=$(curl -sS -w '\n%{http_code}' -X PUT "$API_URL$caminho" -H "Authorization: Bearer $TOKEN" -H "Idempotency-Key: $(idem)" -H 'Content-Type: application/json' -d "$(jq -nc --argjson valor "$valor" '{manifestacaoDeInteresse:$valor}')")
-    codigo=$(tail -n1 <<< "$resposta")
-    [ "$codigo" = 204 ] || { echo "PUT $caminho: HTTP $codigo" >&2; return 1; }
-    processo=$(api_get "/api/selecao/processos-seletivos/$PROCESSO_ID")
-    jq -e --argjson valor "$valor" '.manifestacaoDeInteresse.codigo // null | . == $valor' <<< "$processo" >/dev/null
-  done
-  publicar_processo
-}
-main`;
-
-async function criarProcesso(): Promise<string> {
-  const identificador = `e2e-manifestacao-${randomUUID()}`;
-  return rodarRoteiroDeProcesso(
-    'bash',
-    ['-c', ROTEIRO, 'bash', caminhoDoRoteiro('E2E_ROTEIRO_DO_PROCESSO')],
-    {
-      ...process.env,
-      ADMIN_PASS: SENHA_DAS_PERSONAS,
-      IDENTIFICADOR_PROCESSO: identificador,
-      NOME_PROCESSO: `Manifestação de interesse ${identificador}`,
-    },
-    900_000,
-  );
 }
 
 async function inscrever(browser: Browser, processo: string, pessoa: Persona): Promise<Page> {
@@ -177,7 +143,7 @@ for (const largura of [320, 1280]) {
     browser,
   }) => {
     test.setTimeout(1_800_000);
-    const processo = await criarProcesso();
+    const processo = await criarProcessoComManifestacao();
     const primeira = await inscrever(browser, processo, PERSONA);
     const segunda = await inscrever(browser, processo, HELENA);
     try {
