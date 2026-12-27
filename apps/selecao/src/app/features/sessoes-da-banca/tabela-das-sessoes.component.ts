@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { LocalDaBancaDeAvaliacao } from '@uniplus/shared-data/selecao';
 
 import { AcoesDaSessaoComponent } from './acoes-da-sessao.component';
@@ -25,6 +25,9 @@ export class TabelaDasSessoesComponent {
   readonly local = input.required<LocalDaBancaDeAvaliacao>();
   readonly podeAbrirLinks = input(false);
   readonly podeAgendar = input(false);
+  protected readonly temAcoes = computed(
+    () => this.podeAgendar() || this.linhas().some(({ sessao }) => !!sessao.registrarPresenca),
+  );
   /** A sala de uma sessão da lista não foi encontrada. */
   readonly sessaoNaoEncontrada = output<void>();
   protected readonly tituloDaIdentificacao = TITULO_DA_IDENTIFICACAO;

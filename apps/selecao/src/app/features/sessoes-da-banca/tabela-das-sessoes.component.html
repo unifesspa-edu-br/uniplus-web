@@ -10,7 +10,7 @@
         <th scope="col">Forma</th>
         <th scope="col">Local</th>
         <th scope="col">{{ tituloDaIdentificacao }}</th>
-        @if (podeAgendar()) {
+        @if (temAcoes()) {
           <th scope="col">Ações</th>
         }
       </tr>
@@ -43,9 +43,9 @@
           <td [attr.data-label]="tituloDaIdentificacao">
             <sel-participantes-da-sessao [linha]="linha" [podeAgendar]="podeAgendar()" />
           </td>
-          @if (podeAgendar()) {
+          @if (temAcoes()) {
             <td data-label="Ações">
-              <sel-acoes-da-sessao [linha]="linha" />
+              <sel-acoes-da-sessao [linha]="linha" [podeAgendar]="podeAgendar()" />
             </td>
           }
         </tr>
