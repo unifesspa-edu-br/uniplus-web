@@ -1,24 +1,19 @@
 import type { Page, Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import type {
-  ExibicaoDoValorDoItemCodigo,
-  FormaDoValorDoItemCodigo,
   FuncaoNaBancaCodigo,
   SentidoDoMotivoCodigo,
-  SituacaoDaEdicaoComparadaCodigo,
   SituacaoDoJulgamentoCodigo,
-  SituacaoDoResultadoContestadoCodigo,
-  SituacaoNoCursoCodigo,
 } from '@uniplus/shared-data/selecao';
 import type {
   CapacidadesNaBancaDto,
-  ConteudoDoRecursoParaABancaDto,
   JulgamentoDeRecursoParaABancaDto,
   PedidoDeDecisaoDoJulgamento,
   PedidoDePropostaDoJulgamento,
   PedidoDeVotoNoJulgamento,
   PropostaDoJulgamentoDto,
 } from '@uniplus/shared-data/selecao';
+import { CONTEUDO } from './dados-do-julgamento-de-recurso';
 
 const PROCESSO = '00000000-0000-4000-8000-000000000001';
 const FASE = '00000000-0000-4000-8000-000000000002';
@@ -81,67 +76,6 @@ const BASE = {
   decididoPorUmaPessoa: false,
   atribuicao: null,
 };
-const CONTEUDO: ConteudoDoRecursoParaABancaDto = {
-  pessoa: { nome: 'Pessoa fictícia' },
-  recursos: [
-    {
-      versao: 1,
-      apresentadaEm: DATA,
-      documentos: [],
-      secoes: [
-        {
-          codigo: 'razoes',
-          titulo: 'Razões',
-          grupos: [],
-          itens: [
-            {
-              rotulo: 'Texto do recurso',
-              descricao: '',
-              tipo: rotulo('TEXTO' as FormaDoValorDoItemCodigo.TEXTO, 'Texto'),
-              componente: rotulo('PADRAO' as ExibicaoDoValorDoItemCodigo.PADRAO, 'Padrão'),
-              valor: 'Peço a conferência da nota informada.',
-            },
-          ],
-        },
-      ],
-    },
-  ],
-  resultadoContestado: {
-    situacao: rotulo('PARECER' as SituacaoDoResultadoContestadoCodigo.PARECER, 'Parecer'),
-    itensDoEdital: [],
-    documentos: [],
-    cursos: [
-      {
-        nome: 'Curso fictício',
-        ofertaCursoOrigemId: 'curso',
-        opcao: 1,
-        eliminada: false,
-        posicao: null,
-        notaFinal: null,
-        notaSemAcrescimo: null,
-        acrescimoAplicado: null,
-        empateSemCriterio: null,
-        situacao: rotulo('CLASSIFICADA' as SituacaoNoCursoCodigo.CLASSIFICADA, 'Classificada'),
-        causas: [],
-        edicoes: [
-          {
-            edicao: '2025',
-            situacao: rotulo('VALIDA' as SituacaoDaEdicaoComparadaCodigo.VALIDA, 'Válida'),
-            valor: null,
-            valorSemAcrescimo: null,
-            usada: true,
-            motivoDaEscolha: null,
-            areaDoDesempate: null,
-            zeroPorAusencia: false,
-            causas: [],
-            notasDasAreas: [],
-          },
-        ],
-      },
-    ],
-  },
-};
-
 interface Pedido {
   caminho: string;
   corpo: unknown;
@@ -149,6 +83,9 @@ interface Pedido {
 }
 
 type SituacaoDaNota = NonNullable<PropostaDoJulgamentoDto['notas']>[number]['situacao']['codigo'];
+type SituacaoDaAtribuicao = NonNullable<
+  JulgamentoDeRecursoParaABancaDto['atribuicao']
+>['situacao']['codigo'];
 
 function notasDaProposta(corpo: PedidoDePropostaDoJulgamento) {
   return corpo.notas?.map((nota) => ({
@@ -175,14 +112,31 @@ export class ServidorDoJulgamento {
   edicoesDoEnemQueAceitamNota: JulgamentoDeRecursoParaABancaDto['edicoesDoEnemQueAceitamNota'];
   conteudo = CONTEUDO;
   recusarNota = false;
+  individual = false;
+  situacaoDaAtribuicao: `${SituacaoDaAtribuicao}` = 'LIVRE';
+  podeAssumir = true;
+  preside = true;
+  recusarDecisao = false;
+  recusarAtribuicao = false;
 
   async instalar(page: Page, permitido = true): Promise<void> {
     await page.route(/\/api\//, (route) => route.fulfill({ status: 404, headers: CABECALHOS }));
     await mockPermissoesEfetivas(page, permitido ? ['selecao:recursos:julgar'] : []);
-    await page.route(/\/capacidades-na-banca(\?.*)?$/, (route) =>
-      route.fulfill({ headers: CABECALHOS, json: CAPACIDADES }),
-    );
+    await page.route(/\/capacidades-na-banca(\?.*)?$/, (route) => this.capacidades(route));
     await page.route(new RegExp(`${API}(?:/|\\?|$)`), (route) => this.atender(route));
+  }
+
+  private capacidades(route: Route): Promise<void> {
+    return route.fulfill({
+      headers: CABECALHOS,
+      json: {
+        ...CAPACIDADES,
+        bancasDeRecurso: CAPACIDADES.bancasDeRecurso.map((banca) => ({
+          ...banca,
+          podePresidir: this.preside,
+        })),
+      },
+    });
   }
 
   private get votos(): ('FAVORAVEL' | 'DESFAVORAVEL')[] {
@@ -234,6 +188,8 @@ export class ServidorDoJulgamento {
   private detalhe(): JulgamentoDeRecursoParaABancaDto {
     return {
       ...BASE,
+      decididoPorUmaPessoa: this.individual,
+      atribuicao: this.individual ? this.atribuicao() : null,
       situacao: this.decisao
         ? rotulo('DECIDIDO' as SituacaoDoJulgamentoCodigo.DECIDIDO, 'Decidido')
         : BASE.situacao,
@@ -242,8 +198,25 @@ export class ServidorDoJulgamento {
       ultimaDevolucao: this.devolucao,
       minhaParticipacao: this.participacao(),
       votacao: this.votacao(),
-      motivosAceitos: [MOTIVO],
       edicoesDoEnemQueAceitamNota: this.edicoesDoEnemQueAceitamNota,
+      motivosAceitos: this.individual
+        ? [MOTIVO, { id: 'favoravel', nome: 'Recurso aceito', sentido: FAVORAVEL }]
+        : [MOTIVO],
+    };
+  }
+
+  private atribuicao(): NonNullable<JulgamentoDeRecursoParaABancaDto['atribuicao']> {
+    return {
+      id: this.situacaoDaAtribuicao === 'LIVRE' ? null : 'atribuicao',
+      situacao: rotulo(
+        this.situacaoDaAtribuicao as SituacaoDaAtribuicao,
+        this.situacaoDaAtribuicao === 'LIVRE'
+          ? 'Livre'
+          : this.situacaoDaAtribuicao === 'COM_VOCE'
+            ? 'Com você'
+            : 'Com outra pessoa',
+      ),
+      podeAssumir: this.situacaoDaAtribuicao === 'LIVRE' && this.podeAssumir,
     };
   }
 
@@ -286,7 +259,7 @@ export class ServidorDoJulgamento {
   private decisaoPermitida(corpo: PedidoDeDecisaoDoJulgamento): boolean {
     return (
       !!this.proposta &&
-      this.encerrada &&
+      (this.individual || this.encerrada) &&
       !this.decisao &&
       corpo.propostaId === this.proposta.id &&
       corpo.motivoId === MOTIVO.id &&
@@ -311,11 +284,18 @@ export class ServidorDoJulgamento {
     const caminho = pedido.caminho;
     const raiz = `${API}/${JULGAMENTO}`;
     if (!pedido.chave) return null;
+    if (caminho === `${raiz}/assuncao`) return this.atribuir('COM_VOCE');
+    if (caminho === `${raiz}/atribuicoes`) return this.atribuir('COM_OUTRA_PESSOA');
     if (caminho === `${raiz}/propostas`)
       return this.propor(pedido.corpo as PedidoDePropostaDoJulgamento);
     if (caminho === `${raiz}/decisao`)
       return this.decidir(pedido.corpo as PedidoDeDecisaoDoJulgamento);
     return this.escreverNaProposta(pedido, `${raiz}/propostas/${this.proposta?.id}`);
+  }
+
+  private atribuir(situacao: `${SituacaoDaAtribuicao}`) {
+    this.situacaoDaAtribuicao = situacao;
+    return { id: 'atribuicao' };
   }
 
   private escreverNaProposta(pedido: Pedido, proposta: string) {
@@ -329,10 +309,22 @@ export class ServidorDoJulgamento {
   }
 
   private ler(caminho: string) {
-    if (caminho === API) return [BASE];
+    if (caminho === API) return [this.resumo()];
     if (caminho === `${API}/${JULGAMENTO}`) return this.detalhe();
     if (caminho === `${API}/${JULGAMENTO}/conteudo`) return this.conteudo;
+    if (caminho === `${API}/${JULGAMENTO}/pessoas-que-podem-receber`)
+      return [
+        { designacaoId: 'pessoa', nome: 'Pessoa fictícia', funcao: rotulo('MEMBRO', 'Membro') },
+      ];
     return null;
+  }
+
+  private resumo() {
+    return {
+      ...BASE,
+      decididoPorUmaPessoa: this.individual,
+      atribuicao: this.individual ? this.atribuicao() : null,
+    };
   }
 
   private async atender(route: Route): Promise<void> {
@@ -344,6 +336,9 @@ export class ServidorDoJulgamento {
     if (escrita) this.pedidos.push(pedido);
     if (escrita && this.recusarNota && pedido.caminho === `${API}/${JULGAMENTO}/propostas`)
       return this.recusarNotaDaProposta(route);
+    if (this.recusarDecisao && pedido.caminho.endsWith('/decisao')) return this.recusar(route);
+    if (this.recusarAtribuicao && pedido.caminho.endsWith('/atribuicoes'))
+      return this.recusar(route, 'uniplus.selecao.recurso.atribuicao_mudou');
     const corpo = escrita ? this.escrever(pedido) : this.ler(pedido.caminho);
     return this.responder(route, corpo, escrita);
   }
@@ -362,6 +357,24 @@ export class ServidorDoJulgamento {
         errors: [
           { field: 'notas[0].nota', code: 'nota_invalida', message: 'Confira a nota informada.' },
         ],
+      },
+    });
+  }
+
+  private recusar(
+    route: Route,
+    codigo = 'uniplus.selecao.recurso.nao_esta_com_voce',
+  ): Promise<void> {
+    this.situacaoDaAtribuicao = 'COM_OUTRA_PESSOA';
+    return route.fulfill({
+      status: 409,
+      headers: CABECALHOS,
+      // `json` sem `contentType` faz o Playwright responder `application/json`.
+      contentType: 'application/problem+json',
+      json: {
+        status: 409,
+        code: codigo,
+        title: 'A atribuição mudou.',
       },
     });
   }
