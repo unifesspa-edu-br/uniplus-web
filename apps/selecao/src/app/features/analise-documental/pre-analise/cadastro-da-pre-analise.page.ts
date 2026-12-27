@@ -53,6 +53,7 @@ export const AVISO_DE_SAIDA_DA_PRE_ANALISE =
     <sel-cadastro-aberto
       [local]="local()"
       [avaliacaoId]="avaliacaoId()"
+      [permiteAtualizar]="true"
       [dadosNaAcao]="true"
       [documentosNaAcao]="true"
     >

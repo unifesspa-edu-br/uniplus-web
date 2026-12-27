@@ -24,6 +24,8 @@ import {
   type RespostaDaConsulta,
 } from '../../comum-das-bancas/envio-conferido';
 import type { RetiradaDoCadastro } from './cadastro-retirado.component';
+import { mesmosDados } from './comparacao-do-cadastro';
+import type { ResultadoDaAtualizacao } from '../../comum-das-bancas/atualizacao.component';
 
 export interface CadastroAAbrir {
   readonly local: LocalDaBancaDeAvaliacao;
@@ -87,6 +89,8 @@ export class LeituraDoCadastro {
   private readonly semConfirmacao = signal<{ readonly naLeitura: number } | null>(null);
   private conferencias = 0;
   private leituras = 0;
+  private gravacaoAtual: () => number | null = () => 0;
+  private aoAtualizar: (cadastro: CadastroAbertoDto, etag: string) => void = () => undefined;
   /** Muda a cada resposta nova em tela: guarda-se o número, e não a resposta com os dados. */
   private readonly leituraEmTela = computed(() => {
     this.leitura.value();
@@ -123,6 +127,42 @@ export class LeituraDoCadastro {
   readonly falha = computed(() =>
     this.retirada() ? null : textoDaFalhaDaLeitura(this.leitura, this.problemI18n),
   );
+
+  acompanharGravacao(
+    atual: () => number | null,
+    sincronizar: (cadastro: CadastroAbertoDto, etag: string) => void,
+  ): void {
+    this.gravacaoAtual = atual;
+    this.aoAtualizar = sincronizar;
+  }
+
+  async atualizar(): Promise<ResultadoDaAtualizacao> {
+    const pedido = this.pedido();
+    const leitura = this.leituraEmTela();
+    const gravacao = this.gravacaoAtual();
+    if (!pedido || !this.cadastro() || gravacao === null || this.carregando()) return 'falhou';
+    const resposta = await this.consultar(pedido);
+    if (this.retirada()) return 'retirado';
+    if (this.pedido() !== pedido || this.carregando() || leitura !== this.leituraEmTela())
+      return 'falhou';
+    if (gravacao !== this.gravacaoAtual()) return 'falhou';
+    return this.receberAtualizacao(resposta);
+  }
+
+  private receberAtualizacao(
+    resposta: ApiResult<CadastroAbertoDto> | null,
+  ): ResultadoDaAtualizacao {
+    const retirada = resposta && !resposta.ok ? retiradaPorFaltaDeAcesso(resposta.problem) : null;
+    if (retirada) {
+      this.retirar(retirada);
+      return 'retirado';
+    }
+    if (!resposta?.ok) return 'falhou';
+    const mudou = !mesmosDados(this.cadastro(), resposta.data);
+    this.leitura.aplicar(resposta);
+    this.aoAtualizar(resposta.data, resposta.headers.get('ETag') ?? '');
+    return mudou ? 'mudou' : 'igual';
+  }
 
   constructor() {
     effect(() => {

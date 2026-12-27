@@ -13,6 +13,7 @@ export function ligarORascunhoALeitura(
   gravacao: GravacaoDoRascunho,
   leitura: LeituraDoCadastro,
 ): void {
+  acompanharAtualizacao(gravacao, leitura);
   effect(() => {
     const pedido = gravacao.pedidoALeitura();
     if (pedido) untracked(() => atender(pedido, leitura));
@@ -22,6 +23,16 @@ export function ligarORascunhoALeitura(
   effect(() => {
     if (leitura.retirada()) untracked(() => gravacao.encerrar());
   });
+}
+
+function acompanharAtualizacao(gravacao: GravacaoDoRascunho, leitura: LeituraDoCadastro): void {
+  leitura.acompanharGravacao(
+    () => gravacao.gravacaoAtual(),
+    (cadastro, etag) => {
+      const local = leitura.emTela()?.local;
+      if (local) gravacao.sincronizar({ local, etag, cadastro });
+    },
+  );
 }
 
 function atender({ providencia, problema }: PedidoALeitura, leitura: LeituraDoCadastro): void {
