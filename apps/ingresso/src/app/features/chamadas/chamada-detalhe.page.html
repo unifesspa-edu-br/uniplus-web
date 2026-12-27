@@ -41,5 +41,5 @@
 } }
 <ing-adiamentos-da-chamada [adiamentos]="lida.adiamentos" />
 @if (convocacoes(); as rota) {
-<ing-convocados-da-chamada [chamada]="rota" />
+<ing-convocados-da-chamada [chamada]="rota" [envioEncerrado]="envioEncerrado()" />
 } }

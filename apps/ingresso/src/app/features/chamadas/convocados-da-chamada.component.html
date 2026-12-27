@@ -3,8 +3,31 @@
   @if (!podeVer) {
     <p>Sua conta não vê a lista de convocados.</p>
   } @else {
+    @if (ofereceVerificacao()) {
+      @if (envioEncerrado()) {
+        <p>O prazo de envio desta chamada terminou. Não é possível verificar vínculos.</p>
+      } @else {
+        <button
+          id="ing-verificar-vinculos"
+          type="button"
+          class="btn btn--secondary"
+          [uiIndisponivelPeloMotivo]="
+            verificacao.verificando() ? 'ing-verificacao-andamento' : null
+          "
+          (click)="verificacao.iniciar()"
+        >
+          {{ verificacao.podeTentar() ? 'Verificar de novo' : 'Verificar vínculos pendentes' }}
+        </button>
+      }
+    }
+    <p id="ing-verificacao-andamento" role="status">
+      {{ verificacao.mensagem() }}
+      @if (falhaNaAtualizacao()) {
+        Não foi possível atualizar a lista. Tente carregá-la novamente.
+      }
+    </p>
     <ui-estado-da-leitura [leitura]="tela.leitura" naoEncontrada="Lista não encontrada." />
-    @if (tela.exibida()) {
+    @if (tela.exibida() && !falhaNaAtualizacao()) {
       @if (lista.recomecou()) {
         <p role="status">A lista mudou e voltou ao começo.</p>
       }
@@ -21,6 +44,9 @@
               <th scope="col">Modalidade</th>
               <th scope="col">Convocado para</th>
               <th scope="col">Situação</th>
+              @if (mostraVinculos()) {
+                <th scope="col">Vínculo ativo de graduação</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -40,6 +66,11 @@
                 </td>
                 <td data-label="Convocado para">{{ convocacao.tipo.rotulo }}</td>
                 <td data-label="Situação">{{ convocacao.situacao.rotulo }}</td>
+                @if (mostraVinculos()) {
+                  <td data-label="Vínculo ativo de graduação">
+                    {{ convocacao.vinculoAtivo?.rotulo ?? 'Não informado' }}
+                  </td>
+                }
               </tr>
             } @empty {
               <tr>

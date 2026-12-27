@@ -146,6 +146,51 @@ describe('ChamadaDetalhePage', () => {
     expect(tela.texto()).toContain('Nenhum convocado nesta chamada.');
   });
 
+  it('avisa quando a lista não pôde ser atualizada depois da verificação', async () => {
+    await abrir([], '2999-01-01T12:00:00Z');
+    await tela.responder(ROTA_DAS_CONVOCACOES, [CONVOCACAO]);
+    const botao = [...tela.host.querySelectorAll('button')].find((item) =>
+      item.textContent?.includes('Verificar vínculos pendentes'),
+    );
+    botao?.click();
+    await tela.propagar();
+    const comando = tela.api.expectOne((pedido) => pedido.url.endsWith('/consulta-de-vinculo'));
+    comando.flush({ verificadas: 1, pendentes: 0 });
+    await tela.propagar();
+    await tela.responder(ROTA_DAS_CONVOCACOES, {}, 500);
+    expect(tela.texto()).toContain(
+      'Não foi possível atualizar a lista. Tente carregá-la novamente.',
+    );
+    expect(tela.texto()).toContain('Verificação concluída: 1 pessoa verificada, 0 pendentes.');
+    expect(tela.texto()).not.toContain('2027-000101');
+  });
+
+  it('espera a lista antes de oferecer a verificação mesmo quando está vazia', async () => {
+    await abrir([], '2999-01-01T12:00:00Z');
+    expect(tela.texto()).not.toContain('Verificar vínculos pendentes');
+    await tela.responder(ROTA_DAS_CONVOCACOES, []);
+    expect(tela.texto()).toContain('Verificar vínculos pendentes');
+  });
+
+  it('trata normalmente falha de outra página após atualizar a lista', async () => {
+    await abrir([], '2999-01-01T12:00:00Z');
+    await tela.responder(ROTA_DAS_CONVOCACOES, [CONVOCACAO]);
+    [...tela.host.querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Verificar vínculos pendentes'))
+      ?.click();
+    await tela.propagar();
+    tela.api
+      .expectOne((p) => p.url.endsWith('/consulta-de-vinculo'))
+      .flush({ verificadas: 1, pendentes: 0 });
+    await tela.propagar();
+    const link = `<${ROTA_DAS_CONVOCACOES}?cursor=p2&direction=next>; rel="next"`;
+    await tela.responder(ROTA_DAS_CONVOCACOES, [CONVOCACAO], 200, link);
+    tela.host.querySelector<HTMLButtonElement>('button[data-pager="next"]')?.click();
+    await tela.propagar();
+    await tela.responder(ROTA_DAS_CONVOCACOES, {}, 500);
+    expect(tela.texto()).not.toContain('Não foi possível atualizar a lista.');
+  });
+
   it('deixa a modalidade em branco quando a API não a manda', async () => {
     await abrir();
     const semModalidade = { ...CONVOCACAO, modalidadeCodigo: null, modalidadeNome: null };
