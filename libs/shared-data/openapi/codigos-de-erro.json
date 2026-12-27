@@ -4542,6 +4542,11 @@
       "titulo": "Sugestão do filtro da apuração inválida"
     },
     {
+      "codigo": "uniplus.selecao.assinantes.emissao_sem_assinantes",
+      "status": 422,
+      "titulo": "Ninguém da fase pode assinar o documento"
+    },
+    {
       "codigo": "uniplus.selecao.assinantes.hierarquia_com_ciclo",
       "status": 422,
       "titulo": "Hierarquia de unidades com ciclo"
@@ -4555,6 +4560,11 @@
       "codigo": "uniplus.selecao.assinantes.nao_cadastrado",
       "status": 422,
       "titulo": "Assinante sem aceite confirmado ou fora do cadastro"
+    },
+    {
+      "codigo": "uniplus.selecao.assinantes.nomes_acima_do_limite_do_ato",
+      "status": 422,
+      "titulo": "Os nomes de quem assina não cabem no ato"
     },
     {
       "codigo": "uniplus.selecao.assinantes.repetido",
@@ -4769,7 +4779,7 @@
     {
       "codigo": "uniplus.selecao.ato_do_processo.quantidade_de_anexos_excedida",
       "status": 422,
-      "titulo": "O ato aceita no máximo 20 anexos"
+      "titulo": "O ato aceita no máximo 22 anexos"
     },
     {
       "codigo": "uniplus.selecao.ato_do_processo.tipo_congela_configuracao",
@@ -5479,7 +5489,7 @@
     {
       "codigo": "uniplus.selecao.cadastro_de_reserva.numero_da_chamada_invalido",
       "status": 422,
-      "titulo": "Número da chamada inválido no cadastro de reserva"
+      "titulo": "Número da chamada inválido"
     },
     {
       "codigo": "uniplus.selecao.cadastro_de_reserva.participacao_ausente",
@@ -6670,6 +6680,26 @@
       "codigo": "uniplus.selecao.documento_da_inscricao.tamanho_excedido",
       "status": 422,
       "titulo": "O arquivo excede o tamanho máximo da exigência"
+    },
+    {
+      "codigo": "uniplus.selecao.documento_do_resultado.documento_com_anexos_demais",
+      "status": 422,
+      "titulo": "Documento com anexos demais"
+    },
+    {
+      "codigo": "uniplus.selecao.documento_do_resultado.documento_desatualizado",
+      "status": 422,
+      "titulo": "Documento do resultado desatualizado"
+    },
+    {
+      "codigo": "uniplus.selecao.documento_do_resultado.documento_nao_gerado",
+      "status": 422,
+      "titulo": "Documento do resultado não gerado"
+    },
+    {
+      "codigo": "uniplus.selecao.documento_do_resultado.resultado_ja_publicado",
+      "status": 409,
+      "titulo": "Resultado já publicado"
     },
     {
       "codigo": "uniplus.selecao.documento_exigido.aplicabilidade_obrigatoria",
@@ -7922,9 +7952,59 @@
       "titulo": "Tipo do filtro de leiautes do INEP inválido"
     },
     {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.chamada_nao_admitida",
+      "status": 422,
+      "titulo": "A chamada não recebe manifestação de interesse"
+    },
+    {
       "codigo": "uniplus.selecao.manifestacao_de_interesse.codigo_desconhecido",
       "status": 422,
       "titulo": "Manifestação de interesse desconhecida"
+    },
+    {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.fase_sem_chamadas",
+      "status": 422,
+      "titulo": "A fase não é organizada em chamadas"
+    },
+    {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.inscricao_ja_convocada",
+      "status": 422,
+      "titulo": "A inscrição já foi convocada"
+    },
+    {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.nao_prevista",
+      "status": 422,
+      "titulo": "O processo seletivo não prevê manifestação de interesse"
+    },
+    {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.prazo_ainda_nao_aberto",
+      "status": 422,
+      "titulo": "O prazo da manifestação de interesse ainda não começou"
+    },
+    {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.prazo_com_fim_nao_posterior",
+      "status": 422,
+      "titulo": "O fim do prazo deve ser posterior ao início"
+    },
+    {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.prazo_encerrado",
+      "status": 422,
+      "titulo": "O prazo da manifestação de interesse terminou"
+    },
+    {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.prazo_iniciado_so_pode_ser_adiado",
+      "status": 422,
+      "titulo": "O prazo que já começou só pode ser adiado"
+    },
+    {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.prazo_nao_definido",
+      "status": 422,
+      "titulo": "Prazo da manifestação de interesse não definido"
+    },
+    {
+      "codigo": "uniplus.selecao.manifestacao_de_interesse.prazo_nao_encontrado",
+      "status": 404,
+      "titulo": "A chamada ainda não tem prazo de manifestação de interesse"
     },
     {
       "codigo": "uniplus.selecao.modalidade_selecionada.base_legal_obrigatoria",

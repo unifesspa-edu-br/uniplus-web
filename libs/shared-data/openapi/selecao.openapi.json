@@ -13610,6 +13610,389 @@
         "x-uniplus-idempotent": true
       }
     },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/documentos-do-resultado": {
+      "post": {
+        "tags": [
+          "DocumentosDoResultado"
+        ],
+        "operationId": "PedirGeracaoDoDocumentoDoResultado",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "produtoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.documento-do-resultado.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoDoResultadoDto"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "headers": {
+              "Location": {
+                "description": "Endere\u00E7o para consultar o documento em gera\u00E7\u00E3o.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/vnd.uniplus.documento-do-resultado.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoDoResultadoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O resultado j\u00E1 foi publicado com c\u00E1lculo neste ciclo (uniplus.selecao.documento_do_resultado.resultado_ja_publicado), os dados mudaram durante o pedido ou outra requisi\u00E7\u00E3o com a mesma Idempotency-Key ainda est\u00E1 em processamento.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Outra opera\u00E7\u00E3o ret\u00E9m o processo al\u00E9m do limite de espera (uniplus.concorrencia.espera_esgotada): nada foi gravado, mas a recusa fica guardada pela Idempotency-Key, e \u00E9 preciso reler o estado do processo e enviar com uma nova chave. O status tamb\u00E9m sai quando o servidor de identidade n\u00E3o respondeu ou o acesso n\u00E3o p\u00F4de ser registrado.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/documentos-do-resultado/{documentoId}": {
+      "get": {
+        "tags": [
+          "DocumentosDoResultado"
+        ],
+        "operationId": "ObterDocumentoDoResultado",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "produtoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "documentoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.documento-do-resultado.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoDoResultadoDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O acesso n\u00E3o p\u00F4de ser registrado (uniplus.autorizacao.registro_de_acesso.falha_ao_gravar).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/documentos-do-resultado/{documentoId}/arquivos/{arquivoId}/acesso": {
+      "get": {
+        "tags": [
+          "DocumentosDoResultado"
+        ],
+        "operationId": "ObterAcessoAoArquivoDoDocumentoDoResultado",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "produtoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "documentoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "arquivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.acesso-documento-a-publicar.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcessoDocumentoAPublicarDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O acesso ou a leitura n\u00E3o p\u00F4de ser registrado (uniplus.autorizacao.registro_de_acesso.falha_ao_gravar), e o endere\u00E7o n\u00E3o foi entregue.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/selecao/processos-seletivos/{processoSeletivoId}/etapas/{etapaId}/edicoes-do-enem": {
       "get": {
         "tags": [
@@ -15756,6 +16139,111 @@
           }
         ],
         "x-uniplus-idempotent": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/impedimentos-da-publicacao": {
+      "get": {
+        "tags": [
+          "ImpedimentosDaPublicacao"
+        ],
+        "operationId": "ObterImpedimentosDaPublicacaoDoResultado",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "produtoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.impedimentos-da-publicacao-do-resultado.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpedimentosDaPublicacaoDoResultadoDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "O acesso n\u00E3o p\u00F4de ser registrado (uniplus.autorizacao.registro_de_acesso.falha_ao_gravar).",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/convocacoes-da-analise/consulta": {
@@ -18521,6 +19009,824 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/api/selecao/processos-seletivos/{id}/inscricao/manifestacao-de-interesse": {
+      "get": {
+        "tags": [
+          "ManifestacaoDeInteresseDoCandidato"
+        ],
+        "operationId": "ObterManifestacaoDeInteresseDoCandidato",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.manifestacao-de-interesse-do-candidato.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestacaoDeInteresseDoCandidatoDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "ManifestacaoDeInteresseDoCandidato"
+        ],
+        "operationId": "ManifestarInteresse",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestarInteresseRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestarInteresseRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestarInteresseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.comprovante-da-manifestacao-de-interesse.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComprovanteDaManifestacaoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{numero}/prazo-da-manifestacao": {
+      "put": {
+        "tags": [
+          "ManifestacoesDeInteresseDaFase"
+        ],
+        "operationId": "DefinirPrazoDaManifestacao",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Chave opaca (1-255 ASCII printable, sem \u0027,\u0027 ou \u0027;\u0027) para retry seguro do comando. Replay com mesma key \u002B mesmo body retorna response cacheada (ADR-0027).",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "pattern": "^[\\x21-\\x2B\\x2D-\\x3A\\x3C-\\x7E]\u002B$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefinirPrazoDaManifestacaoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefinirPrazoDaManifestacaoRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/DefinirPrazoDaManifestacaoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Outra opera\u00E7\u00E3o ret\u00E9m o processo al\u00E9m do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo da requisi\u00E7\u00E3o passa do limite de tamanho aceito pela opera\u00E7\u00E3o (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conte\u00FAdo. Sem tamanho declarado, com o conte\u00FAdo enviado em partes, a leitura \u00E9 interrompida ao passar do limite, e a verifica\u00E7\u00E3o de acesso pode recusar antes disso.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-idempotent": true
+      },
+      "get": {
+        "tags": [
+          "ManifestacoesDeInteresseDaFase"
+        ],
+        "operationId": "ObterPrazoDaManifestacao",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.uniplus.prazo-da-manifestacao-de-interesse.v1\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrazoDaManifestacaoDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{numero}/manifestacoes-de-interesse": {
+      "get": {
+        "tags": [
+          "ManifestacoesDeInteresseDaFase"
+        ],
+        "operationId": "ListarManifestacoesDaChamada",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Cursor opaco AES-GCM emitido pelo servidor no header Link da p\u00E1gina anterior. Ausente na primeira p\u00E1gina. Cliente trata como string opaca \u2014 n\u00E3o decodificar (ADR-0026, ADR-0031).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Tamanho m\u00E1ximo da p\u00E1gina de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026).",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Dire\u00E7\u00E3o de navega\u00E7\u00E3o keyset (ADR-0089): \u0027next\u0027 (default) avan\u00E7a, \u0027prev\u0027 retrocede. Normalmente o cliente apenas segue o cursor opaco do rel=\u0022prev\u0022/rel=\u0022next\u0022 do header Link \u2014 que j\u00E1 inclui o direction correto.",
+            "schema": {
+              "enum": [
+                "next",
+                "prev"
+              ],
+              "type": "string",
+              "default": "next"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Link": {
+                "description": "Links de navega\u00E7\u00E3o da pagina\u00E7\u00E3o (RFC 5988/8288). rel=\u0022self\u0022 sempre presente; rel=\u0022prev\u0022/rel=\u0022next\u0022 quando h\u00E1 p\u00E1gina anterior/pr\u00F3xima (ADR-0089). Cada link carrega o cursor opaco no par\u00E2metro \u0060cursor\u0060 e o \u0060direction\u0060 correspondente (ADR-0026).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Quantidade de itens retornados na p\u00E1gina atual (sempre menor ou igual ao limit efetivo).",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/vnd.uniplus.manifestacao-de-interesse-da-chamada.v1\u002Bjson": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ManifestacaoDaChamadaDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-paginated": true
+      }
+    },
+    "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{numero}/manifestacoes-de-interesse/vinculos": {
+      "get": {
+        "tags": [
+          "ManifestacoesDeInteresseDaFase"
+        ],
+        "operationId": "ListarVinculosDasManifestacoesDaChamada",
+        "parameters": [
+          {
+            "name": "processoSeletivoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Cursor opaco AES-GCM emitido pelo servidor no header Link da p\u00E1gina anterior. Ausente na primeira p\u00E1gina. Cliente trata como string opaca \u2014 n\u00E3o decodificar (ADR-0026, ADR-0031).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Tamanho m\u00E1ximo da p\u00E1gina de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026).",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Dire\u00E7\u00E3o de navega\u00E7\u00E3o keyset (ADR-0089): \u0027next\u0027 (default) avan\u00E7a, \u0027prev\u0027 retrocede. Normalmente o cliente apenas segue o cursor opaco do rel=\u0022prev\u0022/rel=\u0022next\u0022 do header Link \u2014 que j\u00E1 inclui o direction correto.",
+            "schema": {
+              "enum": [
+                "next",
+                "prev"
+              ],
+              "type": "string",
+              "default": "next"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Link": {
+                "description": "Links de navega\u00E7\u00E3o da pagina\u00E7\u00E3o (RFC 5988/8288). rel=\u0022self\u0022 sempre presente; rel=\u0022prev\u0022/rel=\u0022next\u0022 quando h\u00E1 p\u00E1gina anterior/pr\u00F3xima (ADR-0089). Cada link carrega o cursor opaco no par\u00E2metro \u0060cursor\u0060 e o \u0060direction\u0060 correspondente (ADR-0026).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Page-Size": {
+                "description": "Quantidade de itens retornados na p\u00E1gina atual (sempre menor ou igual ao limit efetivo).",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            },
+            "content": {
+              "application/vnd.uniplus.vinculo-da-manifestacao-de-interesse.v1\u002Bjson": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VinculoDaManifestacaoDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-uniplus-paginated": true
       }
     },
     "/api/selecao/motivos-de-decisao": {
@@ -32486,6 +33792,30 @@
           }
         }
       },
+      "AnexoDoResultado": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/AnexoDoResultadoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "AnexoDoResultadoCodigo": {
+        "enum": [
+          "CLASSIFICACAO",
+          "LISTA_DE_ESPERA",
+          "RESULTADO_DA_HABILITACAO"
+        ],
+        "type": "string",
+        "description": "- \u0060CLASSIFICACAO\u0060: Anexo I \u2013 Classifica\u00E7\u00E3o\n- \u0060LISTA_DE_ESPERA\u0060: Anexo II \u2013 Lista de espera\n- \u0060RESULTADO_DA_HABILITACAO\u0060: Resultado da habilita\u00E7\u00E3o"
+      },
       "Aplicabilidade": {
         "required": [
           "codigo",
@@ -33040,6 +34370,45 @@
           }
         }
       },
+      "ArquivoDoDocumentoDoResultadoDto": {
+        "required": [
+          "id",
+          "nome",
+          "anexo",
+          "formato",
+          "parte",
+          "totalDePartes",
+          "tamanhoEmBytes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "anexo": {
+            "$ref": "#/components/schemas/AnexoDoResultado"
+          },
+          "formato": {
+            "$ref": "#/components/schemas/FormatoDeDocumento"
+          },
+          "parte": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalDePartes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamanhoEmBytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ArquivoDoItemDto": {
         "required": [
           "arquivoId",
@@ -33083,6 +34452,22 @@
           "urlDownload": {
             "type": "string",
             "format": "uri"
+          }
+        }
+      },
+      "AssinanteDoDocumentoDoResultadoDto": {
+        "required": [
+          "posicao",
+          "nome"
+        ],
+        "type": "object",
+        "properties": {
+          "posicao": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nome": {
+            "type": "string"
           }
         }
       },
@@ -35695,6 +37080,21 @@
         "type": "string",
         "description": "- \u0060EVIDENCIA_DA_INSCRICAO_NAO_LIDA\u0060: A evid\u00EAncia do retorno do INEP n\u00E3o foi lida para a inscri\u00E7\u00E3o\n- \u0060EVIDENCIA_DA_EDICAO_NAO_LIDA\u0060: A evid\u00EAncia de uma edi\u00E7\u00E3o exigida pela regra n\u00E3o foi lida\n- \u0060ENQUADRAMENTO_INDISPONIVEL\u0060: O enquadramento da inscri\u00E7\u00E3o n\u00E3o p\u00F4de ser calculado"
       },
+      "CausaDoImpedimentoDaPublicacaoDto": {
+        "required": [
+          "codigo",
+          "mensagem"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "mensagem": {
+            "type": "string"
+          }
+        }
+      },
       "CausaDoImpedimentoDoCalculoDto": {
         "required": [
           "codigo",
@@ -35965,6 +37365,47 @@
           "numero": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "ChamadaDaManifestacaoDoCandidatoDto": {
+        "required": [
+          "numeroDaChamada",
+          "inicio",
+          "fim",
+          "situacao",
+          "manifestacaoDeInteresse",
+          "confirmacao"
+        ],
+        "type": "object",
+        "properties": {
+          "numeroDaChamada": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoDaChamadaDoCandidato"
+          },
+          "manifestacaoDeInteresse": {
+            "$ref": "#/components/schemas/ManifestacaoDeInteresse"
+          },
+          "confirmacao": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ComprovanteDaManifestacaoDto"
+              }
+            ]
           }
         }
       },
@@ -36267,6 +37708,52 @@
           },
           "formulario": {
             "$ref": "#/components/schemas/FormularioNoComprovanteDto"
+          }
+        }
+      },
+      "ComprovanteDaManifestacaoDto": {
+        "required": [
+          "confirmacaoId",
+          "numeroInscricao",
+          "processoSeletivoId",
+          "nomeDoProcesso",
+          "numeroDaChamada",
+          "curso",
+          "confirmadaEm"
+        ],
+        "type": "object",
+        "properties": {
+          "confirmacaoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numeroInscricao": {
+            "type": "string"
+          },
+          "processoSeletivoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nomeDoProcesso": {
+            "type": "string"
+          },
+          "numeroDaChamada": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "curso": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CursoDaManifestacaoDto"
+              }
+            ]
+          },
+          "confirmadaEm": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -38144,6 +39631,25 @@
           }
         }
       },
+      "CursoDaManifestacaoDto": {
+        "required": [
+          "ofertaCursoId",
+          "nome"
+        ],
+        "type": "object",
+        "properties": {
+          "ofertaCursoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CursoDaOfertaDto": {
         "required": [
           "id",
@@ -39295,6 +40801,25 @@
               "integer"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "DefinirPrazoDaManifestacaoRequest": {
+        "required": [
+          "inicio",
+          "fim"
+        ],
+        "type": "object",
+        "properties": {
+          "inicio": {
+            "type": "string",
+            "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422). O instante j\u00E1 faz parte do prazo.",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422). A data-limite; o instante ainda faz parte do prazo.",
+            "format": "date-time"
           }
         }
       },
@@ -45006,6 +46531,77 @@
           }
         }
       },
+      "DocumentoDoResultadoDto": {
+        "required": [
+          "id",
+          "calculoId",
+          "situacao",
+          "falha",
+          "pedidoEm",
+          "geradoEm",
+          "contaPodeAbrirArquivos",
+          "arquivos",
+          "assinantes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "calculoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "situacao": {
+            "description": "Em que p\u00E9 est\u00E1 a gera\u00E7\u00E3o. PRONTO n\u00E3o diz que o documento ainda corresponde aos dados atuais.",
+            "$ref": "#/components/schemas/SituacaoDoDocumentoDoResultado"
+          },
+          "falha": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Por que a gera\u00E7\u00E3o falhou. S\u00F3 vem em FALHOU, e nunca traz conte\u00FAdo do documento.",
+                "$ref": "#/components/schemas/FalhaNaGeracaoDoDocumento"
+              }
+            ]
+          },
+          "pedidoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "geradoEm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "contaPodeAbrirArquivos": {
+            "type": "boolean",
+            "description": "Se a conta pode abrir os arquivos: exige consultar os dados identificadores e os sens\u00EDveis na unidade da fase."
+          },
+          "arquivos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArquivoDoDocumentoDoResultadoDto"
+            },
+            "description": "Os arquivos, na ordem de publica\u00E7\u00E3o. S\u00F3 vem preenchida em PRONTO."
+          },
+          "assinantes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssinanteDoDocumentoDoResultadoDto"
+            },
+            "description": "Quem assina o documento, na ordem da lista de assinantes da fase, como estava no momento do pedido. Quem n\u00E3o podia assinar n\u00E3o aparece."
+          }
+        }
+      },
       "DocumentoEditalCertameDto": {
         "required": [
           "documentoEditalId",
@@ -45077,6 +46673,30 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "DocumentoNosImpedimentosDaPublicacaoDto": {
+        "required": [
+          "id",
+          "situacao",
+          "atual"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoDoDocumentoDoResultado"
+          },
+          "atual": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Se o documento ainda corresponde aos dados de agora. Nulo fora de PRONTO e no item j\u00E1 publicado."
           }
         }
       },
@@ -46269,6 +47889,30 @@
           }
         }
       },
+      "ExigenciaDoCalculo": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/ExigenciaDoCalculoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "ExigenciaDoCalculoCodigo": {
+        "enum": [
+          "CALCULO_EXIGIDO",
+          "SEM_CALCULO_NO_SISTEMA",
+          "CONFIGURACAO_INCOMPLETA"
+        ],
+        "type": "string",
+        "description": "- \u0060CALCULO_EXIGIDO\u0060: O resultado publicado \u00E9 o do c\u00E1lculo\n- \u0060SEM_CALCULO_NO_SISTEMA\u0060: O sistema n\u00E3o calcula esta classifica\u00E7\u00E3o\n- \u0060CONFIGURACAO_INCOMPLETA\u0060: A configura\u00E7\u00E3o do preenchimento das vagas est\u00E1 incompleta \u2014 O edital n\u00E3o declara como preencher as vagas ou declara regras que n\u00E3o combinam."
+      },
       "ExigenciaDocumentalCertameDto": {
         "required": [
           "rotulo",
@@ -46357,6 +48001,30 @@
             "format": "int32"
           }
         }
+      },
+      "FalhaNaGeracaoDoDocumento": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/FalhaNaGeracaoDoDocumentoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "FalhaNaGeracaoDoDocumentoCodigo": {
+        "enum": [
+          "SERVICO_INDISPONIVEL",
+          "TEMPO_ESGOTADO",
+          "ARQUIVO_NAO_GERADO"
+        ],
+        "type": "string",
+        "description": "- \u0060SERVICO_INDISPONIVEL\u0060: Um servi\u00E7o necess\u00E1rio para gerar ou guardar o arquivo est\u00E1 indispon\u00EDvel\n- \u0060TEMPO_ESGOTADO\u0060: A gera\u00E7\u00E3o passou do prazo m\u00E1ximo\n- \u0060ARQUIVO_NAO_GERADO\u0060: O arquivo n\u00E3o p\u00F4de ser montado"
       },
       "FaseComProdutosPrevistosDto": {
         "required": [
@@ -46725,10 +48393,11 @@
         "enum": [
           "DOCUMENTO_DO_EDITAL",
           "ANEXO_DO_EDITAL",
-          "DOCUMENTO_DE_ATO"
+          "DOCUMENTO_DE_ATO",
+          "ANEXO_DO_RESULTADO"
         ],
         "type": "string",
-        "description": "- \u0060DOCUMENTO_DO_EDITAL\u0060: Documento do edital \u2014 Documento principal do edital.\n- \u0060ANEXO_DO_EDITAL\u0060: Anexo do edital \u2014 Documento que acompanha o edital.\n- \u0060DOCUMENTO_DE_ATO\u0060: Documento de ato \u2014 Documento de um ato do processo."
+        "description": "- \u0060DOCUMENTO_DO_EDITAL\u0060: Documento do edital \u2014 Documento principal do edital.\n- \u0060ANEXO_DO_EDITAL\u0060: Anexo do edital \u2014 Documento que acompanha o edital.\n- \u0060DOCUMENTO_DE_ATO\u0060: Documento de ato \u2014 Documento de um ato do processo.\n- \u0060ANEXO_DO_RESULTADO\u0060: Anexo do resultado \u2014 Documento gerado e usado s\u00F3 pelo sistema; n\u00E3o \u00E9 aceito no envio nem no filtro."
       },
       "FormaDaEvidenciaDoInep": {
         "required": [
@@ -47034,10 +48703,11 @@
         "enum": [
           "DOCX",
           "ODT",
-          "PDF"
+          "PDF",
+          "ODS"
         ],
         "type": "string",
-        "description": "- \u0060DOCX\u0060: DOCX \u2014 Documento de texto em formato DOCX.\n- \u0060ODT\u0060: ODT \u2014 Documento de texto em formato ODT.\n- \u0060PDF\u0060: PDF \u2014 Documento em formato PDF."
+        "description": "- \u0060DOCX\u0060: DOCX \u2014 Documento de texto em formato DOCX.\n- \u0060ODT\u0060: ODT \u2014 Documento de texto em formato ODT.\n- \u0060PDF\u0060: PDF \u2014 Documento em formato PDF.\n- \u0060ODS\u0060: ODS \u2014 Planilha em formato ODS, gerada pelo sistema."
       },
       "FormatoDoArquivoDoModelo": {
         "required": [
@@ -48416,6 +50086,67 @@
           "mensagem": {
             "type": "string",
             "description": "Obrigat\u00F3rio; ausente ou nulo \u00E9 recusado (422)."
+          }
+        }
+      },
+      "ImpedimentosDaPublicacaoDoResultadoDto": {
+        "required": [
+          "contaPodeAbrirArquivos",
+          "exigencia",
+          "causas",
+          "calculoId",
+          "documento",
+          "impedimentosDaPrimeiraPublicacao",
+          "conferidoEm"
+        ],
+        "type": "object",
+        "properties": {
+          "contaPodeAbrirArquivos": {
+            "type": "boolean",
+            "description": "Se a conta pode abrir os arquivos: exige consultar os dados identificadores e os sens\u00EDveis na unidade da fase."
+          },
+          "exigencia": {
+            "$ref": "#/components/schemas/ExigenciaDoCalculo"
+          },
+          "causas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CausaDoImpedimentoDaPublicacaoDto"
+            },
+            "description": "Por que o sistema n\u00E3o calcula a classifica\u00E7\u00E3o, ou o que est\u00E1 incompleto na configura\u00E7\u00E3o. Vazia quando o c\u00E1lculo \u00E9 exigido."
+          },
+          "calculoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "O \u00FAltimo c\u00E1lculo do item no ciclo vigente, ou nulo se n\u00E3o h\u00E1 ou n\u00E3o \u00E9 exigido. No item j\u00E1 publicado, o c\u00E1lculo ligado ao ato vigente, ou nulo se foi publicado sem c\u00E1lculo; nunca o mais recente.",
+            "format": "uuid"
+          },
+          "documento": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "O \u00FAltimo documento pedido no ciclo vigente, em qualquer situa\u00E7\u00E3o. Nulo quando nenhum foi pedido.",
+                "$ref": "#/components/schemas/DocumentoNosImpedimentosDaPublicacaoDto"
+              }
+            ]
+          },
+          "impedimentosDaPrimeiraPublicacao": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CausaDoImpedimentoDaPublicacaoDto"
+            },
+            "description": "O que falta no c\u00E1lculo e no documento para a primeira publica\u00E7\u00E3o. Nulo quer dizer que n\u00E3o se aplica, porque o item j\u00E1 foi publicado no ciclo vigente. Lista vazia quer dizer que nada no c\u00E1lculo nem no documento impede. As causas sobre o documento valem para a publica\u00E7\u00E3o que o usa. O que depende do preliminar e dos recursos est\u00E1 em podePublicar, na lista dos itens previstos."
+          },
+          "conferidoEm": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -50445,6 +52176,41 @@
           }
         }
       },
+      "ManifestacaoDaChamadaDto": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numeroInscricao": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "curso": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CursoDaManifestacaoDto"
+              }
+            ]
+          },
+          "confirmadaEm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ManifestacaoDeInteresse": {
         "required": [
           "codigo",
@@ -50484,6 +52250,55 @@
           },
           "descricao": {
             "type": "string"
+          }
+        }
+      },
+      "ManifestacaoDeInteresseDoCandidatoDto": {
+        "required": [
+          "situacaoSemChamada",
+          "curso",
+          "chamadas"
+        ],
+        "type": "object",
+        "properties": {
+          "situacaoSemChamada": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SituacaoSemChamadaComPrazo"
+              }
+            ]
+          },
+          "curso": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CursoDaManifestacaoDto"
+              }
+            ]
+          },
+          "chamadas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChamadaDaManifestacaoDoCandidatoDto"
+            }
+          }
+        }
+      },
+      "ManifestarInteresseRequest": {
+        "required": [
+          "numeroDaChamada"
+        ],
+        "type": "object",
+        "properties": {
+          "numeroDaChamada": {
+            "type": "integer",
+            "description": "Obrigat\u00F3rio; ausente, nulo ou menor que 1 \u00E9 recusado (422). \u00C9 o n\u00FAmero de uma das chamadas que a consulta lista.",
+            "format": "int32"
           }
         }
       },
@@ -54203,6 +56018,33 @@
           "aberto": {
             "type": "boolean",
             "description": "Se o candidato pode corrigir a inscri\u00E7\u00E3o agora: inscri\u00E7\u00E3o enviada e per\u00EDodo de inscri\u00E7\u00E3o aberto."
+          }
+        }
+      },
+      "PrazoDaManifestacaoDto": {
+        "required": [
+          "numeroDaChamada",
+          "inicio",
+          "fim",
+          "definidoEm"
+        ],
+        "type": "object",
+        "properties": {
+          "numeroDaChamada": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fim": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "definidoEm": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -58713,6 +60555,32 @@
         "type": "string",
         "description": "- \u0060DEFERIDA\u0060: Deferida \u2014 O parecer que vale defere.\n- \u0060INDEFERIDA\u0060: Indeferida \u2014 O parecer que vale indefere.\n- \u0060PENDENTE\u0060: Pendente \u2014 Ainda n\u00E3o h\u00E1 parecer que vale."
       },
+      "SituacaoDaChamadaDoCandidato": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/SituacaoDaChamadaDoCandidatoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "SituacaoDaChamadaDoCandidatoCodigo": {
+        "enum": [
+          "AINDA_NAO_ABERTO",
+          "ABERTO",
+          "ENCERRADO",
+          "CONFIRMADA",
+          "JA_CONVOCADA"
+        ],
+        "type": "string",
+        "description": "- \u0060AINDA_NAO_ABERTO\u0060: Prazo ainda n\u00E3o aberto \u2014 O prazo est\u00E1 definido e ainda n\u00E3o come\u00E7ou.\n- \u0060ABERTO\u0060: Prazo aberto \u2014 O candidato ainda n\u00E3o confirmou e pode confirmar at\u00E9 o fim do prazo.\n- \u0060ENCERRADO\u0060: Prazo encerrado \u2014 O prazo terminou sem a confirma\u00E7\u00E3o do candidato, que perde o direito de concorrer \u00E0s vagas remanescentes.\n- \u0060CONFIRMADA\u0060: Interesse confirmado \u2014 O candidato confirmou o interesse nesta chamada. A confirma\u00E7\u00E3o continua dispon\u00EDvel depois do fim do prazo.\n- \u0060JA_CONVOCADA\u0060: J\u00E1 convocado \u2014 O candidato j\u00E1 foi convocado no processo seletivo e n\u00E3o precisa confirmar o interesse."
+      },
       "SituacaoDaClassificacaoDoItem": {
         "required": [
           "codigo",
@@ -59150,6 +61018,32 @@
         "type": "string",
         "description": "- \u0060NAO_EXIGIDO\u0060: N\u00E3o exigido \u2014 A exig\u00EAncia n\u00E3o se aplica.\n- \u0060PENDENTE\u0060: Pendente \u2014 A exig\u00EAncia ainda n\u00E3o foi atendida.\n- \u0060PODE_SER_EXIGIDO\u0060: Pode ser exigido \u2014 Falta um dado para saber se o documento \u00E9 exigido.\n- \u0060DEPENDE_DE_FASE_POSTERIOR\u0060: Depende de fase posterior \u2014 A exig\u00EAncia depende de uma fase posterior.\n- \u0060SATISFEITA\u0060: Satisfeita \u2014 A exig\u00EAncia foi atendida."
       },
+      "SituacaoDoDocumentoDoResultado": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/SituacaoDoDocumentoDoResultadoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "SituacaoDoDocumentoDoResultadoCodigo": {
+        "enum": [
+          "EM_GERACAO",
+          "PRONTO",
+          "FALHOU",
+          "DESCARTADO",
+          "SUBSTITUIDO"
+        ],
+        "type": "string",
+        "description": "- \u0060EM_GERACAO\u0060: Em gera\u00E7\u00E3o\n- \u0060PRONTO\u0060: Pronto\n- \u0060FALHOU\u0060: N\u00E3o foi poss\u00EDvel gerar\n- \u0060DESCARTADO\u0060: Os dados mudaram durante a gera\u00E7\u00E3o \u2014 Esta situa\u00E7\u00E3o n\u00E3o volta a mudar.\n- \u0060SUBSTITUIDO\u0060: Substitu\u00EDdo por emiss\u00E3o mais recente \u2014 Esta situa\u00E7\u00E3o n\u00E3o volta a mudar."
+      },
       "SituacaoDoFuncionamentoDaBanca": {
         "required": [
           "codigo",
@@ -59530,6 +61424,29 @@
         ],
         "type": "string",
         "description": "- \u0060ELIMINADA\u0060: Eliminada\n- \u0060CLASSIFICADA\u0060: Classificada\n- \u0060EM_DISPUTA\u0060: Em disputa pela \u00FAltima vaga\n- \u0060LISTA_DE_ESPERA\u0060: Na lista de espera\n- \u0060CLASSIFICADA_EM_OUTRO_CURSO\u0060: Classificada em outro curso\n- \u0060RESULTADO_NAO_DEFINIDO\u0060: Resultado ainda n\u00E3o definido\n- \u0060NAO_CLASSIFICADA\u0060: N\u00E3o classificada"
+      },
+      "SituacaoSemChamadaComPrazo": {
+        "required": [
+          "codigo",
+          "rotulo"
+        ],
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "$ref": "#/components/schemas/SituacaoSemChamadaComPrazoCodigo"
+          },
+          "rotulo": {
+            "type": "string"
+          }
+        }
+      },
+      "SituacaoSemChamadaComPrazoCodigo": {
+        "enum": [
+          "NAO_PREVISTA",
+          "SEM_PRAZO_DEFINIDO"
+        ],
+        "type": "string",
+        "description": "- \u0060NAO_PREVISTA\u0060: N\u00E3o prevista \u2014 O processo seletivo n\u00E3o prev\u00EA manifesta\u00E7\u00E3o de interesse. O candidato n\u00E3o precisa confirmar nada.\n- \u0060SEM_PRAZO_DEFINIDO\u0060: Sem prazo definido \u2014 O processo seletivo prev\u00EA a manifesta\u00E7\u00E3o de interesse, mas o prazo ainda n\u00E3o foi definido em nenhuma chamada."
       },
       "SnapshotVigenteDto": {
         "required": [
@@ -61191,6 +63108,28 @@
           }
         }
       },
+      "VinculoDaManifestacaoDto": {
+        "required": [
+          "manifestacaoId"
+        ],
+        "type": "object",
+        "properties": {
+          "manifestacaoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "vinculoAtivo": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SituacaoDoVinculoAtivo"
+              }
+            ]
+          }
+        }
+      },
       "VotacaoDaAvaliacaoDto": {
         "required": [
           "numeroDaVotacao",
@@ -61414,6 +63353,9 @@
       "name": "DocumentosDaInscricao"
     },
     {
+      "name": "DocumentosDoResultado"
+    },
+    {
       "name": "EdicoesDoEnem"
     },
     {
@@ -61424,6 +63366,9 @@
     },
     {
       "name": "Formularios"
+    },
+    {
+      "name": "ImpedimentosDaPublicacao"
     },
     {
       "name": "IndicacaoDaBanca"
@@ -61439,6 +63384,12 @@
     },
     {
       "name": "ListaDeConferenciaDaAnalise"
+    },
+    {
+      "name": "ManifestacaoDeInteresseDoCandidato"
+    },
+    {
+      "name": "ManifestacoesDeInteresseDaFase"
     },
     {
       "name": "MotivosDeDecisao"
