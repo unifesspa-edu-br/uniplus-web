@@ -40,6 +40,18 @@ describe('PERMISSAO.selecao', () => {
   });
 });
 
+describe('PERMISSAO.selecao na manifestação de interesse', () => {
+  it('separa quem define o prazo de quem consulta o prazo e as confirmações', () => {
+    expect([
+      PERMISSAO.selecao.manifestacoesDeInteresseDefinirPrazo,
+      PERMISSAO.selecao.manifestacoesDeInteresseConsultar,
+    ]).toEqual([
+      'selecao:manifestacoes-de-interesse:definir-prazo',
+      'selecao:manifestacoes-de-interesse:consultar',
+    ]);
+  });
+});
+
 describe('PERMISSAO.selecao nas bancas', () => {
   it('declara a indicação da banca de cada pessoa pela unidade', () => {
     expect(PERMISSAO.selecao.bancasIndicar).toBe('selecao:bancas:indicar');
