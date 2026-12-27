@@ -22,12 +22,29 @@
         >O texto nesta página ainda não foi enviado. Carregue a última versão antes de
         enviar.</ui-alert
       >
-      <button type="button" class="btn btn--secondary" (click)="carregarUltimaVersao()">
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [uiIndisponivelPeloMotivo]="
+          anexos()?.ocupado()
+            ? 'anexo-em-andamento'
+            : envio.relendo()
+              ? 'releitura-em-andamento'
+              : null
+        "
+        (click)="carregarUltimaVersao()"
+      >
         Carregar a última versão
       </button>
       @if (envio.falhaDaLeitura()) {
         <p role="alert">Não foi possível carregar a última versão. Tente novamente.</p>
       }
+    }
+    <p aria-live="polite">
+      {{ documentosAlterados() ? 'A lista de documentos foi alterada.' : '' }}
+    </p>
+    @if (envio.relendo()) {
+      <p id="releitura-em-andamento" role="status">Carregando a última versão...</p>
     }
     @if (ultimaVersaoCarregada() && leitura.versaoGravada(); as versao) {
       <ui-alert variant="info" heading="Há uma versão mais nova enviada">

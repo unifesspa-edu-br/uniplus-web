@@ -13,6 +13,7 @@ import type {
   RecursosDaInscricaoApi,
 } from '@uniplus/shared-data/selecao';
 import type { RecursoGravado, SituacaoLida } from './situacao-do-recurso';
+import { modoDoRecurso } from './situacao-do-recurso';
 
 export interface FalhaDaLeitura {
   readonly mensagem: string;
@@ -86,6 +87,21 @@ export function lerSituacaoGravada(
     switchMap((lista) => {
       if (!lista.ok) return of(lista);
       return completarSituacao(api, identificacao, lista.dado);
+    }),
+  );
+}
+
+export function relerCargaDoRecurso(
+  api: RecursosDaInscricaoApi,
+  identificacao: IdentificacaoDoRecurso,
+) {
+  return lerSituacaoGravada(api, identificacao).pipe(
+    switchMap((situacao) => {
+      if (!situacao.ok || modoDoRecurso(situacao.dado) === 'soLeitura')
+        return of({ situacao, formulario: null });
+      return api
+        .obterFormulario(identificacao)
+        .pipe(map((formulario) => ({ situacao, formulario })));
     }),
   );
 }
