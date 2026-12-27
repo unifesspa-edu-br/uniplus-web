@@ -4,10 +4,15 @@ import { keycloakLogin } from './keycloak-login';
 
 export async function abrirInscricoes(page: Page): Promise<void> {
   await page.goto('/inscricao');
-  await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
-    expectRedirectTo: /\/inscricao$/,
-  });
-  await expect(page.getByRole('heading', { name: /^Olá, / })).toBeVisible();
+  const entrada = page.locator('#kc-login');
+  const saudacao = page.getByRole('heading', { name: /^Olá, / });
+  await expect(entrada.or(saudacao)).toBeVisible();
+  if (await entrada.isVisible()) {
+    await keycloakLogin(page, 'betina.neves', SENHA_DAS_PERSONAS, {
+      expectRedirectTo: /\/inscricao$/,
+    });
+  }
+  await expect(saudacao).toBeVisible();
 }
 export async function conferirTextoProtegido(page: Page, texto: string): Promise<void> {
   const dados = await page.evaluate(() =>
