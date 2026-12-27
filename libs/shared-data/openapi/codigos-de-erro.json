@@ -4882,6 +4882,11 @@
       "titulo": "Cadastro repetido"
     },
     {
+      "codigo": "uniplus.selecao.avaliacao.reservada",
+      "status": 409,
+      "titulo": "Cadastro reservado"
+    },
+    {
       "codigo": "uniplus.selecao.avaliacao.resultado_publicado",
       "status": 409,
       "titulo": "O resultado desta chamada já foi publicado"
@@ -5745,6 +5750,11 @@
       "codigo": "uniplus.selecao.conferencia_da_banca.resposta_invalida",
       "status": 422,
       "titulo": "Resposta da conferência inválida"
+    },
+    {
+      "codigo": "uniplus.selecao.conferencia_da_banca.somente_na_pre_analise",
+      "status": 422,
+      "titulo": "Só a pré-análise faz este registro"
     },
     {
       "codigo": "uniplus.selecao.conferencia_endereco_geo.cep_nao_resolve",
@@ -6692,6 +6702,11 @@
       "titulo": "O arquivo excede o tamanho máximo da exigência"
     },
     {
+      "codigo": "uniplus.selecao.documento_do_resultado.assinante_definido_na_geracao",
+      "status": 422,
+      "titulo": "Quem assina vem do documento do resultado"
+    },
+    {
       "codigo": "uniplus.selecao.documento_do_resultado.documento_com_anexos_demais",
       "status": 422,
       "titulo": "Documento com anexos demais"
@@ -6705,6 +6720,11 @@
       "codigo": "uniplus.selecao.documento_do_resultado.documento_nao_gerado",
       "status": 422,
       "titulo": "Documento do resultado não gerado"
+    },
+    {
+      "codigo": "uniplus.selecao.documento_do_resultado.lista_nao_se_aplica",
+      "status": 422,
+      "titulo": "A publicação não recebe o documento do resultado"
     },
     {
       "codigo": "uniplus.selecao.documento_do_resultado.resultado_ja_publicado",
@@ -8747,6 +8767,31 @@
       "titulo": "Texto complementar não admitido"
     },
     {
+      "codigo": "uniplus.selecao.pedido_de_reenvio.item_desconhecido",
+      "status": 422,
+      "titulo": "Item que não está em conferência"
+    },
+    {
+      "codigo": "uniplus.selecao.pedido_de_reenvio.item_repetido",
+      "status": 422,
+      "titulo": "Item informado mais de uma vez"
+    },
+    {
+      "codigo": "uniplus.selecao.pedido_de_reenvio.ja_registrado",
+      "status": 422,
+      "titulo": "O reenvio deste item já foi pedido"
+    },
+    {
+      "codigo": "uniplus.selecao.pedido_de_reenvio.quantidade_acima_do_limite",
+      "status": 422,
+      "titulo": "Pedidos demais"
+    },
+    {
+      "codigo": "uniplus.selecao.pedido_de_reenvio.texto_invalido",
+      "status": 422,
+      "titulo": "Texto do pedido inválido"
+    },
+    {
       "codigo": "uniplus.selecao.prazo_de_emissao.detalhes_sem_prazo",
       "status": 422,
       "titulo": "Detalhes informados sem prazo de emissão"
@@ -8770,6 +8815,36 @@
       "codigo": "uniplus.selecao.prazo_de_emissao.valor_invalido",
       "status": 422,
       "titulo": "O valor do prazo de emissão deve ser maior que zero"
+    },
+    {
+      "codigo": "uniplus.selecao.pre_analise.ja_concluida",
+      "status": 409,
+      "titulo": "A pré-análise já foi concluída"
+    },
+    {
+      "codigo": "uniplus.selecao.pre_analise.motivo_nao_informado",
+      "status": 422,
+      "titulo": "Motivo não informado"
+    },
+    {
+      "codigo": "uniplus.selecao.pre_analise.motivo_nao_se_aplica",
+      "status": 422,
+      "titulo": "Motivo que não se aplica"
+    },
+    {
+      "codigo": "uniplus.selecao.pre_analise.nao_concluida",
+      "status": 409,
+      "titulo": "A pré-análise não está concluída"
+    },
+    {
+      "codigo": "uniplus.selecao.pre_analise.prazo_encerrado",
+      "status": 422,
+      "titulo": "Prazo de envio encerrado"
+    },
+    {
+      "codigo": "uniplus.selecao.pre_analise.sem_reenvio_para_rever",
+      "status": 409,
+      "titulo": "Não há reenvio para rever"
     },
     {
       "codigo": "uniplus.selecao.precondicao_falhou",

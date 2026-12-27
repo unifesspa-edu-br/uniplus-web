@@ -70,6 +70,10 @@ export const ABERTO: FormularioDaConvocacaoResumoDto = {
   aceitaRascunho: true,
   numeroDoUltimoComprovante: null,
   alteracaoNaoEnviada: false,
+  aceitaEnvio: true,
+  impedimentosDoEnvio: [],
+  itensComPedidoDeReenvio: 0,
+  itensAReenviar: 0,
 };
 export const NAO_ABERTO: FormularioDaConvocacaoResumoDto = {
   ...ABERTO,
@@ -177,6 +181,7 @@ export const CONVOCACAO: ConvocacaoDaInscricaoDto = {
   nomeDoCurso: 'Física, licenciatura, Marabá, noturno',
   modalidadeCodigo: 'LB_EP',
   modalidadeNome: 'Escola pública com baixa renda',
+  temParecerPreliminar: false,
   formularios: [ABERTO],
 };
 export const OUTRA_CONVOCACAO: ConvocacaoDaInscricaoDto = {

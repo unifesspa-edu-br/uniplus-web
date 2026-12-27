@@ -137,6 +137,7 @@ export const CONVOCACAO_SIMULADA: ConvocacaoDaInscricaoDto = {
   nomeDoCurso: 'Física (Licenciatura) — Unidade Exemplo — Marabá — Noturno',
   modalidadeCodigo: 'LB_EP',
   modalidadeNome: 'Escola pública com baixa renda',
+  temParecerPreliminar: false,
   formularios: [
     {
       codigo: 'HABILITACAO',
@@ -150,6 +151,10 @@ export const CONVOCACAO_SIMULADA: ConvocacaoDaInscricaoDto = {
       aceitaRascunho: true,
       numeroDoUltimoComprovante: null,
       alteracaoNaoEnviada: false,
+      aceitaEnvio: true,
+      impedimentosDoEnvio: [],
+      itensComPedidoDeReenvio: 0,
+      itensAReenviar: 0,
     },
   ],
 };
