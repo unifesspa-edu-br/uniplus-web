@@ -193,3 +193,11 @@ export async function designarTitularNaBancaDeImportacao(
     await incluirTitular(rota, integrante, 'INTEGRANTE');
   await confirmarDesignacao(rota);
 }
+
+export async function designarBanca(rota: string, operador: string): Promise<void> {
+  await concederPerfilDeCoordenacao();
+  await incluirTitular(rota, operador, 'PRESIDENCIA');
+  for (const integrante of INTEGRANTES_DA_BANCA)
+    await incluirTitular(rota, integrante, 'INTEGRANTE');
+  await confirmarDesignacao(rota);
+}
