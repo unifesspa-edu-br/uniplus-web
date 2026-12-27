@@ -123,6 +123,55 @@ describe('escritos no julgamento', () => {
   });
   afterEach(() => http.verify());
 
+  it('registra nota corrigida e decide sobre a nova proposta por uma pessoa', async () => {
+    const julgamento = {
+      ...JULGAMENTO,
+      decisao: { tipoDeDecisao: 'CLASSIFICACAO' },
+      decididoPorUmaPessoa: true,
+      atribuicao: { situacao: { codigo: 'COM_VOCE', rotulo: 'Com você' }, podeAssumir: false },
+      proposta: null,
+      votacao: null,
+    };
+    await tela.navigateByUrl(CAMINHO + 'j', JulgamentoPage);
+    await propagar();
+    http.expectOne(API + 'j').flush(julgamento);
+    await propagar();
+    http.expectOne(`${API}j/conteudo`).flush({ pessoa: {}, recursos: [] });
+    await propagar();
+    clicar('Acrescentar nota');
+    tela.detectChanges();
+    preencher('#edicao-0', '2025', 'change');
+    preencher('#area-0', 'MATEMATICA', 'change');
+    preencher('#nota-0', '652,3');
+    clicar('Registrar proposta');
+    const proposta = http.expectOne(`${API}j/propostas`);
+    expect(proposta.request.body).toEqual({
+      notas: [
+        { edicaoCodigo: '2025', areaCodigo: 'MATEMATICA', situacao: 'PRESENTE', nota: 652.3 },
+      ],
+    });
+    proposta.flush({ id: 'nova', melhora: true });
+    await propagar();
+    http.expectOne(API + 'j').flush({
+      ...julgamento,
+      proposta: { id: 'nova', numero: 2, registradaEm: '2026-12-01T12:00:00Z', melhora: true },
+    });
+    await propagar();
+    preencher('#motivo-decisao', 'm', 'change');
+    preencher('#justificativa-decisao', 'Justificativa fictícia');
+    clicar('Registrar decisão');
+    tela.detectChanges();
+    host()
+      .querySelector<HTMLButtonElement>('sel-decisao [data-testid="confirm-dialog-confirm"]')
+      ?.click();
+    const decisao = http.expectOne(`${API}j/decisao`);
+    expect(decisao.request.body.propostaId).toBe('nova');
+    decisao.flush({ id: 'decisao' });
+    await propagar();
+    http.expectOne(API + 'j').flush(julgamento);
+    await propagar();
+  });
+
   it('reúne os escritos da condução e da decisão em uma lista ao perder acesso', async () => {
     vi.spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar').mockReturnValue(false);
     await abrir('j');

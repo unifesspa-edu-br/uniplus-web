@@ -10,6 +10,9 @@
   </ul>
 }
 @if (julgamento(); as julgamento) {
+  @if (julgamento.decididoPorUmaPessoa && !podeRegistrar()) {
+    <sel-escritos-por-copiar [escritos]="escritos()" />
+  }
   <section aria-labelledby="proposta-titulo">
     <h2 id="proposta-titulo">Proposta de julgamento</h2>
     @if (julgamento.proposta; as proposta) {
@@ -43,7 +46,7 @@
     } @else {
       <p>Não há proposta vigente.</p>
     }
-    @if (julgamento.ultimaDevolucao; as devolucao) {
+    @if (!julgamento.decididoPorUmaPessoa && julgamento.ultimaDevolucao; as devolucao) {
       <h3>Última devolução</h3>
       <p>{{ devolucao.justificativa }}</p>
       <p>Devolvida em {{ devolucao.devolvidaEm | date: 'dd/MM/yyyy HH:mm' }}</p>
@@ -54,7 +57,7 @@
     @if (notasGuardadas()) {
       <p>Algumas notas foram guardadas e não serão enviadas enquanto não forem aceitas.</p>
     }
-    @if (julgamento.minhaParticipacao.conduz && !julgamento.decididoPorUmaPessoa) {
+    @if (podeRegistrar()) {
       @if (edicoes().length) {
         <sel-editor-de-notas
           [linhas]="notas"
@@ -78,7 +81,11 @@
       }
       <ui-confirm-dialog
         heading="Substituir a proposta?"
-        message="A nova proposta substitui a anterior e os votos dela deixam de valer."
+        [message]="
+          julgamento.decididoPorUmaPessoa
+            ? 'A nova proposta substitui a anterior.'
+            : 'A nova proposta substitui a anterior e os votos dela deixam de valer.'
+        "
         confirmLabel="Substituir"
         [(visible)]="confirmando"
         (confirmed)="enviar()"

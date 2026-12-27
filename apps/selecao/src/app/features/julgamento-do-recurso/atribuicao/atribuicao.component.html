@@ -1,11 +1,14 @@
 @if (julgamento()?.decididoPorUmaPessoa && julgamento()?.atribuicao; as atribuicao) {
   <section aria-labelledby="atribuicao-titulo">
     <h2 id="atribuicao-titulo">Atribuição do recurso</h2>
-    <p>Situação: {{ atribuicao.situacao.rotulo }}</p>
+    <p role="status">Situação: {{ atribuicao.situacao.rotulo }}</p>
     @if (atribuicao.situacao.codigo === 'LIVRE' && !atribuicao.podeAssumir) {
       <p>A presidência da banca vai atribuir este recurso.</p>
     }
-    @if (atribuicao.podeAssumir || assumindo.semConfirmacao()) {
+    @if (
+      (atribuicao.situacao.codigo === 'LIVRE' && atribuicao.podeAssumir) ||
+      assumindo.semConfirmacao()
+    ) {
       <button
         type="button"
         class="btn btn--primary"
@@ -18,7 +21,7 @@
         <p id="motivo-assumir">{{ motivoAssumir() }}</p>
       }
     }
-    @if (podePresidir()) {
+    @if (podePresidir() && julgamento()?.situacao?.codigo !== 'DECIDIDO') {
       <button
         type="button"
         class="btn btn--secondary"
@@ -42,7 +45,7 @@
     heading="Passar a outra pessoa"
     [operacaoEmCurso]="passando.enviando() ? 'Aguarde a atribuição terminar.' : null"
   >
-    <div class="form-grid form-grid--1col">
+    <div id="corpo-da-atribuicao" class="form-grid form-grid--1col">
       <p id="aviso-da-atribuicao-dialogo" role="status" tabindex="-1">{{ mensagem() }}</p>
       @if (motivoPassar()) {
         <p id="motivo-passar">{{ motivoPassar() }}</p>
@@ -64,13 +67,15 @@
             [isRequired]="true"
             [choices]="opcoes()"
             [formControl]="destino"
-            [invalid]="!!erroDestino() || (tentou() && !destino.value)"
+            [invalid]="!!erroDestino() || (tentou() && !destinoDisponivel())"
+            [descritoPor]="recusasDestino().length ? 'recusas-da-pessoa' : null"
             [errorMessage]="
-              erroDestino() ||
-              (tentou() && !destino.value ? 'Escolha a pessoa que vai receber.' : '')
+              (recusasDestino().length ? '' : erroDestino()) ||
+              (tentou() && !destinoDisponivel() ? 'Escolha a pessoa que vai receber.' : '')
             "
           />
         }
+        <ui-recusa-do-campo id="recusas-da-pessoa" [recusas]="recusasDestino()" />
         <ui-textarea
           fieldLabel="Justificativa"
           [isRequired]="true"

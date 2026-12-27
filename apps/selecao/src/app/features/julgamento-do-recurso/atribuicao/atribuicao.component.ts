@@ -18,6 +18,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   EnvioComDesfecho,
   ProblemI18nService,
+  recusasDoProblema,
   textoDaFalhaDaLeitura,
   useApiResource,
   type RecusaDoComando,
@@ -41,6 +42,8 @@ import {
   ValorEmConsultaComponent,
   acompanharLeitura,
   IndisponivelPeloMotivoDirective,
+  RecusaDoCampoComponent,
+  levarOFocoARecusa,
 } from '@uniplus/shared-ui/components';
 import { erroDaJustificativa } from '../../comum-das-bancas/justificativa';
 import { mensagemDaRecusa } from '../conducao/mensagem-da-recusa';
@@ -57,6 +60,7 @@ import { encerraAcessoAoJulgamento } from '../acesso-ao-julgamento';
     FalhaDeLeituraComponent,
     ValorEmConsultaComponent,
     IndisponivelPeloMotivoDirective,
+    RecusaDoCampoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './atribuicao.component.html',
@@ -77,6 +81,11 @@ export class AtribuicaoDoRecursoComponent implements OnChanges {
   protected readonly tentou = signal(false);
   protected readonly mensagem = signal('');
   protected readonly erroDestino = signal('');
+  protected readonly recusasDestino = computed(() => {
+    const problema = this.passando.recusa()?.problema;
+    if (!problema || !this.erroDestino()) return [];
+    return recusasDoProblema(problema).deCampo.filter((recusa) => recusa.campo === 'designacaoId');
+  });
   protected readonly nomeDoDestinoEnviado = signal('');
   protected readonly destino = new FormControl('', { nonNullable: true });
   protected readonly justificativa = new FormControl('', { nonNullable: true });
@@ -200,14 +209,17 @@ export class AtribuicaoDoRecursoComponent implements OnChanges {
     const texto =
       resultado === 'aceito'
         ? 'Recurso assumido.'
-        : mensagemDaRecusa(recusa, 'Não foi possível assumir o recurso.');
+        : this.textoDaRecusa(recusa, 'Não foi possível assumir o recurso.');
     this.avisarAcessoEncerrado(recusa);
     if (resultado === 'sem-confirmacao') this.mensagem.set(texto);
     else this.atualizar.emit(texto);
   }
 
   private podeAssumir(): boolean {
-    return !!this.julgamento()?.atribuicao?.podeAssumir && !this.motivoAssumir();
+    return (
+      (!!this.assumindo.semConfirmacao() || !!this.julgamento()?.atribuicao?.podeAssumir) &&
+      !this.motivoAssumir()
+    );
   }
 
   protected async passar(): Promise<void> {
@@ -215,18 +227,23 @@ export class AtribuicaoDoRecursoComponent implements OnChanges {
     this.tentou.set(true);
     const pendente = this.passando.semConfirmacao();
     const pedido = pendente ?? this.pedidoPreenchido();
-    if (!pedido) return;
-    if (!pendente)
-      this.nomeDoDestinoEnviado.set(
-        this.opcoes().find((opcao) => opcao.value === pedido.designacaoId)?.label ??
-          'Pessoa escolhida',
-      );
+    if (!pedido) {
+      levarOFocoARecusa(this.injector, 'corpo-da-atribuicao');
+      return;
+    }
+    if (!pendente) this.guardarNomeDoDestino(pedido.designacaoId);
     const resultado = await this.passando.enviar(pedido);
     if (resultado) this.concluir(resultado);
   }
 
+  private guardarNomeDoDestino(designacaoId: string): void {
+    this.nomeDoDestinoEnviado.set(
+      this.opcoes().find((opcao) => opcao.value === designacaoId)?.label ?? 'Pessoa escolhida',
+    );
+  }
+
   private pedidoPreenchido(): PedidoDeAtribuicaoDoRecurso | null {
-    if (!this.opcoes().some((opcao) => opcao.value === this.destino.value)) return null;
+    if (!this.destinoDisponivel()) return null;
     if (erroDaJustificativa(this.justificativa.value)) return null;
     return {
       designacaoId: this.destino.value,
@@ -235,26 +252,40 @@ export class AtribuicaoDoRecursoComponent implements OnChanges {
     };
   }
 
+  protected destinoDisponivel(): boolean {
+    return this.opcoes().some((opcao) => opcao.value === this.destino.value);
+  }
+
   private concluir(resultado: 'aceito' | 'recusado' | 'sem-confirmacao'): void {
     const recusa = this.passando.recusa();
-    const codigo = recusa?.problema?.code;
     const texto =
       resultado === 'aceito'
         ? 'Recurso atribuído.'
-        : mensagemDaRecusa(recusa, 'Não foi possível atribuir o recurso.');
+        : this.textoDaRecusa(recusa, 'Não foi possível atribuir o recurso.');
     if (resultado === 'aceito') this.limparAtribuicao();
-    if (this.recusaDoDestino(recusa, texto)) return;
-    if (codigo === 'uniplus.selecao.recurso.atribuicao_mudou') this.aguardaAtualizacao.set(true);
-    this.avisarAcessoEncerrado(recusa);
-    this.mensagem.set(texto);
-    if (resultado === 'sem-confirmacao') return;
-    else this.atualizar.emit(texto);
+    this.tratarRecusas(recusa, texto);
+    if (resultado === 'recusado') this.aguardaAtualizacao.set(true);
+    if (resultado !== 'sem-confirmacao') this.atualizar.emit(texto);
   }
 
-  private recusaDoDestino(recusa: RecusaDoComando | null, texto: string): boolean {
+  private tratarRecusas(recusa: RecusaDoComando | null, texto: string): void {
+    this.recusaDoDestino(recusa, texto);
+    this.avisarAcessoEncerrado(recusa);
+    this.mensagem.set(texto);
+  }
+
+  private textoDaRecusa(recusa: RecusaDoComando | null, alternativa: string): string {
+    if (recusa?.incerta) return mensagemDaRecusa(recusa, alternativa);
+    const erros = recusa?.problema?.errors ?? [];
+    return erros.length
+      ? erros.map((erro) => erro.message).join(' ')
+      : mensagemDaRecusa(recusa, alternativa);
+  }
+
+  private recusaDoDestino(recusa: RecusaDoComando | null, texto: string): void {
     const codigo = 'uniplus.selecao.avaliacao.destino_indisponivel';
-    const erro = recusa?.problema?.errors?.find((item) => item.code === codigo);
-    if (!erro && recusa?.problema?.code !== codigo) return false;
+    const erro = recusa?.problema?.errors?.find((item) => item.field === 'designacaoId');
+    if (!erro && recusa?.problema?.code !== codigo) return;
     const mensagem = erro ? erro.message : texto;
     this.erroDestino.set(mensagem);
     this.mensagem.set(mensagem);
@@ -262,7 +293,6 @@ export class AtribuicaoDoRecursoComponent implements OnChanges {
     afterNextRender(() => document.getElementById('aviso-da-atribuicao-dialogo')?.focus(), {
       injector: this.injector,
     });
-    return true;
   }
 
   private avisarAcessoEncerrado(recusa: RecusaDoComando | null): void {

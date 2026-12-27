@@ -37,11 +37,13 @@ import {
 import { mensagemDaRecusa } from '../conducao/mensagem-da-recusa';
 import type { EscritoPorCopiar } from '../../comum-das-bancas/escritos-por-copiar.component';
 import { encerraAcessoAoJulgamento } from '../acesso-ao-julgamento';
+import { recursoDeixouDeEstarComVoce } from '../recusa-da-atribuicao';
 import {
   justificativaDoParecer,
   TAMANHO_DO_ITEM_DO_EDITAL,
   TAMANHO_MAXIMO_DO_TEXTO,
 } from '../../comum-das-bancas/regras-do-parecer';
+import { EscritosPorCopiarComponent } from '../../comum-das-bancas/escritos-por-copiar.component';
 
 const ITEM_PENDENTE = 'Acrescente o item digitado ou apague o campo.';
 const MAXIMO_DE_ITENS_DO_EDITAL = 20;
@@ -54,6 +56,7 @@ const MAXIMO_DE_ITENS_DO_EDITAL = 20;
     ConfirmDialogComponent,
     IndisponivelPeloMotivoDirective,
     RecusaDoCampoComponent,
+    EscritosPorCopiarComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './decisao.component.html',
@@ -84,6 +87,8 @@ export class DecisaoComponent implements OnChanges {
   private readonly texto = toSignal(this.justificativa.valueChanges);
   private readonly textoItem = toSignal(this.item.valueChanges);
   private readonly nomeDoMotivo = signal('');
+  private readonly motivoEscolhido = toSignal(this.motivo.valueChanges);
+  protected readonly atribuicaoRecusada = signal(false);
   private readonly camposAlterados = signal<readonly string[]>([]);
   temTextoNaoEnviado(): boolean {
     this.texto();
@@ -134,8 +139,25 @@ export class DecisaoComponent implements OnChanges {
       (recusa) => recusa.campo === campo || recusa.campo.startsWith(`${campo}[`),
     );
   }
-  protected readonly sentido = computed(() => this.julgamento()?.votacao?.placar?.sentido.codigo);
+  protected readonly sentido = computed(() => {
+    const julgamento = this.julgamento();
+    this.motivoEscolhido();
+    return julgamento?.decididoPorUmaPessoa
+      ? julgamento.motivosAceitos.find((motivo) => motivo.id === this.motivo.value)?.sentido.codigo
+      : julgamento?.votacao?.placar?.sentido.codigo;
+  });
+  protected readonly rotuloDoSentido = computed(() => {
+    const escolhido = this.motivoEscolhido();
+    return this.julgamento()?.motivosAceitos.find((motivo) => motivo.id === escolhido)?.sentido
+      .rotulo;
+  });
   protected readonly aceitaItens = computed(() => this.sentido() === 'DESFAVORAVEL');
+  protected readonly avisaItensNaoEnviados = computed(
+    () =>
+      !!this.julgamento()?.decididoPorUmaPessoa &&
+      this.sentido() === 'FAVORAVEL' &&
+      (this.itens().length > 0 || !!this.textoItem()),
+  );
   protected readonly indisponibilidade = computed(() => {
     if (this.envio.enviando()) return 'Aguarde o envio da decisão.';
     if (this.consultando()) return 'Aguarde a atualização do julgamento.';
@@ -144,15 +166,18 @@ export class DecisaoComponent implements OnChanges {
   });
   protected readonly motivos = computed(
     () =>
-      this.julgamento()?.motivosAceitos.filter((m) => m.sentido.codigo === this.sentido()) ?? [],
+      this.julgamento()?.motivosAceitos.filter(
+        (m) => this.julgamento()?.decididoPorUmaPessoa || m.sentido.codigo === this.sentido(),
+      ) ?? [],
   );
   protected readonly disponivel = computed(() => {
     const j = this.julgamento();
     return (
       !!j &&
-      !j.decididoPorUmaPessoa &&
       !!j.proposta &&
-      !!j.votacao?.placar &&
+      (j.decididoPorUmaPessoa
+        ? j.atribuicao?.situacao.codigo === 'COM_VOCE' && !this.atribuicaoRecusada()
+        : !!j.votacao?.placar) &&
       j.minhaParticipacao.conduz &&
       j.situacao.codigo !== 'DECIDIDO'
     );
@@ -164,8 +189,12 @@ export class DecisaoComponent implements OnChanges {
   }
 
   ngOnChanges(alteracoes: SimpleChanges): void {
-    if (!alteracoes['identidade'] || alteracoes['identidade'].firstChange) return;
+    if (alteracoes['julgamento']) this.atribuicaoRecusada.set(false);
+    const identidadeMudou = alteracoes['identidade'] && !alteracoes['identidade'].firstChange;
+    const julgamentoMudou = alteracoes['julgamentoId'] && !alteracoes['julgamentoId'].firstChange;
+    if (!identidadeMudou && !julgamentoMudou) return;
     this.limpar();
+    this.atribuicaoRecusada.set(false);
     this.camposAlterados.set([]);
     this.avisoDeMudanca.set('');
   }
@@ -218,6 +247,7 @@ export class DecisaoComponent implements OnChanges {
     this.justificativa.reset();
     this.item.reset();
     this.itens.set([]);
+    this.camposAlterados.set([]);
     this.erroItem.set('');
     this.mensagem.set('');
     this.confirmando.set(false);
@@ -291,7 +321,7 @@ export class DecisaoComponent implements OnChanges {
 
   private tratar(resultado: DesfechoDoComando): void {
     const recusa = this.envio.recusa();
-    if (encerraAcessoAoJulgamento(recusa?.problema?.status)) this.semAcesso.emit();
+    this.tratarAtribuicao();
     if (resultado === 'aceito') this.limpar();
     this.mensagem.set(
       resultado === 'aceito'
@@ -300,5 +330,12 @@ export class DecisaoComponent implements OnChanges {
     );
     if (resultado !== 'sem-confirmacao') this.atualizar.emit();
     afterNextRender(() => this.aviso().nativeElement.focus(), { injector: this.injector });
+  }
+
+  private tratarAtribuicao(): void {
+    const problema = this.envio.recusa()?.problema;
+    const perdeu = recursoDeixouDeEstarComVoce(problema?.code);
+    if (perdeu) this.atribuicaoRecusada.set(true);
+    if (!perdeu && encerraAcessoAoJulgamento(problema?.status)) this.semAcesso.emit();
   }
 }
