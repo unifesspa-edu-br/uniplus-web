@@ -28,11 +28,17 @@
     </ui-lista-de-dados>
     @if (prazo.impedimento) {
     <p>{{ prazo.impedimento }}</p>
-    } @if (prazo.acoes.length > 0) {
+    } @if (prazo.acoes.length > 0 || prazo.comprovante) {
     <div class="recursos-lista__acoes">
       @for (acao of prazo.acoes; track acao.texto) {
       <a class="btn" [class.btn--secondary]="!acao.principal" [routerLink]="acao.caminho"
         >{{ acao.texto }}<span class="sr-only"
+          >: {{ prazo.resultado }} publicado em {{ prazo.publicadoEm }}</span
+        ></a
+      >
+      } @if (prazo.comprovante; as caminho) {
+      <a class="btn btn--secondary" [routerLink]="caminho"
+        >Ver comprovante<span class="sr-only"
           >: {{ prazo.resultado }} publicado em {{ prazo.publicadoEm }}</span
         ></a
       >

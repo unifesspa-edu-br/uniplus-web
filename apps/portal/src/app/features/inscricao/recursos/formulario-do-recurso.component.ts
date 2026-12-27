@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { DecisaoContestadaDto } from '@uniplus/shared-data/selecao';
+import { RouterLink } from '@angular/router';
 import { FormularioDoCandidatoComponent } from '@uniplus/shared-inscricao/formulario';
 import { AlertComponent, IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 import { conteudoIgualSemOrdemDeChaves } from '@uniplus/shared-utils';
@@ -18,6 +19,7 @@ import { DecisoesDoRecursoComponent } from './decisoes-do-recurso.component';
 import { EnvioDoRecurso } from './envio-do-recurso';
 import { LeituraDoRecurso } from './leitura-do-recurso';
 import { textoDoEnvioRecebido } from './textos-do-envio-do-recurso';
+import { caminhoDaVersao } from './caminhos-do-recurso';
 
 @Component({
   selector: 'ptl-formulario-do-recurso',
@@ -26,6 +28,7 @@ import { textoDoEnvioRecebido } from './textos-do-envio-do-recurso';
     DecisoesDoRecursoComponent,
     FormularioDoCandidatoComponent,
     IndisponivelPeloMotivoDirective,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './formulario-do-recurso.component.html',
@@ -56,6 +59,11 @@ export class FormularioDoRecursoComponent {
     );
   });
   protected readonly textoDoEnvioRecebido = textoDoEnvioRecebido;
+  protected readonly caminhoDoComprovante = computed(() => {
+    const identificacao = this.leitura.identificacao();
+    const recibo = this.envio.recibo();
+    return identificacao && recibo ? caminhoDaVersao(identificacao, recibo.versao) : null;
+  });
   protected readonly bloqueado = computed(
     () => this.envio.enviando() || this.envio.edicaoBloqueada(),
   );

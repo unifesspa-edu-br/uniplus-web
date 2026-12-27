@@ -23,6 +23,7 @@ import {
 import { desfechoDe } from './carga-do-recurso';
 import { lerNaPagina } from './leitura-da-pagina';
 import { prazoNaLista } from './prazo-na-lista';
+import { caminhoDaVersao } from './caminhos-do-recurso';
 
 /** Os prazos de recurso que dizem respeito à inscrição da pessoa, com o que ela pode fazer em cada um. */
 @Component({
@@ -54,6 +55,15 @@ export class RecursosDaInscricaoPage {
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
   protected readonly prazos = computed(
-    () => this.leitura.dado()?.map((r) => prazoNaLista(this.processoId(), r)) ?? null,
+    () =>
+      this.leitura.dado()?.map((r) => ({
+        ...prazoNaLista(this.processoId(), r),
+        comprovante: r.recurso
+          ? caminhoDaVersao(
+              { processoSeletivoId: this.processoId(), prazoDeRecursoId: r.prazoDeRecursoId },
+              r.recurso.versaoAtual,
+            )
+          : null,
+      })) ?? null,
   );
 }

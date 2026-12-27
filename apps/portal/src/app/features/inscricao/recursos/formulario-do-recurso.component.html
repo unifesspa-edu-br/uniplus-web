@@ -3,6 +3,9 @@
     <ui-alert variant="success" heading="Recurso recebido">{{
       textoDoEnvioRecebido(recibo)
     }}</ui-alert>
+    @if (caminhoDoComprovante(); as caminho) {
+      <a class="btn btn--secondary" [routerLink]="caminho">Ver comprovante</a>
+    }
   } @else {
     @if (envio.recusas(); as recusas) {
       <section #resumo tabindex="-1" role="alert" aria-labelledby="resumo-das-recusas">

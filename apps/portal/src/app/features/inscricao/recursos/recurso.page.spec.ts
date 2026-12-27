@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { BUSCA_DE_CEP, BUSCA_DE_MUNICIPIOS } from '@uniplus/shared-ui/components';
 import { FORMULARIO_DE_INSCRICAO_MOCK } from '../formulario/inscricao-do-candidato.testing';
@@ -17,10 +18,12 @@ describe('página do recurso', () => {
       resultado: signal({ tipoNome: 'Classificação' }),
       fimDoPrazo: signal('antes de 12h00 (horário de Belém)'),
       partida: signal(null),
+      versaoGravada: signal<{ numero: number } | null>({ numero: 2 }),
+      identificacao: signal({ processoSeletivoId: 'processo', prazoDeRecursoId: 'prazo' }),
       avisoDeSoLeitura: signal('O prazo terminou.'),
       falha: signal(null),
     };
-    await TestBed.configureTestingModule({ imports: [RecursoPage] })
+    await TestBed.configureTestingModule({ imports: [RecursoPage], providers: [provideRouter([])] })
       .overrideComponent(RecursoPage, {
         set: {
           providers: [
@@ -39,10 +42,16 @@ describe('página do recurso', () => {
     expect(elemento.textContent).toContain('horário de Belém');
     expect(elemento.textContent).toContain('O prazo terminou.');
     expect(elemento.querySelector('insc-formulario-do-candidato')).toBeNull();
+    const link = elemento.querySelector<HTMLAnchorElement>('ptl-recurso-enviado a');
+    expect(link?.textContent).toContain('Ver comprovante e versões enviadas');
+    expect(link?.getAttribute('href')).toBe('/inscricao/processo/recursos/prazo/versoes/2');
     expect(leitura.carregar).toHaveBeenCalledWith({
       processoSeletivoId: 'processo',
       prazoDeRecursoId: 'prazo',
     });
+    leitura.versaoGravada.set(null);
+    tela.detectChanges();
+    expect(elemento.querySelector('ptl-recurso-enviado a')).toBeNull();
   });
 });
 

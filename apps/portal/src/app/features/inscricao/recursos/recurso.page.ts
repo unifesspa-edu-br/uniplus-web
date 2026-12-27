@@ -18,6 +18,7 @@ import { ConfirmacaoDeSaidaComponent } from '../formulario/confirmacao-de-saida.
 import { EnvioDoRecurso } from './envio-do-recurso';
 import { FormularioDoRecursoComponent } from './formulario-do-recurso.component';
 import { LeituraDoRecurso } from './leitura-do-recurso';
+import { RecursoEnviadoComponent } from './recurso-enviado.component';
 
 @Component({
   selector: 'ptl-recurso-page',
@@ -27,6 +28,7 @@ import { LeituraDoRecurso } from './leitura-do-recurso';
     PageHeaderComponent,
     ConfirmacaoDeSaidaComponent,
     FormularioDoRecursoComponent,
+    RecursoEnviadoComponent,
   ],
   providers: [LeituraDoRecurso, EnvioDoRecurso],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,0 +1,88 @@
+<ui-documento
+  titulo="Comprovante do recurso"
+  descricao="Guarde este comprovante. Ele registra o que você enviou neste recurso."
+>
+  @if (leitura.dado()) {
+  <button uiDocumentoAcoes type="button" class="btn btn--primary" (click)="imprimir()">
+    Imprimir comprovante
+  </button>
+  }
+  <a uiDocumentoAcoes class="btn btn--tertiary" [routerLink]="voltar()">Voltar aos recursos</a>
+  <section class="u-no-print" aria-labelledby="versoes-do-recurso">
+    <h2 id="versoes-do-recurso" tabindex="-1">Versões enviadas</h2>
+    <ui-falha-de-leitura
+      titulo="Não foi possível carregar as versões"
+      [leitura]="leituraDasVersoes.acompanhamento"
+    />
+    @if (leituraDasVersoes.recusa(); as motivo) {
+    <ui-alert variant="danger" heading="As versões não estão disponíveis">{{ motivo }}</ui-alert>
+    } @else if (leituraDasVersoes.carregando()) {
+    <p role="status">Carregando as versões...</p>
+    } @else {
+    <ul class="u-list">
+      @for (versao of versoes(); track versao.versao) {
+      <li>
+        <a
+          [routerLink]="versao.caminho"
+          [attr.aria-current]="versao.versao === leitura.dado()?.versao ? 'page' : null"
+          >Versão {{ versao.versao }}</a
+        >, enviada em {{ versao.data }}{{ versao.vale ? ' (vigente)' : '' }}
+      </li>
+      }
+    </ul>
+    }
+  </section>
+  <ui-falha-de-leitura
+    titulo="Não foi possível abrir o comprovante"
+    [leitura]="leitura.acompanhamento"
+  />
+  @if (leitura.recusa(); as motivo) {
+  <ui-alert variant="danger" heading="Não foi possível abrir o comprovante">{{ motivo }}</ui-alert>
+  } @else if (leitura.dado(); as c) { @if (!c.vale) {
+  <ui-alert variant="info" [dynamic]="false"
+    >Esta versão foi substituída por outra mais recente. Vale a última versão enviada.</ui-alert
+  >
+  }
+  <ui-secao-de-documento titulo="Recurso" largura="inteira"
+    ><ptl-recibo-do-recurso [comprovante]="c"
+  /></ui-secao-de-documento>
+  <ui-secao-de-documento titulo="Candidato e processo" largura="inteira">
+    <ui-lista-de-dados>
+      <ng-template uiDado rotulo="Nome" [valor]="c.nome" />
+      <ng-template uiDado rotulo="Processo seletivo" [valor]="c.processo" />
+      <ng-template uiDado rotulo="Resultado contestado" [valor]="c.resultado" />
+      <ng-template uiDado rotulo="Decisões contestadas" [valor]="c.decisoes" />
+    </ui-lista-de-dados>
+  </ui-secao-de-documento>
+  @if (c.secoes.length > 0) {
+  <ui-secao-de-documento titulo="Respostas do recurso" largura="inteira"
+    ><insc-secoes-do-comprovante
+      [secoes]="c.secoes"
+      seVazio="Sem resposta"
+      [preservarLinhas]="true"
+  /></ui-secao-de-documento>
+  } @if (c.documentos.length > 0) {
+  <ui-secao-de-documento titulo="Documentos enviados" largura="inteira">
+    <ul class="u-list">
+      @for (documento of c.documentos; track documento.arquivoId) {
+      <li>
+        <strong>{{ documento.nome }}</strong>
+        @if (documento.pessoaDaFamilia) { — {{ documento.pessoaDaFamilia }} } : {{ documento.rotulo
+        }} — {{ documento.situacao.rotulo }} @if (documento.mensagem) { — {{ documento.mensagem }} }
+        @if (documento.hashSha256) {
+        <p>
+          Código de verificação:
+          <code style="overflow-wrap: anywhere">{{ documento.hashSha256 }}</code>
+        </p>
+        }
+      </li>
+      }
+    </ul>
+  </ui-secao-de-documento>
+  }
+  <insc-termos-do-comprovante [termos]="c.termos" />
+  <insc-codigo-do-comprovante [codigo]="c.codigoDeVerificacao" />
+  } @else if (leitura.carregando()) {
+  <p role="status">Carregando o comprovante...</p>
+  }
+</ui-documento>

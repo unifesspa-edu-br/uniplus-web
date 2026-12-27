@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
@@ -43,6 +44,7 @@ async function abrir() {
   await TestBed.configureTestingModule({
     imports: [RecursoPage],
     providers: [
+      provideRouter([]),
       { provide: RecursosDaInscricaoApi, useValue: api },
       { provide: BUSCA_DE_CEP, useValue: vi.fn() },
       { provide: BUSCA_DE_MUNICIPIOS, useValue: vi.fn() },
@@ -79,6 +81,10 @@ describe('apresentação do recurso', () => {
     expect(elemento.textContent).toContain('20/12/2026');
     expect(elemento.textContent).toContain('12:30');
     expect(elemento.textContent).toContain('ABC123');
+    const link = [...elemento.querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('Ver comprovante'),
+    );
+    expect(link?.getAttribute('href')).toBe('/inscricao/processo/recursos/prazo/versoes/2');
   });
 
   it('bloqueia a edição e repete com a mesma chave quando não há resposta', async () => {
