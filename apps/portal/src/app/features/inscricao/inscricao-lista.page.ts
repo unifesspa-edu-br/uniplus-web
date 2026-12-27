@@ -37,7 +37,7 @@ import { mediaQuerySignal } from '@uniplus/shared-core/dom';
 import { type ApiFailure, type ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
 import { varianteDaSituacaoDaInscricao } from '@uniplus/shared-inscricao/situacao-da-inscricao';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { map, type Observable } from 'rxjs';
 import { SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 import {
@@ -159,6 +159,7 @@ function caminhoDaAcao(
     IndisponivelPeloMotivoDirective,
     NgTemplateOutlet,
     RegiaoDeAvisoComponent,
+    RouterLink,
     SegmentedComponent,
     SpinnerComponent,
     TagComponent,

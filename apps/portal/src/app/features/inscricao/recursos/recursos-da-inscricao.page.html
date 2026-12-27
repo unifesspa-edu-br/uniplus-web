@@ -1,0 +1,56 @@
+<a class="btn btn--tertiary btn--sm recurso-voltar" routerLink="/inscricao">
+  <span aria-hidden="true">←</span> Voltar às minhas inscrições
+</a>
+<ui-page-header
+  heading="Recursos da inscrição"
+  description="Veja os resultados contra os quais você pode recorrer e o que já enviou."
+  [level]="1"
+/>
+
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar os recursos"
+  [leitura]="leitura.acompanhamento"
+/>
+@if (leitura.recusa(); as motivo) {
+<ui-alert variant="danger" heading="Os recursos não estão disponíveis">{{ motivo }}</ui-alert>
+} @else if (prazos(); as lista) {
+<ul class="recursos-lista" role="list">
+  @for (prazo of lista; track prazo.id) {
+  <li class="card">
+    <h2 class="card__title">{{ prazo.resultado }}</h2>
+    <ui-lista-de-dados>
+      <ng-template uiDado rotulo="Resultado publicado em" [valor]="prazo.publicadoEm" />
+      <ng-template uiDado rotulo="Prazo do recurso" [valor]="prazo.fimDoPrazo" />
+      @if (prazo.decisoes.length > 0) {
+      <ng-template uiDado rotulo="Decisões" [valor]="prazo.decisoes" />
+      }
+      <ng-template uiDado rotulo="Seu recurso" [valor]="prazo.enviado" />
+    </ui-lista-de-dados>
+    @if (prazo.impedimento) {
+    <p>{{ prazo.impedimento }}</p>
+    } @if (prazo.acoes.length > 0) {
+    <div class="recursos-lista__acoes">
+      @for (acao of prazo.acoes; track acao.texto) {
+      <a class="btn" [class.btn--secondary]="!acao.principal" [routerLink]="acao.caminho"
+        >{{ acao.texto }}<span class="sr-only"
+          >: {{ prazo.resultado }} publicado em {{ prazo.publicadoEm }}</span
+        ></a
+      >
+      }
+    </div>
+    }
+  </li>
+  } @empty {
+  <li>
+    <ui-empty-state
+      heading="Nenhum recurso disponível."
+      description="Quando for publicado um resultado contra o qual você possa recorrer, ele aparece aqui."
+    />
+  </li>
+  }
+</ul>
+} @else if (leitura.carregando() && !leitura.acompanhamento.visivel()) {
+<div class="recurso-carregando" [uiIndicadorDaLeitura]="leitura.acompanhamento" aria-busy="true">
+  <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando os recursos...
+</div>
+}

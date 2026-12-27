@@ -1,0 +1,12 @@
+:host {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.decisoes__opcoes {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}

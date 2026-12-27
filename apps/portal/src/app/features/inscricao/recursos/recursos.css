@@ -1,0 +1,37 @@
+:host {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+.recurso-voltar {
+  justify-self: start;
+}
+
+.recurso-carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.recursos-lista {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.recursos-lista__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.recurso-titulo {
+  margin: 0;
+  color: var(--text-heading);
+  font-size: var(--text-xl);
+}
