@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow, runAxeWcagAA } from '@uniplus/shared-e2e';
+import { horizontalOverflow, prepararSeletorDeArquivo, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { PRAZO_ID, simularRecurso } from '../support/recurso-api-simulada';
 import {
   abrirFormulario,
@@ -38,8 +38,8 @@ test('envia, troca e exclui documento pelo teclado e mantém o foco', async ({ p
   const api = await simularRecurso(page);
   await abrirFormulario(page);
   const anexar = page.getByRole('button', { name: /Enviar Documento complementar/ });
+  let escolha = prepararSeletorDeArquivo(page);
   await tabularAte(page, anexar);
-  let escolha = page.waitForEvent('filechooser');
   await page.keyboard.press('Enter');
   await (
     await escolha
@@ -47,10 +47,10 @@ test('envia, troca e exclui documento pelo teclado e mantém o foco', async ({ p
   let remover = page.getByRole('button', {
     name: 'Remover Arquivo 1 (primeiro.pdf) — Documento complementar',
   });
+  escolha = prepararSeletorDeArquivo(page);
   await tabularAte(page, remover);
   await page.keyboard.press('Enter');
   await expect(anexar).toBeFocused();
-  escolha = page.waitForEvent('filechooser');
   await page.keyboard.press('Enter');
   await (
     await escolha
