@@ -43,6 +43,14 @@ const SEM_ROTEIRO_DO_PROCESSO = process.env['E2E_ROTEIRO_DO_PROCESSO']
   ? []
   : [INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO];
 
+// Cada preparação descreve um processo distinto necessário aos respectivos casos.
+const SEM_PREPARACAO_DE_RECURSO = [
+  ...(process.env['E2E_RECURSO_JSON'] ? [] : [/recurso-api-real\.backend\.spec\.ts$/]),
+  ...(process.env['E2E_RECURSO_ENCERRADO_JSON']
+    ? []
+    : [/recurso-api-real-prazo-encerrado\.backend\.spec\.ts$/]),
+];
+
 const SOMENTE_NO_CHROMIUM = [
   INSCRICOES_COM_PROCESSO_PUBLICADO,
   INSCRICAO_QUE_CRIA_O_PROPRIO_PROCESSO,
@@ -180,6 +188,7 @@ export default defineConfig({
           {
             name: 'portal-backend-real',
             testMatch: /.*\.backend\.spec\.ts$/,
+            testIgnore: SEM_PREPARACAO_DE_RECURSO,
             workers: 1,
             use: { ...devices['Desktop Chrome'] },
           },
