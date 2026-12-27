@@ -3,6 +3,20 @@
     <ui-alert variant="success" heading="Recurso recebido">{{
       textoDoEnvioRecebido(recibo)
     }}</ui-alert>
+    @if (arquivosEmVerificacaoNoEnvio().length) {
+      <ui-alert variant="warning" heading="Verificação dos arquivos">
+        <p>A verificação dos seguintes arquivos ainda não terminou:</p>
+        <ul>
+          @for (nome of arquivosEmVerificacaoNoEnvio(); track $index) {
+            <li>{{ nome }}</li>
+          }
+        </ul>
+        <p>
+          Abra este recurso novamente enquanto o prazo estiver aberto. Se um arquivo tiver sido
+          recusado, troque o arquivo e envie o recurso outra vez.
+        </p>
+      </ui-alert>
+    }
     @if (caminhoDoComprovante(); as caminho) {
       <a class="btn btn--secondary" [routerLink]="caminho">Ver comprovante</a>
     }
@@ -43,6 +57,7 @@
     <p aria-live="polite">
       {{ documentosAlterados() ? 'A lista de documentos foi alterada.' : '' }}
     </p>
+    <p class="sr-only" role="status" aria-live="polite">{{ verificacao.aviso() }}</p>
     @if (envio.relendo()) {
       <p id="releitura-em-andamento" role="status">Carregando a última versão...</p>
     }
@@ -104,6 +119,7 @@
           [documentos]="documentos.documentos"
           [errosDoServidor]="envio.recusas()?.dosDocumentos ?? []"
           [envio]="anexos"
+          [resultados]="verificacao.resultados()"
           [podeEnviar]="!bloqueado() && leitura.modo() !== 'soLeitura'"
         />
       }
