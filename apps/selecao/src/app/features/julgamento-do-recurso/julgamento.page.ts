@@ -22,6 +22,7 @@ import { acompanharLeitura, FalhaDeLeituraComponent } from '@uniplus/shared-ui/c
 import { comRecusaNaTela } from '../classificacao/recusa-e-falha-da-consulta';
 import { encerraAcessoAoJulgamento } from './acesso-ao-julgamento';
 import { ConteudoDoRecursoComponent } from './conteudo/conteudo-do-recurso.component';
+import type { NotaAtual } from './conteudo/notas-atuais';
 import { PropostaComponent } from './proposta/proposta.component';
 import { VotoComponent } from './voto/voto.component';
 import { ConducaoComponent } from './conducao/conducao.component';
@@ -54,10 +55,15 @@ export class JulgamentoPage {
   private readonly atualizacaoPedida = signal(false);
   private readonly auth = inject(AuthService);
   private readonly conducao = viewChild(ConducaoComponent);
+  private readonly conteudo = viewChild(ConteudoDoRecursoComponent);
   private readonly decisao = viewChild(DecisaoComponent);
+  private readonly proposta = viewChild(PropostaComponent);
   private readonly avisoDeSaida = computed(() => {
     if (this.auth.sessaoEncerrada()) return '';
-    const pendente = this.conducao()?.temTextoNaoEnviado() || this.decisao()?.temTextoNaoEnviado();
+    const pendente =
+      this.conducao()?.temTextoNaoEnviado() ||
+      this.decisao()?.temTextoNaoEnviado() ||
+      this.proposta()?.temTextoNaoEnviado();
     return avisoDeSaida([], pendente ? [ESCOLHAS_PERDIDAS] : []);
   });
   readonly confirmarSaida = confirmacaoDeSaidaCom(this.avisoDeSaida);
@@ -68,12 +74,20 @@ export class JulgamentoPage {
   protected readonly identidade = computed(() =>
     JSON.stringify([this.id(), this.faseId(), this.bancaId(), this.julgamentoId()]),
   );
+  protected readonly notasAtuais = linkedSignal<string, NotaAtual[]>({
+    source: this.identidade,
+    computation: () => [],
+  });
   protected readonly escritos = computed(() => [
     ...(this.conducao()?.escritos() ?? []),
     ...(this.decisao()?.escritos() ?? []),
+    ...(this.proposta()?.escritos() ?? []),
   ]);
   protected readonly semDesfecho = computed(
-    () => !!this.conducao()?.semDesfecho() || !!this.decisao()?.semDesfecho(),
+    () =>
+      !!this.conducao()?.semDesfecho() ||
+      !!this.decisao()?.semDesfecho() ||
+      !!this.proposta()?.semDesfecho(),
   );
   protected readonly acessoEncerrado = linkedSignal({
     source: this.identidade,
@@ -99,6 +113,9 @@ export class JulgamentoPage {
   });
   protected readonly recusada = computed(
     () => this.acessoEncerrado() || encerraAcessoAoJulgamento(this.consulta.problem()?.status),
+  );
+  protected readonly notasParaProposta = computed(() =>
+    !this.conteudo() || this.recusada() ? [] : this.notasAtuais(),
   );
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => (this.recusada() ? null : this.mensagem())),

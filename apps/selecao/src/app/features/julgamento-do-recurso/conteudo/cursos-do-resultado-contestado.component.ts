@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { formatarNumeroPtBr } from '@uniplus/shared-utils';
 import type { leituraDoConteudo } from './leitura-do-conteudo';
 
 type Resultado = NonNullable<ReturnType<typeof leituraDoConteudo>['resultadoContestado']>;
@@ -11,4 +12,5 @@ type Resultado = NonNullable<ReturnType<typeof leituraDoConteudo>['resultadoCont
 })
 export class CursosDoResultadoContestadoComponent {
   readonly cursos = input.required<NonNullable<Resultado['cursos']>>();
+  protected readonly formatarNota = (valor: number) => formatarNumeroPtBr(valor, 20);
 }

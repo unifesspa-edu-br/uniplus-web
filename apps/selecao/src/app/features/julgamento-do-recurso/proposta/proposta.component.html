@@ -1,4 +1,7 @@
 <div #aviso role="status" tabindex="-1">{{ mensagem() }}</div>
+@if (detalheDaRecusa()) {
+  <p>{{ detalheDaRecusa() }}</p>
+}
 @if (outrasRecusas().length) {
   <ul>
     @for (recusa of outrasRecusas(); track $index) {
@@ -18,6 +21,25 @@
         <dt>Melhora o resultado</dt>
         <dd>{{ proposta.melhora ? 'Sim' : 'Não' }}</dd>
       </dl>
+      @if (proposta.notas?.length) {
+        <h3>Notas corrigidas</h3>
+        <p>A classificação só muda depois de um novo cálculo.</p>
+        <ul>
+          @for (nota of proposta.notas; track $index) {
+            <li class="nota-corrigida">
+              {{ nota.edicaoCodigo }} — {{ rotuloDaArea(nota.areaCodigo) }} —
+              @if (notaAtual(nota.edicaoCodigo, nota.areaCodigo); as atual) {
+                Nota atual: {{ formatarNota(atual.nota) }} ({{
+                  atual.presente ? 'Presente' : 'Ausente'
+                }}) —
+              } @else {
+                Nota atual: não informada —
+              }
+              Nota proposta: {{ formatarNota(nota.nota) }} ({{ nota.situacao.rotulo }})
+            </li>
+          }
+        </ul>
+      }
     } @else {
       <p>Não há proposta vigente.</p>
     }
@@ -26,7 +48,22 @@
       <p>{{ devolucao.justificativa }}</p>
       <p>Devolvida em {{ devolucao.devolvidaEm | date: 'dd/MM/yyyy HH:mm' }}</p>
     }
+    @if (julgamento.impedimentoDasNotas; as impedimento) {
+      <p>{{ impedimento.mensagem }}</p>
+    }
+    @if (notasGuardadas()) {
+      <p>Algumas notas foram guardadas e não serão enviadas enquanto não forem aceitas.</p>
+    }
     @if (julgamento.minhaParticipacao.conduz && !julgamento.decididoPorUmaPessoa) {
+      @if (edicoes().length) {
+        <sel-editor-de-notas
+          [linhas]="notas"
+          [edicoes]="edicoes()"
+          [recusas]="recusas()"
+          [linhasEnviadas]="linhasEnviadas()"
+          [conferencias]="conferencias()"
+        />
+      }
       <button
         type="button"
         class="btn btn--primary"

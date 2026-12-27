@@ -10,7 +10,7 @@ function leituraDaCausa(causa: Causa) {
 
 function notasDaEdicao(edicao: Edicao) {
   return edicao.notasDasAreas.map(({ area, nota, presente }) => ({
-    area: { rotulo: area.rotulo },
+    area: { codigo: area.codigo, rotulo: area.rotulo },
     nota,
     presente,
   }));

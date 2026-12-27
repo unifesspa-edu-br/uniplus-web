@@ -5,6 +5,7 @@ import type { Observable } from 'rxjs';
 import type {
   LocalDoJulgamentoDeRecurso,
   PedidoDeDecisaoDoJulgamento,
+  PedidoDePropostaDoJulgamento,
   PedidoDeDevolucaoDaProposta,
   PedidoDeVotoNoJulgamento,
   ReciboDaPropostaDoJulgamento,
@@ -30,15 +31,12 @@ export class JulgamentoDoRecursoApi {
     local: LocalDoJulgamentoDeRecurso,
     julgamentoId: string,
     contexto: HttpContext,
+    pedido: PedidoDePropostaDoJulgamento = {},
   ): Observable<ApiResult<ReciboDaPropostaDoJulgamento>> {
     const url = rotaDosJulgamentosDeRecurso(this.basePath, local, julgamentoId, 'propostas');
-    return this.http.post<ApiResult<ReciboDaPropostaDoJulgamento>>(
-      url,
-      {},
-      {
-        context: withVendorMime('recibo-da-proposta-do-julgamento', 1, contexto),
-      },
-    );
+    return this.http.post<ApiResult<ReciboDaPropostaDoJulgamento>>(url, pedido, {
+      context: withVendorMime('recibo-da-proposta-do-julgamento', 1, contexto),
+    });
   }
 
   votar(
