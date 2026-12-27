@@ -50,6 +50,12 @@ export const INSCRICAO_ROUTES: Routes = [
       import('./recursos/recursos-da-inscricao.page').then((m) => m.RecursosDaInscricaoPage),
   },
   {
+    path: ':processoId/recursos/:prazoId/versoes/:numero',
+    title: 'Comprovante do recurso',
+    loadComponent: () =>
+      import('./recursos/comprovante-do-recurso.page').then((m) => m.ComprovanteDoRecursoPage),
+  },
+  {
     path: ':processoId/recursos/:prazoId',
     title: 'Recurso',
     loadComponent: () => import('./recursos/recurso.page').then((m) => m.RecursoPage),
