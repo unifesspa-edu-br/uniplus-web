@@ -5,6 +5,7 @@ import type { Observable } from 'rxjs';
 import type {
   LocalDoJulgamentoDeRecurso,
   PedidoDeDecisaoDoJulgamento,
+  PedidoDeAtribuicaoDoRecurso,
   PedidoDePropostaDoJulgamento,
   PedidoDeDevolucaoDaProposta,
   PedidoDeVotoNoJulgamento,
@@ -12,6 +13,8 @@ import type {
   ReciboDaDecisaoDoJulgamento,
   ReciboDaDevolucaoDaProposta,
   ReciboDoEncerramentoDaVotacao,
+  ReciboDaAtribuicaoDoRecurso,
+  ReciboDaAssuncaoDoRecurso,
   ReciboDoVotoNoJulgamento,
 } from './julgamento-do-recurso.contrato';
 import { rotaDosJulgamentosDeRecurso } from './julgamento-do-recurso.request';
@@ -26,6 +29,29 @@ export interface PropostaNoJulgamento {
 export class JulgamentoDoRecursoApi {
   private readonly http = inject(HttpClient);
   private readonly basePath = inject(SELECAO_BASE_PATH);
+
+  assumir(
+    local: LocalDoJulgamentoDeRecurso,
+    julgamentoId: string,
+    contexto: HttpContext,
+  ): Observable<ApiResult<ReciboDaAssuncaoDoRecurso>> {
+    const url = rotaDosJulgamentosDeRecurso(this.basePath, local, julgamentoId, 'assuncao');
+    return this.http.post<ApiResult<ReciboDaAssuncaoDoRecurso>>(url, null, {
+      context: withVendorMime('recibo-da-assuncao-do-recurso', 1, contexto),
+    });
+  }
+
+  atribuir(
+    local: LocalDoJulgamentoDeRecurso,
+    julgamentoId: string,
+    pedido: PedidoDeAtribuicaoDoRecurso,
+    contexto: HttpContext,
+  ): Observable<ApiResult<ReciboDaAtribuicaoDoRecurso>> {
+    const url = rotaDosJulgamentosDeRecurso(this.basePath, local, julgamentoId, 'atribuicoes');
+    return this.http.post<ApiResult<ReciboDaAtribuicaoDoRecurso>>(url, pedido, {
+      context: withVendorMime('recibo-da-atribuicao-do-recurso', 1, contexto),
+    });
+  }
 
   propor(
     local: LocalDoJulgamentoDeRecurso,

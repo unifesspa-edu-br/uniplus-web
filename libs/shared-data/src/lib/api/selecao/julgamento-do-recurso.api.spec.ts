@@ -15,6 +15,7 @@ import {
   conteudoDoRecursoRequest,
   julgamentoDeRecursoRequest,
   julgamentosDeRecursoRequest,
+  pessoasQuePodemReceberORecursoRequest,
 } from './julgamento-do-recurso.request';
 import { SentidoDoMotivoCodigo } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
@@ -43,6 +44,11 @@ describe('leituras do julgamento de recurso', () => {
   });
 
   it.each([
+    [
+      pessoasQuePodemReceberORecursoRequest('', LOCAL, 'j'),
+      `${BASE}/j/pessoas-que-podem-receber`,
+      'pessoa-que-pode-receber-o-recurso',
+    ],
     [julgamentoDeRecursoRequest('', LOCAL, 'j'), `${BASE}/j`, 'julgamento-de-recurso-para-a-banca'],
     [
       conteudoDoRecursoRequest('', LOCAL, 'j'),
@@ -89,6 +95,35 @@ describe('escritas do julgamento de recurso', () => {
     api = TestBed.inject(JulgamentoDoRecursoApi);
   });
   afterEach(() => http.verify());
+
+  it.each([
+    [
+      'assuncao',
+      'recibo-da-assuncao-do-recurso',
+      null,
+      (servico: JulgamentoDoRecursoApi) => servico.assumir(LOCAL, 'j', withIdempotencyKey('chave')),
+    ],
+    [
+      'atribuicoes',
+      'recibo-da-atribuicao-do-recurso',
+      { designacaoId: 'd', atribuicaoVistaId: null, justificativa: 'Motivo' },
+      (servico: JulgamentoDoRecursoApi) =>
+        servico.atribuir(
+          LOCAL,
+          'j',
+          { designacaoId: 'd', atribuicaoVistaId: null, justificativa: 'Motivo' },
+          withIdempotencyKey('chave'),
+        ),
+    ],
+  ])('envia %s com corpo, chave e tipo de mídia', (rota, recurso, corpo, enviar) => {
+    enviar(api).subscribe();
+    const pedido = http.expectOne(`${BASE}/j/${rota}`);
+    expect(pedido.request.method).toBe('POST');
+    expect(pedido.request.body).toEqual(corpo);
+    expect(pedido.request.headers.get('Accept')).toBe(buildVendorMimeAccept(recurso, 1));
+    expect(pedido.request.headers.get('Idempotency-Key')).toBe('chave');
+    pedido.flush({ atribuicaoId: 'a' }, { status: 201, statusText: 'Created' });
+  });
 
   it.each([
     [
