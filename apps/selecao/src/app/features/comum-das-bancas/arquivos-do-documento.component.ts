@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import {
   FormaDeEntregaDoArquivoCodigo,
-  type ArquivoDoDocumentoDto,
   type FormaDeEntregaDoArquivo,
-  type LocalDaBancaDeAvaliacao,
 } from '@uniplus/shared-data/selecao';
 import {
   AlertComponent,
@@ -12,13 +10,15 @@ import {
 } from '@uniplus/shared-ui/components';
 import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
 
-import { AGUARDE_ARQUIVO, AGUARDE_OUTRO_ARQUIVO } from '../../inscricoes/textos-da-abertura';
+import { AGUARDE_ARQUIVO, AGUARDE_OUTRO_ARQUIVO } from '../inscricoes/textos-da-abertura';
 import { AberturaDoArquivo } from './abertura-do-arquivo';
 
-/** De que cadastro são os arquivos em tela. */
-export interface CadastroDosArquivos {
-  readonly local: LocalDaBancaDeAvaliacao;
-  readonly avaliacaoId: string;
+/** O que a lista mostra de um arquivo; o tamanho falta onde a API não o informa. */
+export interface ArquivoNaBanca {
+  readonly arquivoId: string;
+  readonly rotulo: string;
+  readonly formato?: { readonly codigo: string; readonly rotulo: string };
+  readonly tamanhoBytes?: number | null;
 }
 
 /** Por que esperar, conforme o que foi pedido e se o arquivo é deste documento. */
@@ -45,10 +45,12 @@ let semente = 0;
         @for (arquivo of arquivos(); track arquivo.arquivoId) {
           <li #linha>
             <span
-              >{{ arquivo.rotulo }} ({{ arquivo.formato.rotulo }},
-              {{ tamanho(arquivo.tamanhoBytes) }})</span
-            >
-            @if (mostraNoNavegador(arquivo.formato.codigo)) {
+              >{{ arquivo.rotulo }}
+              @if (arquivo.formato) {
+                ({{ detalhe(arquivo) }})
+              }
+            </span>
+            @if (mostraNoNavegador(arquivo.formato?.codigo)) {
               <button
                 type="button"
                 [attr.data-forma]="formas.PARA_VER"
@@ -104,13 +106,15 @@ let semente = 0;
   `,
 })
 export class ArquivosDoDocumentoComponent {
-  readonly cadastro = input.required<CadastroDosArquivos>();
   readonly documento = input.required<string>();
-  readonly arquivos = input.required<readonly ArquivoDoDocumentoDto[]>();
+  readonly arquivos = input.required<readonly ArquivoNaBanca[]>();
   protected readonly abertura = inject(AberturaDoArquivo);
   protected readonly idDoMotivo = `sel-arquivos-motivo-${++semente}`;
-  protected readonly tamanho = formatarTamanhoDeArquivo;
   protected readonly formas = FormaDeEntregaDoArquivoCodigo;
+
+  protected detalhe({ formato, tamanhoBytes }: ArquivoNaBanca): string {
+    return `${formato?.rotulo ?? ''}, ${formatarTamanhoDeArquivo(tamanhoBytes ?? null)}`;
+  }
 
   protected nome(forma: FormaDeEntregaDoArquivo, arquivo: string): string {
     const acao = forma === FormaDeEntregaDoArquivoCodigo.PARA_VER ? 'Abrir' : 'Baixar';
@@ -119,7 +123,7 @@ export class ArquivosDoDocumentoComponent {
 
   protected emCurso(arquivoId: string, forma: FormaDeEntregaDoArquivo): boolean {
     const abrindo = this.abertura.abrindo();
-    return abrindo?.arquivoId === arquivoId && abrindo.forma === forma;
+    return abrindo !== null && abrindo.arquivoId === arquivoId && abrindo.forma === forma;
   }
 
   /** Por que os botões desta lista não podem ser usados agora; nulo quando podem. */
@@ -133,8 +137,8 @@ export class ArquivosDoDocumentoComponent {
     return desteDocumento ? deste : doOutro;
   }
 
-  protected mostraNoNavegador(formato: string): boolean {
-    return FORMATOS_QUE_O_NAVEGADOR_MOSTRA.has(formato);
+  protected mostraNoNavegador(formato: string | null | undefined): boolean {
+    return formato == null || FORMATOS_QUE_O_NAVEGADOR_MOSTRA.has(formato);
   }
 
   /** O alerta some com o novo pedido: o foco vai antes para o botão que o pediu. */
@@ -149,6 +153,6 @@ export class ArquivosDoDocumentoComponent {
 
   protected pedir(arquivoId: string, forma: FormaDeEntregaDoArquivo): void {
     if (this.abertura.abrindo() !== null) return;
-    void this.abertura.abrir({ ...this.cadastro(), arquivoId, forma });
+    void this.abertura.abrir({ arquivoId, forma });
   }
 }

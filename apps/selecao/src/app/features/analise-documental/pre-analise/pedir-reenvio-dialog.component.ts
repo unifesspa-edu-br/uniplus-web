@@ -26,7 +26,7 @@ import { AtosDaPreAnalise } from './atos-da-pre-analise';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { momentoEmBelem } from '../cadastro/momento';
 import { mesmoMotivoETexto } from '../cadastro/mesmo-motivo-e-texto';
-import { opcoesDosMotivos } from '../parecer/opcoes-dos-motivos';
+import { opcoesDosMotivos } from '../../comum-das-bancas/opcoes-dos-motivos';
 import { motivoPorExtenso } from './escrito-no-rascunho.component';
 import { GravadoDepoisComponent } from './gravado-depois.component';
 import { prazoDoFormulario } from './impedimentos-da-pre-analise';

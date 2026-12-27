@@ -1,18 +1,23 @@
 <div class="form-grid form-grid--1col" [id]="id">
   <ui-recusa-no-dialogo [recusa]="resumo()" />
-  <sel-documentos-por-situacao [cadastro]="arquivosDe()" [erros]="erros()" />
-  @if (soParaConferir().length > 0) {
-    <sel-documentos-do-cadastro
-      titulo="Só para conferir"
-      [documentos]="soParaConferir()"
-      [cadastro]="arquivosDe()"
+  <sel-documentos-por-situacao
+    [decisoes]="estado.decisoes"
+    [erros]="erros().documentos"
+    [detalhes]="pedidos"
+  />
+  <ng-template #pedidos let-documento>
+    <sel-pedidos-feitos
+      [titulo]="documento.titulo"
+      [pedidos]="pedidosPorItem()[documento.itemId] ?? []"
     />
+  </ng-template>
+  @if (soParaConferir().length > 0) {
+    <sel-documentos-do-cadastro titulo="Só para conferir" [documentos]="soParaConferir()" />
   }
   @if (semDecisaoPrevista().length > 0) {
     <sel-documentos-do-cadastro
       titulo="Exigências sem documento a decidir"
       [documentos]="semDecisaoPrevista()"
-      [cadastro]="arquivosDe()"
     />
   }
   @if (estado.conferencia().length > 0) {

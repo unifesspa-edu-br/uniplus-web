@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   Injector,
+  TemplateRef,
   afterNextRender,
   computed,
   inject,
@@ -9,16 +11,12 @@ import {
 } from '@angular/core';
 import { AnunciadorAoLeitorDeTela, RegiaoDeAvisoComponent } from '@uniplus/shared-ui/components';
 
-import {
-  ArquivosDoDocumentoComponent,
-  type CadastroDosArquivos,
-} from '../cadastro/arquivos-do-documento.component';
-import { DadosParaConferirComponent } from '../cadastro/dados-para-conferir.component';
-import { PedidosFeitosComponent } from '../cadastro/pedidos-feitos.component';
+import { ArquivosDoDocumentoComponent } from './arquivos-do-documento.component';
+import { DadosParaConferirComponent } from './dados-para-conferir.component';
 import { DecisaoDoDocumentoComponent } from './decisao-do-documento.component';
-import type { DocumentoDoParecer } from './documento-do-parecer';
-import type { ErrosDoParecer } from './erros-do-parecer';
-import { EstadoDoParecer } from './estado-do-parecer';
+import type { DecisoesDosDocumentos } from './decisoes-dos-documentos';
+import type { DocumentoADecidir } from './documento-a-decidir';
+import type { ErrosDosDocumentos } from './erros-dos-documentos';
 import { opcoesDosMotivos } from './opcoes-dos-motivos';
 import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situacao-dos-documentos';
 
@@ -27,10 +25,10 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
   selector: 'sel-documentos-por-situacao',
   standalone: true,
   imports: [
+    NgTemplateOutlet,
     ArquivosDoDocumentoComponent,
     DadosParaConferirComponent,
     DecisaoDoDocumentoComponent,
-    PedidosFeitosComponent,
     RegiaoDeAvisoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,25 +49,23 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
               [titulo]="linha.documento.exigencia"
               [pessoa]="linha.documento.pessoa?.rotulo ?? ''"
               [situacaoDeEntrega]="linha.documento.entrega"
-              [aviso]="linha.documento.aviso"
+              [aviso]="linha.documento.aviso ?? ''"
               [semAcesso]="linha.documento.semAcesso"
               [datasQuandoAceito]="linha.documento.datasQuandoAceito"
-              [formulario]="estado.formulario.controls.documentos.controls[linha.chave]"
-              [valores]="estado.valores().documentos[linha.chave]"
+              [formulario]="decisoes().campos.controls[linha.chave]"
+              [valores]="decisoes().valores()[linha.chave]"
               [motivos]="motivos()"
-              [erros]="erros().documentos[linha.chave] ?? {}"
+              [erros]="erros()[linha.chave] ?? {}"
               (resultadoMarcado)="manterOFoco(linha.documento, $event)"
             >
               <sel-dados-para-conferir [documento]="linha.documento" />
               <sel-arquivos-do-documento
-                [cadastro]="cadastro()"
                 [documento]="linha.documento.titulo"
                 [arquivos]="linha.documento.arquivos"
               />
-              <sel-pedidos-feitos
-                [titulo]="linha.documento.titulo"
-                [pedidos]="linha.documento.pedidos"
-              />
+              @if (detalhes(); as modelo) {
+                <ng-container *ngTemplateOutlet="modelo; context: { $implicit: linha.documento }" />
+              }
             </sel-decisao-do-documento>
           }
         }
@@ -78,23 +74,25 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
   `,
 })
 export class DocumentosPorSituacaoComponent {
-  readonly cadastro = input.required<CadastroDosArquivos>();
-  readonly erros = input.required<ErrosDoParecer>();
+  readonly decisoes = input.required<DecisoesDosDocumentos>();
+  readonly erros = input.required<ErrosDosDocumentos>();
+  readonly detalhes = input<TemplateRef<{ $implicit: DocumentoADecidir }> | null>(null);
   private readonly injector = inject(Injector);
-  protected readonly estado = inject(EstadoDoParecer);
   protected readonly anunciador = new AnunciadorAoLeitorDeTela();
-  protected readonly motivos = computed(() => opcoesDosMotivos(this.estado.motivosDesfavoraveis()));
+  protected readonly motivos = computed(() =>
+    opcoesDosMotivos(this.decisoes().motivosDesfavoraveis()),
+  );
   protected readonly linhas = computed(() =>
-    linhasPorSituacao(this.estado.documentos(), this.estado.valores()),
+    linhasPorSituacao(this.decisoes().documentos(), this.decisoes().valores()),
   );
 
   /**
    * O documento decidido muda de grupo. Mover um elemento na página tira o foco dele: o foco volta
    * à mesma opção, que continua sendo o mesmo elemento, depois que a tela é redesenhada.
    */
-  protected manterOFoco(documento: DocumentoDoParecer, opcao: HTMLElement): void {
-    const campos = this.estado.formulario.controls.documentos.controls[documento.itemId];
-    const situacao = situacaoDoDocumento(documento.itemId, this.estado.valores());
+  protected manterOFoco(documento: DocumentoADecidir, opcao: HTMLElement): void {
+    const campos = this.decisoes().campos.controls[documento.itemId];
+    const situacao = situacaoDoDocumento(documento.itemId, this.decisoes().valores());
     this.anunciador.dizer(`${documento.titulo}: grupo ${tituloDoGrupo(situacao)}.`);
     afterNextRender(
       () => {

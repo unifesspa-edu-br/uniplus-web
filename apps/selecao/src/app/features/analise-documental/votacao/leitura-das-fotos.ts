@@ -6,7 +6,8 @@ import { firstValueFrom } from 'rxjs';
 import { ehRecusaSoDaAcao } from '../../../acesso/recusa-de-acesso';
 import type { RetiradaDoCadastro } from '../cadastro/cadastro-retirado.component';
 import { LeituraDoCadastro, type CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
-import { retiradaPeloArquivo, textoDaRecusaDoArquivo } from '../cadastro/recusa-do-arquivo';
+import { textoDaRecusaDoArquivo } from '../../comum-das-bancas/recusa-do-arquivo';
+import { retiradaPeloArquivo } from '../cadastro/recusa-do-arquivo';
 import type { FotoEnviada } from './fotos-enviadas';
 
 export type ConteudoDaFoto =

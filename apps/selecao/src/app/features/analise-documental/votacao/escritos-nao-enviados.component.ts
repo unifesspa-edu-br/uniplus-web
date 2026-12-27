@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import {
   EscritosPorCopiarComponent,
   type EscritoPorCopiar,
-} from '../cadastro/escritos-por-copiar.component';
+} from '../../comum-das-bancas/escritos-por-copiar.component';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { AtosDaVotacao } from './atos-da-votacao';
 import { LeituraDaVotacao } from './leitura-da-votacao';

@@ -9,9 +9,9 @@ import {
   type UiSelectOption,
 } from '@uniplus/shared-ui/components';
 
-import { DATAS_DO_DOCUMENTO, type CampoDeData } from '../cadastro/datas-do-documento';
-import type { ErrosDoDocumento } from './erros-do-parecer';
-import type { FormularioDoDocumento, ValoresDoDocumento } from './formulario-do-parecer';
+import { DATAS_DO_DOCUMENTO, type CampoDeData } from './datas-do-documento';
+import type { ErrosDoDocumento } from './erros-dos-documentos';
+import type { FormularioDoDocumento, ValoresDoDocumento } from './formulario-do-documento';
 import { TAMANHO_DO_ITEM_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from './regras-do-parecer';
 
 let semente = 0;

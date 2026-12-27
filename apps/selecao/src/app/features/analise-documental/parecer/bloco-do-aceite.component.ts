@@ -7,7 +7,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import type { ErrosDoAceite } from './erros-do-parecer';
-import { TAMANHO_MAXIMO_DO_TEXTO } from './regras-do-parecer';
+import { TAMANHO_MAXIMO_DO_TEXTO } from '../../comum-das-bancas/regras-do-parecer';
 
 export interface CamposDoAceite {
   readonly motivoFavoravelId: FormControl<string>;

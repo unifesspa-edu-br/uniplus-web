@@ -117,6 +117,7 @@ export { TagDoCodigoComponent, type VariantesDosCodigos } from './tag-do-codigo/
 export { TextInputComponent } from './text-input/text-input';
 export { TextareaComponent } from './textarea/textarea';
 export { CampoDeEtiquetasComponent } from './campo-de-etiquetas/campo-de-etiquetas';
+export { separarItens } from './campo-de-etiquetas/separar-itens';
 export { VlibrasLoaderComponent } from './vlibras-loader/vlibras-loader';
 export { buscaAposPausaNaDigitacao } from './busca-apos-pausa-na-digitacao/busca-apos-pausa-na-digitacao';
 export {

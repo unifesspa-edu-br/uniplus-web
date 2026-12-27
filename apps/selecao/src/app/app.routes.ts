@@ -23,7 +23,7 @@ import {
   podeVotarNaBanca,
 } from './acesso/capacidades-na-banca';
 import { capacidadeNaBancaGuard } from './acesso/capacidade-na-banca.guard';
-import { saidaComTextoNaoEnviadoGuard } from './features/analise-documental/saida-com-texto-nao-enviado.guard';
+import { saidaComTextoNaoEnviadoGuard } from './features/comum-das-bancas/saida-com-texto-nao-enviado.guard';
 import {
   PRE_ANALISE,
   TRABALHO_DA_BANCA,

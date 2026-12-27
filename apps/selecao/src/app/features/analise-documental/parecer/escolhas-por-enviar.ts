@@ -1,4 +1,5 @@
-import type { ValoresDoDocumento, ValoresDoParecer } from './formulario-do-parecer';
+import type { ValoresDoDocumento } from '../../comum-das-bancas/formulario-do-documento';
+import type { ValoresDoParecer } from './formulario-do-parecer';
 
 const SEM_ESCOLHA: ValoresDoDocumento = {
   resultado: '',

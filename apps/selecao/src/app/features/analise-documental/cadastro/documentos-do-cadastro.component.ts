@@ -2,12 +2,10 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, input } from '@angular/core';
 import { AlertComponent } from '@uniplus/shared-ui/components';
 
-import {
-  ArquivosDoDocumentoComponent,
-  type CadastroDosArquivos,
-} from './arquivos-do-documento.component';
-import { DadosParaConferirComponent } from './dados-para-conferir.component';
-import { porPessoa, type DocumentoDoCadastro } from './documento-do-cadastro';
+import { ArquivosDoDocumentoComponent } from '../../comum-das-bancas/arquivos-do-documento.component';
+import { DadosParaConferirComponent } from '../../comum-das-bancas/dados-para-conferir.component';
+import { porPessoa } from '../../comum-das-bancas/por-pessoa';
+import type { DocumentoDoCadastro } from './documento-do-cadastro';
 import { PedidosFeitosComponent } from './pedidos-feitos.component';
 import type { PontoEnviado } from './ponto-enviado';
 
@@ -37,7 +35,6 @@ import type { PontoEnviado } from './ponto-enviado';
             }
             <sel-dados-para-conferir [documento]="documento" />
             <sel-arquivos-do-documento
-              [cadastro]="cadastro()"
               [documento]="documento.titulo"
               [arquivos]="documento.arquivos"
             />
@@ -54,7 +51,6 @@ import type { PontoEnviado } from './ponto-enviado';
 export class DocumentosDoCadastroComponent {
   readonly titulo = input('Documentos');
   readonly documentos = input.required<readonly DocumentoDoCadastro[]>();
-  readonly cadastro = input.required<CadastroDosArquivos>();
   /** O que se faz com cada documento, abaixo dos arquivos dele. */
   readonly acao = input<TemplateRef<{ $implicit: PontoEnviado }> | null>(null);
   protected readonly pessoas = computed(() => porPessoa(this.documentos()));

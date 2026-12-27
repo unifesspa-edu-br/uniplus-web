@@ -24,10 +24,13 @@ import { map } from 'rxjs';
 import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
 import { cadastroDoComando } from '../cadastro/cadastro-do-comando';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
+import { contadorDoTexto } from '../../comum-das-bancas/justificativa';
 import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
-import { contadorDoTexto } from '../justificativa';
-import { opcoesDosMotivos } from '../parecer/opcoes-dos-motivos';
-import { TAMANHO_DO_ITEM_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from '../parecer/regras-do-parecer';
+import { opcoesDosMotivos } from '../../comum-das-bancas/opcoes-dos-motivos';
+import {
+  TAMANHO_DO_ITEM_DO_EDITAL,
+  TAMANHO_MAXIMO_DO_TEXTO,
+} from '../../comum-das-bancas/regras-do-parecer';
 import { AtosDaVotacao, type ParecerFinalAEnviar } from './atos-da-votacao';
 import { conclusaoDoParecerFinal } from './conclusao-da-votacao';
 import { envioDoAto } from './envio-do-ato';

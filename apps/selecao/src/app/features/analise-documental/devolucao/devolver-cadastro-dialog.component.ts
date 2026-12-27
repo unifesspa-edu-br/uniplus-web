@@ -24,10 +24,13 @@ import {
   erroDoCampo,
 } from '@uniplus/shared-ui/components';
 
+import {
+  contadorDoTexto,
+  erroAVistaDaJustificativa,
+  erroDaJustificativa,
+} from '../../comum-das-bancas/justificativa';
 import { SituacaoDoEnvioComponent } from '../../comum-das-bancas/situacao-do-envio.component';
-import type { CadastroDosArquivos } from '../cadastro/arquivos-do-documento.component';
-import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
-import { contadorDoTexto, erroAVistaDaJustificativa, erroDaJustificativa } from '../justificativa';
+import { LeituraDoCadastro, type CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
 import { antesDaDevolucao, conclusaoDaDevolucao } from './conclusao-da-devolucao';
 import {
   DevolucaoDoCadastro,
@@ -54,7 +57,7 @@ let semente = 0;
   templateUrl: './devolver-cadastro-dialog.component.html',
 })
 export class DevolverCadastroDialogComponent {
-  readonly cadastro = input.required<CadastroDosArquivos>();
+  readonly cadastro = input.required<CadastroAAbrir>();
   readonly etag = input.required<string>();
   readonly carregando = input.required<boolean>();
   /** Por que o cadastro não pode ser devolvido agora; nulo quando pode. */

@@ -27,7 +27,9 @@ import {
 } from '@uniplus/shared-ui/components';
 import { formatarDataBr } from '@uniplus/shared-utils';
 
-import { AberturaDoArquivo } from './abertura-do-arquivo';
+import { OrigemDosArquivos } from '../../comum-das-bancas/origem-dos-arquivos';
+import { OrigemDosArquivosDoCadastro } from './origem-dos-arquivos-do-cadastro';
+import { AberturaDoArquivo } from '../../comum-das-bancas/abertura-do-arquivo';
 import { CpfPelaBancaComponent } from './cpf-pela-banca.component';
 import { CadastroRetiradoComponent, type RetiradaDoCadastro } from './cadastro-retirado.component';
 import { DadosCalculadosComponent } from './dados-calculados.component';
@@ -67,7 +69,11 @@ const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu a
     DocumentosNaoPedidosComponent,
     PareceresPreliminaresComponent,
   ],
-  providers: [AberturaDoArquivo, LeituraDoCadastro],
+  providers: [
+    AberturaDoArquivo,
+    LeituraDoCadastro,
+    { provide: OrigemDosArquivos, useClass: OrigemDosArquivosDoCadastro },
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cadastro-aberto.component.html',
 })

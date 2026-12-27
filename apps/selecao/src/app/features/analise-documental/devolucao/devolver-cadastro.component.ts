@@ -19,7 +19,7 @@ import { SituacaoDoEnvioComponent } from '../../comum-das-bancas/situacao-do-env
 import {
   EscritosPorCopiarComponent,
   type EscritoPorCopiar,
-} from '../cadastro/escritos-por-copiar.component';
+} from '../../comum-das-bancas/escritos-por-copiar.component';
 import { LeituraDoCadastro, retiradaPorFaltaDeAcesso } from '../cadastro/leitura-do-cadastro';
 import {
   CADASTRO_DEVOLVIDO,

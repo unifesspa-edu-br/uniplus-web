@@ -4,14 +4,8 @@
     <p [id]="preparo.idDoMotivoGeral">{{ motivo }}</p>
   }
   <sel-dados-declarados [secoes]="cadastro.dadosDeclarados" [acao]="acaoDoPonto" />
-  @if (emTela(); as alvo) {
-    @if (documentos().length > 0) {
-      <sel-documentos-do-cadastro
-        [documentos]="documentos()"
-        [cadastro]="alvo"
-        [acao]="acaoDoPonto"
-      />
-    }
+  @if (documentos().length > 0) {
+    <sel-documentos-do-cadastro [documentos]="documentos()" [acao]="acaoDoPonto" />
   }
   @if (cadastro.itensDeConferencia.length > 0) {
     @for (id of [cadastro.avaliacaoId]; track id) {

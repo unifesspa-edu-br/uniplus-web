@@ -1,6 +1,6 @@
 import type { CadastroAbertoDto, ImpedimentoDto } from '@uniplus/shared-data/selecao';
 
-import type { DocumentoDoParecer } from './documento-do-parecer';
+import type { DocumentoADecidir } from '../../comum-das-bancas/documento-a-decidir';
 
 const AINDA_INDISPONIVEL = 'O registro do parecer ainda não está disponível.';
 export const SEM_PERMISSAO_PARA_O_PARECER =
@@ -12,7 +12,7 @@ const SEM_VERSAO = 'Não foi possível conferir a versão do cadastro. Atualize 
 /** A mensagem de um documento diz de qual se trata. */
 function texto(
   { mensagem, itemId }: ImpedimentoDto,
-  documentos: readonly DocumentoDoParecer[],
+  documentos: readonly DocumentoADecidir[],
 ): string {
   const titulo = documentos.find((documento) => documento.itemId === itemId)?.titulo;
   return titulo ? `${titulo}: ${mensagem}` : mensagem;
@@ -21,7 +21,7 @@ function texto(
 /** Os motivos da API para o parecer não poder ser registrado; vazio quando pode. */
 export function motivosDaApi(
   cadastro: CadastroAbertoDto,
-  documentos: readonly DocumentoDoParecer[],
+  documentos: readonly DocumentoADecidir[],
 ): readonly string[] {
   if (cadastro.podeRegistrarParecer === undefined) return [AINDA_INDISPONIVEL];
   if (cadastro.podeRegistrarParecer) return [];
@@ -34,7 +34,7 @@ export function motivosDaApi(
 /** Por que o parecer não pode ser registrado agora; vazio quando pode. */
 export function impedimentosDoRegistro(
   cadastro: CadastroAbertoDto,
-  documentos: readonly DocumentoDoParecer[],
+  documentos: readonly DocumentoADecidir[],
   etag: string,
 ): readonly string[] {
   const informados = motivosDaApi(cadastro, documentos);
