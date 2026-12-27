@@ -33,12 +33,12 @@ const CONJUNTO_DA_RENDA: DocumentoDaFamilia[] = [
   { nome: 'Extrato bancário', conjunto: 'renda', arquivos: 1 },
   { nome: DECLARACAO_DE_RENDA, conjunto: 'renda' },
 ];
-const SITUACOES = ['Pendente', 'Enviado', 'Não é preciso enviar'];
+const SITUACOES = ['Pendente', 'Enviado', 'Não enviado', 'Não é preciso enviar'];
 /** A situação de cada um dos cartões quando a página abre. */
 const SITUACAO_AO_ABRIR: Readonly<Record<string, string>> = {
   [IDENTIDADE]: 'Enviado',
   [CONTRACHEQUE]: 'Pendente',
-  'Laudo médico': 'Pendente',
+  'Laudo médico': 'Não enviado',
   'Extrato bancário': 'Enviado',
   [DECLARACAO_DE_RENDA]: 'Não é preciso enviar',
 };
