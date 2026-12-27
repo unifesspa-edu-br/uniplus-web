@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { describe, expect, it, vi } from 'vitest';
+import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { sentidoDoFiltroInteiro } from './alvo-do-parecer';
 import {
   URL_DOS_PARECERES,
@@ -58,6 +61,37 @@ function pedidoDosIdentificadores({ http }: TelaDeTeste) {
 }
 
 describe('parecer da classificação: todas as inscrições do filtro', () => {
+  it.each([403, 404])(
+    'revalida o acesso quando a leitura dos identificadores recebe %s',
+    async (status) => {
+      const tela = await abrirComOFiltroDeFavoraveis();
+      vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      const ler = vi.mocked(TestBed.inject(CapacidadesNaBancaDoProcesso).ler);
+      ler.mockResolvedValueOnce({ estado: 'recusada' });
+      await confirmar(tela);
+      recusar(pedidoDosIdentificadores(tela), status, 'uniplus.acesso.negado');
+      await atualizar(tela);
+
+      expect(ler).toHaveBeenCalledTimes(2);
+      expect(texto(tela)).not.toContain('2027-001');
+      tela.http.expectNone((req) => req.method === 'POST');
+    },
+  );
+
+  it('relê a situação ao fechar o diálogo quando o resultado foi publicado', async () => {
+    const tela = await abrirComOFiltroDeFavoraveis();
+    await confirmar(tela);
+    pedidoDosIdentificadores(tela).flush([], { headers: { 'X-Resultado-Publicado': 'true' } });
+    await atualizar(tela);
+    expect(dialogo(tela).textContent).toContain('O resultado desta etapa já foi publicado');
+
+    await clicar(tela, 'Cancelar');
+    pedidoDaLista(tela).flush([]);
+    await responderSituacao(tela, [situacaoDe({ resultadoPublicado: true, aceitaParecer: false })]);
+    expect(texto(tela)).toContain('O resultado desta etapa já foi publicado');
+    expect(tela.fixture.nativeElement.querySelector('sel-acoes-do-parecer')).toBeNull();
+  });
+
   it('lê novamente a situação quando o cálculo não é encontrado', async () => {
     const tela = await abrirComOFiltroDeFavoraveis();
     await confirmar(tela);
