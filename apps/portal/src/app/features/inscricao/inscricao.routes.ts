@@ -36,6 +36,14 @@ export const INSCRICAO_ROUTES: Routes = [
   // lista e o recibo da submissão informam o número.
   { path: 'comprovante/:inscricaoId/:numero', component: ComprovanteDaInscricaoPage },
   {
+    path: ':processoId/manifestacao-de-interesse',
+    title: 'Manifestação de interesse',
+    loadComponent: () =>
+      import('./manifestacao-de-interesse/manifestacao-de-interesse.page').then(
+        (m) => m.ManifestacaoDeInteressePage,
+      ),
+  },
+  {
     path: ':processoId',
     loadComponent: () =>
       import('./formulario/inscricao-do-candidato.page').then((m) => m.InscricaoDoCandidatoPage),

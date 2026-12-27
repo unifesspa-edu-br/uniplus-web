@@ -1,0 +1,40 @@
+<section class="card" [attr.aria-labelledby]="'manifestacao-chamada-' + chamada().numeroDaChamada">
+  <h2 class="card__title" [id]="'manifestacao-chamada-' + chamada().numeroDaChamada">
+    {{ nome() }}
+  </h2>
+  <p>
+    <span class="sr-only">Situação: </span>
+    <ui-tag [variant]="apresentacao().variante">{{ apresentacao().titulo }}</ui-tag>
+  </p>
+  <p>Prazo: de {{ inicio() }} até {{ fim() }} (horário de Belém).</p>
+  @if (chamada().manifestacaoDeInteresse.codigo === 'UMA_VEZ') {
+    <p>A confirmação vale para as chamadas seguintes.</p>
+  } @else {
+    <p>A confirmação deve ser feita a cada chamada.</p>
+  }
+  @if (!chamada().confirmacao) {
+    <p>Curso: {{ curso() ?? textos.cursoNaoInformado }}</p>
+  }
+  @if (apresentacao().explicacao; as explicacao) {
+    <p>{{ explicacao }}</p>
+  }
+  @if (chamada().confirmacao; as comprovante) {
+    <ptl-comprovante-da-manifestacao [comprovante]="comprovante" />
+  }
+  @switch (chamada().situacao.codigo) {
+    @case ('JA_CONVOCADA') {
+      <a class="btn btn--secondary btn--md" routerLink="/inscricao">
+        Ver minha convocação em Minhas inscrições
+      </a>
+    }
+    @case ('ABERTO') {
+      @if (atualizando()) {
+        <p role="status">Atualizando a situação...</p>
+      } @else {
+        <button type="button" class="btn btn--md" (click)="manifestar.emit(chamada())">
+          <span>Manifestar interesse na {{ nome() }}</span>
+        </button>
+      }
+    }
+  }
+</section>

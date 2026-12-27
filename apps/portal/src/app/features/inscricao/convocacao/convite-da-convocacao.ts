@@ -5,6 +5,7 @@ import {
   SituacaoDoPreenchimentoCodigo,
 } from '@uniplus/shared-data/selecao';
 import { codigoComNome } from '@uniplus/shared-utils';
+import { nomeDaChamada } from '../nome-da-chamada';
 
 import {
   VER_OS_PEDIDOS,
@@ -84,7 +85,7 @@ function conviteDaConvocacao(
 ): ConviteDaConvocacao {
   return {
     id: convocacao.id,
-    chamada: chamadaDa(convocacao),
+    chamada: nomeDaChamada(convocacao.numeroDaChamada),
     curso: convocacao.nomeDoCurso,
     modalidade: modalidadeDa(convocacao),
     reenvio: reenvioDoConvite(convocacao, destino),
@@ -125,7 +126,7 @@ function nomeQueDistingue(
   convocacao: ConvocacaoDaInscricaoDto,
   todas: readonly ConvocacaoDaInscricaoDto[],
 ): string {
-  const chamadaECurso = `${chamadaDa(convocacao)}, ${convocacao.nomeDoCurso}`;
+  const chamadaECurso = `${nomeDaChamada(convocacao.numeroDaChamada)}, ${convocacao.nomeDoCurso}`;
   const repete = todas.some(
     (outra) =>
       outra.id !== convocacao.id &&
@@ -133,10 +134,6 @@ function nomeQueDistingue(
       outra.nomeDoCurso === convocacao.nomeDoCurso,
   );
   return repete ? `${chamadaECurso}, ${modalidadeDa(convocacao)}` : chamadaECurso;
-}
-
-function chamadaDa({ numeroDaChamada }: ConvocacaoDaInscricaoDto): string {
-  return `${numeroDaChamada}ª chamada`;
 }
 
 function modalidadeDa({ modalidadeCodigo, modalidadeNome }: ConvocacaoDaInscricaoDto): string {

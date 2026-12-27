@@ -39,6 +39,7 @@ import { varianteDaSituacaoDaInscricao } from '@uniplus/shared-inscricao/situaca
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { map, type Observable } from 'rxjs';
+import { SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 import {
   caminhoDoComprovante,
   type ItemDaLista,
@@ -47,6 +48,7 @@ import {
 } from './inscricao-lista.model';
 import { AnuncioDasConvocacoes } from './convocacao/anuncio-das-convocacoes';
 import { ConvitesDaInscricaoComponent } from './convocacao/convites-da-inscricao.component';
+import { AtalhoDaManifestacaoComponent } from './manifestacao-de-interesse/atalho-da-manifestacao.component';
 import { MinhasInscricoesService } from './minhas-inscricoes.service';
 
 /** Abaixo desta largura a lista é a forma oficial (decisão do design system). */
@@ -145,6 +147,7 @@ function caminhoDaAcao(
   standalone: true,
   imports: [
     AlertComponent,
+    AtalhoDaManifestacaoComponent,
     ButtonComponent,
     ConvitesDaInscricaoComponent,
     DialogComponent,
@@ -213,6 +216,7 @@ export class InscricaoListaPage {
   protected readonly temFiltrosAtivos = computed(() => this.termoBusca().length > 0);
   protected readonly termoBusca = signal('');
   protected readonly viewOptions = VIEW_OPTIONS;
+  protected readonly situacaoEnviada = SituacaoInscricaoCodigo.ENVIADA;
   protected readonly visao = signal<VisaoCertames>(readVisao());
   private currentNavigation = this.router.currentNavigation;
   /** A inscrição e a ação que o diálogo confirma; fica até a próxima abertura, para o título não mudar na saída. */

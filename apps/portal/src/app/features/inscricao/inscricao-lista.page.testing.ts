@@ -1,4 +1,5 @@
-import { HttpHeaders } from '@angular/common/http';
+import { HttpHeaders, provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -11,6 +12,7 @@ import {
   ConvocacoesApi,
   type MinhaInscricaoDto,
   type MotivoDasInscricoesFechadasCodigo,
+  SELECAO_BASE_PATH,
   SituacaoInscricaoCodigo,
 } from '@uniplus/shared-data/selecao';
 
@@ -302,6 +304,10 @@ export class CenarioDaListaDeInscricoes {
       imports: [InscricaoListaPage],
       providers: [
         provideRouter([]),
+        // A consulta da manifestação de cada inscrição enviada fica sem resposta nestes testes.
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SELECAO_BASE_PATH, useValue: '' },
         { provide: MinhasInscricoesService, useValue: this.listagem },
         { provide: ConvocacoesApi, useValue: { listar: this.listarConvocacoes } },
         { provide: UserContextService, useValue: { displayName: this.nomeDaPessoa } },

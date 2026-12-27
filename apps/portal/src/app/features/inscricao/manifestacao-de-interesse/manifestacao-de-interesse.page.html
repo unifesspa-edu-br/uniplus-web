@@ -1,0 +1,87 @@
+<a class="btn btn--tertiary btn--sm manifestacao__voltar" routerLink="/inscricao">
+  ← Voltar às minhas inscrições
+</a>
+@if (consulta.data()?.situacaoSemChamada?.codigo === 'NAO_PREVISTA') {
+<ui-empty-state heading="Nada a fazer" />
+} @else {
+<ui-page-header heading="Manifestação de interesse" [description]="processo.data()?.nome ?? ''" />
+
+<div #avisoDoResultado class="manifestacao__resultado" tabindex="-1">
+  @if (registrada(); as mensagem) {
+  <ui-alert variant="success" heading="Manifestação registrada">{{ mensagem }}</ui-alert>
+  } @if (recusa(); as orientacao) {
+  <ui-alert variant="danger" heading="Não foi possível registrar a manifestação">
+    {{ orientacao }}
+  </ui-alert>
+  } @if (!consulta.data() && comprovanteRecebido(); as comprovante) {
+  <!-- A releitura falhou: o comprovante que o registro devolveu não se perde. -->
+  <ptl-comprovante-da-manifestacao [comprovante]="comprovante" />
+  }
+</div>
+
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar a manifestação de interesse"
+  [leitura]="leitura"
+/>
+
+@if (consulta.data(); as dados) {
+<div class="manifestacao__explicacao">
+  <p>
+    A manifestação de interesse é a confirmação de que você quer continuar concorrendo às vagas
+    remanescentes, as que ficam sem preencher depois das convocações.
+  </p>
+  <p>{{ textos.garantia }} {{ textos.perda }}</p>
+</div>
+@if (dados.situacaoSemChamada?.codigo === 'SEM_PRAZO_DEFINIDO') {
+<p>O prazo para manifestar interesse ainda não foi definido. Ele será divulgado.</p>
+} @for (chamada of dados.chamadas; track chamada.numeroDaChamada) {
+<ptl-chamada-da-manifestacao
+  [chamada]="chamada"
+  [curso]="dados.curso?.nome ?? null"
+  [atualizando]="consulta.isLoading()"
+  (manifestar)="registro.pedirConfirmacao($event)"
+/>
+} } @else if (recusaDaLeitura(); as motivo) {
+<ui-alert variant="danger" heading="Consulta recusada">{{ motivo }}</ui-alert>
+} @else if (consulta.isLoading() && !leitura.visivel()) {
+<div class="manifestacao__carga" [uiIndicadorDaLeitura]="leitura">
+  <ui-spinner spinnerSize="sm" [decorativo]="true" />
+  Carregando a manifestação de interesse...
+</div>
+}
+
+<ui-dialog
+  #dialogo
+  [heading]="'Manifestar interesse na ' + (confirmacaoPedida()?.nome ?? '')"
+  [(visible)]="registro.dialogoAberto"
+  [operacaoEmCurso]="registro.enviando() ? 'Aguarde o registro da manifestação terminar.' : null"
+  describedBy="manifestacao-dialogo-descricao"
+  [restoreFocus]="!registro.resultado()"
+  (closed)="aoFecharDialogo()"
+>
+  @if (confirmacaoPedida(); as pedida) {
+  <p id="manifestacao-dialogo-descricao">{{ textos.garantia }} {{ textos.perda }}</p>
+  <p>Curso: {{ consulta.data()?.curso?.nome ?? textos.cursoNaoInformado }}</p>
+  <p>O prazo da {{ pedida.nome }} termina em {{ pedida.fim }} (horário de Belém).</p>
+  }
+  <div uiDialogFooter class="manifestacao__rodape">
+    <button
+      type="button"
+      class="btn btn--tertiary btn--md"
+      [uiIndisponivelPeloMotivo]="registro.enviando() ? dialogo.idDaOperacao : null"
+      (click)="registro.voltar()"
+    >
+      <span>Voltar</span>
+    </button>
+    <button
+      type="button"
+      class="btn btn--md"
+      [attr.aria-busy]="registro.enviando() ? 'true' : null"
+      [uiIndisponivelPeloMotivo]="registro.enviando() ? dialogo.idDaOperacao : null"
+      (click)="confirmar()"
+    >
+      <span>Confirmar manifestação</span>
+    </button>
+  </div>
+</ui-dialog>
+}

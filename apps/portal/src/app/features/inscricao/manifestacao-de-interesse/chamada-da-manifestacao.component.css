@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0;
+}
+
+.btn {
+  align-self: flex-start;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
