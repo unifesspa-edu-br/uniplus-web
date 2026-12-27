@@ -127,6 +127,21 @@ test.describe('Julgamento do recurso — matriz DS', () => {
     expect(servidor.proposta?.numero).toBe(2);
   });
 
+  test('mostra o motivo quando ainda não é possível encerrar', async ({ page }) => {
+    const servidor = new ServidorDoJulgamento();
+    await abrir(page, servidor);
+    await propor(page);
+    const botao = page.getByRole('button', { name: 'Encerrar votação' });
+    await expect(botao).toHaveAttribute('aria-disabled', 'true');
+    await expect(botao).toHaveAttribute('aria-describedby', 'motivo-encerramento');
+    await expect(page.locator('#motivo-encerramento')).toHaveText(
+      'Faltam votos para encerrar a votação.',
+    );
+    await botao.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
   test('sem permissão, lista e julgamento levam ao acesso negado', async ({ page }) => {
     const servidor = new ServidorDoJulgamento();
     await servidor.instalar(page, false);

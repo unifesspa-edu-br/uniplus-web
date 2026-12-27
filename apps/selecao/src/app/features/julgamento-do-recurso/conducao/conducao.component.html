@@ -3,7 +3,10 @@
   @if ((!julgamento.decididoPorUmaPessoa && julgamento.proposta) || temTextoNaoEnviado()) {
     <section aria-labelledby="conducao-titulo">
       <h2 id="conducao-titulo">Condução da votação</h2>
-      @if (julgamento.minhaParticipacao.podeEncerrar) {
+      @if (
+        julgamento.minhaParticipacao.conduz &&
+        julgamento.minhaParticipacao.impedimentosDoEncerramento
+      ) {
         <button
           type="button"
           class="btn btn--secondary"

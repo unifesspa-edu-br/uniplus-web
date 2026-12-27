@@ -36,6 +36,7 @@ import { encerraAcessoAoJulgamento } from '../acesso-ao-julgamento';
   templateUrl: './proposta.component.html',
 })
 export class PropostaComponent implements OnChanges {
+  readonly identidade = input('');
   readonly julgamento = input.required<JulgamentoDeRecursoParaABancaDto | null>();
   readonly local = input.required<LocalDoJulgamentoDeRecurso>();
   readonly julgamentoId = input.required<string>();
@@ -61,9 +62,15 @@ export class PropostaComponent implements OnChanges {
   });
 
   ngOnChanges(alteracoes: SimpleChanges): void {
-    if (alteracoes['julgamentoId']) {
+    if (alteracoes['identidade'] || alteracoes['julgamentoId']) {
       this.envio.descartar();
+      this.mensagem.set('');
+      this.confirmando.set(false);
     }
+    this.observarJulgamento(alteracoes);
+  }
+
+  private observarJulgamento(alteracoes: SimpleChanges): void {
     const mudanca = alteracoes['julgamento'];
     const anterior = mudanca?.previousValue as JulgamentoDeRecursoParaABancaDto | null;
     const atual = this.julgamento();

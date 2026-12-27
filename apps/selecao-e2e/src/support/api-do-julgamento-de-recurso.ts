@@ -187,12 +187,17 @@ export class ServidorDoJulgamento {
   }
 
   private participacao(): JulgamentoDeRecursoParaABancaDto['minhaParticipacao'] {
+    const impedimentos =
+      !this.proposta || this.encerrada || this.votos.length < 2 || !this.voto
+        ? [{ codigo: 'votos', mensagem: 'Faltam votos para encerrar a votação.' }]
+        : [];
     return {
       funcao: rotulo('PRESIDENCIA' as FuncaoNaBancaCodigo.PRESIDENCIA, 'Presidência'),
       voto: this.voto ? (this.voto === 'FAVORAVEL' ? FAVORAVEL : DESFAVORAVEL) : null,
       conduz: true,
       podeVotar: !!this.proposta && !this.encerrada,
-      podeEncerrar: !!this.proposta && !this.encerrada && this.votos.length >= 2,
+      podeEncerrar: impedimentos.length === 0,
+      impedimentosDoEncerramento: impedimentos,
     };
   }
 

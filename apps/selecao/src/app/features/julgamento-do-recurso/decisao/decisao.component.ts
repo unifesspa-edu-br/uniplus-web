@@ -11,6 +11,8 @@ import {
   output,
   signal,
   viewChild,
+  type OnChanges,
+  type SimpleChanges,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -33,6 +35,7 @@ import {
   separarItens,
 } from '@uniplus/shared-ui/components';
 import { mensagemDaRecusa } from '../conducao/mensagem-da-recusa';
+import type { EscritoPorCopiar } from '../../comum-das-bancas/escritos-por-copiar.component';
 import { encerraAcessoAoJulgamento } from '../acesso-ao-julgamento';
 import {
   justificativaDoParecer,
@@ -55,7 +58,8 @@ const MAXIMO_DE_ITENS_DO_EDITAL = 20;
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './decisao.component.html',
 })
-export class DecisaoComponent {
+export class DecisaoComponent implements OnChanges {
+  readonly identidade = input('');
   readonly julgamento = input.required<JulgamentoDeRecursoParaABancaDto | null>();
   readonly local = input.required<LocalDoJulgamentoDeRecurso>();
   readonly julgamentoId = input.required<string>();
@@ -79,11 +83,32 @@ export class DecisaoComponent {
   protected readonly itens = signal<readonly string[]>([]);
   private readonly texto = toSignal(this.justificativa.valueChanges);
   private readonly textoItem = toSignal(this.item.valueChanges);
+  private readonly nomeDoMotivo = signal('');
   private readonly camposAlterados = signal<readonly string[]>([]);
   temTextoNaoEnviado(): boolean {
     this.texto();
     this.textoItem();
-    return !!this.justificativa.value || !!this.item.value || this.itens().length > 0;
+    return (
+      !!this.justificativa.value ||
+      !!this.item.value ||
+      this.itens().length > 0 ||
+      !!this.nomeDoMotivo()
+    );
+  }
+  escritos(): EscritoPorCopiar[] {
+    this.texto();
+    this.textoItem();
+    const escritos = [
+      { titulo: 'Motivo da decisão', linhas: [this.nomeDoMotivo()] },
+      { titulo: 'Justificativa da decisão', linhas: [this.justificativa.value] },
+      { titulo: 'Itens do edital', linhas: [...this.itens(), this.item.value] },
+    ];
+    return escritos
+      .map((escrito) => ({ ...escrito, linhas: escrito.linhas.filter(Boolean) }))
+      .filter((escrito) => escrito.linhas.length > 0);
+  }
+  semDesfecho(): boolean {
+    return this.envio.semDesfecho();
   }
   protected readonly erroItem = signal('');
   protected readonly mensagem = signal('');
@@ -138,6 +163,13 @@ export class DecisaoComponent {
     this.observarCampos();
   }
 
+  ngOnChanges(alteracoes: SimpleChanges): void {
+    if (!alteracoes['identidade'] || alteracoes['identidade'].firstChange) return;
+    this.limpar();
+    this.camposAlterados.set([]);
+    this.avisoDeMudanca.set('');
+  }
+
   private observarMudancaDoJulgamento(): void {
     let anterior: JulgamentoDeRecursoParaABancaDto | null = null;
     effect(() => {
@@ -164,9 +196,10 @@ export class DecisaoComponent {
   }
 
   private observarCampos(): void {
-    this.motivo.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => this.limparRecusa('motivoId'));
+    this.motivo.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
+      this.nomeDoMotivo.set(this.motivos().find((motivo) => motivo.id === id)?.nome ?? '');
+      this.limparRecusa('motivoId');
+    });
     this.justificativa.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.limparRecusa('justificativa'));

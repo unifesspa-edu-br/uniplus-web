@@ -69,6 +69,7 @@
 </div>
 <div role="status">{{ atualizacaoConcluida() }}</div>
 <sel-proposta
+  [identidade]="identidade()"
   [julgamento]="recusada() ? null : consulta.data() || null"
   [consultando]="consulta.isLoading()"
   [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
@@ -77,6 +78,7 @@
   (semAcesso)="acessoEncerrado.set(true)"
 />
 <sel-voto
+  [identidade]="identidade()"
   [julgamento]="recusada() ? null : consulta.data() || null"
   [consultando]="consulta.isLoading()"
   [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
@@ -85,6 +87,7 @@
   (semAcesso)="acessoEncerrado.set(true)"
 />
 <sel-conducao
+  [identidade]="identidade()"
   [julgamento]="recusada() ? null : consulta.data() || null"
   [consultando]="consulta.isLoading()"
   [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
@@ -93,6 +96,7 @@
   (semAcesso)="acessoEncerrado.set(true)"
 />
 <sel-decisao
+  [identidade]="identidade()"
   [julgamento]="recusada() ? null : consulta.data() || null"
   [consultando]="consulta.isLoading()"
   [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
@@ -100,3 +104,8 @@
   (atualizar)="consulta.reload()"
   (semAcesso)="acessoEncerrado.set(true)"
 />
+@if (recusada()) { @if (semDesfecho()) {
+<p>Não foi possível confirmar o registro. Confira se ele foi gravado.</p>
+}
+<sel-escritos-por-copiar [escritos]="escritos()" [semDesfecho]="semDesfecho()" />
+}
