@@ -41,6 +41,7 @@
                   <span class="checkbox__box" aria-hidden="true"></span>
                   <span class="sr-only">Marcar </span>{{ identificacao(linha.pessoa) }}
                 </label>
+                <sel-dados-da-pessoa [pessoa]="linha.pessoa" />
               </td>
               <td data-label="Chamada">{{ linha.chamada }}</td>
             </tr>

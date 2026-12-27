@@ -3,6 +3,7 @@ import { FormaDaSessaoCodigo, type ParticipanteDaSessaoDto } from '@uniplus/shar
 import { formatarDataBr } from '@uniplus/shared-utils';
 
 import { identificacaoDaPessoa } from './identificacao-da-pessoa';
+import { DadosDaPessoaComponent } from './dados-da-pessoa.component';
 import type { LinhaDaSessao } from './linha-da-sessao';
 import { MarcacaoDePessoas, type PessoaMarcada } from './marcacao-de-pessoas';
 
@@ -13,6 +14,7 @@ import { MarcacaoDePessoas, type PessoaMarcada } from './marcacao-de-pessoas';
 @Component({
   selector: 'sel-participantes-da-sessao',
   standalone: true,
+  imports: [DadosDaPessoaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './participantes-da-sessao.component.html',
 })

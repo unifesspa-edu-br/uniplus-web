@@ -21,6 +21,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { ComandosDaAgenda } from './comandos-da-agenda';
+import { DadosDaPessoaComponent } from './dados-da-pessoa.component';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { TITULO_DA_IDENTIFICACAO, identificacaoDaPessoa } from './identificacao-da-pessoa';
 import { numeroDaChamada } from './linha-da-sessao';
@@ -33,6 +34,7 @@ import { motivoParaAgendar } from './motivos-de-indisponibilidade';
   standalone: true,
   imports: [
     AlertComponent,
+    DadosDaPessoaComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
     IndisponivelPeloMotivoDirective,
