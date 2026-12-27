@@ -1,0 +1,145 @@
+<fieldset>
+  <legend>Notas corrigidas do ENEM</legend>
+  <p>A classificação só muda depois de um novo cálculo.</p>
+  @for (linha of linhas().controls; track linha; let i = $index) {
+    @if (disponivel(linha.controls.edicaoCodigo.value)) {
+      <fieldset class="form-grid form-grid--1col" [formGroup]="linha">
+        <legend>Nota {{ i + 1 }}</legend>
+        <div
+          class="field"
+          [class.is-error]="
+            (linha.controls.edicaoCodigo.touched && linha.controls.edicaoCodigo.invalid) ||
+            faltamAreas(linha.controls.edicaoCodigo.value) ||
+            erros(i, 'edicaoCodigo').length
+          "
+        >
+          <label class="field__label is-required" [for]="'edicao-' + i">Edição</label>
+          <select
+            class="select"
+            [id]="'edicao-' + i"
+            formControlName="edicaoCodigo"
+            [attr.aria-describedby]="'erro-edicao-' + i"
+            [attr.aria-invalid]="
+              (linha.controls.edicaoCodigo.touched && linha.controls.edicaoCodigo.invalid) ||
+              faltamAreas(linha.controls.edicaoCodigo.value) ||
+              erros(i, 'edicaoCodigo').length
+                ? 'true'
+                : null
+            "
+          >
+            <option value="">Selecione</option>
+            @for (edicao of edicoes(); track edicao.codigo) {
+              <option [value]="edicao.codigo">{{ edicao.codigo }}</option>
+            }
+          </select>
+          <div class="field__error" [id]="'erro-edicao-' + i">
+            @if (linha.controls.edicaoCodigo.touched && linha.controls.edicaoCodigo.invalid) {
+              <p>Selecione a edição.</p>
+            }
+            @if (faltamAreas(linha.controls.edicaoCodigo.value)) {
+              <p>Informe as cinco áreas desta edição.</p>
+            }
+            @for (erro of erros(i, 'edicaoCodigo'); track $index) {
+              <p>{{ erro }}</p>
+            }
+          </div>
+        </div>
+        <div
+          class="field"
+          [class.is-error]="
+            (linha.controls.areaCodigo.touched && linha.controls.areaCodigo.invalid) ||
+            repetida(linhas(), i) ||
+            erros(i, 'areaCodigo').length
+          "
+        >
+          <label class="field__label is-required" [for]="'area-' + i">Área</label>
+          <select
+            class="select"
+            [id]="'area-' + i"
+            formControlName="areaCodigo"
+            [attr.aria-describedby]="'erro-area-' + i"
+            [attr.aria-invalid]="
+              (linha.controls.areaCodigo.touched && linha.controls.areaCodigo.invalid) ||
+              repetida(linhas(), i) ||
+              erros(i, 'areaCodigo').length
+                ? 'true'
+                : null
+            "
+          >
+            <option value="">Selecione</option>
+            @for (area of areas; track area.codigo) {
+              <option [value]="area.codigo">{{ area.nome }}</option>
+            }
+          </select>
+          <div class="field__error" [id]="'erro-area-' + i">
+            @if (linha.controls.areaCodigo.touched && linha.controls.areaCodigo.invalid) {
+              <p>Selecione a área.</p>
+            }
+            @if (repetida(linhas(), i)) {
+              <p>Esta área já foi informada nesta edição.</p>
+            }
+            @for (erro of erros(i, 'areaCodigo'); track $index) {
+              <p>{{ erro }}</p>
+            }
+          </div>
+        </div>
+        <div class="field" [class.is-error]="erros(i, 'situacao').length">
+          <label class="field__label is-required" [for]="'situacao-' + i">Situação</label>
+          <select
+            class="select"
+            [id]="'situacao-' + i"
+            formControlName="situacao"
+            (change)="situacaoAlterada(i)"
+            [attr.aria-describedby]="'erro-situacao-' + i"
+            [attr.aria-invalid]="erros(i, 'situacao').length ? 'true' : null"
+          >
+            <option value="PRESENTE">Presente</option>
+            <option value="AUSENTE">Ausente</option>
+          </select>
+          <div class="field__error" [id]="'erro-situacao-' + i">
+            @for (erro of erros(i, 'situacao'); track $index) {
+              <p>{{ erro }}</p>
+            }
+          </div>
+        </div>
+        <div
+          class="field"
+          [class.is-error]="
+            (linha.controls.nota.touched && linha.controls.nota.invalid) || erros(i, 'nota').length
+          "
+        >
+          <label class="field__label is-required" [for]="'nota-' + i">Nota</label>
+          <input
+            class="input"
+            [id]="'nota-' + i"
+            type="text"
+            inputmode="decimal"
+            formControlName="nota"
+            [readOnly]="linha.controls.situacao.value === 'AUSENTE'"
+            [attr.aria-describedby]="'erro-nota-' + i"
+            [attr.aria-invalid]="
+              (linha.controls.nota.touched && linha.controls.nota.invalid) ||
+              erros(i, 'nota').length
+                ? 'true'
+                : null
+            "
+          />
+          <div class="field__error" [id]="'erro-nota-' + i">
+            @if (linha.controls.nota.touched && linha.controls.nota.invalid) {
+              <p>Informe uma nota de 0 a 1000, com até quatro casas decimais.</p>
+            }
+            @for (erro of erros(i, 'nota'); track $index) {
+              <p>{{ erro }}</p>
+            }
+          </div>
+        </div>
+        <button type="button" class="btn btn--tertiary self-start" (click)="retirar(i)">
+          Retirar nota {{ i + 1 }}
+        </button>
+      </fieldset>
+    }
+  }
+  <button #adicionarBotao type="button" class="btn btn--secondary" (click)="adicionar()">
+    Acrescentar nota
+  </button>
+</fieldset>

@@ -33,6 +33,7 @@
     [faseId]="faseId()"
     [bancaId]="bancaId()"
     [julgamentoId]="julgamentoId()"
+    (notasAtuais)="notasAtuais.set($event)"
   />
   } @if (julgamento.situacao.codigo !== 'DECIDIDO') {
   <button
@@ -72,6 +73,7 @@
   [identidade]="identidade()"
   [julgamento]="recusada() ? null : consulta.data() || null"
   [consultando]="consulta.isLoading()"
+  [notasAtuais]="notasParaProposta()"
   [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
   [julgamentoId]="julgamentoId()"
   (atualizar)="consulta.reload()"

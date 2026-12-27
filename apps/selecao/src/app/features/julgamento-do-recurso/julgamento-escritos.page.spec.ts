@@ -26,6 +26,7 @@ const JULGAMENTO = {
   votacao: { placar: { sentido: { codigo: 'DESFAVORAVEL' } } },
   decididoPorUmaPessoa: false,
   motivosAceitos: [{ id: 'm', nome: 'Motivo desfavorável', sentido: { codigo: 'DESFAVORAVEL' } }],
+  edicoesDoEnemQueAceitamNota: [{ codigo: '2025', exigeAsCincoAreas: false }],
 };
 
 @Component({ template: '' })
@@ -134,6 +135,22 @@ describe('escritos no julgamento', () => {
         ?.query(By.directive(DecisaoComponent))
         .componentInstance.temTextoNaoEnviado(),
     ).toBe(true);
+    expect(tela.routeDebugElement?.componentInstance.confirmarSaida()).toBe(false);
+  });
+
+  it('permite copiar a nota e confirma a saída após a recusa', async () => {
+    vi.spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar').mockReturnValue(false);
+    await abrir('j');
+    clicar('Acrescentar nota');
+    tela.detectChanges();
+    preencher('#edicao-0', '2025', 'change');
+    preencher('#area-0', 'MATEMATICA', 'change');
+    preencher('#nota-0', '652,3');
+    await perderAcesso();
+    const lista = host().querySelector('sel-escritos-por-copiar');
+    expect(lista?.textContent).toContain('Notas corrigidas do ENEM');
+    expect(lista?.textContent).toContain('2025 — Matemática — Presente — 652,3');
+    expect(lista?.querySelector('[role="status"]')?.textContent).not.toContain('652,3');
     expect(tela.routeDebugElement?.componentInstance.confirmarSaida()).toBe(false);
   });
 

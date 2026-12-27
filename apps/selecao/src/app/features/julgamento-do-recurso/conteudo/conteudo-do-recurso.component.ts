@@ -1,6 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { useApiConsulta, type ApiResult } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
@@ -21,6 +29,7 @@ import { encerraAcessoAoJulgamento } from '../acesso-ao-julgamento';
 import { leituraDoConteudo } from './leitura-do-conteudo';
 import { OrigemDosArquivosDoRecurso } from './origem-dos-arquivos-do-recurso';
 import { ResultadoContestadoComponent } from './resultado-contestado.component';
+import { notasAtuaisDoConteudo, type NotaAtual } from './notas-atuais';
 
 @Component({
   selector: 'sel-conteudo-do-recurso',
@@ -51,6 +60,7 @@ export class ConteudoDoRecursoComponent {
   readonly faseId = input.required<string>();
   readonly bancaId = input.required<string>();
   readonly julgamentoId = input.required<string>();
+  readonly notasAtuais = output<NotaAtual[]>();
   private readonly http = inject(HttpClient);
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly origem = inject(OrigemDosArquivosDoRecurso);
@@ -104,6 +114,10 @@ export class ConteudoDoRecursoComponent {
   });
 
   constructor() {
+    effect(() => {
+      const conteudo = this.consulta.isLoading() || this.mensagem() ? null : this.consulta.data();
+      this.notasAtuais.emit(conteudo ? notasAtuaisDoConteudo(conteudo) : []);
+    });
     effect(() => {
       const local = { processoId: this.id(), faseId: this.faseId(), bancaId: this.bancaId() };
       const julgamentoId = this.julgamentoId();

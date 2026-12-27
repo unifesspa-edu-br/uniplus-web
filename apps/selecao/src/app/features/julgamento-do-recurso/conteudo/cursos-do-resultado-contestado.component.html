@@ -106,7 +106,7 @@
           <ul>
             @for (nota of edicao.notasDasAreas; track $index) {
               <li>
-                {{ nota.area.rotulo }} — {{ nota.nota }} —
+                {{ nota.area.rotulo }} — {{ formatarNota(nota.nota) }} —
                 {{ nota.presente ? 'Presente' : 'Ausente' }}
               </li>
             }

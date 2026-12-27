@@ -112,7 +112,7 @@ describe('ResultadoContestadoComponent', () => {
               motivoDaEscolha: { rotulo: 'Maior nota' },
               areaDoDesempate: { rotulo: 'Redação' },
               zeroPorAusencia: false,
-              notasDasAreas: [{ area: { rotulo: 'Linguagens' }, nota: 600, presente: true }],
+              notasDasAreas: [{ area: { rotulo: 'Linguagens' }, nota: 600.25, presente: true }],
               causas: [],
             },
           ],
@@ -136,7 +136,7 @@ describe('ResultadoContestadoComponent', () => {
       'Comparada',
       'Maior nota',
       'Linguagens',
-      '600',
+      '600,25',
       'Presente',
     ])
       expect(tela.textContent).toContain(valor);
