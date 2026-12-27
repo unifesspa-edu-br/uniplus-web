@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
+import { mockPermissoesEfetivas, tabAte } from '@uniplus/shared-e2e';
 import { TODAS_AS_PERMISSOES_DA_CONFIGURACAO } from '../support/permissoes';
 import { mockConfiguracaoRuntimeConfig } from '../support/runtime-config';
 import {
@@ -24,7 +24,6 @@ import {
   preencherTurma,
   remover,
   semTurmas,
-  tabAte,
   titulo,
   type Turma,
 } from '../support/turmas-de-ingresso';

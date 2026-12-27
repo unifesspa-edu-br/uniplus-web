@@ -204,15 +204,6 @@ export async function preencherTurma(drawer: Locator, turma: Turma): Promise<voi
   for (const [campo, valor] of textosDaTurma(drawer, turma)) await campo.fill(valor);
 }
 
-/** Avança com Tab até o alvo, sem usar o ponteiro. */
-export async function tabAte(page: Page, alvo: Locator): Promise<void> {
-  for (let passo = 0; passo < 60; passo += 1) {
-    await page.keyboard.press('Tab');
-    if (await alvo.evaluate((elemento) => elemento === document.activeElement)) break;
-  }
-  await expect(alvo).toBeFocused();
-}
-
 export async function expectSemViolacoes(page: Page): Promise<void> {
   // A animação cancelada (o indicador que sai da tela) rejeita a promessa, e já acabou.
   await page.evaluate(() =>
