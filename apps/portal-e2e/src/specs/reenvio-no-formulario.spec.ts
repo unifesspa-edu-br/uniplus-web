@@ -26,7 +26,6 @@ import { EXPLICACAO, simularPedidos } from '../support/pedidos-de-reenvio-simula
 const DURANTE_O_PRAZO = '2027-02-03T15:00:00Z';
 const EXIGENCIA_DO_LAUDO = `exigencia-${LAUDO}`;
 const IMPEDIMENTO = 'O seu cadastro está em análise e não recebe novo envio agora.';
-const MOTIVO_DOS_PEDIDOS = `Seu cadastro está em análise. Agora só é possível mudar o que foi pedido: ${LAUDO}.`;
 
 const PEDIDO_DO_LAUDO: PedidoDeReenvioDto = {
   pedidoId: '0199e000-0000-7000-8000-0000000000a1',
@@ -66,11 +65,6 @@ class FormularioJaEnviado extends FormularioComDocumentos {
   }
 }
 
-const SO_O_LAUDO: Partial<FormularioDaConvocacaoResumoDto> = {
-  aceitaEnvio: true,
-  itensLiberados: [{ nome: LAUDO, documento: { exigenciaId: EXIGENCIA_DO_LAUDO } }],
-};
-
 const enviarOLaudo = (page: Page): Locator => page.getByRole('button', { name: `Enviar ${LAUDO}` });
 
 async function irAosDocumentos(page: Page): Promise<void> {
@@ -103,13 +97,11 @@ async function abrir(page: Page, guardado: FormularioComDocumentos): Promise<voi
 
 test.use({ timezoneId: 'Asia/Tokyo' });
 
-test('com itens liberados, só o documento pedido se envia, em 320 px', async ({ page }) => {
-  await abrir(page, new FormularioJaEnviado(SO_O_LAUDO));
-  await expect(page.getByText(MOTIVO_DOS_PEDIDOS).first()).toBeVisible();
+test('com envio aceito, o formulário pode ser editado, em 320 px', async ({ page }) => {
+  await abrir(page, new FormularioJaEnviado({ aceitaEnvio: true }));
 
   await irAosDocumentos(page);
   await expect(enviarOLaudo(page)).toBeEnabled();
-  await expect(page.getByText('Correção pedida', { exact: true })).toBeVisible();
   await conferirAcessibilidadeELargura(page);
 
   await conferirQueOLaudoPedidoSegura(page);
@@ -119,9 +111,7 @@ test('com itens liberados, só o documento pedido se envia, em 320 px', async ({
   await expect(faltaUmDocumento(page)).toHaveCount(0);
 
   await irAUltimaSecaoDepoisDosDocumentos(page);
-  await expect(respostaFinal(page)).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'Resposta final' })).toContainText('Exemplo');
-  await expect(page.getByText('Só para leitura.', { exact: true })).toBeVisible();
+  await expect(respostaFinal(page)).toHaveValue('Exemplo');
   await conferirAcessibilidadeELargura(page);
 });
 

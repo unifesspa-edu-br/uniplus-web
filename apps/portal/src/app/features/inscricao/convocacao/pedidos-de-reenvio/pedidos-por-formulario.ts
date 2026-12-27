@@ -7,7 +7,6 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { motivoDeNaoEnviar } from '../impedimento-do-envio';
-import { enderecoDo } from '../permissao-da-convocacao';
 import { titulosQueDistinguem } from '../titulo-do-formulario';
 import {
   type Destino,
@@ -166,18 +165,7 @@ interface EnvioDoFormulario {
 
 function envioDo(resumo?: FormularioDaConvocacaoResumoDto): EnvioDoFormulario {
   const impedimento = resumo ? motivoDeNaoEnviar(resumo) : null;
-  return { impedimento, muda: oQueAindaMuda(resumo) };
-}
-
-/**
- * Com o envio restrito, só muda o que a API libera: o item já reenviado sai da lista, ainda que a
- * situação dele seja das que se corrigem.
- */
-function oQueAindaMuda(resumo?: FormularioDaConvocacaoResumoDto): EnvioDoFormulario['muda'] {
-  const liberados = new Set((resumo?.itensLiberados ?? []).map(enderecoDo));
-  return (item) =>
-    SE_PODE_CORRIGIR.has(item.situacao.codigo) &&
-    (liberados.size === 0 || liberados.has(enderecoDo(item)));
+  return { impedimento, muda: (item) => SE_PODE_CORRIGIR.has(item.situacao.codigo) };
 }
 
 function formulario(
@@ -218,7 +206,7 @@ function itemComLink(
   envio: EnvioDoFormulario,
 ): ItemNaTela {
   const semEnvio = envio.impedimento !== null || !envio.muda(item);
-  const leva = !semEnvio && item.documento !== undefined;
+  const leva = !semEnvio && item.documento != null;
   return {
     ...itemNaTela(item, fraseDaSituacao(item, fimDoPrazo, semEnvio)),
     link: leva ? linkDoDocumento(destino, item) : null,

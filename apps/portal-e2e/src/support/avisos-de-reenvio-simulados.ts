@@ -11,7 +11,6 @@ import {
   comEnvio,
   CURSO_DE_NOME_LONGO,
   OUTRA_CONVOCACAO,
-  type RespostaDaApi,
 } from './convocacao-simulada';
 import { abrirFormularioQueEnvia, FormularioQueRecebeEnvios } from './envio-da-convocacao-simulado';
 import { keycloakLogin } from './keycloak-login';
@@ -21,20 +20,6 @@ import {
   simularMinhasInscricoes,
 } from './minhas-inscricoes-simuladas';
 import { simularPedidos } from './pedidos-de-reenvio-simulados';
-
-export const RECUSA_PELA_ANALISE = 'O seu cadastro está em análise';
-
-const RECUSA_DO_ENVIO: RespostaDaApi = {
-  status: 422,
-  contentType: 'application/problem+json',
-  corpo: {
-    type: 'https://exemplo.unifesspa.edu.br/erros/cadastro-em-analise',
-    title: RECUSA_PELA_ANALISE,
-    status: 422,
-    code: 'uniplus.selecao.preenchimento_da_convocacao.cadastro_em_analise',
-    traceId: '0',
-  },
-};
 
 function comPedidos(
   resumo: FormularioDaConvocacaoResumoDto,
@@ -53,10 +38,6 @@ export class FormularioEmAnalise extends FormularioQueRecebeEnvios {
     const conteudo = super.conteudo();
     const resumo = comPedidos(conteudo.resumo, this.itensPedidos, this.itensPedidos);
     return { ...conteudo, resumo };
-  }
-
-  override receberEnvio(): RespostaDaApi {
-    return RECUSA_DO_ENVIO;
   }
 }
 

@@ -76,10 +76,7 @@ describe('documento obrigatório que falta na convocação', () => {
 });
 
 const ENVIADO: FormularioDaConvocacaoResumoDto = { ...comEnvio(ABERTO), aceitaEnvio: true };
-const SO_A_ESCOLA = { nome: 'Escola', dado: { codigo: 'ESCOLA' } };
-const SO_O_LAUDO = { nome: LAUDO, documento: { exigenciaId: `exigencia-${LAUDO}` } };
-
-describe('documento que falta no formulário já enviado, aberto só em parte', () => {
+describe('documento que falta no formulário já enviado', () => {
   let pagina: PaginaComDocumentos;
 
   afterEach(() => pagina.encerrar());
@@ -95,18 +92,15 @@ describe('documento que falta no formulário já enviado, aberto só em parte', 
       .map((titulo) => semEspacos(titulo))
       .find((titulo) => titulo.includes(', seção ')) ?? '';
 
-  it.each([
-    ['só com uma resposta liberada', { ...ENVIADO, itensLiberados: [SO_A_ESCOLA] }],
-    ['com o envio não aceito', { ...ENVIADO, aceitaEnvio: false }],
-  ])('%s, o documento que não se pode anexar não segura a seção', async (_, resumo) => {
-    await avancarDosDocumentos(resumo);
+  it('com o envio não aceito, o documento não segura a seção', async () => {
+    await avancarDosDocumentos({ ...ENVIADO, aceitaEnvio: false });
 
     expect(secaoDaTela()).toContain('Endereço');
     expect(pagina.alerta('Falta enviar 1 documento')).toBeUndefined();
   });
 
   it('com o documento liberado, ele segue obrigatório', async () => {
-    await avancarDosDocumentos({ ...ENVIADO, itensLiberados: [SO_O_LAUDO] });
+    await avancarDosDocumentos(ENVIADO);
 
     expect(secaoDaTela()).toContain('Documentos');
     expect(pagina.alerta('Falta enviar 1 documento')).toBeDefined();

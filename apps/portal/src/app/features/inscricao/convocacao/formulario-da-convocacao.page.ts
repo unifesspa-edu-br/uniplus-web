@@ -69,7 +69,6 @@ import { mensagemDeSaida } from './saida-do-formulario';
 import {
   AGUARDE_A_VERIFICACAO,
   HA_ITENS_PARA_CORRIGIR,
-  PARTE_DESFEITA,
   SEM_DOCUMENTOS,
 } from './textos-do-formulario-da-convocacao';
 import { VerificacaoDeVinculo } from './verificacao-de-vinculo';
@@ -209,9 +208,7 @@ export class FormularioDaConvocacaoPage {
   /** Nulo quando não há item que a pessoa ainda possa corrigir. */
   protected readonly reenvio = computed(() => {
     const carga = this.leitura.carregada();
-    // O aviso mandaria enviar de novo o que acabou de ser recusado, salvo se os pedidos se corrigem.
-    const recusado = this.gravacao.recusa()?.geral?.cadastroEmAnalise;
-    const oculto = (recusado && !this.restricao.soOsPedidos()) || this.vinculo.recusa() !== null;
+    const oculto = this.vinculo.recusa() !== null;
     return carga && !oculto ? avisoNoFormulario(carga.identificacao, carga.resumo) : null;
   });
 
@@ -311,14 +308,12 @@ export class FormularioDaConvocacaoPage {
   private readonly avisos = computed(() => [
     this.anuncioDaSituacao(),
     this.restricao.anuncio(),
-    this.restricao.desfez() ? PARTE_DESFEITA : null,
     this.anuncioDoReenvio(),
     this.anuncioDosDocumentos(),
   ]);
 
   protected readonly rotaDoComprovante = rotaDoComprovante;
   protected readonly HA_ITENS_PARA_CORRIGIR = HA_ITENS_PARA_CORRIGIR;
-  protected readonly PARTE_DESFEITA = PARTE_DESFEITA;
   protected readonly SEM_DOCUMENTOS = SEM_DOCUMENTOS;
   protected readonly AGUARDE_A_VERIFICACAO = AGUARDE_A_VERIFICACAO;
   /** Com ela o formulário marca as recusas sem levar o foco a um campo: ele vai ao resumo. */
@@ -327,7 +322,7 @@ export class FormularioDaConvocacaoPage {
   constructor() {
     this.abrirOFormularioDoEndereco();
     // Antes do anúncio: o que a restrição desfaz é dito junto com o motivo dela.
-    this.restricao.acompanhar(this.rascunho, this.naTela);
+    this.restricao.acompanhar(this.naTela);
     anunciarOQueMudar(this.avisos, this.anuncio);
     this.releitura.acompanhar(this.rascunho);
     this.previa.acompanhar(this.naTela);
