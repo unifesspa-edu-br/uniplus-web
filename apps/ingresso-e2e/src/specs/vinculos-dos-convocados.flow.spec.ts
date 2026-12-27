@@ -280,4 +280,40 @@ test.describe('situação do vínculo dos convocados', () => {
     await expect(lista.getByRole('cell', { name: 'Sem vínculo', exact: true })).toBeVisible();
     expect(pedidos).toBe(1);
   });
+
+  test('mostra no lugar a recusa de acesso ao vínculo da lista proposta', async ({ page }) => {
+    let pedidos = 0;
+    await page.route(
+      (url) => url.pathname.endsWith('/proposta/convocados/vinculo-ativo'),
+      async (route) => {
+        if (route.request().method() === 'OPTIONS') return responder(route, '', null);
+        pedidos += 1;
+        if (pedidos === 1)
+          return responder(route, 'vinculos-da-proposta', {
+            resumoDaProposta: 'resumo-de-teste',
+            convocados: [{ numeroInscricao: '2027-000101', vinculoAtivo: SITUACOES[0] }],
+          } satisfies VinculosDaPropostaDto);
+        await route.fulfill({
+          status: 403,
+          headers: CABECALHOS,
+          contentType: 'application/problem+json',
+          body: JSON.stringify({
+            code: 'uniplus.acesso.negado',
+            title: 'Sua conta não vê este dado.',
+            status: 403,
+          }),
+        });
+      },
+    );
+    await page.goto(`${ENDERECO_DA_FASE}/nova`);
+    await page.getByRole('button', { name: /Conferir os convocados de MED/ }).click();
+    const lista = page.getByRole('table', { name: /Convocados de MED/ });
+    await expect(celula(lista, 'Sem vínculo')).toBeVisible();
+    await page.getByRole('button', { name: 'Consultar vínculos novamente', exact: true }).click();
+    await expect(page.getByText('Sua conta não vê este dado.', { exact: true })).toBeVisible();
+    await expect(celula(lista, 'Sem vínculo')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Tentar novamente' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: /^Convocados de MED/ })).toBeFocused();
+    await expect(page).not.toHaveURL(/acesso-negado/);
+  });
 });
