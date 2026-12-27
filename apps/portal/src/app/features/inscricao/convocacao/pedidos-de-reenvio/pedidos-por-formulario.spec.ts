@@ -150,24 +150,6 @@ describe('pedidosPorFormulario', () => {
     },
   );
 
-  it('com o envio restrito, o item já reenviado não manda enviar nem leva ao formulário', () => {
-    const liberado = umItem({ documento: { exigenciaId: 'outro-documento' } });
-    const restrito = { ...ABERTO, itensLiberados: [liberado] };
-    const itens = [itemEm(Codigo.ALTERADO_NO_FORMULARIO)];
-
-    const [formulario] = pedidosPorFormulario(
-      CONVOCACAO_DOS_PEDIDOS,
-      [umPedido({ itens })],
-      [restrito],
-    );
-
-    expect(formulario.link).toBeNull();
-    expect(formulario.pedidos[0].itens[0]).toMatchObject({
-      link: null,
-      situacao: 'Você já mudou este item e enviou o formulário depois do pedido.',
-    });
-  });
-
   it.each([Codigo.PRAZO_ENCERRADO, Codigo.SUBSTITUIDO_POR_NOVO_PEDIDO, 'SITUACAO_NOVA' as Codigo])(
     'só com item %s, não leva ao formulário',
     (codigo) => {

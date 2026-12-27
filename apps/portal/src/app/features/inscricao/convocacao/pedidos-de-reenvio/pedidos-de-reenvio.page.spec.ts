@@ -8,7 +8,6 @@ import {
   type PedidoDeReenvioDto,
   SituacaoDoItemDoPedidoCodigo as Codigo,
 } from '@uniplus/shared-data/selecao';
-
 import {
   ABERTO,
   CenarioDaConvocacao,
@@ -31,7 +30,6 @@ import {
   umPedido,
 } from './pedidos-de-reenvio.testing';
 import { PedidosDeReenvioPage } from './pedidos-de-reenvio.page';
-
 const PRORROGADO = '2027-02-06T02:59:00Z';
 const PEDIDOS = [
   umPedido(),
@@ -42,13 +40,11 @@ const PEDIDOS = [
     itens: [itemEm(Codigo.PRAZO_ENCERRADO, { nome: 'Renda da família' })],
   }),
 ];
-
 describe('PedidosDeReenvioPage', () => {
   let cenario: CenarioDaConvocacao;
   let http: HttpTestingController;
   let fixture: ComponentFixture<PedidosDeReenvioPage>;
   let tela: HTMLElement;
-
   beforeEach(() => {
     cenario = new CenarioDaConvocacao();
     TestBed.configureTestingModule({
@@ -66,13 +62,11 @@ describe('PedidosDeReenvioPage', () => {
     document.body.append(tela);
     fixture.detectChanges();
   });
-
   afterEach(() => {
     cenario.conferirPedidos();
     tela.remove();
     vi.restoreAllMocks();
   });
-
   const texto = (elemento: Element | null | undefined): string =>
     elemento?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const textos = (seletor: string): string[] => [...tela.querySelectorAll(seletor)].map(texto);
@@ -108,6 +102,36 @@ describe('PedidosDeReenvioPage', () => {
     pedidoDaLeitura().error(new ProgressEvent('error'));
     await assentar();
   };
+  const vigiarDestinos = () => [
+    ...(['log', 'info', 'warn', 'error', 'debug'] as const).map((metodo) =>
+      vi.spyOn(console, metodo),
+    ),
+    vi.spyOn(Storage.prototype, 'setItem'),
+    vi.spyOn(history, 'pushState'),
+    vi.spyOn(history, 'replaceState'),
+  ];
+  const conferirPrivacidade = (registros: unknown): void => {
+    expect(JSON.stringify(registros)).not.toContain(EXPLICACAO);
+    expect(JSON.stringify(history.state)).not.toContain(EXPLICACAO);
+    expect(JSON.stringify([location.href, localStorage, sessionStorage])).not.toContain(EXPLICACAO);
+    expect(textos('a[href], [aria-live], [role="alert"], [role="status"]').join(' ')).not.toContain(
+      EXPLICACAO,
+    );
+    expect([...tela.querySelectorAll('a')].map((a) => a.href).join(' ')).not.toContain(EXPLICACAO);
+  };
+  it('protege a explicação ao ler, reler e falhar na atualização', async () => {
+    const registros = vigiarDestinos();
+    await receber(umPedido());
+    conferirPrivacidade(registros.map((registro) => registro.mock.calls));
+    atualizar().click();
+    fixture.detectChanges();
+    await receber(umPedido({ fimDoPrazo: PRORROGADO }));
+    conferirPrivacidade(registros.map((registro) => registro.mock.calls));
+    atualizar().click();
+    fixture.detectChanges();
+    await cairARede();
+    conferirPrivacidade(registros.map((registro) => registro.mock.calls));
+  });
 
   it('enquanto lê, mostra que está carregando, com o foco no título', async () => {
     await assentar();

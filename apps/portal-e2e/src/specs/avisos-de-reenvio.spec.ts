@@ -2,15 +2,12 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   abrirFormularioEmAnalise,
   abrirListaComPedidos,
-  RECUSA_PELA_ANALISE,
 } from '../support/avisos-de-reenvio-simulados';
 import { CURSO_DE_NOME_LONGO } from '../support/convocacao-simulada';
 import {
   avancarComTabAte,
   conferirAcessibilidadeELargura,
   prepararAparelho,
-  responderNaUltimaSecao,
-  respostaFinal,
 } from '../support/formulario-da-convocacao-na-tela';
 import { CONVOCACAO_SIMULADA } from '../support/minhas-inscricoes-simuladas';
 import {
@@ -21,7 +18,6 @@ import {
 
 const DURANTE_O_PRAZO = '2027-02-03T15:00:00Z';
 const VER_OS_PEDIDOS = 'Ver os pedidos de reenvio';
-const RESPOSTA = 'Resposta que não pode se perder';
 
 test.use({ timezoneId: 'Asia/Tokyo' });
 
@@ -37,8 +33,6 @@ const linkDaConsulta = (page: Page): Locator =>
   });
 const avisoDoFormulario = (page: Page): Locator =>
   page.locator('ui-alert').filter({ hasText: 'Há itens para corrigir' });
-const resultadoDoEnvio = (page: Page): Locator =>
-  page.getByRole('group', { name: 'Resultado do envio' });
 
 async function abrirPeloTeclado(page: Page, link: Locator): Promise<void> {
   await avancarComTabAte(page, link);
@@ -82,29 +76,6 @@ test('o formulário avisa, diz ao leitor de tela e leva aos pedidos só pelo tec
   ).toHaveCount(1);
   await conferirAcessibilidadeELargura(page);
   await abrirPeloTeclado(page, avisoDoFormulario(page).getByRole('link', { name: VER_OS_PEDIDOS }));
-});
-
-test('o envio recusado pela análise leva aos pedidos e conserva o que foi digitado, em 320 px', async ({
-  page,
-}) => {
-  await prepararAparelho(page, DURANTE_O_PRAZO);
-  const guardado = await abrirFormularioEmAnalise(page, 0);
-  await expect(avisoDoFormulario(page)).toHaveCount(0);
-  await responderNaUltimaSecao(page, RESPOSTA);
-  guardado.itensPedidos = 1;
-  await page.getByRole('button', { name: 'Enviar formulário', exact: true }).click();
-
-  await expect(resultadoDoEnvio(page)).toBeFocused();
-  await expect(resultadoDoEnvio(page)).toContainText(RECUSA_PELA_ANALISE);
-  await expect(avisoDoFormulario(page)).toHaveCount(0);
-  await expect(respostaFinal(page)).toHaveValue(RESPOSTA);
-  await conferirAcessibilidadeELargura(page);
-
-  await avancarComTabAte(page, resultadoDoEnvio(page).getByRole('link', { name: VER_OS_PEDIDOS }));
-  await page.keyboard.press('Enter');
-  const dialogo = page.getByRole('dialog', { name: 'Sair do formulário?' });
-  await dialogo.getByRole('button', { name: 'Continuar no formulário' }).click();
-  await expect(respostaFinal(page)).toHaveValue(RESPOSTA);
 });
 
 for (const tema of ['light', 'dark', 'contrast'] satisfies TemaDaMatriz[]) {

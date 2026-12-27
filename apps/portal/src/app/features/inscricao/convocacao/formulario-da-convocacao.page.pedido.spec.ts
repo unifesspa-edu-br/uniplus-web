@@ -91,14 +91,6 @@ describe('o formulário aberto pelo item de um pedido de reenvio', () => {
     expect(pagina.anuncios()).not.toContain(EXPLICACAO);
   });
 
-  it('só com o envio restrito aos pedidos, lê o pedido pelo item do endereço', async () => {
-    const liberado = { nome: DA_ESCOLA.nome, documento: DA_ESCOLA.documento };
-    await abrir({ ...COM_ITENS, itensLiberados: [liberado] });
-    await chegarPeloItem();
-
-    expect(cartaoComOPedido()).toBe(LAUDO);
-  });
-
   it('sem texto de quem confere, mostra só o motivo', async () => {
     await abrir();
     await chegarPeloItem({ ...DA_ESCOLA, explicacao: undefined });

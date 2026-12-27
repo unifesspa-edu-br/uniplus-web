@@ -70,8 +70,6 @@
     <a [routerLink]="acesso.rota">{{ acesso.acao }}</a>
   </p>
 </ui-alert>
-} @if (restricao.desfez()) {
-<ui-alert variant="warning" [dynamic]="false">{{ PARTE_DESFEITA }}</ui-alert>
 }
 
 <ptl-resultado-da-gravacao
