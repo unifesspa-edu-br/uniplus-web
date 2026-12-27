@@ -65,3 +65,14 @@ export async function assertOrdemDeFocoSegueOLeiaute(secao: Locator, page: Page)
   const esperados = topos.slice(1).map((_topo, indice) => indice + 1);
   expect(await tabularPelosAlvos(page, topos.length)).toEqual(esperados);
 }
+
+const PASSOS_DO_TAB = 60;
+
+/** Avança com Tab até o alvo, sem usar o ponteiro: falha se o teclado não o alcança. */
+export async function tabAte(page: Page, alvo: Locator): Promise<void> {
+  for (let passo = 0; passo < PASSOS_DO_TAB; passo += 1) {
+    await page.keyboard.press('Tab');
+    if (await alvo.evaluate((elemento) => elemento === document.activeElement)) break;
+  }
+  await expect(alvo).toBeFocused();
+}
