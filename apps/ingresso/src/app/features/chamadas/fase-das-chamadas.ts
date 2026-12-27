@@ -135,6 +135,7 @@ export interface FaseDaPagina {
   readonly endereco: Signal<FaseDeChamadas | undefined>;
   readonly semFase: Signal<boolean>;
   readonly nomesDasEtapas: Signal<ReadonlyMap<string, string>>;
+  readonly quantidadeDeFases: Signal<number>;
 }
 
 export interface EnderecoDaPaginaDaFase {
@@ -169,5 +170,6 @@ export function acharFaseDasChamadas(pagina: EnderecoDaPaginaDaFase): FaseDaPagi
     endereco: enderecoDaFase(pagina.processoId, fase),
     semFase: computed(() => leitura.situacao() === 'lida' && !fase()),
     nomesDasEtapas: computed(() => processo()?.nomesDasEtapas ?? new Map()),
+    quantidadeDeFases: computed(() => processo()?.fases.length ?? 0),
   };
 }

@@ -1,0 +1,41 @@
+<a class="btn btn--tertiary" [routerLink]="soUmaFase() ? '../..' : '..'">
+  <span aria-hidden="true">←</span>
+  {{ soUmaFase() ? 'Voltar aos processos' : 'Voltar às fases' }}
+</a>
+<ui-page-header heading="Manifestação de interesse" [description]="fase.nomeDoProcesso()" />
+<ui-estado-da-leitura [leitura]="fase.leitura" naoEncontrada="Processo não encontrado" />
+<ui-estado-da-leitura [leitura]="configuracao.leitura" naoEncontrada="Processo não encontrado" />
+@if (fase.semFase()) {
+<ui-empty-state heading="Esta fase não é organizada em chamadas" />
+} @else if (semPrevisao()) {
+<ui-empty-state
+  heading="O edital não prevê a manifestação de interesse"
+  description="Não há prazo a registrar neste processo."
+/>
+}
+<div class="grid gap-6" [id]="idDoCorpo">
+  @if (locais().length > 0) {
+  <p>
+    @if (umaVez()) { A manifestação de interesse vale uma vez: só a 1ª chamada recebe prazo. } @else
+    { O interesse é confirmado a cada chamada. }
+  </p>
+  @if (!umaVez()) {
+  <ing-seletor-da-chamada
+    [numero]="numero()"
+    [recusa]="recusaDoNumero()"
+    [esperaDoEnvio]="esperaDoEnvio()"
+    (escolhida)="verChamada($event)"
+  />
+  } } @for (local of locais(); track chaveDoLocal(local)) {
+  <ing-prazo-da-chamada
+    [local]="local"
+    [podeDefinir]="podeDefinir()"
+    [temCampoDoNumero]="!umaVez()"
+    [idDoCorpo]="idDoCorpo"
+    (recusaDoNumero)="recusaDoNumero.set($event)"
+    (emEspera)="esperaDoEnvio.set($event)"
+  />
+  @if (podeConsultar()) {
+  <ing-lista-de-confirmacoes [local]="local" [umaVez]="umaVez()" />
+  } }
+</div>

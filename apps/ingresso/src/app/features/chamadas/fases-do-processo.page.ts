@@ -20,6 +20,8 @@ import {
   type FaseDasChamadas,
 } from './fase-das-chamadas';
 
+const TITULO_PADRAO = 'Chamadas';
+
 function periodoDaFase(fase: FaseDasChamadas): string {
   const inicio = formatarDataBr(fase.inicio, 'datetime');
   const fim = formatarDataBr(fase.fim, 'datetime');
@@ -34,7 +36,7 @@ function periodoDaFase(fase: FaseDasChamadas): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p><a routerLink="..">Voltar aos processos</a></p>
-    <ui-page-header heading="Chamadas" [description]="processo()?.nome ?? ''" />
+    <ui-page-header [heading]="titulo()" [description]="processo()?.nome ?? ''" />
     <ui-estado-da-leitura
       [leitura]="leitura"
       [naoEncontrada]="semProcesso.titulo"
@@ -58,6 +60,9 @@ function periodoDaFase(fase: FaseDasChamadas): string {
 })
 export class FasesDoProcessoPage {
   readonly processoId = input.required<string>();
+  readonly titulo = input(TITULO_PADRAO, {
+    transform: (valor: string | undefined) => valor ?? TITULO_PADRAO,
+  });
 
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);

@@ -4,6 +4,7 @@ import {
   ElementRef,
   computed,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { ListaPorCursor } from '@uniplus/shared-core/http';
@@ -22,6 +23,9 @@ import {
 } from '@uniplus/shared-ui/components';
 import { acompanharListaNaTela } from './lista-na-tela';
 
+const TITULO_PADRAO = 'Chamadas';
+const DESCRICAO_PADRAO = 'Escolha o processo para ver as chamadas.';
+
 /** Escolha do processo cujas chamadas se quer ver. Rascunho não tem chamada. */
 @Component({
   selector: 'ing-processos-com-chamadas',
@@ -35,7 +39,7 @@ import { acompanharListaNaTela } from './lista-na-tela';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ui-page-header heading="Chamadas" description="Escolha o processo para ver as chamadas." />
+    <ui-page-header [heading]="titulo()" [description]="descricao()" />
     <ui-estado-da-leitura [leitura]="tela.leitura" naoEncontrada="Lista não encontrada." />
     @if (tela.exibida()) {
       @if (lista.recomecou()) {
@@ -68,6 +72,12 @@ import { acompanharListaNaTela } from './lista-na-tela';
   `,
 })
 export class ProcessosComChamadasPage {
+  readonly titulo = input(TITULO_PADRAO, {
+    transform: (valor: string | undefined) => valor ?? TITULO_PADRAO,
+  });
+  readonly descricao = input(DESCRICAO_PADRAO, {
+    transform: (valor: string | undefined) => valor ?? DESCRICAO_PADRAO,
+  });
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 

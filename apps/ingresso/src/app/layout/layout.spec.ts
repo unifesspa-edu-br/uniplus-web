@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
+import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { describe, expect, it } from 'vitest';
 import { LayoutComponent } from './layout';
 
@@ -33,5 +33,16 @@ describe('LayoutComponent do Ingresso', () => {
 
   it('esconde Chamadas de quem não pode', () => {
     expect(itensDoMenu(['selecao:processos:acompanhar'])).toEqual(['Dashboard', 'Matrículas']);
+  });
+
+  it.each([
+    PERMISSAO.selecao.manifestacoesDeInteresseConsultar,
+    PERMISSAO.selecao.manifestacoesDeInteresseDefinirPrazo,
+  ])('oferece a manifestação de interesse a quem tem %s', (permissao) => {
+    expect(itensDoMenu([permissao])).toEqual([
+      'Dashboard',
+      'Manifestação de interesse',
+      'Matrículas',
+    ]);
   });
 });

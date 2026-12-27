@@ -11,6 +11,7 @@ import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 import { BASE, CHAMADA_ID, PROCESSO_ID, ROTA_DA_VERSAO_PUBLICADA } from './chamadas.testing';
 import { CHAMADAS_ROUTES } from './chamadas.routes';
+import { MANIFESTACOES_DE_INTERESSE_ROUTES } from '../manifestacoes-de-interesse/manifestacoes-de-interesse.routes';
 
 const SESSAO = { authenticated: () => true, sessaoEncerrada: () => false };
 const SO_CONSULTA = {
@@ -29,6 +30,7 @@ async function abrir(endereco: string): Promise<HTMLElement> {
       provideRouter(
         [
           { path: 'chamadas', children: CHAMADAS_ROUTES },
+          { path: 'manifestacoes-de-interesse', children: MANIFESTACOES_DE_INTERESSE_ROUTES },
           { path: 'acesso-negado', component: AcessoNegadoDeTeste },
         ],
         withComponentInputBinding(),
@@ -46,6 +48,32 @@ async function abrir(endereco: string): Promise<HTMLElement> {
 const voltar = (pagina: HTMLElement) => pagina.querySelector('a')?.getAttribute('href');
 
 describe('endereços das chamadas', () => {
+  it('mostra o título e a descrição na lista de processos', async () => {
+    const pagina = await abrir('/chamadas');
+
+    expect(pagina.querySelector('h1')?.textContent?.trim()).toBe('Chamadas');
+    expect(pagina.textContent).toContain('Escolha o processo para ver as chamadas.');
+  });
+
+  it('mostra o título na escolha de fase', async () => {
+    const pagina = await abrir(`/chamadas/${PROCESSO_ID}`);
+
+    expect(pagina.querySelector('h1')?.textContent?.trim()).toBe('Chamadas');
+  });
+
+  it.each([
+    [
+      '/manifestacoes-de-interesse',
+      'Escolha o processo para registrar o prazo ou ver quem confirmou o interesse.',
+    ],
+    [`/manifestacoes-de-interesse/${PROCESSO_ID}`, null],
+  ])('mantém os textos da manifestação em %s', async (endereco, descricao) => {
+    const pagina = await abrir(endereco);
+
+    expect(pagina.querySelector('h1')?.textContent?.trim()).toBe('Manifestação de interesse');
+    if (descricao) expect(pagina.textContent).toContain(descricao);
+  });
+
   it.each([
     [`/chamadas/${PROCESSO_ID}`, '/chamadas'],
     [`/chamadas/${PROCESSO_ID}/MATRICULA`, '/chamadas'],
