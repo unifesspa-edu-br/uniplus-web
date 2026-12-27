@@ -47,6 +47,7 @@ import { linhasPorSituacao, situacaoDoDocumento, tituloDoGrupo } from './situaca
           @default {
             <sel-decisao-do-documento
               [titulo]="linha.documento.exigencia"
+              [arquivoReenviado]="linha.documento.arquivoReenviado ?? false"
               [pessoa]="linha.documento.pessoa?.rotulo ?? ''"
               [situacaoDeEntrega]="linha.documento.entrega"
               [aviso]="linha.documento.aviso ?? ''"
