@@ -13,6 +13,9 @@
       @if (leituraDosVinculos()?.estado === 'lendo') {
         <p id="ing-vinculos-carregando">Carregando situações de vínculo.</p>
       }
+      @if (recusaDosVinculos(); as motivo) {
+        <p>{{ motivo }}</p>
+      }
     </div>
     <ui-falha-de-leitura
       titulo="Não foi possível carregar as situações de vínculo."

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { ApiResult } from '@uniplus/shared-core/http';
+import { motivoDaRecusa, STATUS_HTTP, type ApiResult } from '@uniplus/shared-core/http';
 import type { Observable } from 'rxjs';
 import {
   INGRESSO_BASE_PATH,
@@ -9,15 +9,17 @@ import {
   type FaseDeChamadas,
   type VinculosDaPropostaDto,
 } from '@uniplus/shared-data/ingresso';
+import { vinculoNaoSeAplica } from './vinculo-nao-se-aplica';
 
 type Leitura =
   | { estado: 'lendo' | 'falhou'; dados?: VinculosDaPropostaDto; consultadaEm?: Date }
+  /** A recusa de acesso não se repete e tira da tela o que já se leu. */
+  | { estado: 'recusada'; motivo: string; dados?: undefined; consultadaEm?: undefined }
   | {
       estado: 'lida';
       dados: VinculosDaPropostaDto;
       consultadaEm: Date;
     };
-import { vinculoNaoSeAplica } from './vinculo-nao-se-aplica';
 
 @Injectable()
 export class VinculosDaPropostaService {
@@ -84,13 +86,21 @@ export class VinculosDaPropostaService {
     resumo: string,
   ): void {
     if (this.resumo !== resumo || this.naoSeAplica) return;
-    if (resultado.ok) this.registrarNaoSeAplica(resultado.data, resumo);
-    this.guardar(
-      curso,
-      resultado.ok
-        ? { estado: 'lida', dados: resultado.data, consultadaEm: new Date() }
-        : { ...this.obter(resumo, curso), estado: 'falhou' },
-    );
+    if (!resultado.ok) return this.naoAtender(resultado, curso, resumo);
+    this.registrarNaoSeAplica(resultado.data, resumo);
+    this.guardar(curso, { estado: 'lida', dados: resultado.data, consultadaEm: new Date() });
+  }
+
+  /** A recusa de acesso vale para a conta: o que os outros cursos leram sai junto. */
+  private naoAtender(
+    resultado: Extract<ApiResult<VinculosDaPropostaDto>, { ok: false }>,
+    curso: string,
+    resumo: string,
+  ): void {
+    if (resultado.status !== STATUS_HTTP.SEM_PERMISSAO)
+      return this.guardar(curso, { ...this.obter(resumo, curso), estado: 'falhou' });
+    const motivo = motivoDaRecusa(resultado.problem);
+    this.leituras.set({ [curso]: { estado: 'recusada', motivo } });
   }
 
   private registrarNaoSeAplica(dados: VinculosDaPropostaDto, resumo: string): void {
