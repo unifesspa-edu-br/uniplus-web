@@ -23,7 +23,11 @@ import {
 } from './arquivo-em-envio';
 import { RecusaDoCampoComponent } from '../recusa-do-campo/recusa-do-campo';
 import { type RegrasDoArquivo, validarArquivo } from './validacao-de-arquivo';
-import { focoPermiteRecusa, restaurarFocoDaLista, retiradaConcluida } from './foco-da-retirada';
+import {
+  type FocoDaRetirada,
+  focoDaRetiradaConcluida,
+  restaurarFocoDaRetirada,
+} from './foco-da-retirada';
 
 export type { ArquivoEmEnvio, FaseDoArquivo } from './arquivo-em-envio';
 /**
@@ -181,27 +185,28 @@ export class FileUploadComponent {
       const pendente = this.retiradaPendente();
       const itens = this.itens();
       if (!pendente || !itens) return;
-      const atual = itens.find((arquivo) => arquivo.id === pendente.id);
-      if (!retiradaConcluida(atual)) return;
+      const retirada = focoDaRetiradaConcluida(pendente, itens);
+      if (!retirada) return;
       this.retiradaPendente.set(null);
-      const destino = atual ? pendente.id : (itens[pendente.indice]?.id ?? itens.at(-1)?.id);
-      this.focarAposRetirada(pendente.id, destino, atual?.recusa !== undefined);
+      this.focarAposRetirada(retirada);
     });
   }
 
-  private focarAposRetirada(afetado: string, id: string | undefined, recusa: boolean): void {
-    afterNextRender(() => this.restaurarFocoDaLista(afetado, id, recusa), {
+  private focarAposRetirada(retirada: FocoDaRetirada): void {
+    afterNextRender(() => this.restaurarFocoDaLista(retirada), {
       injector: this.injector,
     });
   }
 
-  private restaurarFocoDaLista(afetado: string, id: string | undefined, recusa: boolean): void {
-    const zona =
-      this.focoRestaurado === document.activeElement ? this.dropZone()?.nativeElement : undefined;
-    if (!focoPermiteRecusa(afetado, recusa ? zona : undefined)) return;
-    if (!restaurarFocoDaLista(this.lista()?.nativeElement, id, recusa)) {
-      this.focarDestinoDaZona();
-    }
+  private restaurarFocoDaLista(retirada: FocoDaRetirada): void {
+    const destino = restaurarFocoDaRetirada(
+      retirada,
+      this.lista()?.nativeElement,
+      this.dropZone()?.nativeElement,
+      this.focoRestaurado,
+    );
+    if (destino === 'ignorado') return;
+    if (destino === 'zona') this.focarDestinoDaZona();
     this.focoRestaurado = document.activeElement;
   }
 
@@ -274,7 +279,7 @@ export class FileUploadComponent {
     const indice = (this.itens() ?? []).findIndex((arquivo) => arquivo.id === id);
     this.retiradaPendente.set({ id, indice });
     this.itemRetirado.emit(id);
-    this.focarAposRetirada(id, id, false);
+    this.focarAposRetirada({ afetado: id, id, recusa: false, retirado: false });
   }
 
   protected baixar(id: string): void {

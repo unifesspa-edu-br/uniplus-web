@@ -3,7 +3,41 @@ import type { ArquivoEmEnvio } from './arquivo-em-envio';
 const CONTROLES_FOCAVEIS =
   'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-export function focoPermiteRecusa(afetado: string, zona: HTMLElement | undefined): boolean {
+export interface FocoDaRetirada {
+  afetado: string;
+  id: string | undefined;
+  recusa: boolean;
+  retirado: boolean;
+}
+
+export function focoDaRetiradaConcluida(
+  pendente: { id: string; indice: number },
+  itens: readonly ArquivoEmEnvio[],
+): FocoDaRetirada | undefined {
+  const atual = itens.find((arquivo) => arquivo.id === pendente.id);
+  if (!retiradaConcluida(atual)) return undefined;
+  return {
+    afetado: pendente.id,
+    id: atual ? pendente.id : (itens[pendente.indice]?.id ?? itens.at(-1)?.id),
+    recusa: atual?.recusa !== undefined,
+    retirado: !atual,
+  };
+}
+
+export function restaurarFocoDaRetirada(
+  retirada: FocoDaRetirada,
+  lista: HTMLElement | undefined,
+  zona: HTMLElement | undefined,
+  focoRestaurado: Element | null,
+): 'ignorado' | 'lista' | 'zona' {
+  const zonaRestaurada = focoRestaurado === document.activeElement ? zona : undefined;
+  const foco = retirada.retirado ? focoRestaurado : retirada.recusa ? zonaRestaurada : undefined;
+  if (!focoPermiteRecusa(retirada.afetado, foco)) return 'ignorado';
+  if (retirada.retirado && !retirada.id) return 'zona';
+  return restaurarFocoDaLista(lista, retirada.id, retirada.recusa) ? 'lista' : 'zona';
+}
+
+export function focoPermiteRecusa(afetado: string, zona: Element | null | undefined): boolean {
   const foco = document.activeElement;
   return (
     foco === document.body ||
