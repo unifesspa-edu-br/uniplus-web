@@ -15,7 +15,7 @@ import {
 test('apresenta recurso sem anexo a partir da inscrição enviada', async ({ page }) => {
   const api = await simularRecurso(page);
   await abrirInscricoes(page);
-  await page.getByRole('link', { name: /^Recursos ?: Processo de teste$/ }).click();
+  await page.getByRole('link', { name: /^Ver recursos ?: Processo de teste$/ }).click();
   await expect(page.getByRole('heading', { name: 'Recursos da inscrição' })).toBeVisible();
   await page.getByRole('link', { name: /^Apresentar recurso ?: .+$/ }).click();
   await page.getByRole('checkbox', { name: 'Classificação (Resultado Final)' }).check();
@@ -57,7 +57,7 @@ for (const largura of [1280, 320]) {
     const api = await simularRecurso(page);
     api.apresentado = true;
     await abrirInscricoes(page);
-    await page.getByRole('link', { name: /^Recursos ?: Processo de teste$/ }).click();
+    await page.getByRole('link', { name: /^Ver recursos ?: Processo de teste$/ }).click();
     await page.getByRole('link', { name: /^Alterar recurso ?: .+$/ }).click();
     const texto = 'Peço a revisão da classificação atualizada.';
     await page.getByRole('textbox', { name: /Justificativa/ }).fill(texto);
@@ -72,7 +72,7 @@ for (const largura of [1280, 320]) {
     const api = await simularRecurso(page);
     api.apresentado = true;
     await abrirInscricoes(page);
-    await page.getByRole('link', { name: /^Recursos ?: Processo de teste$/ }).click();
+    await page.getByRole('link', { name: /^Ver recursos ?: Processo de teste$/ }).click();
     await page.getByRole('link', { name: /^Ver comprovante ?: .+$/ }).click();
     await expect(
       page.getByText('Esta versão foi substituída por outra mais recente.'),
@@ -145,7 +145,7 @@ test('percorre o caminho principal por teclado em 320 pixels', async ({ page }) 
   await page.setViewportSize({ width: 320, height: 720 });
   await simularRecurso(page);
   await abrirInscricoes(page);
-  const recursos = page.getByRole('link', { name: /^Recursos ?: Processo de teste$/ });
+  const recursos = page.getByRole('link', { name: /^Ver recursos ?: Processo de teste$/ });
   await tabularAte(page, recursos);
   await page.keyboard.press('Enter');
   const apresentar = page.getByRole('link', { name: /^Apresentar recurso ?: .+$/ });

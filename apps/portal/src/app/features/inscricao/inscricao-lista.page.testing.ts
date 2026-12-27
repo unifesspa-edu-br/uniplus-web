@@ -1,6 +1,6 @@
 import { HttpHeaders, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, signal } from '@angular/core';
+import { type Provider, ApplicationRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { Observable, of, Subject } from 'rxjs';
@@ -10,6 +10,7 @@ import { type ApiResult, apiOk } from '@uniplus/shared-core/http';
 import {
   type AcoesDaInscricaoDto,
   ConvocacoesApi,
+  RecursosDaInscricaoApi,
   type MinhaInscricaoDto,
   type MotivoDasInscricoesFechadasCodigo,
   SELECAO_BASE_PATH,
@@ -158,6 +159,13 @@ export class CenarioDaListaDeInscricoes {
   readonly listarConvocacoes = vi.fn<ConvocacoesApi['listar']>(() =>
     of(apiOk([], 200, new HttpHeaders())),
   );
+  readonly listarRecursos = vi.fn<RecursosDaInscricaoApi['listar']>(() =>
+    of(apiOk([], 200, new HttpHeaders())),
+  );
+  readonly apiDeRecursos = {
+    listar: this.listarRecursos,
+    listarResultados: () => of(apiOk([], 200, new HttpHeaders())),
+  };
   readonly nomeDaPessoa = signal('');
   readonly fixture: ComponentFixture<InscricaoListaPage>;
   readonly component: InscricaoListaPage;
@@ -299,6 +307,13 @@ export class CenarioDaListaDeInscricoes {
     return (pagina.componentInstance as unknown as ComVisao).visaoEfetiva();
   }
 
+  private provedoresDasConsultasDaInscricao(): Provider[] {
+    return [
+      { provide: ConvocacoesApi, useValue: { listar: this.listarConvocacoes } },
+      { provide: RecursosDaInscricaoApi, useValue: this.apiDeRecursos },
+    ];
+  }
+
   private configurarOTestBed(): void {
     TestBed.configureTestingModule({
       imports: [InscricaoListaPage],
@@ -309,7 +324,7 @@ export class CenarioDaListaDeInscricoes {
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
         { provide: MinhasInscricoesService, useValue: this.listagem },
-        { provide: ConvocacoesApi, useValue: { listar: this.listarConvocacoes } },
+        ...this.provedoresDasConsultasDaInscricao(),
         { provide: UserContextService, useValue: { displayName: this.nomeDaPessoa } },
       ],
     });

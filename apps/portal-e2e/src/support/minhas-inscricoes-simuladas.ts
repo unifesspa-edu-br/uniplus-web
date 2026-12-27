@@ -78,6 +78,8 @@ export function rascunhoSemContinuar(dados: RascunhoSemContinuar): MinhaInscrica
 const CAMINHO_DA_LISTA = /\/api\/selecao\/minhas-inscricoes(\?.*)?$/;
 const CAMINHO_DAS_CONVOCACOES =
   /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao\/convocacoes$/;
+const CAMINHO_DOS_RESULTADOS = /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao\/resultados$/;
+const CAMINHO_DOS_RECURSOS = /\/api\/selecao\/processos-seletivos\/[^/]+\/inscricao\/recursos$/;
 
 /**
  * A API fica em outra origem e a requisição leva o token: a pré-checagem do navegador recebe de
@@ -115,12 +117,15 @@ export async function simularMinhasInscricoes(
   inscricoes: readonly MinhaInscricaoDto[],
   convocacoes: readonly ConvocacaoDaInscricaoDto[] = [],
 ): Promise<void> {
-  await page.route(CAMINHO_DA_LISTA, (rota) =>
-    responderLeitura(rota, 'minhas-inscricoes', inscricoes),
-  );
-  await page.route(CAMINHO_DAS_CONVOCACOES, (rota) =>
-    responderLeitura(rota, 'convocacoes-da-inscricao', convocacoes),
-  );
+  const leituras = [
+    [CAMINHO_DA_LISTA, 'minhas-inscricoes', inscricoes],
+    [CAMINHO_DAS_CONVOCACOES, 'convocacoes-da-inscricao', convocacoes],
+    [CAMINHO_DOS_RESULTADOS, 'resultados-da-inscricao', []],
+    [CAMINHO_DOS_RECURSOS, 'recursos-da-inscricao', []],
+  ] as const;
+  for (const [caminho, recurso, itens] of leituras) {
+    await page.route(caminho, (rota) => responderLeitura(rota, recurso, itens));
+  }
 }
 
 /** Convocação com o prazo de envio aberto e o formulário ainda sem rascunho. */

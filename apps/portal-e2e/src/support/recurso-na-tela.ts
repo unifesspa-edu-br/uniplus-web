@@ -27,7 +27,7 @@ export async function tabularAte(page: Page, alvo: Locator): Promise<void> {
 }
 export async function abrirFormulario(page: Page): Promise<void> {
   await abrirInscricoes(page);
-  await page.getByRole('link', { name: /^Recursos ?: Processo de teste$/ }).click();
+  await page.getByRole('link', { name: /^Ver recursos ?: Processo de teste$/ }).click();
   await page.getByRole('link', { name: /^Apresentar recurso ?: .+$/ }).click();
   await page.getByRole('checkbox', { name: 'Classificação (Resultado Final)' }).check();
 }

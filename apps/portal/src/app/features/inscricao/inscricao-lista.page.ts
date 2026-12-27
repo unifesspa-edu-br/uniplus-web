@@ -37,7 +37,7 @@ import { mediaQuerySignal } from '@uniplus/shared-core/dom';
 import { type ApiFailure, type ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
 import { varianteDaSituacaoDaInscricao } from '@uniplus/shared-inscricao/situacao-da-inscricao';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { map, type Observable } from 'rxjs';
 import { SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
 import {
@@ -50,6 +50,7 @@ import { AnuncioDasConvocacoes } from './convocacao/anuncio-das-convocacoes';
 import { ConvitesDaInscricaoComponent } from './convocacao/convites-da-inscricao.component';
 import { AtalhoDaManifestacaoComponent } from './manifestacao-de-interesse/atalho-da-manifestacao.component';
 import { MinhasInscricoesService } from './minhas-inscricoes.service';
+import { ResultadoDaInscricaoComponent } from './resultado/resultado-da-inscricao.component';
 
 /** Abaixo desta largura a lista é a forma oficial (decisão do design system). */
 const COMPACT_MEDIA_QUERY = '(max-width: 599.98px)';
@@ -159,7 +160,7 @@ function caminhoDaAcao(
     IndisponivelPeloMotivoDirective,
     NgTemplateOutlet,
     RegiaoDeAvisoComponent,
-    RouterLink,
+    ResultadoDaInscricaoComponent,
     SegmentedComponent,
     SpinnerComponent,
     TagComponent,
