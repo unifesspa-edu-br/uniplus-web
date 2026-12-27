@@ -1,0 +1,51 @@
+<div #aviso role="status" tabindex="-1">{{ mensagem() }}</div>
+@if (outrasRecusas().length) {
+  <ul>
+    @for (recusa of outrasRecusas(); track $index) {
+      <li>{{ recusa.message }}</li>
+    }
+  </ul>
+}
+@if (julgamento(); as julgamento) {
+  <section aria-labelledby="proposta-titulo">
+    <h2 id="proposta-titulo">Proposta de julgamento</h2>
+    @if (julgamento.proposta; as proposta) {
+      <dl>
+        <dt>Número</dt>
+        <dd>{{ proposta.numero }}</dd>
+        <dt>Data do registro</dt>
+        <dd>{{ proposta.registradaEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        <dt>Melhora o resultado</dt>
+        <dd>{{ proposta.melhora ? 'Sim' : 'Não' }}</dd>
+      </dl>
+    } @else {
+      <p>Não há proposta vigente.</p>
+    }
+    @if (julgamento.ultimaDevolucao; as devolucao) {
+      <h3>Última devolução</h3>
+      <p>{{ devolucao.justificativa }}</p>
+      <p>Devolvida em {{ devolucao.devolvidaEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+    }
+    @if (julgamento.minhaParticipacao.conduz && !julgamento.decididoPorUmaPessoa) {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="motivo() ? 'motivo-proposta' : null"
+        [attr.aria-busy]="envio.enviando() ? 'true' : null"
+        (click)="registrar()"
+      >
+        Registrar proposta
+      </button>
+      @if (motivo()) {
+        <p id="motivo-proposta">{{ motivo() }}</p>
+      }
+      <ui-confirm-dialog
+        heading="Substituir a proposta?"
+        message="A nova proposta substitui a anterior e os votos dela deixam de valer."
+        confirmLabel="Substituir"
+        [(visible)]="confirmando"
+        (confirmed)="enviar()"
+      />
+    }
+  </section>
+}

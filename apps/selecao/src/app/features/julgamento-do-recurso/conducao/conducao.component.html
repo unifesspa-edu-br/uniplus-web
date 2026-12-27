@@ -1,0 +1,85 @@
+<div #aviso role="status" tabindex="-1">{{ mensagem() }}</div>
+@if (julgamento(); as julgamento) {
+  @if ((!julgamento.decididoPorUmaPessoa && julgamento.proposta) || temTextoNaoEnviado()) {
+    <section aria-labelledby="conducao-titulo">
+      <h2 id="conducao-titulo">Condução da votação</h2>
+      @if (julgamento.minhaParticipacao.podeEncerrar) {
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [uiIndisponivelPeloMotivo]="motivoEncerramento() ? 'motivo-encerramento' : null"
+          [attr.aria-busy]="encerramento.enviando() ? 'true' : null"
+          (click)="confirmarEncerramento()"
+        >
+          Encerrar votação
+        </button>
+        @if (motivoEncerramento()) {
+          <p id="motivo-encerramento">{{ motivoEncerramento() }}</p>
+        }
+        <ui-confirm-dialog
+          heading="Encerrar a votação?"
+          message="Confirma o encerramento da votação?"
+          confirmLabel="Encerrar votação"
+          [(visible)]="confirmaEncerramento"
+          (confirmed)="encerrar()"
+        />
+      }
+      @if (julgamento.minhaParticipacao.conduz || temTextoNaoEnviado()) {
+        <div
+          class="field"
+          [class.is-error]="
+            (justificativa.touched && justificativa.invalid) || recusasDaJustificativa().length
+          "
+        >
+          <label class="field__label is-required" for="justificativa-devolucao">
+            Justificativa da devolução
+          </label>
+          <textarea
+            class="textarea"
+            id="justificativa-devolucao"
+            rows="4"
+            aria-required="true"
+            aria-describedby="contagem-devolucao erro-devolucao recusa-devolucao mudanca-devolucao"
+            [formControl]="justificativa"
+            [attr.aria-invalid]="
+              (justificativa.touched && justificativa.invalid) || recusasDaJustificativa().length
+                ? 'true'
+                : null
+            "
+            [readOnly]="!!devolucao.semConfirmacao() || devolucao.enviando()"
+          ></textarea>
+          <p class="field__hint" id="contagem-devolucao">
+            {{ justificativa.value.trim().length }} / {{ limiteDaJustificativa }} caracteres
+          </p>
+          <p id="mudanca-devolucao">{{ avisoDeMudanca() }}</p>
+          <ui-recusa-do-campo id="recusa-devolucao" [recusas]="recusasDaJustificativa()" />
+          <p class="field__error" id="erro-devolucao">
+            @if (justificativa.touched && justificativa.invalid) {
+              Informe uma justificativa com até {{ limiteDaJustificativa }} caracteres, que não
+              contenha apenas espaços.
+            }
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [uiIndisponivelPeloMotivo]="motivoDevolucao() ? 'motivo-devolucao' : null"
+          [attr.aria-busy]="devolucao.enviando() ? 'true' : null"
+          (click)="confirmarDevolucao()"
+        >
+          Devolver proposta
+        </button>
+        @if (motivoDevolucao()) {
+          <p id="motivo-devolucao">{{ motivoDevolucao() }}</p>
+        }
+        <ui-confirm-dialog
+          heading="Devolver a proposta?"
+          message="Os votos da proposta deixam de valer. Confirma a devolução?"
+          confirmLabel="Devolver proposta"
+          [(visible)]="confirmaDevolucao"
+          (confirmed)="devolver()"
+        />
+      }
+    </section>
+  }
+}

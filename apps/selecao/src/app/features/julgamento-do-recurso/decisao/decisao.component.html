@@ -1,0 +1,134 @@
+<div #aviso role="status" tabindex="-1">{{ mensagem() }}</div>
+@if (disponivel() || (julgamento() && temTextoNaoEnviado())) {
+  <section aria-labelledby="registrar-decisao-titulo">
+    <h2 id="registrar-decisao-titulo">Registrar decisão do recurso</h2>
+    <fieldset [disabled]="!!envio.semConfirmacao() || envio.enviando()">
+      <legend class="sr-only">Dados da decisão</legend>
+      <div
+        class="field"
+        [class.is-error]="(motivo.touched && motivo.invalid) || recusasDoCampo('motivoId').length"
+      >
+        <label class="field__label is-required" for="motivo-decisao">Motivo</label>
+        <select
+          class="select"
+          id="motivo-decisao"
+          [formControl]="motivo"
+          aria-required="true"
+          aria-describedby="erro-motivo-decisao recusa-motivo-decisao"
+          [attr.aria-invalid]="
+            (motivo.touched && motivo.invalid) || recusasDoCampo('motivoId').length ? 'true' : null
+          "
+        >
+          <option value="">Escolha um motivo</option>
+          @for (opcao of motivos(); track opcao.id) {
+            <option [value]="opcao.id">{{ opcao.nome }}</option>
+          }
+        </select>
+        <p class="field__error" id="erro-motivo-decisao">
+          @if (motivo.touched && motivo.invalid) {
+            Escolha um motivo.
+          }
+        </p>
+        <ui-recusa-do-campo id="recusa-motivo-decisao" [recusas]="recusasDoCampo('motivoId')" />
+      </div>
+      <div
+        class="field"
+        [class.is-error]="
+          (justificativa.touched && justificativa.invalid) || recusasDoCampo('justificativa').length
+        "
+      >
+        <label class="field__label is-required" for="justificativa-decisao">Justificativa</label>
+        <textarea
+          class="textarea"
+          id="justificativa-decisao"
+          rows="4"
+          [formControl]="justificativa"
+          aria-required="true"
+          aria-describedby="contagem-decisao erro-justificativa-decisao recusa-justificativa-decisao mudanca-decisao"
+          [attr.aria-invalid]="
+            (justificativa.touched && justificativa.invalid) ||
+            recusasDoCampo('justificativa').length
+              ? 'true'
+              : null
+          "
+          [readOnly]="!!envio.semConfirmacao() || envio.enviando()"
+        ></textarea>
+        <p class="field__hint" id="contagem-decisao">
+          {{ justificativa.value.trim().length }} / {{ limiteDaJustificativa }} caracteres
+        </p>
+        <p id="mudanca-decisao">{{ avisoDeMudanca() }}</p>
+        <ui-recusa-do-campo
+          id="recusa-justificativa-decisao"
+          [recusas]="recusasDoCampo('justificativa')"
+        />
+        <p class="field__error" id="erro-justificativa-decisao">
+          @if (justificativa.touched && justificativa.invalid) {
+            Informe uma justificativa com até {{ limiteDaJustificativa }} caracteres, que não
+            contenha apenas espaços.
+          }
+        </p>
+      </div>
+      @if (aceitaItens() || item.value || itens().length) {
+        <div class="field">
+          <label class="field__label" for="item-decisao">Item do edital</label>
+          <input
+            #campoItem
+            class="input"
+            id="item-decisao"
+            [formControl]="item"
+            aria-describedby="erro-item-decisao recusa-item-decisao"
+            [attr.aria-invalid]="
+              erroItem() || recusaDosItens() || recusasDoCampo('itensDoEdital').length
+                ? 'true'
+                : null
+            "
+          />
+          <button type="button" class="btn btn--secondary" (click)="acrescentar()">
+            Acrescentar item
+          </button>
+          <p class="field__error" id="erro-item-decisao">
+            {{ erroItem() || (recusasDoCampo('itensDoEdital').length ? '' : recusaDosItens()) }}
+          </p>
+          <ui-recusa-do-campo
+            id="recusa-item-decisao"
+            [recusas]="recusasDoCampo('itensDoEdital')"
+          />
+          <ul>
+            @for (valor of itens(); track $index) {
+              <li>
+                {{ valor }}
+                <button
+                  type="button"
+                  class="btn btn--tertiary"
+                  (click)="retirar($index)"
+                  [attr.aria-label]="'Retirar item ' + valor"
+                >
+                  Retirar
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </fieldset>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="indisponibilidade() ? 'motivo-envio-decisao' : null"
+      [attr.aria-busy]="envio.enviando() ? 'true' : null"
+      (click)="confirmar()"
+    >
+      Registrar decisão
+    </button>
+    @if (indisponibilidade()) {
+      <p id="motivo-envio-decisao">{{ indisponibilidade() }}</p>
+    }
+    <ui-confirm-dialog
+      heading="Confirmar decisão?"
+      message="Confirma o registro da decisão do recurso?"
+      confirmLabel="Confirmar decisão"
+      [(visible)]="confirmando"
+      (confirmed)="enviar()"
+    />
+  </section>
+}

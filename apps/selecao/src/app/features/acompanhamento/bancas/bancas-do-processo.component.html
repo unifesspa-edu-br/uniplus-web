@@ -57,6 +57,10 @@
                   [banca]="banca"
                   [idBase]="'banca-' + banca.local.bancaId"
                   [destinoDasSessoes]="destinosDasSessoes().get(banca.local.bancaId) ?? null"
+                  [destinoDosRecursos]="
+                    destinosDosRecursos().get(banca.local.faseId + '/' + banca.local.bancaId) ??
+                    null
+                  "
                 />
               }
             </div>

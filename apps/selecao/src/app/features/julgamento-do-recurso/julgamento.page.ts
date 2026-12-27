@@ -1,0 +1,113 @@
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { AuthService } from '@uniplus/shared-auth/bootstrap';
+import { useApiResource } from '@uniplus/shared-core/http';
+import {
+  SELECAO_BASE_PATH,
+  julgamentoDeRecursoRequest,
+  type JulgamentoDeRecursoParaABancaDto,
+} from '@uniplus/shared-data/selecao';
+import { acompanharLeitura, FalhaDeLeituraComponent } from '@uniplus/shared-ui/components';
+import { comRecusaNaTela } from '../classificacao/recusa-e-falha-da-consulta';
+import { encerraAcessoAoJulgamento } from './acesso-ao-julgamento';
+import { ConteudoDoRecursoComponent } from './conteudo/conteudo-do-recurso.component';
+import { PropostaComponent } from './proposta/proposta.component';
+import { VotoComponent } from './voto/voto.component';
+import { ConducaoComponent } from './conducao/conducao.component';
+import { DecisaoComponent } from './decisao/decisao.component';
+import {
+  ESCOLHAS_PERDIDAS,
+  avisoDeSaida,
+  confirmacaoDeSaidaCom,
+} from '../comum-das-bancas/confirmacao-de-saida';
+
+@Component({
+  selector: 'sel-julgamento',
+  standalone: true,
+  imports: [
+    DatePipe,
+    FalhaDeLeituraComponent,
+    ConteudoDoRecursoComponent,
+    PropostaComponent,
+    VotoComponent,
+    ConducaoComponent,
+    DecisaoComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './julgamento.page.html',
+})
+export class JulgamentoPage {
+  protected readonly atualizacaoConcluida = signal('');
+  private readonly atualizacaoPedida = signal(false);
+  private readonly auth = inject(AuthService);
+  private readonly conducao = viewChild(ConducaoComponent);
+  private readonly decisao = viewChild(DecisaoComponent);
+  private readonly avisoDeSaida = computed(() => {
+    if (this.recusada() || this.auth.sessaoEncerrada()) return '';
+    const pendente = this.conducao()?.temTextoNaoEnviado() || this.decisao()?.temTextoNaoEnviado();
+    return avisoDeSaida([], pendente ? [ESCOLHAS_PERDIDAS] : []);
+  });
+  readonly confirmarSaida = confirmacaoDeSaidaCom(this.avisoDeSaida);
+  readonly id = input.required<string>();
+  readonly faseId = input.required<string>();
+  readonly bancaId = input.required<string>();
+  readonly julgamentoId = input.required<string>();
+  protected readonly acessoEncerrado = linkedSignal({
+    source: this.julgamentoId,
+    computation: () => false,
+  });
+  private readonly basePath = inject(SELECAO_BASE_PATH);
+  protected readonly consulta = useApiResource<JulgamentoDeRecursoParaABancaDto>(() =>
+    comRecusaNaTela(
+      julgamentoDeRecursoRequest(
+        this.basePath,
+        { processoId: this.id(), faseId: this.faseId(), bancaId: this.bancaId() },
+        this.julgamentoId(),
+      ),
+    ),
+  );
+  protected readonly mensagem = computed(() => {
+    const problema = this.consulta.problem();
+    if (problema?.status === 403) return 'Sem permissão para consultar o julgamento.';
+    if (problema?.status === 404) return 'Julgamento não encontrado ou sem acesso.';
+    if (problema)
+      return problema.detail || problema.title || 'Não foi possível consultar o julgamento.';
+    return this.consulta.error() ? 'Não foi possível consultar o julgamento.' : null;
+  });
+  protected readonly recusada = computed(
+    () => this.acessoEncerrado() || encerraAcessoAoJulgamento(this.consulta.problem()?.status),
+  );
+  protected readonly leitura = acompanharLeitura({
+    falha: computed(() => (this.recusada() ? null : this.mensagem())),
+    pendente: this.consulta.isLoading,
+    recarregar: () => this.consulta.reload(),
+    destino: () => document.getElementById('julgamento-titulo'),
+    recusada: this.recusada,
+  });
+
+  constructor() {
+    afterNextRender(() => document.getElementById('julgamento-titulo')?.focus());
+    effect(() => {
+      if (!this.atualizacaoPedida() || this.consulta.isLoading()) return;
+      if (this.consulta.data()) this.atualizacaoConcluida.set('Os dados foram atualizados.');
+      this.atualizacaoPedida.set(false);
+    });
+  }
+
+  protected atualizar(): void {
+    if (this.consulta.isLoading()) return;
+    this.atualizacaoConcluida.set('');
+    if (this.consulta.reload()) this.atualizacaoPedida.set(true);
+  }
+}

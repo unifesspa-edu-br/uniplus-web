@@ -1,0 +1,64 @@
+<div #aviso role="status" tabindex="-1">{{ mensagem() }}</div>
+@if (julgamento(); as julgamento) {
+  @if (!julgamento.decididoPorUmaPessoa && julgamento.proposta && julgamento.votacao; as votacao) {
+    <section aria-labelledby="votacao-titulo">
+      <h2 id="votacao-titulo">Votação</h2>
+      <dl>
+        <dt>Votos necessários</dt>
+        <dd>{{ votacao.votosNecessarios }}</dd>
+        <dt>Votos registrados</dt>
+        <dd>{{ votacao.votosRegistrados }}</dd>
+        <dt>Votos que faltam</dt>
+        <dd>{{ votacao.faltam }}</dd>
+        @if (julgamento.minhaParticipacao.voto || julgamento.minhaParticipacao.podeVotar) {
+          <dt>Meu voto</dt>
+          <dd>{{ julgamento.minhaParticipacao.voto?.rotulo || 'Ainda não registrado' }}</dd>
+        }
+        @if (votacao.placar; as placar) {
+          <dt>Resultado</dt>
+          <dd>{{ placar.sentido.rotulo }}</dd>
+          <dt>Placar</dt>
+          <dd>{{ placar.favoraveis }} favoráveis e {{ placar.desfavoraveis }} desfavoráveis</dd>
+        }
+      </dl>
+      @if (julgamento.minhaParticipacao.podeVotar) {
+        <fieldset class="field" [disabled]="!!envio.semConfirmacao() || envio.enviando()">
+          <legend class="field__label is-required">Escolha seu voto</legend>
+          <label class="radio">
+            <input type="radio" name="sentido-do-voto" value="FAVORAVEL" [formControl]="campo" />
+            <span class="radio__dot" aria-hidden="true"></span>
+            Favorável
+          </label>
+          <label class="radio">
+            <input type="radio" name="sentido-do-voto" value="DESFAVORAVEL" [formControl]="campo" />
+            <span class="radio__dot" aria-hidden="true"></span>
+            Desfavorável
+          </label>
+        </fieldset>
+        <button
+          type="button"
+          class="btn btn--primary"
+          [uiIndisponivelPeloMotivo]="motivo() ? 'motivo-voto' : null"
+          [attr.aria-busy]="envio.enviando() ? 'true' : null"
+          (click)="confirmar()"
+        >
+          Registrar voto
+        </button>
+        @if (motivo()) {
+          <p id="motivo-voto">{{ motivo() }}</p>
+        }
+        <ui-confirm-dialog
+          heading="Confirmar voto?"
+          [message]="
+            escolha() === 'FAVORAVEL'
+              ? 'Confirma o voto favorável?'
+              : 'Confirma o voto desfavorável?'
+          "
+          confirmLabel="Confirmar voto"
+          [(visible)]="confirmando"
+          (confirmed)="enviar()"
+        />
+      }
+    </section>
+  }
+}

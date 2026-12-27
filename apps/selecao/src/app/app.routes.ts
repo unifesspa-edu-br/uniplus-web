@@ -22,7 +22,10 @@ import {
   podePreAnalisar,
   podeVotarNaBanca,
 } from './acesso/capacidades-na-banca';
-import { capacidadeNaBancaGuard } from './acesso/capacidade-na-banca.guard';
+import {
+  capacidadeNaBancaDeRecursoGuard,
+  capacidadeNaBancaGuard,
+} from './acesso/capacidade-na-banca.guard';
 import { saidaComTextoNaoEnviadoGuard } from './features/comum-das-bancas/saida-com-texto-nao-enviado.guard';
 import {
   PRE_ANALISE,
@@ -96,6 +99,29 @@ export const appRoutes: Routes = [
             (m) => m.NotasDoEnemPage,
           ),
         data: { breadcrumb: 'Notas do ENEM' },
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/bancas/:bancaId/recursos/:julgamentoId',
+        canDeactivate: [saidaComTextoNaoEnviadoGuard],
+        canActivate: [
+          permissaoGuard(PERMISSAO.selecao.recursosJulgar),
+          capacidadeNaBancaDeRecursoGuard,
+        ],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/julgamento-do-recurso/julgamento.page').then((m) => m.JulgamentoPage),
+        data: { breadcrumb: 'Julgamento do recurso' },
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/bancas/:bancaId/recursos',
+        canActivate: [
+          permissaoGuard(PERMISSAO.selecao.recursosJulgar),
+          capacidadeNaBancaDeRecursoGuard,
+        ],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/julgamento-do-recurso/recursos.page').then((m) => m.RecursosPage),
+        data: { breadcrumb: 'Recursos' },
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/bancas/:bancaId/decisao-da-homologacao',

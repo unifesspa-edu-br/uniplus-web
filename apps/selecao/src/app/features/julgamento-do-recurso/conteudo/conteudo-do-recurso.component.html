@@ -1,0 +1,88 @@
+<section aria-labelledby="conteudo-titulo" [attr.aria-busy]="consulta.isLoading() ? 'true' : null">
+  <h2 id="conteudo-titulo" tabindex="-1">Conteúdo do recurso</h2>
+  <ui-falha-de-leitura
+    titulo="Não foi possível carregar o conteúdo do recurso"
+    [leitura]="leitura"
+  />
+  @if (consulta.isLoading()) {
+    <p role="status">Carregando conteúdo do recurso.</p>
+  } @else if (mensagem(); as erro) {
+    @if (recusada() || atualizacao()) {
+      <p role="alert">{{ erro }}</p>
+    }
+    @if (atualizacao()) {
+      <button type="button" class="btn btn--secondary" (click)="consulta.reload()">
+        Atualizar
+      </button>
+    }
+  } @else if (consulta.data(); as conteudo) {
+    <h3>Quem recorreu</h3>
+    <dl>
+      @if (conteudo.pessoa.nome; as nome) {
+        <dt>Nome</dt>
+        <dd>{{ nome }}</dd>
+      }
+      @if (conteudo.pessoa.cpf; as cpf) {
+        <dt>CPF</dt>
+        <dd>{{ cpf }}</dd>
+      }
+    </dl>
+    @if (conteudo.resultadoContestado; as resultado) {
+      <sel-resultado-contestado [resultado]="resultado" />
+    }
+    @for (recurso of conteudo.recursos; track $index) {
+      <h3>Recurso — versão {{ recurso.versao }}</h3>
+      <p>Apresentado em {{ recurso.apresentadaEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+      @for (secao of recurso.secoes; track $index) {
+        @if (secao.titulo) {
+          <h4>{{ secao.titulo }}</h4>
+        }
+        <dl>
+          @for (item of secao.itens; track $index) {
+            <dt>{{ item.rotulo }}</dt>
+            <dd class="resposta">
+              <insc-resposta-exibida
+                [exibido]="valorExibido(item.tipo.codigo, item.valor, item.componente.codigo)"
+              />
+            </dd>
+          }
+        </dl>
+        @for (grupo of secao.grupos; track $index) {
+          <h4>{{ grupo.rotulo }}</h4>
+          @for (ocorrencia of grupo.ocorrencias; track $index) {
+            <h5>{{ ocorrencia.titulo }}</h5>
+            <dl>
+              @for (item of ocorrencia.itens; track $index) {
+                <dt>{{ item.rotulo }}</dt>
+                <dd class="resposta">
+                  <insc-resposta-exibida
+                    [exibido]="valorExibido(item.tipo.codigo, item.valor, item.componente.codigo)"
+                  />
+                </dd>
+              }
+            </dl>
+          }
+        }
+      }
+      <h4>Documentos</h4>
+      @if (recurso.documentos.length === 0) {
+        <p>Nenhum documento enviado.</p>
+      }
+      @for (documento of recurso.documentos; track $index) {
+        <dl>
+          <dt>Documento</dt>
+          <dd>{{ documento.nome }}</dd>
+          <dt>Arquivo</dt>
+          <dd>{{ documento.rotulo }}</dd>
+          @if (documento.pessoa) {
+            <dt>Pessoa</dt>
+            <dd>{{ documento.pessoa }}</dd>
+          }
+          <dt>Situação</dt>
+          <dd>{{ documento.situacao }}</dd>
+        </dl>
+        <sel-arquivos-do-documento [documento]="documento.nome" [arquivos]="documento.arquivos" />
+      }
+    }
+  }
+</section>
