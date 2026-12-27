@@ -95,6 +95,36 @@ const cpfDe = (ocorrenciaId: string): Documento => ({
   arquivos: [],
 });
 
+describe('situação do documento de cada familiar na inscrição', () => {
+  let cenario: CenarioDaInscricao;
+  const familia = [
+    { id: 'um', respostas: { [NOME]: 'Marina Exemplo' } },
+    { id: 'dois', respostas: { [NOME]: 'Caio Exemplo' } },
+  ];
+
+  afterEach(() => cenario.encerrar());
+
+  beforeEach(() => {
+    cenario = CenarioDaInscricao.preparar();
+    cenario.servico.formularios = [comNomeEDocumentos()];
+    const avaliacao = avaliacaoCom();
+    const fase = avaliacao.documentos.fases[0];
+    const documentos = [{ ...fase.documentos[0], obrigatorio: false }, fase.documentos[1]];
+    cenario.servico.inscricao = inscricao({
+      ...RESPONDIDA,
+      grupos: { FAMILIA: familia },
+      avaliacao: { ...avaliacao, documentos: { fases: [{ ...fase, documentos }] } },
+    });
+  });
+
+  it('distingue o facultativo do obrigatório sem arquivo', async () => {
+    const tela = await cenario.abrir();
+    await cenario.irAoPasso(tela, 'Documentos');
+    const situacoes = [...tela.querySelectorAll('.lista-de-documentos__situacao')];
+    expect(situacoes.map((s) => s.textContent?.trim())).toEqual(['Não enviado', 'Pendente']);
+  });
+});
+
 const avaliacaoCom = (
   ...arquivos: readonly ArquivoDaApresentacaoDto[]
 ): AvaliacaoDaInscricaoDto => ({

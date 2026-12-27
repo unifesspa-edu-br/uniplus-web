@@ -68,7 +68,10 @@ function apresentarSituacao(
 ): ApresentacaoDaSituacao {
   const apresentacao = APRESENTACAO[documento.situacao.codigo];
   const { variante, exigido, atendido, rotulo = documento.situacao.rotulo } = apresentacao;
-  const situacao = dispensaOEnvio(documento, daFase) ? NAO_E_PRECISO_ENVIAR : { rotulo, variante };
+  let situacao = { rotulo, variante };
+  if (dispensaOEnvio(documento, daFase)) situacao = NAO_E_PRECISO_ENVIAR;
+  else if (pendente(documento) && !documento.obrigatorio && documento.arquivos.length === 0)
+    situacao = { rotulo: 'Não enviado', variante: 'neutral' };
   return { situacao, exigido, atendido };
 }
 

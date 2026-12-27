@@ -20,6 +20,17 @@ describe('a situação do documento na tela', () => {
     expect(situacaoDe({})).toEqual({ rotulo: 'Pendente', variante: 'warning' });
   });
 
+  it('do facultativo sem arquivo, diz que não foi enviado', () => {
+    const documento = apresentarDocumentos(
+      documentosDaFase(documentoPedido('Declaração', { obrigatorio: false })),
+    ).fases[0].documentos[0];
+    expect(documento).toMatchObject({
+      situacao: { rotulo: 'Não enviado', variante: 'neutral' },
+      exigido: true,
+      atendido: false,
+    });
+  });
+
   describe('do documento que o conjunto já atendido dispensa', () => {
     const NAO_PRECISA = { rotulo: 'Não é preciso enviar', variante: 'neutral' };
     const PENDENTE = { rotulo: 'Pendente', variante: 'warning' };

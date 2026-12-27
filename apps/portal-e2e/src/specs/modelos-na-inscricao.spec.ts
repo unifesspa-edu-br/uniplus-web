@@ -25,7 +25,7 @@ const documento = {
   etapaId: null,
   formatos: { qualquer: true, lista: null },
   modelo: { nome: 'Declaração', arquivos },
-  situacao: { codigo: 'PENDENTE', rotulo: 'Exigido pelas suas respostas' },
+  situacao: { codigo: 'PENDENTE', rotulo: 'Pendente' },
   grupoCodigo: null,
   ocorrenciaId: null,
   grupos: [],
@@ -51,6 +51,7 @@ const avaliacaoComDocumentos = {
             ...documento,
             exigenciaId: 'exigencia-historico',
             nome: 'Histórico escolar',
+            obrigatorio: false,
             modelo: null,
           },
         ],
@@ -116,6 +117,16 @@ async function conferirDocumentoSemModelo(page: Page): Promise<void> {
   await expect(semModelo.getByRole('link', { name: /Baixar o modelo/ })).toHaveCount(0);
 }
 
+async function conferirSituacoes(page: Page): Promise<void> {
+  const cartoes = page.locator('insc-lista-de-documentos li');
+  await expect(
+    cartoes.filter({ hasText: 'Comprovante de residência' }).getByText('Pendente', { exact: true }),
+  ).toBeVisible();
+  await expect(
+    cartoes.filter({ hasText: 'Histórico escolar' }).getByText('Não enviado', { exact: true }),
+  ).toBeVisible();
+}
+
 test('pessoa candidata baixa cada formato do modelo na lista de documentos', async ({ page }) => {
   await simularDownloads(page);
   await abrirInscricaoParaRefluxo(page, false, {
@@ -127,5 +138,6 @@ test('pessoa candidata baixa cada formato do modelo na lista de documentos', asy
   await conferirDownload(page, 'PDF', '120 KB', 'a.pdf');
   await conferirDownload(page, 'DOCX', '45 KB', 'a.docx');
   await conferirDocumentoSemModelo(page);
+  await conferirSituacoes(page);
   expect((await runAxeWcagAA(page, { exclude: ['vlibras-widget, [vw]'] })).violations).toEqual([]);
 });
