@@ -185,7 +185,7 @@ export class ConvocacoesApi {
   ): Observable<ApiResult<PedidosDeReenvioDto>> {
     return this.http.get<ApiResult<PedidosDeReenvioDto>>(
       `${this.urlDaConvocacao(convocacao)}/pedidos-de-reenvio`,
-      { context: withVendorMime('pedidos-de-reenvio', 1) },
+      { context: withVendorMime('pedidos-de-reenvio-da-convocacao', 1) },
     );
   }
 
