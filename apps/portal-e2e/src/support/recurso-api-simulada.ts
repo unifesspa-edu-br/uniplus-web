@@ -132,8 +132,10 @@ export interface ApiDoRecurso {
   etapasDoAnexo: string[];
   ifMatch: string | null;
   apresentado: boolean;
+  prazoEncerrado: boolean;
   recusa: { code: string; detail: string; field?: string } | null;
   documentosNaoAceitos: DocumentoNaoAceitoNoRecursoDto[];
+  acessos: number;
 }
 export const documentoNaoAceito: DocumentoNaoAceitoNoRecursoDto = {
   decisao: {
@@ -278,21 +280,61 @@ const situacaoComRecurso: RecursoDaInscricaoDto = {
   podeApresentar: false,
   podeAlterar: true,
 };
+function situacaoDaInscricao(api: ApiDoRecurso): RecursoDaInscricaoDto[] {
+  if (api.apresentado && api.prazoEncerrado)
+    return [
+      {
+        ...situacaoComRecurso,
+        podeAlterar: false,
+        impedimento: { codigo: 'PRAZO_ENCERRADO', mensagem: 'O prazo do recurso terminou.' },
+      },
+    ];
+  return [api.apresentado ? situacaoComRecurso : situacao];
+}
+const documentoDoComprovante = {
+  arquivoId: ARQUIVO_ID,
+  exigenciaId: EXIGENCIA_COMPLEMENTAR,
+  nome: 'Documento complementar',
+  rotulo: 'Arquivo 1',
+  situacao: { codigo: 'VERIFICADO', rotulo: 'Verificado' },
+  mensagem: null,
+  hashSha256: null,
+  pessoaDaFamilia: null,
+  podeAbrir: true,
+};
+function comprovanteDaVersao(versao: number, api: ApiDoRecurso) {
+  return {
+    ...comprovante,
+    versao,
+    vale: versao === 2,
+    documentos: api.prazoEncerrado ? [documentoDoComprovante] : [],
+  };
+}
 function dadosDeLeitura(url: string, api: ApiDoRecurso): unknown {
   if (url.endsWith('/formulario'))
     return { ...formularioSemAnexos, documentosNaoAceitos: api.documentosNaoAceitos };
   if (url.endsWith('/versoes'))
     return [1, 2].map((versao) => ({ versao, vale: versao === 2, apresentadaEm: INSTANTE }));
-  if (/\/versoes\/[12]$/.test(url)) {
-    const versao = Number(url.slice(-1));
-    return { ...comprovante, versao, vale: versao === 2 };
-  }
-  if (url.endsWith(PRAZO_ID)) return recursoGravado;
-  return [api.apresentado ? situacaoComRecurso : situacao];
+  if (/\/versoes\/[12]$/.test(url)) return comprovanteDaVersao(Number(url.slice(-1)), api);
+  if (url.endsWith(PRAZO_ID)) return { ...recursoGravado, podeAlterar: !api.prazoEncerrado };
+  return situacaoDaInscricao(api);
+}
+function acessoAoArquivo(rota: Route, api: ApiDoRecurso): Promise<void> {
+  api.acessos++;
+  return rota.fulfill({
+    headers: cabecalhos(rota.request()),
+    json: { url: 'http://armazenamento.test/arquivo', expiraEm: '2999-01-01T00:00:00Z' },
+  });
 }
 function responderAoArmazenamento(rota: Route, api: ApiDoRecurso): Promise<void> {
   if (rota.request().method() === 'OPTIONS')
     return rota.fulfill({ status: 204, headers: cabecalhos(rota.request()) });
+  if (rota.request().method() === 'GET')
+    return rota.fulfill({
+      status: 200,
+      headers: { 'content-disposition': 'attachment; filename="arquivo.pdf"' },
+      body: 'arquivo',
+    });
   api.etapasDoAnexo.push('enviar');
   return rota.fulfill({
     status: 200,
@@ -305,6 +347,7 @@ function responder(rota: Route, api: ApiDoRecurso): Promise<void> {
     return rota.fulfill({ status: 204, headers: cabecalhos(pedido) });
   if (pedido.method() === 'DELETE')
     return rota.fulfill({ status: 204, headers: cabecalhos(pedido) });
+  if (pedido.url().endsWith('/acesso')) return acessoAoArquivo(rota, api);
   if (pedido.url().includes('/documentos/envios')) return documento(rota, api);
   if (pedido.method() === 'POST' || pedido.method() === 'PUT') return enviar(rota, api);
   return rota.fulfill({
@@ -321,6 +364,8 @@ function novaApiDoRecurso(): ApiDoRecurso {
     etapasDoAnexo: [],
     ifMatch: null,
     apresentado: false,
+    prazoEncerrado: false,
+    acessos: 0,
   };
 }
 export async function simularRecurso(page: Page): Promise<ApiDoRecurso> {

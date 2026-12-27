@@ -115,6 +115,9 @@ test('mostra a recusa no documento não aceito e preserva o texto', async ({ pag
     field: `documentos.${EXIGENCIA}`,
   };
   await abrirFormulario(page);
+  await expect(page.getByRole('heading', { name: 'Documentos opcionais' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Documentos não aceitos' })).toBeVisible();
+  await expect(page.getByText(/obrigatórios quando você contesta/)).toBeVisible();
   const campo = page.getByRole('textbox', { name: /Justificativa/ });
   const texto = 'Peço a revisão da análise do documento apresentado.';
   await campo.fill(texto);
@@ -125,6 +128,21 @@ test('mostra a recusa no documento não aceito e preserva o texto', async ({ pag
     .last();
   await expect(documento).toContainText('Anexe novamente o comprovante de renda.');
   await expect(campo).toHaveValue(texto);
+});
+
+test('baixa documento no comprovante depois do prazo', async ({ page }) => {
+  const api = await simularRecurso(page);
+  api.apresentado = true;
+  api.prazoEncerrado = true;
+  await abrirInscricoes(page);
+  await page.getByRole('link', { name: /^Ver recursos ?: Processo de teste$/ }).click();
+  await page.getByRole('link', { name: /^Ver comprovante ?: .+$/ }).click();
+  const baixar = page.getByRole('button', { name: 'Baixar Arquivo 1 de Documento complementar' });
+  const arquivo = page.waitForEvent('download');
+  await baixar.click();
+  expect((await arquivo).suggestedFilename()).toBe('arquivo.pdf');
+  expect(api.acessos).toBe(1);
+  await expect(page.getByRole('button', { name: /Enviar|Excluir|Trocar/ })).toHaveCount(0);
 });
 
 test('pede confirmação ao sair com texto não enviado', async ({ page }) => {
