@@ -7,6 +7,7 @@ import {
 } from '@uniplus/shared-core/http';
 import type { IdentificadorDaInscricaoDto, LocalDaDecisao } from '@uniplus/shared-data/selecao';
 import { firstValueFrom, tap, throwError } from 'rxjs';
+import { ehRecusaDeAcesso } from '../../acesso/recusa-de-acesso';
 import { AtoDoParecer } from './ato-do-parecer';
 import { blocosDoPedido } from './blocos-do-pedido';
 import { mudouConfiguracao, recusasPorPosicao } from './recusas-do-ato';
@@ -191,7 +192,10 @@ export class ParecerEmConjunto {
   }
 
   private falhaDaLeitura(problema: ProblemDetails): null {
-    if (recusaDaLeitura(problema)) {
+    if (
+      recusaDaLeitura(problema) ||
+      (this.ato.encaminhaRecusaDeAcessoNaLeitura && ehRecusaDeAcesso(problema))
+    ) {
       this.recusa.set({ problema, incerta: false });
       this.etapa.set('interrompido');
     } else this.etapa.set('falha-na-leitura');

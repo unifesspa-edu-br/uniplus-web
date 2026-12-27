@@ -50,6 +50,7 @@ export interface TextosDoAto {
 export abstract class AtoDoParecer<Filtro = unknown, Pedido extends object = object> {
   abstract readonly recusas: RecusasDoAto;
   abstract readonly textos: TextosDoAto;
+  readonly encaminhaRecusaDeAcessoNaLeitura?: boolean;
 
   abstract bancasDoAto(capacidades: CapacidadesNaBanca): readonly BancaDoAto[];
   abstract podeDarParecer(capacidades: CapacidadesNaBanca): boolean;

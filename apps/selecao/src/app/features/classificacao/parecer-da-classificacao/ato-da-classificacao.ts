@@ -29,6 +29,7 @@ export class AtoDaClassificacao extends AtoDoParecer<
   private readonly pareceres = inject(PareceresDaClassificacaoApi);
   private readonly aberto = inject(ParecerAberto);
   readonly recusas = RECUSAS_DA_CLASSIFICACAO;
+  override readonly encaminhaRecusaDeAcessoNaLeitura = true;
   readonly textos: TextosDoAto = {
     pagina: TEXTOS_DA_PAGINA_DA_CLASSIFICACAO,
     emConjunto: {
