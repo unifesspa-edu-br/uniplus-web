@@ -4,6 +4,7 @@ import {
   FormaDeAtribuicaoAosAvaliadores,
   FormaDeAtribuicaoAosAvaliadoresCodigo,
   type EtapaProcessoInput,
+  type FaseCronogramaInput,
   type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 import { membroDoEnum } from '../../documento/membro-do-enum';
@@ -18,9 +19,23 @@ type DeclaracoesDaBanca = Pick<
   | 'formaDaSessao'
   | 'declaracaoDeParticipacao'
   | 'impedeQuemAvaliouDeJulgarORecurso'
+  | 'criterioDeAtribuicaoDoRecurso'
+  | 'presidenciaPodeRedesignarAnalise'
+  | 'presidenciaPodeRedesignarRecurso'
+  | 'bancaQueJulgaORecurso'
   | 'itensDeConferencia'
 >;
 type BancaDaEtapaInput = NonNullable<EtapaProcessoInput['bancas']>[number];
+type BancaDaFaseInput = NonNullable<FaseCronogramaInput['bancasRequeridas']>[number];
+/**
+ * Os campos que a API aceita na banca, fora os que `cronograma-para-comando` monta. A gravação substitui a banca inteira: se o
+ * contrato ganhar um campo e a leitura ou o comando não o citar, este arquivo não compila.
+ */
+type CampoDeclarado = Exclude<
+  keyof BancaDaEtapaInput | keyof BancaDaFaseInput,
+  'id' | 'tipoBancaId' | 'categoriasDocumentoIds' | 'consequenciaDaAusencia' | 'regraDeDeliberacao'
+>;
+type TodosOsCampos = Record<CampoDeclarado, unknown>;
 type BancaDto = ProcessoSeletivoDto['etapas'][number]['bancas'][number];
 
 function sessaoLida(sessao: BancaDto['formaDaSessao']): DeclaracoesDaBanca['formaDaSessao'] {
@@ -72,16 +87,37 @@ function itensParaComando(itens: BancaDeclarada['itensDeConferencia']) {
   }));
 }
 
+/** O código volta à API como foi lido: descartar o que a web ainda não conhece retiraria a declaração na gravação seguinte. */
+function recursoERedesignacaoLidos(dto: BancaDto) {
+  return {
+    criterioDeAtribuicaoDoRecurso:
+      dto.criterioDeAtribuicaoDoRecurso as BancaDeclarada['criterioDeAtribuicaoDoRecurso'],
+    presidenciaPodeRedesignarAnalise: dto.presidenciaPodeRedesignarAnalise,
+    presidenciaPodeRedesignarRecurso: dto.presidenciaPodeRedesignarRecurso,
+    bancaQueJulgaORecurso: dto.bancaQueJulgaORecurso as BancaDeclarada['bancaQueJulgaORecurso'],
+  };
+}
+
+function recursoERedesignacaoParaComando(banca: BancaDeclarada) {
+  return {
+    criterioDeAtribuicaoDoRecurso: banca.criterioDeAtribuicaoDoRecurso,
+    presidenciaPodeRedesignarAnalise: banca.presidenciaPodeRedesignarAnalise,
+    presidenciaPodeRedesignarRecurso: banca.presidenciaPodeRedesignarRecurso,
+    bancaQueJulgaORecurso: banca.bancaQueJulgaORecurso,
+  };
+}
+
 export function declaracoesDaBancaLidas(dto: BancaDto): DeclaracoesDaBanca {
   return semValoresAusentes({
     modalidadesDaConvocacao: dto.modalidadesDaConvocacao,
     limiteDeCadastrosPorAvaliador: dto.limiteDeCadastrosPorAvaliador,
     impedeQuemAvaliouDeJulgarORecurso: dto.impedeQuemAvaliouDeJulgarORecurso,
+    ...recursoERedesignacaoLidos(dto),
     formaDaSessao: sessaoLida(dto.formaDaSessao),
     declaracaoDeParticipacao: declaracaoDeParticipacao(dto.declaracaoDeParticipacao),
     formaDeAtribuicaoAosAvaliadores: atribuicaoLida(dto.formaDeAtribuicaoAosAvaliadores),
     itensDeConferencia: dto.itensDeConferencia,
-  });
+  } satisfies TodosOsCampos);
 }
 
 export function declaracoesDaBancaParaComando(banca: BancaDeclarada): Partial<BancaDaEtapaInput> {
@@ -89,9 +125,10 @@ export function declaracoesDaBancaParaComando(banca: BancaDeclarada): Partial<Ba
     modalidadesDaConvocacao: banca.modalidadesDaConvocacao,
     limiteDeCadastrosPorAvaliador: banca.limiteDeCadastrosPorAvaliador,
     impedeQuemAvaliouDeJulgarORecurso: banca.impedeQuemAvaliouDeJulgarORecurso,
+    ...recursoERedesignacaoParaComando(banca),
     formaDaSessao: sessaoParaComando(banca.formaDaSessao),
     declaracaoDeParticipacao: declaracaoDeParticipacao(banca.declaracaoDeParticipacao),
     formaDeAtribuicaoAosAvaliadores: atribuicaoParaComando(banca.formaDeAtribuicaoAosAvaliadores),
     itensDeConferencia: itensParaComando(banca.itensDeConferencia),
-  });
+  } satisfies TodosOsCampos);
 }

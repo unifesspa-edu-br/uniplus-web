@@ -36,6 +36,30 @@ describe('adaptador do passo Identificação', () => {
     expect(edicaoDoPasso(valoresDoFormulario(documento, CATALOGOS))(documento)).toEqual(documento);
   });
 
+  it('conserva o tipo de ato de referência da análise quando todos os campos da tela mudam', () => {
+    const exemplo = exemploDoContrato('inscricao-pelo-sistema');
+    const documento = {
+      ...exemplo,
+      identificacao: { ...exemplo.identificacao, tipoDeAtoDeReferenciaDaAnalise: 'CONVOCACAO' },
+    };
+
+    const editado = edicaoDoPasso({
+      nome: 'Outro nome fictício',
+      unidade: { codigo: 'PROEG', rotulo: 'PROEG' },
+      origem: Origem.IMPORTACAO_EXTERNA,
+      localidade: { codigoIbge: '1501402' },
+      identificadorLegivel: 'outro-identificador',
+    })(documento);
+
+    expect(editado.identificacao).toMatchObject({
+      nome: 'Outro nome fictício',
+      unidadeAdministradoraCodigo: 'PROEG',
+      localidadeCodigoIbge: '1501402',
+      identificadorLegivel: 'outro-identificador',
+      tipoDeAtoDeReferenciaDaAnalise: 'CONVOCACAO',
+    });
+  });
+
   it('lê a unidade pelo rótulo que o processo gravou, e não pelo do catálogo vivo', () => {
     expect(valoresDe('inscricao-pelo-sistema').unidade).toEqual({
       codigo: 'CEPS',

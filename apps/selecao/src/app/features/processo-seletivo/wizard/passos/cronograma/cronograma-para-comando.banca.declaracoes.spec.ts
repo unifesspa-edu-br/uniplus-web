@@ -19,6 +19,10 @@ const declaracoes = {
   formaDaSessao: { forma: 'PRESENCIAL', local: 'Sala A' },
   declaracaoDeParticipacao: { liberacao: { data: '2026-05-01T12:00:00Z' } },
   impedeQuemAvaliouDeJulgarORecurso: true,
+  criterioDeAtribuicaoDoRecurso: 'SOMENTE_OUTRO_AVALIADOR',
+  presidenciaPodeRedesignarAnalise: true,
+  presidenciaPodeRedesignarRecurso: false,
+  bancaQueJulgaORecurso: 'OUTRA_BANCA_DA_ANALISE',
   itensDeConferencia: ITENS_DE_CONFERENCIA,
 };
 
@@ -45,6 +49,10 @@ const casos = [
     { declaracaoDeParticipacao: declaracoes.declaracaoDeParticipacao },
   ],
   ['impedimento de julgamento do recurso', { impedeQuemAvaliouDeJulgarORecurso: true }],
+  ['quem recebe o recurso', { criterioDeAtribuicaoDoRecurso: 'SOMENTE_OUTRO_AVALIADOR' }],
+  ['redesignação da análise', { presidenciaPodeRedesignarAnalise: true }],
+  ['redesignação do recurso negada', { presidenciaPodeRedesignarRecurso: false }],
+  ['banca que julga o recurso', { bancaQueJulgaORecurso: 'OUTRA_BANCA_DA_ANALISE' }],
   ['itens de conferência', { itensDeConferencia: declaracoes.itensDeConferencia }],
   [
     'regra de deliberação',
@@ -110,5 +118,20 @@ describe('declarações enviadas da banca da etapa', () => {
       regraDeDeliberacao: regra,
       ...declaracoes,
     });
+  });
+});
+
+it('devolve à API o código que a tela ainda não conhece', () => {
+  const lida = bancaRequeridaDe(
+    bancaDoServidor({
+      criterioDeAtribuicaoDoRecurso: 'CODIGO_NOVO',
+      bancaQueJulgaORecurso: 'OUTRO_CODIGO_NOVO',
+    }),
+  );
+  const [fase] = cronograma.fases;
+  const [enviada] = comoComandoDeFase({ ...fase, bancasRequeridas: [lida] }).bancasRequeridas ?? [];
+  expect(enviada).toMatchObject({
+    criterioDeAtribuicaoDoRecurso: 'CODIGO_NOVO',
+    bancaQueJulgaORecurso: 'OUTRO_CODIGO_NOVO',
   });
 });

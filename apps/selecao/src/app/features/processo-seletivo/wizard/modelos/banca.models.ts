@@ -17,6 +17,10 @@ export interface BancaDeclarada
     | 'declaracaoDeParticipacao'
   > {
   readonly impedeQuemAvaliouDeJulgarORecurso?: BancaDaEtapaInput['impedeQuemAvaliouDeJulgarORecurso'];
+  readonly criterioDeAtribuicaoDoRecurso?: BancaDaEtapaInput['criterioDeAtribuicaoDoRecurso'];
+  readonly presidenciaPodeRedesignarAnalise?: BancaDaEtapaInput['presidenciaPodeRedesignarAnalise'];
+  readonly presidenciaPodeRedesignarRecurso?: BancaDaEtapaInput['presidenciaPodeRedesignarRecurso'];
+  readonly bancaQueJulgaORecurso?: BancaDaEtapaInput['bancaQueJulgaORecurso'];
   readonly itensDeConferencia?: BancaDaEtapaInput['itensDeConferencia'];
   readonly id: string | null;
   readonly identificadorLocal: string;

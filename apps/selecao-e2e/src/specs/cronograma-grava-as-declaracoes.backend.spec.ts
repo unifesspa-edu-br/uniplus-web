@@ -25,6 +25,10 @@ function declaracaoDaBanca(banca: Banca) {
     formaDaSessao: banca.formaDaSessao,
     formaDeAtribuicaoAosAvaliadores: banca.formaDeAtribuicaoAosAvaliadores,
     impedeQuemAvaliouDeJulgarORecurso: banca.impedeQuemAvaliouDeJulgarORecurso,
+    criterioDeAtribuicaoDoRecurso: banca.criterioDeAtribuicaoDoRecurso,
+    presidenciaPodeRedesignarAnalise: banca.presidenciaPodeRedesignarAnalise,
+    presidenciaPodeRedesignarRecurso: banca.presidenciaPodeRedesignarRecurso,
+    bancaQueJulgaORecurso: banca.bancaQueJulgaORecurso,
     itensDeConferencia: banca.itensDeConferencia,
     faixaDeIntegrantes: banca.regraDeDeliberacao?.faixaDeIntegrantes,
     temVicePresidente: banca.regraDeDeliberacao?.temVicePresidente,
@@ -97,6 +101,11 @@ async function editarPrazo(page: Page): Promise<void> {
 }
 
 function anotarCenario(processo: ProcessoSeletivoDto, info: TestInfo): void {
+  const declarada = (banca: Banca) =>
+    banca.criterioDeAtribuicaoDoRecurso === 'SOMENTE_OUTRO_AVALIADOR' &&
+    banca.presidenciaPodeRedesignarAnalise === true &&
+    banca.presidenciaPodeRedesignarRecurso === false &&
+    banca.bancaQueJulgaORecurso === 'OUTRA_BANCA_DA_ANALISE';
   const bancas = [
     ...processo.cronogramaFases.flatMap((fase) => fase.bancasRequeridas),
     ...processo.etapas.flatMap((etapa) => etapa.bancas),
@@ -112,6 +121,8 @@ function anotarCenario(processo: ProcessoSeletivoDto, info: TestInfo): void {
     ),
     faixa: bancas.some((banca) => banca.regraDeDeliberacao?.faixaDeIntegrantes != null),
     condicaoDoPublico: processo.etapas.some((etapa) => (etapa.condicaoDoPublico?.length ?? 0) > 0),
+    bancaDeFase: processo.cronogramaFases.some((fase) => fase.bancasRequeridas.some(declarada)),
+    bancaDeEtapa: processo.etapas.some((etapa) => etapa.bancas.some(declarada)),
   };
   info.annotations.push({
     type: 'declarações',
@@ -119,6 +130,8 @@ function anotarCenario(processo: ProcessoSeletivoDto, info: TestInfo): void {
   });
   expect(preenchidas.modalidades).toBe(true);
   expect(preenchidas.condicaoDoPublico).toBe(true);
+  expect(preenchidas.bancaDeFase).toBe(true);
+  expect(preenchidas.bancaDeEtapa).toBe(true);
 }
 
 async function executar(page: Page, id: string, info: TestInfo, editar: boolean): Promise<void> {
