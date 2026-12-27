@@ -302,6 +302,26 @@
         "title": "Impedir quem avaliou de julgar o recurso",
         "type": "boolean"
       },
+      "criterioDeAtribuicaoDoRecurso": {
+        "title": "Critério de atribuição do recurso"
+      },
+      "presidenciaPodeRedesignarAnalise": {
+        "title": "Redesignação da análise pela presidência",
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "presidenciaPodeRedesignarRecurso": {
+        "title": "Redesignação do recurso pela presidência",
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "bancaQueJulgaORecurso": {
+        "title": "Banca que julga o recurso"
+      },
       "formaDaSessao": {
         "title": "Forma da sessão",
         "type": "object",
@@ -2310,6 +2330,10 @@
       },
       "identificadorLegivel": {
         "title": "Identificador legível",
+        "type": "string"
+      },
+      "tipoDeAtoDeReferenciaDaAnalise": {
+        "title": "Tipo de ato de referência da análise",
         "type": "string"
       },
       "algoritmoContagemPrazo": {

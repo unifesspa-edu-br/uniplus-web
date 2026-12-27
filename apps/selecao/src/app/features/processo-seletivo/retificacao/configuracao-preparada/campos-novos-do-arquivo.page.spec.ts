@@ -39,8 +39,8 @@ const arquivo = {
       bancas: [
         {
           ...banca,
-          bancaQueJulgaORecurso: 'OUTRA_BANCA_DA_ANALISE',
-          criterioDeAtribuicaoDoRecurso: 'QUEM_AVALIOU',
+          bancaQueJulgaORecurso: 'OUTRA_BANCA_DA_ANALISE' as const,
+          criterioDeAtribuicaoDoRecurso: 'QUEM_AVALIOU' as const,
           presidenciaPodeRedesignarAnalise: true,
           presidenciaPodeRedesignarRecurso: false,
         },
@@ -54,8 +54,8 @@ const arquivo = {
         {
           ...banca,
           chave: 'banca-entrevista',
-          bancaQueJulgaORecurso: 'PROPRIA_BANCA',
-          criterioDeAtribuicaoDoRecurso: 'SOMENTE_OUTRO_AVALIADOR',
+          bancaQueJulgaORecurso: 'PROPRIA_BANCA' as const,
+          criterioDeAtribuicaoDoRecurso: 'SOMENTE_OUTRO_AVALIADOR' as const,
           presidenciaPodeRedesignarAnalise: false,
           presidenciaPodeRedesignarRecurso: true,
         },
