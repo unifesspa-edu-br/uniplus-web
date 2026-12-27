@@ -96,6 +96,10 @@ export class ConvocadosDaPropostaComponent {
     const hora = this.leituraDosVinculos()?.consultadaEm;
     return hora ? formatarDataBr(hora, 'hora').replace(':', 'h') : '';
   });
+  protected readonly recusaDosVinculos = computed(() => {
+    const leitura = this.leituraDosVinculos();
+    return leitura?.estado === 'recusada' ? leitura.motivo : null;
+  });
   protected readonly falhaDosVinculos = acompanharLeitura({
     falha: computed(() =>
       this.leituraDosVinculos()?.estado === 'falhou'
@@ -171,7 +175,8 @@ export class ConvocadosDaPropostaComponent {
   private manterFocoNaLista(): void {
     effect(() => {
       const leitura = this.leituraDosVinculos();
-      if (leitura?.estado !== 'lida' || this.mostraVinculos()) return;
+      const respondida = leitura?.estado === 'lida' || leitura?.estado === 'recusada';
+      if (!respondida || this.mostraVinculos()) return;
       const botao = this.elemento.nativeElement.querySelector('#ing-consultar-vinculos');
       if (botao === document.activeElement) this.titulo()?.focus();
     });

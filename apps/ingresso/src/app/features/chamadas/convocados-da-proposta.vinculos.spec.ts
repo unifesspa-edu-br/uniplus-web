@@ -61,6 +61,30 @@ describe('vínculos na conferência da proposta', () => {
     await tela.responder(vinculosUrl, { resumoDaProposta: resumo, convocados });
   }
 
+  it('mostra a recusa de acesso no lugar, sem o vínculo lido antes nem nova tentativa', async () => {
+    await abrir();
+    await responder([
+      {
+        numeroInscricao: CONVOCADO.numeroInscricao,
+        vinculoAtivo: { codigo: 'SEM_VINCULO', rotulo: 'Sem vínculo' },
+      },
+    ]);
+    const botao = tela.host.querySelector<HTMLButtonElement>('#ing-consultar-vinculos');
+    botao?.focus();
+    botao?.click();
+    await tela.propagar();
+    await tela.responder(
+      vinculosUrl,
+      { title: 'Sua conta não vê este dado.', code: 'uniplus.acesso.negado', status: 403 },
+      403,
+    );
+    expect(tela.host.textContent).toContain('Sua conta não vê este dado.');
+    expect(tela.host.textContent).not.toContain('Sem vínculo');
+    expect(tela.host.textContent).not.toContain('Tentar novamente');
+    expect(tela.host.querySelector('#ing-consultar-vinculos')).toBeNull();
+    expect(document.activeElement).toBe(tela.host.querySelector('#ing-proposta-convocados-titulo'));
+  });
+
   it('mostra o vínculo na inscrição correspondente e informa a ausência da outra', async () => {
     await abrir();
     await responder([
