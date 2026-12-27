@@ -57,6 +57,17 @@ export function conteudoDoRecursoRequest(
   };
 }
 
+export function pessoasQuePodemReceberORecursoRequest(
+  basePath: string,
+  local: LocalDoJulgamentoDeRecurso,
+  julgamentoId: string,
+): HttpResourceRequest {
+  return {
+    url: rotaDosJulgamentosDeRecurso(basePath, local, julgamentoId, 'pessoas-que-podem-receber'),
+    context: contextoDaLeitura('pessoa-que-pode-receber-o-recurso'),
+  };
+}
+
 export interface PedidoDeAcessoAoArquivoDoRecurso {
   readonly julgamentoId: string;
   readonly arquivoId: string;
