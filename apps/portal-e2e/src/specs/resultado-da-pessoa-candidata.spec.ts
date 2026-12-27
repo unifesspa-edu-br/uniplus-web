@@ -200,7 +200,7 @@ for (const largura of [1280, 320]) {
     await simularResultados(page, [resultado]);
     await abrirInscricoes(page);
     const apresentar = page.getByRole('link', {
-      name: 'Apresentar recurso: Resultado da classificação, Processo de teste',
+      name: /^Apresentar recurso ?: Resultado da classificação, Processo de teste$/,
     });
     await tabularAte(page, apresentar);
     await page.keyboard.press('Enter');
@@ -222,6 +222,24 @@ for (const largura of [1280, 320]) {
     await expect(
       area.getByRole('link', { name: /Apresentar recurso|Alterar recurso/ }),
     ).toHaveCount(0);
+    expect(await horizontalOverflow(page)).toEqual([]);
+  });
+
+  test(`consulta recurso enviado e comprovante após o prazo em ${largura} pixels`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: largura, height: 720 });
+    const api = await simularRecurso(page);
+    api.apresentado = true;
+    api.prazoEncerrado = true;
+    await simularResultados(page, [resultado]);
+    await abrirInscricoes(page);
+    const area = page.locator('ptl-resultado-da-inscricao');
+    await expect(area.getByText('O prazo do recurso terminou.')).toBeVisible();
+    await area.getByRole('link', { name: /^Ver recurso ?:/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/recursos/${PRAZO_ID}$`));
+    await page.getByRole('link', { name: 'Ver comprovante e versões enviadas' }).click();
+    await expect(page.getByRole('button', { name: 'Imprimir comprovante' })).toBeVisible();
     expect(await horizontalOverflow(page)).toEqual([]);
   });
 }

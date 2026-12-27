@@ -31,6 +31,55 @@ const recurso = {
 };
 
 describe('ResultadoDaInscricaoComponent', () => {
+  it.each([true, false])(
+    'permite ver recurso enviado após o prazo, com resultado correspondente: %s',
+    async (comResultado) => {
+      const enviado = {
+        versaoAtual: 1,
+        apresentadoEm: '2027-01-27T14:00:00Z',
+        ultimaVersaoEm: '2027-01-27T14:00:00Z',
+      };
+      TestBed.configureTestingModule({
+        imports: [ResultadoDaInscricaoComponent],
+        providers: [
+          provideRouter([]),
+          {
+            provide: RecursosDaInscricaoApi,
+            useValue: {
+              listarResultados: () => of(okResult(comResultado ? [resultado] : [])),
+              listar: () =>
+                of(
+                  okResult([
+                    {
+                      ...recurso,
+                      recurso: enviado,
+                      podeApresentar: false,
+                      podeAlterar: false,
+                      impedimento: { mensagem: 'Prazo encerrado' },
+                    },
+                  ]),
+                ),
+            },
+          },
+        ],
+      });
+      const tela = TestBed.createComponent(ResultadoDaInscricaoComponent);
+      tela.componentRef.setInput('processoId', 'processo');
+      tela.componentRef.setInput('nomeDoProcesso', 'Processo');
+      tela.detectChanges();
+      await tela.whenStable();
+      tela.detectChanges();
+      const elemento = tela.nativeElement as HTMLElement;
+      expect(elemento.textContent).toContain('Prazo encerrado');
+      expect(
+        elemento.querySelector('a[href="/inscricao/processo/recursos/prazo"]')?.textContent,
+      ).toContain('Ver recurso');
+      expect(
+        elemento.querySelector('a[href="/inscricao/processo/recursos"]')?.textContent,
+      ).toContain('Ver recursos');
+      expect(elemento.textContent).not.toMatch(/Apresentar recurso|Alterar recurso/);
+    },
+  );
   it.each([
     [true, 'Alterar recurso'],
     [false, 'Ver recurso'],
