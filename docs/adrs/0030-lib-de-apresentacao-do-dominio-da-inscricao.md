@@ -20,6 +20,8 @@ informed:
 > O envio recebe de quem o usa como iniciar, confirmar e consultar a situação de cada arquivo, porque as rotas podem ser diferentes. A rota usada por mais de um aplicativo fica em `shared-data`; a de uma tela só, no aplicativo dela.
 >
 > A `shared-inscricao` não serve, porque é do domínio da inscrição. Uma tela de ato comum a dois aplicativos pede ADR própria. **Consequência aceita:** cada aplicativo repete a montagem da seção de anexos, mas não as regras.
+>
+> **Emenda (2026-12-26) — itens da lista de conferência.** A biblioteca `shared-inscricao` também guarda a apresentação dos itens da lista de conferência usada na análise da inscrição. Os itens são descritos com as mesmas condições do formulário e aparecem nos aplicativos Configuração e Seleção. Cada aplicativo continua a ler esses dados da API por conta própria.
 
 ## Contexto e enunciado do problema
 
