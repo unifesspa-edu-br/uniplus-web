@@ -11,6 +11,8 @@ import {
   output,
   signal,
   viewChild,
+  type OnChanges,
+  type SimpleChanges,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -41,7 +43,8 @@ interface VotoAEnviar extends PedidoDeVotoNoJulgamento {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './voto.component.html',
 })
-export class VotoComponent {
+export class VotoComponent implements OnChanges {
+  readonly identidade = input('');
   readonly julgamento = input.required<JulgamentoDeRecursoParaABancaDto | null>();
   readonly local = input.required<LocalDoJulgamentoDeRecurso>();
   readonly julgamentoId = input.required<string>();
@@ -76,6 +79,14 @@ export class VotoComponent {
   constructor() {
     this.observarProposta();
     this.observarSituacao();
+  }
+
+  ngOnChanges(alteracoes: SimpleChanges): void {
+    if (!alteracoes['identidade'] || alteracoes['identidade'].firstChange) return;
+    this.campo.reset();
+    this.mensagem.set('');
+    this.confirmando.set(false);
+    this.envio.descartar();
   }
 
   private observarProposta(): void {

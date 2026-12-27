@@ -44,6 +44,7 @@ const JULGAMENTO = {
     podeVotar: false,
     conduz: false,
     podeEncerrar: false,
+    impedimentosDoEncerramento: null,
   },
   votacao: null,
   decididoPorUmaPessoa: false,
@@ -54,7 +55,11 @@ const JULGAMENTO = {
 const PRONTO = {
   ...JULGAMENTO,
   situacao: { codigo: SituacaoDoJulgamentoCodigo.PRONTO_PARA_JULGAR, rotulo: 'Pronto' },
-  minhaParticipacao: { ...JULGAMENTO.minhaParticipacao, conduz: true },
+  minhaParticipacao: {
+    ...JULGAMENTO.minhaParticipacao,
+    conduz: true,
+    impedimentosDoEncerramento: [{ codigo: 'votos', mensagem: 'Faltam votos.' }],
+  },
   proposta: { id: 'a', numero: 1, registradaEm: '2026-12-01T12:00:00Z', melhora: false },
 } satisfies JulgamentoDeRecursoParaABancaDto;
 const VOTACAO = {
@@ -120,7 +125,7 @@ describe('JulgamentoPage', () => {
     http.expectOne(URL).flush({
       ...JULGAMENTO,
       situacao: { codigo: SituacaoDoJulgamentoCodigo.PRONTO_PARA_JULGAR, rotulo: 'Pronto' },
-      minhaParticipacao: { ...JULGAMENTO.minhaParticipacao, conduz: true },
+      minhaParticipacao: PRONTO.minhaParticipacao,
       decididoPorUmaPessoa: false,
       proposta: { id: 'a', numero: 1, registradaEm: '2026-12-01T12:00:00Z', melhora: false },
     } satisfies JulgamentoDeRecursoParaABancaDto);
@@ -177,6 +182,62 @@ describe('JulgamentoPage', () => {
     await concluirAtualizacao();
     expect(campo.value).toBe('Texto digitado');
     expect(document.activeElement).toBe(campo);
+  });
+  it.each([403, 404])('mantém a justificativa para copiar após leitura %s', async (status) => {
+    const confirmar = vi
+      .spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar')
+      .mockReturnValue(false);
+    await carregarJulgamentoPronto();
+    const campo = host().querySelector<HTMLTextAreaElement>('#justificativa-devolucao');
+    if (!campo) throw new Error('Justificativa ausente');
+    campo.value = 'Texto para copiar';
+    campo.dispatchEvent(new Event('input'));
+    [...host().querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Atualizar')
+      ?.click();
+    await propagar();
+    http
+      .expectOne(URL)
+      .flush(
+        { status, title: 'Recusa' },
+        { status, statusText: 'Recusa', headers: { 'Content-Type': 'application/problem+json' } },
+      );
+    await propagar();
+    expect(texto()).not.toContain('Pessoa fictícia');
+    expect(host().querySelector('sel-escritos-por-copiar')?.textContent).toContain(
+      'Texto para copiar',
+    );
+    expect(fixture.componentInstance.confirmarSaida()).toBe(false);
+    expect(confirmar).toHaveBeenCalled();
+  });
+  it.each([403, 404])('mantém a justificativa após devolução recusada com %s', async (status) => {
+    vi.spyOn(TestBed.inject(ConfirmacaoDeSaida), 'confirmar').mockReturnValue(false);
+    await carregarJulgamentoPronto();
+    const campo = host().querySelector<HTMLTextAreaElement>('#justificativa-devolucao');
+    if (!campo) throw new Error('Justificativa ausente');
+    campo.value = 'Texto para copiar';
+    campo.dispatchEvent(new Event('input'));
+    [...host().querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Devolver proposta')
+      ?.click();
+    fixture.detectChanges();
+    host()
+      .querySelectorAll<HTMLButtonElement>('sel-conducao [data-testid="confirm-dialog-confirm"]')[1]
+      ?.click();
+    http
+      .expectOne(`${URL}/propostas/a/devolucao`)
+      .flush(
+        { status, title: 'Recusa' },
+        { status, statusText: 'Recusa', headers: { 'Content-Type': 'application/problem+json' } },
+      );
+    await propagar();
+    http.expectOne(URL).flush(PRONTO);
+    await propagar();
+    expect(texto()).not.toContain('Pessoa fictícia');
+    expect(host().querySelector('sel-escritos-por-copiar')?.textContent).toContain(
+      'Texto para copiar',
+    );
+    expect(fixture.componentInstance.confirmarSaida()).toBe(false);
   });
   it.each(['decisao', 'devolucao'])(
     'preserva justificativa de %s após falha e nova tentativa',
@@ -305,7 +366,7 @@ describe('JulgamentoPage', () => {
     http.expectOne(URL).flush({
       ...JULGAMENTO,
       situacao: { codigo: SituacaoDoJulgamentoCodigo.PRONTO_PARA_JULGAR, rotulo: 'Pronto' },
-      minhaParticipacao: { ...JULGAMENTO.minhaParticipacao, conduz: true },
+      minhaParticipacao: PRONTO.minhaParticipacao,
       decididoPorUmaPessoa: false,
       proposta: null,
     } satisfies JulgamentoDeRecursoParaABancaDto);

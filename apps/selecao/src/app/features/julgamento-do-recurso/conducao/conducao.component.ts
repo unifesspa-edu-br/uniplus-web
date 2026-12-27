@@ -11,6 +11,8 @@ import {
   output,
   signal,
   viewChild,
+  type OnChanges,
+  type SimpleChanges,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -61,7 +63,8 @@ const MENSAGENS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './conducao.component.html',
 })
-export class ConducaoComponent {
+export class ConducaoComponent implements OnChanges {
+  readonly identidade = input('');
   readonly julgamento = input.required<JulgamentoDeRecursoParaABancaDto | null>();
   readonly local = input.required<LocalDoJulgamentoDeRecurso>();
   readonly julgamentoId = input.required<string>();
@@ -83,6 +86,14 @@ export class ConducaoComponent {
   temTextoNaoEnviado(): boolean {
     this.texto();
     return !!this.justificativa.value;
+  }
+  escritos() {
+    return this.temTextoNaoEnviado()
+      ? [{ titulo: 'Justificativa da devolução', linhas: [this.justificativa.value] }]
+      : [];
+  }
+  semDesfecho(): boolean {
+    return this.devolucao.semDesfecho();
   }
   protected readonly recusasDaJustificativa = computed(() => {
     const problema = this.devolucao.recusa()?.problema;
@@ -144,6 +155,22 @@ export class ConducaoComponent {
     this.justificativa.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.campoAlterado.set(true));
+    this.observarMudancaDoJulgamento();
+  }
+
+  ngOnChanges(alteracoes: SimpleChanges): void {
+    if (!alteracoes['identidade'] || alteracoes['identidade'].firstChange) return;
+    this.justificativa.reset();
+    this.campoAlterado.set(false);
+    this.mensagem.set('');
+    this.avisoDeMudanca.set('');
+    this.confirmaEncerramento.set(false);
+    this.confirmaDevolucao.set(false);
+    this.encerramento.descartar();
+    this.devolucao.descartar();
+  }
+
+  private observarMudancaDoJulgamento(): void {
     let anterior: JulgamentoDeRecursoParaABancaDto | null = null;
     effect(() => {
       const atual = this.julgamento();

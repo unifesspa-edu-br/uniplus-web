@@ -26,6 +26,7 @@ import { PropostaComponent } from './proposta/proposta.component';
 import { VotoComponent } from './voto/voto.component';
 import { ConducaoComponent } from './conducao/conducao.component';
 import { DecisaoComponent } from './decisao/decisao.component';
+import { EscritosPorCopiarComponent } from '../comum-das-bancas/escritos-por-copiar.component';
 import {
   ESCOLHAS_PERDIDAS,
   avisoDeSaida,
@@ -43,6 +44,7 @@ import {
     VotoComponent,
     ConducaoComponent,
     DecisaoComponent,
+    EscritosPorCopiarComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './julgamento.page.html',
@@ -54,7 +56,7 @@ export class JulgamentoPage {
   private readonly conducao = viewChild(ConducaoComponent);
   private readonly decisao = viewChild(DecisaoComponent);
   private readonly avisoDeSaida = computed(() => {
-    if (this.recusada() || this.auth.sessaoEncerrada()) return '';
+    if (this.auth.sessaoEncerrada()) return '';
     const pendente = this.conducao()?.temTextoNaoEnviado() || this.decisao()?.temTextoNaoEnviado();
     return avisoDeSaida([], pendente ? [ESCOLHAS_PERDIDAS] : []);
   });
@@ -63,8 +65,18 @@ export class JulgamentoPage {
   readonly faseId = input.required<string>();
   readonly bancaId = input.required<string>();
   readonly julgamentoId = input.required<string>();
+  protected readonly identidade = computed(() =>
+    JSON.stringify([this.id(), this.faseId(), this.bancaId(), this.julgamentoId()]),
+  );
+  protected readonly escritos = computed(() => [
+    ...(this.conducao()?.escritos() ?? []),
+    ...(this.decisao()?.escritos() ?? []),
+  ]);
+  protected readonly semDesfecho = computed(
+    () => !!this.conducao()?.semDesfecho() || !!this.decisao()?.semDesfecho(),
+  );
   protected readonly acessoEncerrado = linkedSignal({
-    source: this.julgamentoId,
+    source: this.identidade,
     computation: () => false,
   });
   private readonly basePath = inject(SELECAO_BASE_PATH);

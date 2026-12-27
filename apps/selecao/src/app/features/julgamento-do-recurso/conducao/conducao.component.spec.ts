@@ -93,6 +93,7 @@ describe('ConducaoComponent', () => {
       ...JULGAMENTO,
       minhaParticipacao: {
         ...JULGAMENTO.minhaParticipacao,
+        podeEncerrar: false,
         impedimentosDoEncerramento: [
           { codigo: 'a', mensagem: 'Falta uma pessoa.' },
           { codigo: 'b', mensagem: 'Faltam votos.' },
@@ -104,6 +105,7 @@ describe('ConducaoComponent', () => {
     const botao = host.querySelector('button');
     if (!botao) throw new Error('Botão de encerramento ausente.');
     expect(botao.getAttribute('aria-disabled')).toBe('true');
+    expect(botao.getAttribute('aria-describedby')).toBe('motivo-encerramento');
     expect(host.textContent).toContain('Falta uma pessoa. Faltam votos.');
     botao.click();
     fixture.detectChanges();
@@ -237,11 +239,24 @@ describe('ConducaoComponent', () => {
   });
 
   it.each([
-    { ...JULGAMENTO, decididoPorUmaPessoa: true },
+    {
+      ...JULGAMENTO,
+      decididoPorUmaPessoa: true,
+      minhaParticipacao: {
+        ...JULGAMENTO.minhaParticipacao,
+        podeEncerrar: false,
+        impedimentosDoEncerramento: null,
+      },
+    },
     { ...JULGAMENTO, proposta: null },
     {
       ...JULGAMENTO,
-      minhaParticipacao: { ...JULGAMENTO.minhaParticipacao, podeEncerrar: false, conduz: false },
+      minhaParticipacao: {
+        ...JULGAMENTO.minhaParticipacao,
+        podeEncerrar: false,
+        conduz: false,
+        impedimentosDoEncerramento: null,
+      },
     },
   ])('não oferece ações sem proposta, votação ou permissão', (julgamento) => {
     const fixture = preparar();
