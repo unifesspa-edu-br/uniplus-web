@@ -45,6 +45,7 @@ export const CAPACIDADES_PADRAO: CapacidadesNaBancaDto = {
   bancasDeAvaliacao: [],
   emitirParecerDaClassificacao: false,
   bancasDaClassificacao: [],
+  bancasDeRecurso: [],
   bancasComSessoes: [],
 };
 

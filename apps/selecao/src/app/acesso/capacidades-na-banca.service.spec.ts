@@ -30,6 +30,7 @@ const DTO: CapacidadesNaBancaDto = {
   bancasDeAvaliacao: [],
   emitirParecerDaClassificacao: false,
   bancasDaClassificacao: [],
+  bancasDeRecurso: [],
   bancasComSessoes: [],
 };
 

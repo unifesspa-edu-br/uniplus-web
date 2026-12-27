@@ -49,6 +49,7 @@ const resultado: ResultadoDaInscricaoDto = {
   parecer: null,
   responsavel: null,
   prazoDeRecurso: { prazoDeRecursoId: PRAZO_ID, prazo },
+  habilitacao: null,
 };
 
 async function simularResultados(

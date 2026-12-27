@@ -42,6 +42,7 @@ const SEM_ATUACAO_EM_BANCA: CapacidadesNaBancaDto = {
   bancasDeAvaliacao: [],
   emitirParecerDaClassificacao: false,
   bancasDaClassificacao: [],
+  bancasDeRecurso: [],
   bancasComSessoes: [],
 };
 const SO_A_DA_FASE = ['selecao:documentos-da-fase:publicar'];
