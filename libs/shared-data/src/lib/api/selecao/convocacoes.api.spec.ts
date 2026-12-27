@@ -38,6 +38,7 @@ const CONVOCACAO: ConvocacaoDaInscricaoDto = {
   nomeDoCurso: 'Física, licenciatura, Marabá, noturno',
   modalidadeCodigo: 'LB_EP',
   modalidadeNome: 'Escola pública com baixa renda',
+  temParecerPreliminar: false,
   formularios: [
     {
       codigo: 'HABILITACAO',
@@ -51,6 +52,10 @@ const CONVOCACAO: ConvocacaoDaInscricaoDto = {
       aceitaRascunho: true,
       numeroDoUltimoComprovante: null,
       alteracaoNaoEnviada: false,
+      aceitaEnvio: true,
+      impedimentosDoEnvio: [],
+      itensComPedidoDeReenvio: 0,
+      itensAReenviar: 0,
     },
   ],
 };
