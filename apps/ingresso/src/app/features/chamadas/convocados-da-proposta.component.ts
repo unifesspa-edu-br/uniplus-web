@@ -21,13 +21,22 @@ import {
 } from '@uniplus/shared-data/ingresso';
 
 import { convocadoNaTela } from './convocado-na-tela';
-import { EstadoDaLeituraComponent, acompanharLeituraDaTela } from '@uniplus/shared-ui/components';
+import {
+  EstadoDaLeituraComponent,
+  FalhaDeLeituraComponent,
+  IndisponivelPeloMotivoDirective,
+  acompanharLeitura,
+  acompanharLeituraDaTela,
+} from '@uniplus/shared-ui/components';
+import { VinculosDaPropostaService } from './vinculos-da-proposta.service';
+import { formatarDataBr } from '@uniplus/shared-utils';
+import { vinculoNaoSeAplica } from './vinculo-nao-se-aplica';
 
 /** As pessoas de um curso na lista proposta, para conferir antes de publicar. */
 @Component({
   selector: 'ing-convocados-da-proposta',
   standalone: true,
-  imports: [EstadoDaLeituraComponent],
+  imports: [EstadoDaLeituraComponent, FalhaDeLeituraComponent, IndisponivelPeloMotivoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './convocados-da-proposta.component.html',
 })
@@ -43,6 +52,7 @@ export class ConvocadosDaPropostaComponent {
   private readonly basePath = inject(INGRESSO_BASE_PATH);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly vinculos = inject(VinculosDaPropostaService);
   private readonly titulo = () => this.elemento.nativeElement.querySelector('h3');
 
   private readonly recurso = useApiResource<ConvocadosDaPropostaDto>(() => {
@@ -69,10 +79,76 @@ export class ConvocadosDaPropostaComponent {
     const lista = this.lista();
     return lista ? `Lista lida: ${lista.linhas.length} convocados.` : '';
   });
+  protected readonly leituraDosVinculos = computed(() =>
+    this.vinculos.obter(this.resumo(), this.curso().ofertaCursoId),
+  );
+  protected readonly situacoes = computed(() => {
+    const leitura = this.leituraDosVinculos();
+    if (!leitura?.dados || leitura.dados.resumoDaProposta !== this.resumo()) return [];
+    return leitura.dados.convocados;
+  });
+  protected readonly mostraVinculos = computed(
+    () =>
+      this.situacoes().some(({ vinculoAtivo }) => vinculoAtivo != null) &&
+      !vinculoNaoSeAplica(this.situacoes()),
+  );
+  protected readonly horaDaConsulta = computed(() => {
+    const hora = this.leituraDosVinculos()?.consultadaEm;
+    return hora ? formatarDataBr(hora, 'hora').replace(':', 'h') : '';
+  });
+  protected readonly falhaDosVinculos = acompanharLeitura({
+    falha: computed(() =>
+      this.leituraDosVinculos()?.estado === 'falhou'
+        ? 'Não foi possível carregar as situações de vínculo.'
+        : null,
+    ),
+    pendente: computed(() => this.leituraDosVinculos()?.estado === 'lendo'),
+    recarregar: () => this.tentarVinculos(),
+    destino: this.titulo,
+  });
 
   constructor() {
     this.avisarQuandoAListaMudar();
     this.levarOFocoAoCurso();
+    this.lerVinculos();
+    this.avisarQuandoVinculosMudarem();
+    this.manterFocoNaLista();
+  }
+
+  protected rotuloDoVinculo(numero: string): string {
+    return (
+      this.situacoes().find((item) => item.numeroInscricao === numero)?.vinculoAtivo?.rotulo ??
+      'Não informado'
+    );
+  }
+
+  protected tentarVinculos(): void {
+    this.vinculos.tentarNovamente(
+      this.endereco(),
+      this.numero(),
+      this.curso().ofertaCursoId,
+      this.resumo(),
+    );
+  }
+
+  private lerVinculos(): void {
+    effect(() => {
+      const lista = this.lista();
+      const endereco = this.endereco();
+      const numero = this.numero();
+      const curso = this.curso().ofertaCursoId;
+      const resumo = this.resumo();
+      if (lista) untracked(() => this.vinculos.ler(endereco, numero, curso, resumo));
+    });
+  }
+
+  private avisarQuandoVinculosMudarem(): void {
+    effect(() => {
+      const leitura = this.leituraDosVinculos();
+      if (leitura?.estado === 'lida' && leitura.dados.resumoDaProposta !== this.resumo()) {
+        this.propostaMudou.emit();
+      }
+    });
   }
 
   /** Depende só da resposta: um resumo novo na tela não repete o aviso sobre a resposta antiga. */
@@ -89,6 +165,15 @@ export class ConvocadosDaPropostaComponent {
     effect(() => {
       this.curso();
       afterNextRender(() => this.titulo()?.focus(), { injector: this.injector });
+    });
+  }
+
+  private manterFocoNaLista(): void {
+    effect(() => {
+      const leitura = this.leituraDosVinculos();
+      if (leitura?.estado !== 'lida' || this.mostraVinculos()) return;
+      const botao = this.elemento.nativeElement.querySelector('#ing-consultar-vinculos');
+      if (botao === document.activeElement) this.titulo()?.focus();
     });
   }
 }

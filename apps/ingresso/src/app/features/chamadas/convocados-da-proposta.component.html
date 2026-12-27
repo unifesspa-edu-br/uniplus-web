@@ -9,7 +9,29 @@
   />
   <p class="sr-only" role="status">{{ anuncio() }}</p>
   @if (lista(); as lida) {
-    <p>O vínculo ativo de graduação com a Unifesspa ainda não é verificado nesta lista.</p>
+    <div role="status">
+      @if (leituraDosVinculos()?.estado === 'lendo') {
+        <p id="ing-vinculos-carregando">Carregando situações de vínculo.</p>
+      }
+    </div>
+    <ui-falha-de-leitura
+      titulo="Não foi possível carregar as situações de vínculo."
+      [leitura]="falhaDosVinculos"
+    />
+    @if (mostraVinculos()) {
+      <p>Situações consultadas às {{ horaDaConsulta() }}.</p>
+      <button
+        id="ing-consultar-vinculos"
+        type="button"
+        class="btn btn--secondary"
+        [uiIndisponivelPeloMotivo]="
+          leituraDosVinculos()?.estado === 'lendo' ? 'ing-vinculos-carregando' : null
+        "
+        (click)="tentarVinculos()"
+      >
+        Consultar vínculos novamente
+      </button>
+    }
     @if (!lida.comIdentificacao && lida.linhas.length > 0) {
       <p>Sua conta não vê o nome nem o CPF dos convocados.</p>
     }
@@ -30,6 +52,9 @@
             <th scope="col">Modalidade da convocação</th>
             <th scope="col" class="table-responsive__num">Ordem de classificação</th>
             <th scope="col">Convocado para</th>
+            @if (mostraVinculos()) {
+              <th scope="col">Vínculo ativo de graduação</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -63,6 +88,11 @@
                 {{ linha.ordem }}
               </td>
               <td data-label="Convocado para">{{ linha.convocadoPara }}</td>
+              @if (mostraVinculos()) {
+                <td data-label="Vínculo ativo de graduação">
+                  {{ rotuloDoVinculo(linha.numeroInscricao) }}
+                </td>
+              }
             </tr>
           }
         </tbody>

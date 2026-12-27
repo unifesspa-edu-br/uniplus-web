@@ -69,6 +69,18 @@ describe('a conferência dos convocados antes de publicar', () => {
     convocados: [convocado],
   });
 
+  async function responderVinculos(resumoDaProposta = 'resumo-1'): Promise<void> {
+    await tela.responder(`${ROTA_DOS_CONVOCADOS}/vinculo-ativo`, {
+      resumoDaProposta,
+      convocados: [
+        {
+          numeroInscricao: '2027-000101',
+          vinculoAtivo: { codigo: 'SEM_VINCULO', rotulo: 'Sem vínculo' },
+        },
+      ],
+    });
+  }
+
   it('avisa a análise sem banca, com o nome da etapa publicada, e nada quando a API não avisa', async () => {
     await abrir(undefined, {
       ...PROPOSTA,
@@ -94,6 +106,9 @@ describe('a conferência dos convocados antes de publicar', () => {
 
     await abrirOCurso();
     await tela.responder(ROTA_DOS_CONVOCADOS, lista('resumo-1'));
+    await tela.propagar();
+    expect(tela.texto()).toContain('Carregando situações de vínculo.');
+    await responderVinculos();
 
     for (const texto of [
       '2027-000101',
@@ -102,7 +117,7 @@ describe('a conferência dos convocados antes de publicar', () => {
       '800,50',
       'Solicitou',
       'LB_PPI — Pretos, pardos e indígenas',
-      'O vínculo ativo de graduação com a Unifesspa ainda não é verificado',
+      'Sem vínculo',
     ]) {
       expect(tela.texto()).toContain(texto);
     }
@@ -115,9 +130,39 @@ describe('a conferência dos convocados antes de publicar', () => {
     await abrirOCurso();
     const semIdentificacao = { ...CONVOCADO, nome: undefined, cpfMascarado: undefined };
     await tela.responder(ROTA_DOS_CONVOCADOS, lista('resumo-1', semIdentificacao));
+    await responderVinculos();
 
     expect(tela.texto()).toContain('Sua conta não vê o nome nem o CPF dos convocados.');
     expect(tela.host.querySelector('td[data-label="Nome"]')).toBeNull();
+  });
+
+  it('mantém dados e foco durante nova verificação e informa a falha', async () => {
+    await abrir();
+    document.body.append(tela.host);
+    await abrirOCurso();
+    await tela.responder(ROTA_DOS_CONVOCADOS, lista('resumo-1'));
+    await tela.responder(`${ROTA_DOS_CONVOCADOS}/vinculo-ativo`, {
+      resumoDaProposta: 'resumo-1',
+      convocados: [
+        {
+          numeroInscricao: '2027-000101',
+          vinculoAtivo: { codigo: 'PENDENTE', rotulo: 'Ainda não verificado' },
+        },
+      ],
+    });
+    const botao = [...tela.host.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Consultar vínculos novamente'),
+    );
+    botao?.focus();
+    botao?.click();
+    await tela.propagar();
+    expect(document.activeElement).toBe(botao);
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
+    expect(tela.texto()).toContain('Ainda não verificado');
+    await tela.responder(`${ROTA_DOS_CONVOCADOS}/vinculo-ativo`, {}, 500);
+    expect(tela.texto()).toContain('Ainda não verificado');
+    expect(tela.texto()).toContain('Não foi possível carregar as situações de vínculo.');
+    tela.host.remove();
   });
 
   it('com a lista diferente dos totais, lê os totais de novo e não a mostra', async () => {
@@ -130,6 +175,7 @@ describe('a conferência dos convocados antes de publicar', () => {
 
     await tela.responder(ROTA_DA_PROPOSTA, { ...PROPOSTA, resumoDaProposta: 'resumo-2' });
     await tela.responder(ROTA_DOS_CONVOCADOS, lista('resumo-2'));
+    await responderVinculos('resumo-2');
 
     expect(tela.texto()).toContain('2027-000101');
   });
@@ -146,6 +192,7 @@ describe('a conferência dos convocados antes de publicar', () => {
     expect(emAndamento.cancelled).toBe(true);
     await tela.responder(ROTA_DA_PROPOSTA, { ...PROPOSTA, resumoDaProposta: 'resumo-2' });
     await tela.responder(ROTA_DOS_CONVOCADOS, lista('resumo-2'));
+    await responderVinculos('resumo-2');
     expect(tela.texto()).toContain('2027-000101');
   });
 
@@ -154,6 +201,7 @@ describe('a conferência dos convocados antes de publicar', () => {
     document.body.append(tela.host);
     await abrirOCurso();
     await tela.responder(ROTA_DOS_CONVOCADOS, lista('resumo-1'));
+    await responderVinculos();
 
     const fechar = [...tela.host.querySelectorAll('button')].find(
       (botao) => botao.textContent?.trim() === 'Fechar a lista',

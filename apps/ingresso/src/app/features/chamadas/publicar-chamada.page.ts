@@ -41,6 +41,7 @@ import { faltamParaPublicar } from './permissoes-da-publicacao';
 import { PeriodoDoEnvioComponent } from './periodo-do-envio.component';
 import { criarPublicacao } from './publicacao-da-chamada';
 import { TotaisDaPropostaComponent } from './totais-da-proposta.component';
+import { VinculosDaPropostaService } from './vinculos-da-proposta.service';
 
 const numeroInteiro: ValidatorFn = ({ value }) =>
   value === null || Number.isInteger(value) ? null : { inteiro: true };
@@ -69,6 +70,7 @@ function novoFormulario() {
     TotaisDaPropostaComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [VinculosDaPropostaService],
   templateUrl: './publicar-chamada.page.html',
 })
 export class PublicarChamadaPage {
