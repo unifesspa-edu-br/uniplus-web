@@ -90,6 +90,7 @@ const ITEM_PADRAO: Omit<ProdutoPrevistoDto, 'id' | 'correcoes'> = {
   prazoDeRecurso: null,
   decideClassificacao: false,
   publicadoComCalculo: null,
+  avisoAntesDePublicar: null,
   tipoCodigo: 'RESULTADO_HOMOLOGACAO',
   tipoNome: 'Resultado da homologação',
   papel: {

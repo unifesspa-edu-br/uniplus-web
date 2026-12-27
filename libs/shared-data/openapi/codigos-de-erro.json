@@ -4989,7 +4989,7 @@
     {
       "codigo": "uniplus.selecao.banca.criterio_de_atribuicao_do_recurso_nao_se_aplica",
       "status": 422,
-      "titulo": "O critério de atribuição não se aplica à banca"
+      "titulo": "O critério não se aplica à banca que não julga recurso, julga por votação ou somente em 2ª instância"
     },
     {
       "codigo": "uniplus.selecao.banca.criterio_obrigatorio",
@@ -5095,6 +5095,11 @@
       "codigo": "uniplus.selecao.banca.forma_de_atribuicao_invalida",
       "status": 422,
       "titulo": "A forma de distribuir os cadastros não é reconhecida"
+    },
+    {
+      "codigo": "uniplus.selecao.banca.forma_de_atribuicao_obrigatoria",
+      "status": 422,
+      "titulo": "A banca precisa informar a forma de atribuição do recurso"
     },
     {
       "codigo": "uniplus.selecao.banca.funcao_desconhecida",
@@ -5269,7 +5274,7 @@
     {
       "codigo": "uniplus.selecao.banca.redesignacao_de_recurso_nao_se_aplica",
       "status": 422,
-      "titulo": "A redesignação de recurso não se aplica à banca"
+      "titulo": "A redesignação não se aplica à banca que não julga recurso, julga por votação ou somente em 2ª instância"
     },
     {
       "codigo": "uniplus.selecao.banca.regra_de_deliberacao_obrigatoria",
@@ -5365,6 +5370,11 @@
       "codigo": "uniplus.selecao.banca.votacao_do_recurso_incompleta",
       "status": 422,
       "titulo": "A votação do recurso está incompleta"
+    },
+    {
+      "codigo": "uniplus.selecao.banca.votacao_nao_se_aplica",
+      "status": 422,
+      "titulo": "A votação não se aplica à banca dedicada em ato individual"
     },
     {
       "codigo": "uniplus.selecao.banca_requerida.candidatos_atendidos_obrigatorios",
@@ -7764,7 +7774,7 @@
     {
       "codigo": "uniplus.selecao.inscricao.impedimento",
       "status": 422,
-      "titulo": "Uma resposta impede o envio desta inscrição"
+      "titulo": "Uma resposta impede o envio"
     },
     {
       "codigo": "uniplus.selecao.inscricao.inscricao_cancelada",
@@ -9732,9 +9742,44 @@
       "titulo": "O calendário não cobre o prazo de recurso"
     },
     {
+      "codigo": "uniplus.selecao.recurso.conflito_de_concorrencia",
+      "status": 409,
+      "titulo": "O recurso foi gravado por outro envio"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.decisao_nao_contestavel",
+      "status": 422,
+      "titulo": "Decisão que não pode ser contestada"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.decisao_repetida",
+      "status": 422,
+      "titulo": "Decisão informada mais de uma vez"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.decisao_retirada",
+      "status": 422,
+      "titulo": "A decisão contestada não pode ser retirada"
+    },
+    {
       "codigo": "uniplus.selecao.recurso.definitivo_com_bancas_diferentes_do_preliminar",
       "status": 422,
       "titulo": "O resultado definitivo indica bancas diferentes das do resultado preliminar"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.documento_em_verificacao",
+      "status": 409,
+      "titulo": "O arquivo ainda está em verificação"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.documento_indeferido_nao_anexado",
+      "status": 422,
+      "titulo": "Documento não aceito sem novo anexo"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.fora_do_prazo",
+      "status": 422,
+      "titulo": "O prazo do recurso terminou"
     },
     {
       "codigo": "uniplus.selecao.recurso.forma_de_abertura_desconhecida",
@@ -9742,9 +9787,64 @@
       "titulo": "A forma de abertura do recurso não é aceita"
     },
     {
+      "codigo": "uniplus.selecao.recurso.ja_apresentado",
+      "status": 409,
+      "titulo": "Recurso já apresentado"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.nao_apresentado",
+      "status": 404,
+      "titulo": "Recurso não apresentado"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.nao_participou_do_resultado",
+      "status": 422,
+      "titulo": "Você não participou deste resultado"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.prazo_nao_encontrado",
+      "status": 404,
+      "titulo": "Prazo de recurso não encontrado"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.precondicao_falhou",
+      "status": 412,
+      "titulo": "O recurso foi alterado depois que você o abriu"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.precondicao_requerida",
+      "status": 428,
+      "titulo": "Não foi possível conferir se o recurso está atualizado"
+    },
+    {
       "codigo": "uniplus.selecao.recurso.preliminar_por_banca_sem_bancas_que_publicam",
       "status": 422,
       "titulo": "O resultado preliminar por banca não indica as bancas que o publicam"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.resultado_ainda_nao_disponivel",
+      "status": 422,
+      "titulo": "Ainda não é possível recorrer pelo sistema"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.resultado_nao_desfavoravel",
+      "status": 422,
+      "titulo": "Este resultado não admite o seu recurso"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.sem_decisao_contestada",
+      "status": 422,
+      "titulo": "Escolha o que você quer contestar"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.sem_justificativa",
+      "status": 422,
+      "titulo": "Recurso sem justificativa"
+    },
+    {
+      "codigo": "uniplus.selecao.recurso.versao_nao_encontrada",
+      "status": 404,
+      "titulo": "Versão do recurso não encontrada"
     },
     {
       "codigo": "uniplus.selecao.recurso_da_etapa.alvo_do_procedimento_de_recurso_inexistente",

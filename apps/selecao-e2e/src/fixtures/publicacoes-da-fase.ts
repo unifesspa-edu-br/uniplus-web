@@ -62,6 +62,7 @@ const ITEM_DECLARADO = {
   prazoDeRecurso: null,
   decideClassificacao: false,
   publicadoComCalculo: null,
+  avisoAntesDePublicar: null,
   publicacoesAnteriores: [],
   correcoes: [],
   impedimento: null,
