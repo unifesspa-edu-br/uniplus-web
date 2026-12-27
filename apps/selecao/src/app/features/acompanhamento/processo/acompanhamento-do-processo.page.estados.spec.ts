@@ -116,6 +116,28 @@ describe('AcompanhamentoDoProcessoPage — estados', () => {
     capacidadesDoTeste.set(SEM_CAPACIDADES);
   });
 
+  it('exige permissão e capacidade para oferecer recursos da banca', async () => {
+    capacidadesDoTeste.set({
+      ...SEM_CAPACIDADES,
+      bancasDeRecurso: [
+        {
+          faseId: 'fase',
+          bancaId: 'banca',
+          nome: 'Banca',
+          podePresidir: false,
+          decididoPorUmaPessoa: false,
+        },
+      ],
+    });
+    await abrir(ID_A);
+    await responder(ID_A, 'Processo fictício');
+    expect(texto()).toContain('Recursos — Banca');
+    estadoDasPermissoes.set('carregando');
+    harness.detectChanges();
+    expect(texto()).not.toContain('Recursos — Banca');
+    capacidadesDoTeste.set(SEM_CAPACIDADES);
+  });
+
   it('404 mostra não encontrado, com retorno ao painel e sem o aviso de ausência', async () => {
     await abrir(ID_A);
     await responder(ID_A, '', 404);

@@ -1,0 +1,62 @@
+<section aria-labelledby="resultado-contestado-titulo">
+  <h3 id="resultado-contestado-titulo">Resultado contestado</h3>
+  <dl>
+    <dt>Situação</dt>
+    <dd>{{ resultado().situacao }}</dd>
+    @if (resultado().resultado; as valor) {
+      <dt>Resultado</dt>
+      <dd>{{ valor }}</dd>
+    }
+    @if (resultado().motivo; as motivo) {
+      <dt>Motivo</dt>
+      <dd>{{ motivo }}</dd>
+    }
+    @if (resultado().justificativa; as justificativa) {
+      <dt>Justificativa</dt>
+      <dd class="texto">{{ justificativa }}</dd>
+    }
+  </dl>
+  @if (resultado().itensDoEdital.length) {
+    <h4>Itens do edital</h4>
+    <ul>
+      @for (item of resultado().itensDoEdital; track $index) {
+        <li>{{ item }}</li>
+      }
+    </ul>
+  }
+  @if (resultado().documentos.length) {
+    <h4>Documentos da análise</h4>
+    @for (documento of resultado().documentos; track $index) {
+      <dl>
+        <dt>Exigência</dt>
+        <dd>{{ documento.exigencia }}</dd>
+        @if (documento.pessoa; as pessoa) {
+          <dt>Pessoa</dt>
+          <dd>{{ pessoa }}</dd>
+        }
+        @if (documento.resultado; as valor) {
+          <dt>Resultado</dt>
+          <dd>{{ valor }}</dd>
+        }
+        @if (documento.motivo; as motivo) {
+          <dt>Motivo</dt>
+          <dd>{{ motivo }}</dd>
+        }
+        @if (documento.justificativa; as justificativa) {
+          <dt>Justificativa</dt>
+          <dd class="texto">{{ justificativa }}</dd>
+        }
+      </dl>
+      @if (documento.arquivos.length) {
+        <h5>Arquivos</h5>
+        <sel-arquivos-do-documento
+          [documento]="documento.exigencia"
+          [arquivos]="documento.arquivos"
+        />
+      }
+    }
+  }
+  @if (resultado().cursos; as cursos) {
+    <sel-cursos-do-resultado-contestado [cursos]="cursos" />
+  }
+</section>

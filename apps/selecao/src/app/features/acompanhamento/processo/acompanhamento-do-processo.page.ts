@@ -19,7 +19,7 @@ import {
 } from '@uniplus/shared-auth/bootstrap';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
-import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
+import { SEM_CAPACIDADES, recursoPorVotacao } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import {
   PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO,
@@ -104,6 +104,7 @@ const ROTA_DO_PAINEL = '/dashboard';
           conteudoDasBancas
           [processo]="processo"
           [bancasComSessoes]="capacidadesLidas().bancasComSessoes"
+          [bancasDeRecurso]="bancasDeRecursoPermitidas()"
         />
       }
     </sel-acompanhamento-do-processo>
@@ -185,6 +186,11 @@ export class AcompanhamentoDoProcessoPage {
     const leitura = this.leituraDasCapacidades();
     return leitura?.estado === 'lida' ? leitura.capacidades : SEM_CAPACIDADES;
   });
+  protected readonly bancasDeRecursoPermitidas = computed(() =>
+    this.concedidaAlguma([PERMISSAO.selecao.recursosJulgar])
+      ? (this.capacidadesLidas().bancasDeRecurso ?? [])
+      : [],
+  );
 
   protected readonly atalhos = computed(() => {
     const situacao = this.consulta.situacao();
@@ -200,6 +206,7 @@ export class AcompanhamentoDoProcessoPage {
       resultadoPreliminar: this.concedidaAlguma(PERMISSOES_DO_RESULTADO_PRELIMINAR),
       convocadosDaBiopsicossocial: this.convocados.disponivel(),
       ...atalhosDasBancasDaPessoa(this.capacidadesLidas()),
+      recursos: this.bancasDeRecursoPermitidas().filter(recursoPorVotacao),
     };
   }
 

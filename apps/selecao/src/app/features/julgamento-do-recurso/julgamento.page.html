@@ -1,0 +1,102 @@
+<h1 id="julgamento-titulo" tabindex="-1">Julgamento do recurso</h1>
+<div [attr.aria-busy]="consulta.isLoading() ? 'true' : null">
+  @if (consulta.isLoading()) {
+  <p role="status">Carregando julgamento.</p>
+  } @if (recusada()) {
+  <p role="alert">{{ mensagem() || 'Sem acesso ao julgamento.' }}</p>
+  }
+  <ui-falha-de-leitura titulo="Não foi possível carregar o julgamento" [leitura]="leitura" />
+  @if (!recusada() && consulta.data(); as julgamento) {
+  <dl>
+    <dt>Inscrição</dt>
+    <dd>{{ julgamento.numeroInscricao }}</dd>
+    @if (julgamento.nome) {
+    <dt>Nome</dt>
+    <dd>{{ julgamento.nome }}</dd>
+    }
+    <dt>Análise contestada</dt>
+    <dd>
+      {{ julgamento.analiseContestada.nome }} @if (julgamento.analiseContestada.chamada; as chamada)
+      { — {{ chamada.numero }}ª chamada }
+    </dd>
+    <dt>Situação</dt>
+    <dd>{{ julgamento.situacao.rotulo }}</dd>
+    <dt>Fim do prazo de recurso</dt>
+    <dd>{{ julgamento.fimDoPrazoDeRecurso | date:'dd/MM/yyyy HH:mm' }}</dd>
+  </dl>
+  @if (julgamento.situacao.codigo === 'AGUARDANDO_FIM_DO_PRAZO' || julgamento.situacao.codigo ===
+  'AGUARDANDO_REEXAME') {
+  <p>Aguarde a atualização da situação.</p>
+  } @else {
+  <sel-conteudo-do-recurso
+    [id]="id()"
+    [faseId]="faseId()"
+    [bancaId]="bancaId()"
+    [julgamentoId]="julgamentoId()"
+  />
+  } @if (julgamento.situacao.codigo !== 'DECIDIDO') {
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [attr.aria-disabled]="consulta.isLoading() ? 'true' : null"
+    (click)="atualizar()"
+  >
+    Atualizar
+  </button>
+  } @if (julgamento.situacao.codigo === 'DECIDIDO' && julgamento.decisaoDoRecurso; as decisao) {
+  <section aria-labelledby="decisao-titulo">
+    <h2 id="decisao-titulo">Decisão do recurso</h2>
+    <dl>
+      <dt>Sentido</dt>
+      <dd>{{ decisao.sentido.rotulo }}</dd>
+      <dt>Motivo</dt>
+      <dd>{{ decisao.motivo.nome }}</dd>
+      <dt>Justificativa</dt>
+      <dd>{{ decisao.justificativa }}</dd>
+      <dt>Data da decisão</dt>
+      <dd>{{ decisao.decididaEm | date:'dd/MM/yyyy HH:mm' }}</dd>
+    </dl>
+    @if (decisao.itensDoEdital?.length) {
+    <h3>Itens do edital</h3>
+    <ul>
+      @for (item of decisao.itensDoEdital; track $index) {
+      <li>{{ item }}</li>
+      }
+    </ul>
+    }
+  </section>
+  } }
+</div>
+<div role="status">{{ atualizacaoConcluida() }}</div>
+<sel-proposta
+  [julgamento]="recusada() ? null : consulta.data() || null"
+  [consultando]="consulta.isLoading()"
+  [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
+  [julgamentoId]="julgamentoId()"
+  (atualizar)="consulta.reload()"
+  (semAcesso)="acessoEncerrado.set(true)"
+/>
+<sel-voto
+  [julgamento]="recusada() ? null : consulta.data() || null"
+  [consultando]="consulta.isLoading()"
+  [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
+  [julgamentoId]="julgamentoId()"
+  (atualizar)="consulta.reload()"
+  (semAcesso)="acessoEncerrado.set(true)"
+/>
+<sel-conducao
+  [julgamento]="recusada() ? null : consulta.data() || null"
+  [consultando]="consulta.isLoading()"
+  [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
+  [julgamentoId]="julgamentoId()"
+  (atualizar)="consulta.reload()"
+  (semAcesso)="acessoEncerrado.set(true)"
+/>
+<sel-decisao
+  [julgamento]="recusada() ? null : consulta.data() || null"
+  [consultando]="consulta.isLoading()"
+  [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
+  [julgamentoId]="julgamentoId()"
+  (atualizar)="consulta.reload()"
+  (semAcesso)="acessoEncerrado.set(true)"
+/>

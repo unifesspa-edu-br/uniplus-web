@@ -1,0 +1,125 @@
+@if (cursos().length) {
+  <h4>Cursos</h4>
+  @for (curso of cursos(); track $index) {
+    <section>
+      <h5>{{ curso.opcao }}ª opção — {{ curso.nome }}</h5>
+      <dl>
+        <dt>Eliminada</dt>
+        <dd>{{ curso.eliminada ? 'Sim' : 'Não' }}</dd>
+        @if ((curso.posicao ?? null) !== null) {
+          <dt>Posição</dt>
+          <dd>{{ curso.posicao }}</dd>
+        }
+        @if ((curso.notaFinal ?? null) !== null) {
+          <dt>Nota final</dt>
+          <dd>{{ curso.notaFinal }}</dd>
+        }
+        @if ((curso.notaSemAcrescimo ?? null) !== null) {
+          <dt>Nota sem acréscimo</dt>
+          <dd>{{ curso.notaSemAcrescimo }}</dd>
+        }
+        @if ((curso.acrescimoAplicado ?? null) !== null) {
+          <dt>Acréscimo aplicado</dt>
+          <dd>{{ curso.acrescimoAplicado ? 'Sim' : 'Não' }}</dd>
+        }
+        @if (curso.situacao; as situacao) {
+          <dt>Situação</dt>
+          <dd>{{ situacao.rotulo }}</dd>
+        }
+        @if (curso.desempate; as desempate) {
+          <dt>Desempate</dt>
+          <dd>
+            {{ desempate.rotulo }}
+            @if (desempate.area; as area) {
+              — {{ area.rotulo }}
+            }
+          </dd>
+        }
+        @if ((curso.empateSemCriterio ?? null) !== null) {
+          <dt>Empate sem critério</dt>
+          <dd>{{ curso.empateSemCriterio }}</dd>
+        }
+      </dl>
+      @if (curso.modalidades?.length) {
+        <h6>Modalidades</h6>
+        <ul>
+          @for (modalidade of curso.modalidades; track $index) {
+            <li>{{ modalidade.nome }}</li>
+          }
+        </ul>
+      }
+      @if (curso.vaga; as vaga) {
+        <h6>Vaga</h6>
+        <dl>
+          <dt>Modalidade da vaga</dt>
+          <dd>{{ vaga.modalidadeDaVaga.nome }}</dd>
+          <dt>Modalidade utilizada</dt>
+          <dd>{{ vaga.modalidadeUtilizada.nome }}</dd>
+          <dt>Remanejada</dt>
+          <dd>{{ vaga.remanejada ? 'Sim' : 'Não' }}</dd>
+        </dl>
+      }
+      @if (curso.colocacoesNaListaDeEspera?.length) {
+        <h6>Lista de espera</h6>
+        <ul>
+          @for (colocacao of curso.colocacoesNaListaDeEspera; track $index) {
+            <li>{{ colocacao.modalidade.nome }} — {{ colocacao.colocacao }}</li>
+          }
+        </ul>
+      }
+      @for (eliminacao of curso.causas; track $index) {
+        <h6>Causas — ENEM {{ eliminacao.edicao }}</h6>
+        <p>Zero por ausência: {{ eliminacao.zeroPorAusencia ? 'Sim' : 'Não' }}</p>
+        <ul>
+          @for (causa of eliminacao.causas; track $index) {
+            <li>{{ causa.rotulo }} — {{ causa.descricao }}</li>
+          }
+        </ul>
+      }
+      @for (edicao of curso.edicoes; track $index) {
+        <h6>ENEM {{ edicao.edicao }}</h6>
+        <dl>
+          <dt>Situação</dt>
+          <dd>{{ edicao.situacao.rotulo }}</dd>
+          @if ((edicao.valor ?? null) !== null) {
+            <dt>Nota</dt>
+            <dd>{{ edicao.valor }}</dd>
+          }
+          @if ((edicao.valorSemAcrescimo ?? null) !== null) {
+            <dt>Nota sem acréscimo</dt>
+            <dd>{{ edicao.valorSemAcrescimo }}</dd>
+          }
+          <dt>Edição usada</dt>
+          <dd>{{ edicao.usada ? 'Sim' : 'Não' }}</dd>
+          @if (edicao.motivoDaEscolha; as motivo) {
+            <dt>Motivo da escolha</dt>
+            <dd>{{ motivo.rotulo }}</dd>
+          }
+          @if (edicao.areaDoDesempate; as area) {
+            <dt>Área do desempate</dt>
+            <dd>{{ area.rotulo }}</dd>
+          }
+          <dt>Zero por ausência</dt>
+          <dd>{{ edicao.zeroPorAusencia ? 'Sim' : 'Não' }}</dd>
+        </dl>
+        @if (edicao.notasDasAreas.length) {
+          <ul>
+            @for (nota of edicao.notasDasAreas; track $index) {
+              <li>
+                {{ nota.area.rotulo }} — {{ nota.nota }} —
+                {{ nota.presente ? 'Presente' : 'Ausente' }}
+              </li>
+            }
+          </ul>
+        }
+        @if (edicao.causas.length) {
+          <ul>
+            @for (causa of edicao.causas; track $index) {
+              <li>{{ causa.rotulo }} — {{ causa.descricao }}</li>
+            }
+          </ul>
+        }
+      }
+    </section>
+  }
+}

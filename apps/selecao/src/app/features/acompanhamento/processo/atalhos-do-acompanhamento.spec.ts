@@ -6,7 +6,12 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { describe, expect, it } from 'vitest';
 
-import { atalhosDoAcompanhamento, type PermissoesDosAtalhos } from './atalhos-do-acompanhamento';
+import { SEM_CAPACIDADES } from '../../../acesso/capacidades-na-banca';
+import {
+  atalhosDasBancasDaPessoa,
+  atalhosDoAcompanhamento,
+  type PermissoesDosAtalhos,
+} from './atalhos-do-acompanhamento';
 
 const com = (status: string) => ({
   id: 'p1',
@@ -48,6 +53,26 @@ const rotulos = (status: string, pode: PermissoesDosAtalhos) =>
   atalhosDoAcompanhamento(com(status), pode).map((a) => a.rotulo);
 
 describe('atalhosDoAcompanhamento', () => {
+  it('oferece recursos apenas nas bancas por votação informadas nas capacidades', () => {
+    const banca = {
+      faseId: 'f',
+      bancaId: 'b',
+      nome: 'Recursos',
+      podePresidir: false,
+      decididoPorUmaPessoa: false,
+    };
+    const capacidades = {
+      ...SEM_CAPACIDADES,
+      bancasDeRecurso: [banca, { ...banca, bancaId: 'outra', decididoPorUmaPessoa: true }],
+    };
+    const pode = { ...NADA, ...atalhosDasBancasDaPessoa(capacidades) };
+    expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
+      {
+        rotulo: 'Recursos — Recursos',
+        destino: ['/processo-seletivo', 'p1', 'fases', 'f', 'bancas', 'b', 'recursos'],
+      },
+    ]);
+  });
   it('oferece conflitos somente quando não age nas notas', () => {
     const pode = { ...NADA, conflitosDoInep: true };
     expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([

@@ -13,6 +13,7 @@ import {
   analisesComBancasDoProcessoRequest,
   type AnalisesComBancasDoProcessoDto,
   type BancaComSessoesDto,
+  type BancaDeRecursoDto,
   type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 import {
@@ -24,6 +25,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { rotaDasSessoes } from '../../analise-documental/rota-da-analise-documental';
+import { recursoPorVotacao, rotaDosRecursos } from '../../../acesso/capacidades-na-banca';
 import { BancaDoProcessoComponent } from './banca-do-processo.component';
 import { gruposDeBancas } from './bancas-do-processo';
 import { DistribuicaoEntreBancasComponent } from './distribuicao/distribuicao-entre-bancas.component';
@@ -56,6 +58,7 @@ export class BancasDoProcessoComponent {
   readonly processo = input.required<ProcessoSeletivoDto>();
   /** As bancas cuja agenda a pessoa pode abrir. */
   readonly bancasComSessoes = input<readonly BancaComSessoesDto[]>([]);
+  readonly bancasDeRecurso = input<readonly BancaDeRecursoDto[]>([]);
 
   private readonly permissoes = inject(PermissoesService);
   private readonly basePath = inject(SELECAO_BASE_PATH);
@@ -94,4 +97,15 @@ export class BancasDoProcessoComponent {
       ]),
     );
   });
+  protected readonly destinosDosRecursos = computed(
+    () =>
+      new Map(
+        this.bancasDeRecurso()
+          .filter(recursoPorVotacao)
+          .map((banca) => [
+            `${banca.faseId}/${banca.bancaId}`,
+            rotaDosRecursos(this.processoId(), banca),
+          ]),
+      ),
+  );
 }

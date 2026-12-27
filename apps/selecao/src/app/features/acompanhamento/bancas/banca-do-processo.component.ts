@@ -129,6 +129,7 @@ export class BancaDoProcessoComponent {
   readonly idBase = input.required<string>();
   /** Destino da agenda das sessões; nulo quando a pessoa não a abre. */
   readonly destinoDasSessoes = input<readonly string[] | null>(null);
+  readonly destinoDosRecursos = input<readonly string[] | null>(null);
 
   protected readonly textoNaoEncontrada = TEXTOS_DAS_RECUSAS_DA_COMPOSICAO['nao_encontrada'];
   protected readonly composicao = inject(LeituraDaComposicao);

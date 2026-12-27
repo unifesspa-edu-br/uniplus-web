@@ -113,6 +113,25 @@ describe('BancasDoProcessoComponent', () => {
     );
   });
 
+  it('oferece recursos na banca por votação informada nas capacidades', async () => {
+    await montar();
+    fixture.componentRef.setInput('bancasDeRecurso', [
+      {
+        faseId: FASE,
+        bancaId: BANCA_DA_ETAPA,
+        nome: 'Análise',
+        podePresidir: false,
+        decididoPorUmaPessoa: false,
+      },
+    ]);
+    await assentar();
+    const links = (fixture.nativeElement as HTMLElement).querySelectorAll('a');
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute('href')).toBe(
+      `/processo-seletivo/${PROCESSO}/fases/${FASE}/bancas/${BANCA_DA_ETAPA}/recursos`,
+    );
+  });
+
   it('diz que o acesso foi negado a quem não pode consultar as bancas, sem consultar nada', async () => {
     concedidas.set([]);
     await montar();

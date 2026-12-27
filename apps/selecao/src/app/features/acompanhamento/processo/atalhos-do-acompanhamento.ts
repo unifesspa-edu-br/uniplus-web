@@ -2,6 +2,7 @@ import { SituacaoDoProcessoSeletivoCodigo } from '@uniplus/shared-data/selecao';
 import type {
   BancaComSessoesDto,
   BancaDeAvaliacaoDto,
+  BancaDeRecursoDto,
   BancaParaEmitirParecerDto,
 } from '@uniplus/shared-data/selecao';
 
@@ -9,6 +10,8 @@ import {
   podeAgirNasNotasDoEnem,
   podeDecidirAHomologacao,
   podeResolverConflitoDoInep,
+  recursoPorVotacao,
+  rotaDosRecursos,
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
 import { rotaDasSessoes } from '../../analise-documental/rota-da-analise-documental';
@@ -66,6 +69,7 @@ export interface PermissoesDosAtalhos {
   readonly decisoesDaHomologacao: readonly BancaParaEmitirParecerDto[];
   readonly analisesDocumentais: readonly BancaDeAvaliacaoDto[];
   readonly agendas: readonly BancaComSessoesDto[];
+  readonly recursos?: readonly BancaDeRecursoDto[];
 }
 
 function bancasDaDecisao(capacidades: CapacidadesNaBanca): readonly BancaParaEmitirParecerDto[] {
@@ -89,6 +93,7 @@ export function atalhosDasBancasDaPessoa(capacidades: CapacidadesNaBanca): Permi
     decisoesDaHomologacao: bancasDaDecisao(capacidades),
     analisesDocumentais: capacidades.bancasDeAvaliacao,
     agendas: capacidades.bancasComSessoes,
+    recursos: (capacidades.bancasDeRecurso ?? []).filter(recursoPorVotacao),
   };
 }
 
@@ -101,6 +106,13 @@ function atalhoDaDecisao(base: string[], banca: BancaParaEmitirParecerDto, multi
 
 function atalhosDasDecisoes(base: string[], bancas: readonly BancaParaEmitirParecerDto[]) {
   return bancas.map((banca) => atalhoDaDecisao(base, banca, bancas.length > 1));
+}
+
+function atalhosDosRecursos(processoId: string, bancas: readonly BancaDeRecursoDto[]) {
+  return bancas.map((banca) => ({
+    rotulo: `Recursos — ${banca.nome}`,
+    destino: rotaDosRecursos(processoId, banca),
+  }));
 }
 
 /** Sem título próprio, o trabalho é chamado pelo nome da banca. */
@@ -194,14 +206,19 @@ function atalhosDaPublicacaoEDaBanca(
   pode: PermissoesDosAtalhos,
 ) {
   return [
-    ...(pode.resultadoPreliminar
-      ? [{ rotulo: 'Resultado preliminar', destino: [...base, 'resultados-preliminares'] }]
-      : []),
+    ...atalhosDoResultadoPreliminar(base, pode),
     ...(pode.convocadosDaBiopsicossocial ? [atalhoDosConvocados(processo.id)] : []),
     ...atalhosDasDecisoes(base, pode.decisoesDaHomologacao),
+    ...atalhosDosRecursos(processo.id, pode.recursos ?? []),
     ...atalhosDasAnalises(base, pode.analisesDocumentais),
     ...atalhosDasAgendas(processo, pode.agendas),
   ];
+}
+
+function atalhosDoResultadoPreliminar(base: string[], pode: PermissoesDosAtalhos) {
+  return pode.resultadoPreliminar
+    ? [{ rotulo: 'Resultado preliminar', destino: [...base, 'resultados-preliminares'] }]
+    : [];
 }
 
 /**
