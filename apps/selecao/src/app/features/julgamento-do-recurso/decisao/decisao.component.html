@@ -1,5 +1,10 @@
 <div #aviso role="status" tabindex="-1">{{ mensagem() }}</div>
-@if (disponivel() || (julgamento() && temTextoNaoEnviado())) {
+@if (julgamento()?.decididoPorUmaPessoa && !disponivel()) {
+  <sel-escritos-por-copiar [escritos]="escritos()" />
+}
+@if (
+  disponivel() || (julgamento() && !julgamento()?.decididoPorUmaPessoa && temTextoNaoEnviado())
+) {
   <section aria-labelledby="registrar-decisao-titulo">
     <h2 id="registrar-decisao-titulo">Registrar decisão do recurso</h2>
     <fieldset [disabled]="!!envio.semConfirmacao() || envio.enviando()">
@@ -30,6 +35,9 @@
           }
         </p>
         <ui-recusa-do-campo id="recusa-motivo-decisao" [recusas]="recusasDoCampo('motivoId')" />
+        @if (julgamento()?.decididoPorUmaPessoa && sentido()) {
+          <p>Sentido: {{ rotuloDoSentido() }}</p>
+        }
       </div>
       <div
         class="field"
@@ -67,6 +75,11 @@
             contenha apenas espaços.
           }
         </p>
+      </div>
+      <div role="status">
+        @if (avisaItensNaoEnviados()) {
+          Os itens do edital informados não serão enviados: só acompanham decisão desfavorável.
+        }
       </div>
       @if (aceitaItens() || item.value || itens().length) {
         <div class="field">

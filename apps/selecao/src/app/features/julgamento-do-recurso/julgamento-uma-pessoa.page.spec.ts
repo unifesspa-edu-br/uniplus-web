@@ -106,6 +106,10 @@ describe('JulgamentoPage', () => {
     await propagar();
     http.expectOne(URL).flush(julgamento);
     await propagar();
+    const situacao = [...host().querySelectorAll('[role="status"]')].find((elemento) =>
+      elemento.textContent?.includes('Situação: Livre'),
+    );
+    expect(situacao).toBeTruthy();
     const assumir = [...host().querySelectorAll('button')].find((b) =>
       b.textContent?.includes('Assumir'),
     );
@@ -127,6 +131,48 @@ describe('JulgamentoPage', () => {
     http.expectOne(`${URL}/conteudo`).flush({ pessoa: {}, recursos: [] });
     await propagar();
     expect(texto()).toContain('Recurso assumido.');
+    expect(situacao?.textContent).toContain('Situação: Com você');
+    expect(
+      [...host().querySelectorAll('[role="status"]')].find((elemento) =>
+        elemento.textContent?.includes('Situação: Com você'),
+      ),
+    ).toBe(situacao);
+  });
+  it.each([
+    [409, 'ja_atribuido', 'Este recurso já está com uma pessoa da banca. Consulte o julgamento.'],
+    [
+      422,
+      'nao_permite_assumir',
+      'Este recurso só pode ser recebido por atribuição. Peça à presidência da banca.',
+    ],
+  ])('mostra a recusa %s %s ao assumir e relê o julgamento', async (status, codigo, mensagem) => {
+    const julgamento = {
+      ...JULGAMENTO,
+      situacao: { codigo: 'PRONTO_PARA_JULGAR', rotulo: 'Pronto' },
+      decididoPorUmaPessoa: true,
+      atribuicao: { id: null, situacao: { codigo: 'LIVRE', rotulo: 'Livre' }, podeAssumir: true },
+    };
+    await propagar();
+    http.expectOne(URL).flush(julgamento);
+    await propagar();
+    [...host().querySelectorAll('button')].find((b) => b.textContent?.includes('Assumir'))?.click();
+    http.expectOne(`${URL}/assuncao`).flush(
+      {
+        code: `uniplus.selecao.recurso.${codigo}`,
+        title: 'Recurso não assumido',
+        detail: mensagem,
+        status,
+      },
+      {
+        status,
+        statusText: 'Recusa',
+        headers: { 'Content-Type': 'application/problem+json' },
+      },
+    );
+    await propagar();
+    http.expectOne(URL).flush(julgamento);
+    await propagar();
+    expect(texto()).toContain(mensagem);
   });
   it('pede pessoa e justificativa antes de atribuir e envia a atribuição vista', async () => {
     preside.set(true);
@@ -144,6 +190,7 @@ describe('JulgamentoPage', () => {
     await propagar();
     http.expectOne(`${URL}/conteudo`).flush({ pessoa: {}, recursos: [] });
     await propagar();
+    expect(texto()).toContain('Passar a outra pessoa');
     [...host().querySelectorAll('button')]
       .find((b) => b.textContent?.includes('Passar a outra pessoa'))
       ?.click();
@@ -165,10 +212,15 @@ describe('JulgamentoPage', () => {
     const escolha = host().querySelector<HTMLSelectElement>('#pessoa-que-recebe');
     const justificativa = host().querySelector<HTMLTextAreaElement>('ui-textarea textarea');
     if (!escolha || !justificativa) throw new Error('Campos ausentes');
+    expect(document.activeElement).toBe(escolha);
     escolha.value = 'destino';
     escolha.dispatchEvent(new Event('change'));
+    confirmar?.click();
+    await propagar();
+    expect(document.activeElement).toBe(justificativa);
     justificativa.value = 'Justificativa fictícia';
     justificativa.dispatchEvent(new Event('input'));
+    confirmar?.click();
     confirmar?.click();
     const envio = http.expectOne(`${URL}/atribuicoes`);
     expect(envio.request.body).toEqual({
@@ -176,7 +228,18 @@ describe('JulgamentoPage', () => {
       atribuicaoVistaId: 'anterior',
       justificativa: 'Justificativa fictícia',
     });
-    envio.flush({ atribuicaoId: 'nova' });
+    const chave = envio.request.headers.get('Idempotency-Key');
+    const corpo = envio.request.body;
+    expect(chave).toBeTruthy();
+    envio.error(new ProgressEvent('error'));
+    await propagar();
+    [...host().querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Repetir envio'))
+      ?.click();
+    const repeticao = http.expectOne(`${URL}/atribuicoes`);
+    expect(repeticao.request.headers.get('Idempotency-Key')).toBe(chave);
+    expect(repeticao.request.body).toEqual(corpo);
+    repeticao.flush({ atribuicaoId: 'nova' });
     await propagar();
     http.expectOne(URL).flush(JULGAMENTO);
     await propagar();

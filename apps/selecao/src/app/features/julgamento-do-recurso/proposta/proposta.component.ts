@@ -33,6 +33,8 @@ import { mensagemDaRecusa } from '../conducao/mensagem-da-recusa';
 import { encerraAcessoAoJulgamento } from '../acesso-ao-julgamento';
 import type { NotaAtual } from '../conteudo/notas-atuais';
 import type { EscritoPorCopiar } from '../../comum-das-bancas/escritos-por-copiar.component';
+import { recursoDeixouDeEstarComVoce } from '../recusa-da-atribuicao';
+import { EscritosPorCopiarComponent } from '../../comum-das-bancas/escritos-por-copiar.component';
 import { EditorDeNotasComponent } from './editor-de-notas.component';
 import {
   edicoesComAreasCompletas,
@@ -59,6 +61,7 @@ interface EnvioDaProposta {
     IndisponivelPeloMotivoDirective,
     ConfirmDialogComponent,
     EditorDeNotasComponent,
+    EscritosPorCopiarComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './proposta.component.html',
@@ -91,6 +94,15 @@ export class PropostaComponent implements OnChanges {
   protected readonly notasGuardadas = computed(() => {
     this.notasAlteradas();
     return this.notas.controls.some((linha) => !this.aceita(linha));
+  });
+  protected readonly atribuicaoRecusada = signal(false);
+  protected readonly podeRegistrar = computed(() => {
+    const julgamento = this.julgamento();
+    return (
+      !!julgamento?.minhaParticipacao?.conduz &&
+      (!julgamento.decididoPorUmaPessoa ||
+        (julgamento.atribuicao?.situacao.codigo === 'COM_VOCE' && !this.atribuicaoRecusada()))
+    );
   });
   protected readonly rotuloDaArea = rotuloDaArea;
   protected readonly formatarNota = (valor: number) => formatarNumeroPtBr(valor, 20);
@@ -130,9 +142,12 @@ export class PropostaComponent implements OnChanges {
   });
 
   ngOnChanges(alteracoes: SimpleChanges): void {
+    if (alteracoes['julgamento']) this.atribuicaoRecusada.set(false);
     if (alteracoes['identidade'] || alteracoes['julgamentoId']) {
       this.notas.clear();
       this.linhasEnviadas.set([]);
+      this.conferencias.set(0);
+      this.atribuicaoRecusada.set(false);
       this.envio.descartar();
       this.mensagem.set('');
       this.confirmando.set(false);
@@ -153,7 +168,7 @@ export class PropostaComponent implements OnChanges {
   }
 
   protected registrar(): void {
-    if (this.motivo()) return;
+    if (!this.podeRegistrar() || this.motivo()) return;
     if (!this.envio.semConfirmacao() && !this.notasValidas()) return;
     if (this.julgamento()?.proposta && !this.envio.semConfirmacao()) this.confirmando.set(true);
     else void this.enviar();
@@ -192,7 +207,7 @@ export class PropostaComponent implements OnChanges {
   }
 
   protected async enviar(): Promise<void> {
-    if (this.motivo()) return;
+    if (!this.podeRegistrar() || this.motivo()) return;
     this.mensagem.set('');
     if (!this.envio.semConfirmacao() && !this.notasValidas()) return;
     const notas = notasParaPedido(this.notas, this.codigos());
@@ -208,9 +223,7 @@ export class PropostaComponent implements OnChanges {
   }
 
   private tratar(resultado: string, pedido: PedidoDePropostaDoJulgamento): void {
-    const recusa = this.envio.recusa();
-    const problema = recusa?.problema;
-    if (encerraAcessoAoJulgamento(problema?.status)) this.semAcesso.emit();
+    this.tratarAtribuicao();
     if (resultado === 'aceito') {
       this.retirarNotasEnviadas(pedido);
       this.mensagem.set(
@@ -235,6 +248,13 @@ export class PropostaComponent implements OnChanges {
     for (let i = this.notas.length - 1; i >= 0; i--) {
       if (pedido.notas?.some((nota) => mesmaNota(this.notas.at(i), nota))) this.notas.removeAt(i);
     }
+  }
+
+  private tratarAtribuicao(): void {
+    const problema = this.envio.recusa()?.problema;
+    const perdeu = recursoDeixouDeEstarComVoce(problema?.code);
+    if (perdeu) this.atribuicaoRecusada.set(true);
+    if (!perdeu && encerraAcessoAoJulgamento(problema?.status)) this.semAcesso.emit();
   }
 
   private focar(): void {
