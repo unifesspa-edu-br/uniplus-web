@@ -14,7 +14,9 @@
       <article>
         <h4>{{ resultado.publicacao.tipoNome }}</h4>
         <p>Publicado em {{ data(resultado.publicacao.publicadoEm) }}</p>
-        @if (resultado.participou === false) {
+        @if (resultado.habilitacao; as habilitacao) {
+          <ptl-habilitacao-no-resultado [habilitacao]="habilitacao" />
+        } @else if (resultado.participou === false) {
           <p>Não participou do cálculo.</p>
         } @else if (resultado.participou === null) {
           <p>A situação não está disponível aqui. Consulte o documento publicado.</p>
@@ -32,19 +34,13 @@
           </ul>
         }
         @if (resultado.parecer; as parecer) {
-          <p>Motivo: {{ parecer.motivo.nome }}</p>
-          @if (parecer.itensDescumpridos.length) {
-            <p>Itens do edital descumpridos</p>
-            <ul aria-label="Itens do edital descumpridos">
-              @for (item of parecer.itensDescumpridos; track $index) {
-                <li>{{ item }}</li>
-              }
-            </ul>
-          }
-          @if (parecer.texto) {
-            <p>Parecer</p>
-            <p class="whitespace-pre-line">{{ parecer.texto }}</p>
-          }
+          <ptl-motivo-no-resultado
+            [motivo]="parecer.motivo.nome"
+            [itens]="parecer.itensDescumpridos"
+            [parecer]="parecer.texto"
+            tituloDosItens="Itens do edital descumpridos"
+            nomeDaLista="Itens do edital descumpridos"
+          />
         }
         @if (resultado.prazoDeRecurso; as prazo) {
           <p>Prazo do recurso: {{ fimDoPrazo(prazo.prazo.encerraEm) }}</p>

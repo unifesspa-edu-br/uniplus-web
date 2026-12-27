@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { horizontalOverflow, runAxeWcagAA } from '@uniplus/shared-e2e';
 import type {
+  SituacaoDaAnaliseDaPessoaCodigo,
+  TipoDeBancaCodigo,
+} from '@uniplus/shared-data/selecao';
+import type {
   PapelDaPublicacaoPrevistaCodigo,
   RecursoDaInscricaoDto,
   ResultadoDaInscricaoDto,
@@ -52,6 +56,38 @@ const resultado: ResultadoDaInscricaoDto = {
   habilitacao: null,
 };
 
+const resultadoDaHabilitacao: ResultadoDaInscricaoDto = {
+  ...resultado,
+  publicacao: { ...resultado.publicacao, tipoNome: 'Resultado da habilitação' },
+  participou: null,
+  cursos: [],
+  habilitacao: {
+    chamadaNumero: 1,
+    analises: [
+      {
+        assunto: {
+          codigo: 'BANCA_ANALISE_DOCUMENTAL' as TipoDeBancaCodigo.BANCA_ANALISE_DOCUMENTAL,
+          rotulo: 'Documentos',
+        },
+        situacao: {
+          codigo: 'INDEFERIDA' as SituacaoDaAnaliseDaPessoaCodigo.INDEFERIDA,
+          rotulo: 'Indeferida',
+        },
+        banca: { codigo: 'BANCA', nome: 'Banca de exemplo' },
+        motivos: [
+          {
+            codigo: 'NAO_ENVIOU',
+            descricao: 'Documento não enviado no prazo',
+            itensDoEdital: ['3.1'],
+            texto: 'Não houve envio no prazo previsto.',
+            documento: { exigencia: 'Comprovante', pessoa: 'Familiar' },
+          },
+        ],
+      },
+    ],
+  },
+};
+
 async function simularResultados(
   page: Page,
   resultados: readonly ResultadoDaInscricaoDto[],
@@ -88,6 +124,23 @@ async function simularPrazoEncerrado(page: Page): Promise<void> {
 }
 
 for (const largura of [1280, 320]) {
+  test(`mostra a habilitação e associa o recurso em ${largura} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: 720 });
+    await simularRecurso(page);
+    await simularResultados(page, [resultadoDaHabilitacao]);
+    await abrirInscricoes(page);
+    const area = page.locator('ptl-resultado-da-inscricao');
+    await expect(area).toContainText('Documento não enviado no prazo');
+    await expect(area).toContainText('Documento não aceito: Comprovante');
+    await expect(area).toContainText('Pessoa: Familiar');
+    await expect(area).not.toContainText('Banca de exemplo');
+    await expect(area).not.toContainText('A situação não está disponível');
+    await expect(area.getByRole('link', { name: /^Apresentar recurso/ })).toHaveCount(1);
+    expect(await horizontalOverflow(page)).toEqual([]);
+    expect(
+      (await runAxeWcagAA(page, { include: 'ptl-resultado-da-inscricao' })).violations,
+    ).toEqual([]);
+  });
   test(`mostra os dois cursos em ordem e verifica acessibilidade em ${largura} pixels`, async ({
     page,
   }) => {
@@ -198,10 +251,10 @@ for (const largura of [1280, 320]) {
   test(`abre o formulário do recurso pelo teclado em ${largura} pixels`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: 720 });
     await simularRecurso(page);
-    await simularResultados(page, [resultado]);
+    await simularResultados(page, [resultadoDaHabilitacao]);
     await abrirInscricoes(page);
     const apresentar = page.getByRole('link', {
-      name: /^Apresentar recurso ?: Resultado da classificação, Processo de teste$/,
+      name: /^Apresentar recurso ?: Resultado da habilitação, Processo de teste$/,
     });
     await tabularAte(page, apresentar);
     await page.keyboard.press('Enter');
@@ -248,14 +301,14 @@ for (const largura of [1280, 320]) {
 test('mostra o resultado nos cards sem violação de acessibilidade', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await simularRecurso(page);
-  await simularResultados(page, [resultado]);
+  await simularResultados(page, [resultadoDaHabilitacao]);
   await abrirInscricoes(page);
-  await expect(page.getByRole('heading', { name: 'Resultado da classificação' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resultado da habilitação' })).toBeVisible();
   await page.getByRole('button', { name: 'Cards' }).click();
   await expect(
     page
       .locator('.inscricoes-grid ptl-resultado-da-inscricao')
-      .getByText('Ampla concorrência', { exact: false }),
+      .getByText('Documento não aceito: Comprovante', { exact: false }),
   ).toBeVisible();
   expect(await horizontalOverflow(page)).toEqual([]);
   expect((await runAxeWcagAA(page, { include: 'ptl-resultado-da-inscricao' })).violations).toEqual(

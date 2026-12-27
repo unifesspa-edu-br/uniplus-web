@@ -1,0 +1,13 @@
+<p>Motivo: {{ motivo() }}</p>
+@if (itens().length) {
+  <p>{{ tituloDosItens() }}</p>
+  <ul class="u-list" [attr.aria-label]="nomeDaLista()">
+    @for (item of itens(); track $index) {
+      <li>{{ item }}</li>
+    }
+  </ul>
+}
+@if (parecer()) {
+  <p>Parecer</p>
+  <p class="whitespace-pre-line">{{ parecer() }}</p>
+}
