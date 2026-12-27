@@ -19,10 +19,19 @@ import { lerNaPagina } from '../recursos/leitura-da-pagina';
 import { prazoNaLista } from '../recursos/prazo-na-lista';
 import { fimDoPrazoPorExtenso } from '../recursos/prazo-do-recurso';
 import { instanteEmBelem } from '../instante-em-belem';
+import { HabilitacaoNoResultadoComponent } from './habilitacao-no-resultado.component';
+import { MotivoNoResultadoComponent } from './motivo-no-resultado.component';
 
 @Component({
   selector: 'ptl-resultado-da-inscricao',
-  imports: [RouterLink, FalhaDeLeituraComponent, IndicadorDaLeituraDirective, SpinnerComponent],
+  imports: [
+    RouterLink,
+    FalhaDeLeituraComponent,
+    IndicadorDaLeituraDirective,
+    SpinnerComponent,
+    HabilitacaoNoResultadoComponent,
+    MotivoNoResultadoComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './resultado-da-inscricao.component.html',
   host: { tabindex: '-1' },

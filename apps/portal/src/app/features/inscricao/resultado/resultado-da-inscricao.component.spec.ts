@@ -7,6 +7,7 @@ import { mockProblemDetails, okResult } from '@uniplus/shared-testing';
 import { ResultadoDaInscricaoComponent } from './resultado-da-inscricao.component';
 
 const resultado = {
+  habilitacao: null,
   publicacao: { atoId: 'ato', tipoNome: 'Resultado', publicadoEm: '2027-01-26T21:00:00Z' },
   participou: true,
   cursos: [

@@ -1,0 +1,37 @@
+<p>Chamada: {{ habilitacao().chamadaNumero }}</p>
+@if (habilitacao().analises.length) {
+  <h5>Análises</h5>
+  <ul class="u-list">
+    @for (analise of habilitacao().analises; track $index) {
+      <li>
+        {{ analise.assunto.rotulo }}: <strong>{{ analise.situacao.rotulo }}</strong>
+        @if (analise.motivos.length) {
+          <ul class="u-list">
+            @for (motivo of analise.motivos; track $index) {
+              <li>
+                <ptl-motivo-no-resultado
+                  [motivo]="motivo.descricao"
+                  [itens]="motivo.itensDoEdital"
+                  [parecer]="motivo.texto"
+                  tituloDosItens="Itens do edital"
+                />
+                @if (motivo.documento; as documento) {
+                  <p>
+                    @if (analise.situacao.codigo === indeferida) {
+                      Documento não aceito: {{ documento.exigencia }}
+                    } @else {
+                      Documento relacionado: {{ documento.exigencia }}
+                    }
+                  </p>
+                  @if (documento.pessoa) {
+                    <p>Pessoa: {{ documento.pessoa }}</p>
+                  }
+                }
+              </li>
+            }
+          </ul>
+        }
+      </li>
+    }
+  </ul>
+}
