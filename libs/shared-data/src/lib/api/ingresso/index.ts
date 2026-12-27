@@ -11,6 +11,8 @@ export {
   chamadasDaFaseRequest,
   convocacoesDaChamadaRequest,
   convocadosDaPropostaRequest,
+  vinculosDaPropostaRequest,
+  type VinculosDaPropostaDto,
   type ConvocadoDaPropostaDto,
   type ConvocadosDaPropostaDto,
   type ModalidadeDaPropostaDto,
