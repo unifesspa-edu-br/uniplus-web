@@ -8,6 +8,7 @@ import {
 const PARTICIPACAO_MUDOU = 'uniplus.selecao.sessao_da_banca.participacao_mudou';
 const BANCA_ENCERRADA = 'uniplus.selecao.cadastro_de_bancas.banca_encerrada';
 const DE_UMA_PESSOA = /^participantes\[(\d+)\]/;
+const DE_UM_REGISTRO = /^registros\[(\d+)\](?:\.|$)/;
 const LISTAS_DESATUALIZADAS: readonly number[] = [
   STATUS_HTTP.SEM_PERMISSAO,
   STATUS_HTTP.NAO_ENCONTRADO,
@@ -22,9 +23,27 @@ function causas(recusa: RecusaDoComando | null) {
 export function recusaDaAgenda(recusa: RecusaDoComando | null): RecusaVista {
   const campos: Record<string, string> = {};
   for (const { field, message } of causas(recusa)) {
-    if (field && !DE_UMA_PESSOA.test(field)) campos[field] ??= message;
+    if (field && !DE_UMA_PESSOA.test(field) && !DE_UM_REGISTRO.test(field))
+      campos[field] ??= message;
   }
   return { ...recusaVista(recusa, {}, SOMENTE_AS_MENSAGENS_DA_API), campos };
+}
+
+/** As recusas do registro, identificadas pela pessoa e pelo campo enviado. */
+export function recusasDoRegistro(
+  recusa: RecusaDoComando | null,
+  registros: readonly { participacaoId: string }[],
+): ReadonlyMap<string, readonly string[]> {
+  const porPessoa = new Map<string, string[]>();
+  for (const { field, message } of causas(recusa)) {
+    const partes = /^registros\[(\d+)\](?:\.(.+))?$/.exec(field ?? '');
+    const pessoa = partes && registros[Number(partes[1])];
+    if (!pessoa || !partes) continue;
+    const campo = partes[2] === 'situacao' || partes[2] === 'motivoId' ? partes[2] : '';
+    const chave = `${pessoa.participacaoId}:${campo}`;
+    porPessoa.set(chave, [...(porPessoa.get(chave) ?? []), message]);
+  }
+  return porPessoa;
 }
 
 /** As recusas de cada pessoa, pela posição dela no pedido. */

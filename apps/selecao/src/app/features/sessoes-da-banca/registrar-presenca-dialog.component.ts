@@ -31,7 +31,7 @@ import {
   registrosDoPedido,
 } from './escolhas-da-presenca';
 import { descricaoDaPessoa } from './identificacao-da-pessoa';
-import { recusaDaAgenda } from './recusas-da-agenda';
+import { recusaDaAgenda, recusasDoRegistro } from './recusas-da-agenda';
 
 let semente = 0;
 
@@ -77,6 +77,10 @@ export class RegistrarPresencaDialogComponent {
   protected readonly aberto = computed(() => this.sessao() !== null);
   protected readonly alvo = signal<AlvoDoRegistro | null>(null);
   protected readonly recusa = computed(() => recusaDaAgenda(this.envio.recusa()));
+  private readonly registrosEnviados = signal<RegistroEnviado['pedido']['registros']>([]);
+  protected readonly recusas = computed(() =>
+    recusasDoRegistro(this.envio.recusa(), this.registrosEnviados()),
+  );
   protected readonly motivos = computed(
     () =>
       this.estado.resumo()?.chamadas.find(({ id }) => id === this.alvo()?.sessao.chamadaId)
@@ -150,6 +154,7 @@ export class RegistrarPresencaDialogComponent {
 
   private async enviar(registro: RegistroEnviado): Promise<void> {
     const { local, alvo, pedido } = registro;
+    this.registrosEnviados.set(pedido.registros);
     const { id, versaoDaSessao } = alvo.sessao;
     const corpo = { id, versaoDaSessao, pedido };
     const aceito = await this.pedidoIncerto.enviar(registro, corpo, (contexto) =>
