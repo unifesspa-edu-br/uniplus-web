@@ -2187,7 +2187,7 @@ export interface paths {
         readonly get?: never;
         /**
          * Substitui as etapas e as bancas do processo
-         * @description Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Declare modalidadesDaConvocacao em cada banca; a lista é obrigatória e, ausente, nula ou vazia, é recusada (422). Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preservá-lo; a omissão o retira. Devolva formaDeAberturaDoRecurso em cada recurso da etapa para preservá-la; a omissão a retira. Devolva regraDeDivisaoDeVotos em cada etapa para preservá-la; a omissão a retira. Devolva faseProdutoraChave, etapaProdutoraChave e etapaDePreAnaliseChave em cada etapa para preservar os vínculos da pré-análise; a omissão os retira. Substitui as etapas e as bancas de cada etapa inteiras: o que o corpo não traz deixa de existir no processo. A regra de deliberação de uma banca é opcional neste pedido, e a banca que a omite apaga a regra que já estava gravada. A obrigatoriedade da regra de deliberação é conferida na publicação. Para preservar as chaves, devolva o id de cada etapa, item e banca que permanece e a chave de cada nível que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves novas vêm na releitura pelo GET.
+         * @description Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Declare modalidadesDaConvocacao em cada banca; a lista é obrigatória e, ausente, nula ou vazia, é recusada (422). Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preservá-lo; a omissão o retira. Em cada banca, criterioDeAtribuicaoDoRecurso, presidenciaPodeRedesignarAnalise, presidenciaPodeRedesignarRecurso e bancaQueJulgaORecurso são opcionais; os campos omitidos ficam sem declaração. Devolva formaDeAberturaDoRecurso em cada recurso da etapa para preservá-la; a omissão a retira. Devolva regraDeDivisaoDeVotos em cada etapa para preservá-la; a omissão a retira. Devolva faseProdutoraChave, etapaProdutoraChave e etapaDePreAnaliseChave em cada etapa para preservar os vínculos da pré-análise; a omissão os retira. Substitui as etapas e as bancas de cada etapa inteiras: o que o corpo não traz deixa de existir no processo. A regra de deliberação de uma banca é opcional neste pedido, e a banca que a omite apaga a regra que já estava gravada. A obrigatoriedade da regra de deliberação é conferida na publicação. Para preservar as chaves, devolva o id de cada etapa, item e banca que permanece e a chave de cada nível que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves novas vêm na releitura pelo GET.
          */
         readonly put: operations["DefinirEtapasDoProcesso"];
         readonly post?: never;
@@ -2513,7 +2513,7 @@ export interface paths {
             readonly cookie?: never;
         };
         readonly get?: never;
-        /** @description Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que não for enviada sai, junto com as etapas dela, os motivos de decisão escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprovação que ficarem sem documento. A gravação é recusada (422) quando a fase que sai é usada como referência por outra exigência, tem etapa usada na classificação ou tem formulário configurado para ser respondido nela. Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Declare modalidadesDaConvocacao em cada banca; a lista é obrigatória e, ausente, nula ou vazia, é recusada (422). Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preservá-lo; a omissão o retira. Devolva formaDeAberturaDoRecurso na regra de recurso de cada fase para preservá-la; a omissão a retira. Devolva a lista integral de assinantes de cada fase, como a consulta a trouxe, para preservá-la; a omissão retira os assinantes da fase. Cada assinante é o identificador da conta da pessoa; a que ainda não confirmou que aceita ser assinante ou não está no cadastro de assinantes é recusada (422) no campo fases[n].assinantes[m]. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves da fase e da banca novas vêm na releitura pelo GET. */
+        /** @description Substitui o cronograma de fases do processo por inteiro: cada fase enviada toma o lugar da que existia, e a fase que não for enviada sai, junto com as etapas dela, os motivos de decisão escolhidos na fase e nas etapas e os documentos exigidos nela, com as regras de comprovação que ficarem sem documento. A gravação é recusada (422) quando a fase que sai é usada como referência por outra exigência, tem etapa usada na classificação ou tem formulário configurado para ser respondido nela. Devolva faixaDeIntegrantes e temVicePresidente na regra de cada banca para preservar essas declarações; a omissão as retira. Devolva consequenciaDaAusencia em cada banca para preservá-la; se omitida, ela é apagada. Devolva limiteDeCadastrosPorAvaliador e formaDeAtribuicaoAosAvaliadores em cada banca para preservá-los; a omissão os retira. Declare modalidadesDaConvocacao em cada banca; a lista é obrigatória e, ausente, nula ou vazia, é recusada (422). Devolva itensDeConferencia em cada banca para preservar os itens; omitir a lista retira todos os itens, a chave de cada item é única na banca e mantém a identidade dele, o texto tem até 500 caracteres. Devolva formaDaSessao e declaracaoDeParticipacao em cada banca para preservá-las; a omissão as retira. Devolva impedeQuemAvaliouDeJulgarORecurso em cada banca para preservá-lo; a omissão o retira. Em cada banca, criterioDeAtribuicaoDoRecurso, presidenciaPodeRedesignarAnalise, presidenciaPodeRedesignarRecurso e bancaQueJulgaORecurso são opcionais; os campos omitidos ficam sem declaração. Devolva formaDeAberturaDoRecurso na regra de recurso de cada fase para preservá-la; a omissão a retira. Devolva a lista integral de assinantes de cada fase, como a consulta a trouxe, para preservá-la; a omissão retira os assinantes da fase. Cada assinante é o identificador da conta da pessoa; a que ainda não confirmou que aceita ser assinante ou não está no cadastro de assinantes é recusada (422) no campo fases[n].assinantes[m]. Para preservar as chaves, devolva o tipo de cada fase e o id de cada banca que permanece. A banca devolvida com id mantém o UUID e a chave; a banca sem id é nova, e a banca omitida é retirada. As chaves da fase e da banca novas vêm na releitura pelo GET. */
         readonly put: operations["DefinirCronogramaDeFases"];
         readonly post?: never;
         readonly delete?: never;
@@ -4265,6 +4265,10 @@ export interface components {
             readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaDto"];
             readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoDto"];
             readonly impedeQuemAvaliouDeJulgarORecurso?: null | boolean;
+            readonly criterioDeAtribuicaoDoRecurso?: null | string;
+            readonly presidenciaPodeRedesignarAnalise?: null | boolean;
+            readonly presidenciaPodeRedesignarRecurso?: null | boolean;
+            readonly bancaQueJulgaORecurso?: null | string;
         };
         readonly BancaDaEtapaInput: {
             /** Format: uuid */
@@ -4282,6 +4286,14 @@ export interface components {
             readonly modalidadesDaConvocacao: readonly string[];
             /** @description Declara se quem avaliou fica impedido de julgar o recurso. true e false são declarações do autor; omitir retira a declaração. Só true impede. */
             readonly impedeQuemAvaliouDeJulgarORecurso?: null | boolean;
+            /** @description Quem recebe o recurso quando uma só pessoa decide; ausente significa não declarado. */
+            readonly criterioDeAtribuicaoDoRecurso?: null | components["schemas"]["CriterioDeAtribuicaoDoRecursoCodigo"];
+            /** @description Se a presidência pode redesignar análise já atribuída. Designar análise livre é sempre permitido; ausente significa não declarado. */
+            readonly presidenciaPodeRedesignarAnalise?: null | boolean;
+            /** @description Se a presidência pode redesignar recurso já atribuído. Designar recurso livre é sempre permitido; ausente significa não declarado. */
+            readonly presidenciaPodeRedesignarRecurso?: null | boolean;
+            /** @description Quem julga o recurso contra a decisão desta banca; ausente significa não declarado. */
+            readonly bancaQueJulgaORecurso?: null | components["schemas"]["BancaQueJulgaORecursoCodigo"];
             /** @description Itens de conferência da banca, na ordem. Omitir retira os itens; cada item tem chave única na banca e texto de até 500 caracteres. */
             readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaInput"][];
         };
@@ -4327,6 +4339,12 @@ export interface components {
             readonly bancaId: string;
             readonly nome: string;
         };
+        /**
+         * @description - `PROPRIA_BANCA`: Própria banca — A própria banca julga o recurso.
+         *     - `OUTRA_BANCA_DA_ANALISE`: Outra banca da análise — Outra banca da análise julga o recurso.
+         * @enum {string}
+         */
+        readonly BancaQueJulgaORecursoCodigo: BancaQueJulgaORecursoCodigo;
         readonly BancaRequeridaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -4352,6 +4370,10 @@ export interface components {
             readonly formaDaSessao?: null | components["schemas"]["SessaoDaBancaDto"];
             readonly declaracaoDeParticipacao?: null | components["schemas"]["DeclaracaoDeParticipacaoDto"];
             readonly impedeQuemAvaliouDeJulgarORecurso?: null | boolean;
+            readonly criterioDeAtribuicaoDoRecurso?: null | string;
+            readonly presidenciaPodeRedesignarAnalise?: null | boolean;
+            readonly presidenciaPodeRedesignarRecurso?: null | boolean;
+            readonly bancaQueJulgaORecurso?: null | string;
         };
         readonly BancaRequeridaInput: {
             /** Format: uuid */
@@ -4370,6 +4392,14 @@ export interface components {
             readonly modalidadesDaConvocacao: readonly string[];
             /** @description Declara se quem avaliou fica impedido de julgar o recurso. true e false são declarações do autor; omitir retira a declaração. Só true impede. */
             readonly impedeQuemAvaliouDeJulgarORecurso?: null | boolean;
+            /** @description Quem recebe o recurso quando uma só pessoa decide; ausente significa não declarado. */
+            readonly criterioDeAtribuicaoDoRecurso?: null | components["schemas"]["CriterioDeAtribuicaoDoRecursoCodigo"];
+            /** @description Se a presidência pode redesignar análise já atribuída. Designar análise livre é sempre permitido; ausente significa não declarado. */
+            readonly presidenciaPodeRedesignarAnalise?: null | boolean;
+            /** @description Se a presidência pode redesignar recurso já atribuído. Designar recurso livre é sempre permitido; ausente significa não declarado. */
+            readonly presidenciaPodeRedesignarRecurso?: null | boolean;
+            /** @description Quem julga o recurso contra a decisão desta banca; ausente significa não declarado. */
+            readonly bancaQueJulgaORecurso?: null | components["schemas"]["BancaQueJulgaORecursoCodigo"];
             /** @description Itens de conferência da banca, na ordem. Omitir retira os itens; cada item tem chave única na banca e texto de até 500 caracteres. */
             readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaInput"][];
         };
@@ -5297,6 +5327,13 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly identificadorLegivel: string;
         };
+        /**
+         * @description - `QUEM_AVALIOU`: Quem avaliou — O recurso é atribuído a quem avaliou.
+         *     - `SOMENTE_OUTRO_AVALIADOR`: Somente outro avaliador — Quem avaliou não recebe o recurso.
+         *     - `SEM_PREFERENCIA`: Sem preferência — Não há preferência por quem avaliou.
+         * @enum {string}
+         */
+        readonly CriterioDeAtribuicaoDoRecursoCodigo: CriterioDeAtribuicaoDoRecursoCodigo;
         readonly CriterioDeDistincaoDasApresentacoes: {
             readonly codigo: components["schemas"]["CriterioDeDistincaoDasApresentacoesCodigo"];
             readonly rotulo: string;
@@ -6157,6 +6194,28 @@ export interface components {
              * @description Opcional. Ausente, o autor não declarou. True e false são declarações do autor e a exportação as devolve. Só true ativa o impedimento. A declaração só tem efeito na banca que julga recurso de primeira instância. No PUT integral, omitir retira a declaração.
              */
             readonly impedeQuemAvaliouDeJulgarORecurso?: boolean;
+            /**
+             * Critério de atribuição do recurso
+             * @description Quem recebe o recurso quando uma só pessoa decide. Ausente significa não declarado.
+             * @enum {unknown}
+             */
+            readonly criterioDeAtribuicaoDoRecurso?: "QUEM_AVALIOU" | "SOMENTE_OUTRO_AVALIADOR" | "SEM_PREFERENCIA" | null;
+            /**
+             * Redesignação da análise pela presidência
+             * @description Indica se a presidência pode redesignar uma análise que já está com alguém. Designar uma análise livre é sempre permitido. Ausente significa não declarado.
+             */
+            readonly presidenciaPodeRedesignarAnalise?: boolean | null;
+            /**
+             * Redesignação do recurso pela presidência
+             * @description Indica se a presidência pode redesignar um recurso que já está com alguém. Designar um recurso livre é sempre permitido. Ausente significa não declarado.
+             */
+            readonly presidenciaPodeRedesignarRecurso?: boolean | null;
+            /**
+             * Banca que julga o recurso
+             * @description Na banca que avalia, indica quem julga o recurso contra sua decisão. Ausente significa não declarado; versões publicadas seguem como hoje. Quando há banca somente de recurso para a análise, ela julga e este campo não é declarado. A quantidade de bancas é cadastro e não é exigida no edital. A regra independe do tipo da análise.
+             * @enum {unknown}
+             */
+            readonly bancaQueJulgaORecurso?: "PROPRIA_BANCA" | "OUTRA_BANCA_DA_ANALISE" | null;
             /**
              * Forma da sessão
              * @description Como a banca faz a sessão; ausente quando não declarada. Na sessão presencial informe só o local; na videoconferência, só o endereço institucional HTTPS. Omitir o bloco retira a declaração.
@@ -8216,6 +8275,11 @@ export interface components {
              * @description Identificador do processo para endereços e referências: de 3 a 64 caracteres, minúsculas, números e hífens, começando por letra.
              */
             readonly identificadorLegivel?: string;
+            /**
+             * Tipo de ato de referência da análise
+             * @description Tipo de ato publicado usado como referência pelas bancas das chamadas e pelos recursos contra suas decisões. A classificação e o recurso contra ela usam a versão do edital do cálculo.
+             */
+            readonly tipoDeAtoDeReferenciaDaAnalise?: string;
             /**
              * Convenção de contagem de prazo
              * @description Regra do catálogo que define como os prazos do processo são contados.
@@ -34143,6 +34207,10 @@ export enum ArquivoAdministrativoDtoClassificacaoProtecao {
     IDENTIFICADOR = "IDENTIFICADOR",
     SENSIVEL = "SENSIVEL"
 }
+export enum BancaQueJulgaORecursoCodigo {
+    PROPRIA_BANCA = "PROPRIA_BANCA",
+    OUTRA_BANCA_DA_ANALISE = "OUTRA_BANCA_DA_ANALISE"
+}
 export enum BlocoSistemaCodigo {
     COMPROVACAO_DOCUMENTAL = "COMPROVACAO_DOCUMENTAL",
     MODALIDADES_CALCULADAS = "MODALIDADES_CALCULADAS",
@@ -34194,6 +34262,11 @@ export enum ConsequenciaDoDescumprimentoCodigo {
     RETIRA_A_MODALIDADE = "RETIRA_A_MODALIDADE",
     RETIRA_O_ACRESCIMO = "RETIRA_O_ACRESCIMO",
     SEM_EFEITO_NO_RESULTADO = "SEM_EFEITO_NO_RESULTADO"
+}
+export enum CriterioDeAtribuicaoDoRecursoCodigo {
+    QUEM_AVALIOU = "QUEM_AVALIOU",
+    SOMENTE_OUTRO_AVALIADOR = "SOMENTE_OUTRO_AVALIADOR",
+    SEM_PREFERENCIA = "SEM_PREFERENCIA"
 }
 export enum CriterioDeDistincaoDasApresentacoesCodigo {
     COMPETENCIA_MENSAL = "COMPETENCIA_MENSAL",
