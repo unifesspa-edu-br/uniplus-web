@@ -1,4 +1,7 @@
-<ui-page-header [heading]="acesso.banca()?.nome ?? 'Cadastros da banca'">
+<ui-page-header
+  [heading]="trabalho.titulo ?? acesso.banca()?.nome ?? trabalho.nomeDaLista"
+  [description]="trabalho.titulo ? (acesso.banca()?.nome ?? '') : ''"
+>
   <div uiPageActions>
     <a class="btn btn--tertiary" [routerLink]="rotaDoAcompanhamento(local().processoId)">
       Voltar ao acompanhamento do processo

@@ -1,0 +1,115 @@
+<section #area tabindex="-1" class="form-grid form-grid--1col" [id]="idDaSecao">
+  <h2>Parecer preliminar</h2>
+  <p [id]="idDaAjuda">
+    A pessoa candidata verá este parecer quando você concluir a pré-análise. Ele não é decisão.
+  </p>
+  @if (rascunho(); as parecer) {
+    @if (!formularioVisivel() || falhou()) {
+      <sel-escrito-no-rascunho
+        rotuloDoTexto="Texto"
+        [escrito]="parecer.escrito"
+        [gravado]="parecer.gravado"
+        [situacao]="parecer.situacao"
+      />
+    }
+  }
+  @if (gravadoDepois(); as depois) {
+    <sel-gravado-depois rotuloDoTexto="Texto" [gravado]="depois.gravado" />
+  }
+  @if (erroNaConclusao(); as erro) {
+    <p class="field__error">{{ erro }}</p>
+  }
+  @if (formularioVisivel()) {
+    <ng-container [formGroup]="preenchimento.campos">
+      <ui-select
+        fieldLabel="Motivo do parecer preliminar"
+        placeholderText="Escolha o motivo"
+        formControlName="motivoId"
+        [idDoCampo]="idDoMotivo"
+        [descritoPor]="idDaAjuda"
+        [isRequired]="true"
+        [choices]="opcoes()"
+        [invalid]="erroDoMotivo() !== ''"
+        [errorMessage]="erroDoMotivo()"
+      />
+      <ui-textarea
+        fieldLabel="Texto do parecer preliminar (opcional)"
+        formControlName="texto"
+        [descritoPor]="idDaAjuda"
+        [visibleRows]="8"
+        [hint]="contador()"
+        [invalid]="erroDoTexto() !== ''"
+        [errorMessage]="erroDoTexto()"
+      />
+    </ng-container>
+  }
+  <p role="status" id="sel-parecer-preliminar-andamento">{{ aviso() }}</p>
+  @if (editavel()) {
+    <div class="parecer__acoes">
+      @if (preenchimento.aberto()) {
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [uiIndisponivelPeloMotivo]="gravando() ? 'sel-parecer-preliminar-andamento' : null"
+          [attr.aria-busy]="gravando() ? 'true' : null"
+          (click)="gravar()"
+        >
+          Gravar parecer preliminar
+        </button>
+        <button type="button" class="btn btn--tertiary" (click)="fechar()">
+          {{ gravando() ? 'Fechar' : 'Descartar o que escrevi' }}
+        </button>
+      } @else {
+        @if (!rascunho()) {
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [uiIndisponivelPeloMotivo]="opcoes().length > 0 ? null : idDoMotivoGeral"
+            (click)="abrir()"
+          >
+            Escrever parecer preliminar
+          </button>
+        }
+        @if (podeAlterar()) {
+          <button
+            type="button"
+            class="btn btn--secondary"
+            aria-label="Alterar parecer preliminar"
+            (click)="abrir()"
+          >
+            Alterar
+          </button>
+        }
+        @if (podeDescartar()) {
+          <button
+            type="button"
+            class="btn btn--tertiary"
+            aria-label="Descartar alteração do parecer preliminar"
+            (click)="descartar()"
+          >
+            Descartar alteração
+          </button>
+        }
+        @if (podeRetirar()) {
+          <button
+            type="button"
+            class="btn btn--tertiary"
+            aria-label="Retirar parecer preliminar"
+            (click)="confirmando.set(true)"
+          >
+            Retirar
+          </button>
+          <ui-confirm-dialog
+            heading="Retirar o parecer preliminar?"
+            message="A pessoa candidata não receberá este parecer."
+            confirmLabel="Retirar parecer"
+            confirmVariant="danger"
+            [visible]="confirmando()"
+            (visibleChange)="confirmando.set($event)"
+            (confirmed)="retirar()"
+          />
+        }
+      }
+    </div>
+  }
+</section>

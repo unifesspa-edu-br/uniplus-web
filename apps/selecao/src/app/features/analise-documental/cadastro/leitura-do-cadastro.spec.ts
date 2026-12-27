@@ -6,6 +6,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { CadastroNaTela, RENDA, cadastroAberto, item } from './cadastro.testing';
+import { AVISO_DE_VINCULO_NAO_VERIFICADO } from './documento-do-cadastro';
 import { LeituraDoCadastro } from './leitura-do-cadastro';
 
 describe('leitura do cadastro aberto', () => {
@@ -170,6 +171,22 @@ describe('leitura do cadastro aberto', () => {
 
     expect(tela.texto()).toContain('Não apresentado');
     expect(tela.texto()).not.toContain('facultativo');
+  });
+
+  it('avisa, só no documento afetado, que o vínculo da pessoa não foi verificado', async () => {
+    const semVinculo = item({
+      itemId: 'i9',
+      exigencia: { id: 'x9', nome: 'Comprovante de vínculo' },
+      indefinida: true,
+      vinculoNaoVerificado: true,
+    });
+
+    await tela.abrir(cadastroAberto({ itens: [RENDA, semVinculo] }));
+
+    expect(tela.documento('Comprovante de vínculo').textContent).toContain(
+      AVISO_DE_VINCULO_NAO_VERIFICADO,
+    );
+    expect(tela.documento('Comprovante de renda').textContent).not.toContain('não foi verificado');
   });
 
   it('não lista os documentos quando a área de ação os mostra', async () => {

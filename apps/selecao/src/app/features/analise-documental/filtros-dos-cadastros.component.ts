@@ -19,6 +19,7 @@ export class FiltrosDosCadastrosComponent {
   readonly filtro = input.required<FiltroDosCadastros>();
   readonly resumo = input.required<ResumoDosCadastrosDaBancaDto | null>();
   readonly filtroMudou = output<Partial<FiltroDosCadastros>>();
+  readonly rotuloEmAndamento = input('Em análise');
   /** Onde ninguém assume, não há cadastro disponível nem cadastro de uma só pessoa. */
   readonly seAssume = input(true);
   private readonly disponivel = computed(() =>
@@ -26,7 +27,7 @@ export class FiltrosDosCadastrosComponent {
   );
   protected readonly situacoes = computed(() => [
     ...this.disponivel(),
-    { value: SituacaoDoCadastroCodigo.EM_ANALISE, label: 'Em análise' },
+    { value: SituacaoDoCadastroCodigo.EM_ANALISE, label: this.rotuloEmAndamento() },
     { value: SituacaoDoCadastroCodigo.CONCLUIDA, label: 'Concluído' },
   ]);
   protected readonly modalidades = computed(() =>

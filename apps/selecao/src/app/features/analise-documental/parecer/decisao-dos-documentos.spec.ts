@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-com-ato-digitado.guard';
 import { IDENTIDADE, RENDA, item } from '../cadastro/cadastro.testing';
 import { cadastroDaPessoa } from '../cadastro/dados-da-pessoa.testing';
+import { AVISO_DE_VINCULO_NAO_VERIFICADO } from '../cadastro/documento-do-cadastro';
 import { ParecerNaTela, cadastroAberto } from './parecer.testing';
 
 describe('decisão dos documentos', () => {
@@ -159,6 +160,14 @@ describe('decisão dos documentos', () => {
     expect(tela.motivoDo(botao)).toContain('Você não tem acesso a um dos documentos.');
     botao.click();
     tela.http.expectNone(() => true);
+  });
+
+  it('o vínculo não verificado é avisado e não impede decidir o documento', async () => {
+    await tela.abrir(cadastroAberto({ itens: [item({ vinculoNaoVerificado: true })] }));
+
+    const documento = tela.documento('Comprovante de renda');
+    expect(documento.textContent).toContain(AVISO_DE_VINCULO_NAO_VERIFICADO);
+    expect(documento.querySelectorAll('input[type="radio"]:not(:disabled)')).not.toHaveLength(0);
   });
 
   it('a exigência sem documento a decidir aparece à parte, sem opções de decisão', async () => {

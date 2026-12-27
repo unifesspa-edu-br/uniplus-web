@@ -202,6 +202,34 @@ describe('atalhosDoAcompanhamento', () => {
     ]);
   });
 
+  it('leva a banca de pré-análise à tela dela e separa os nomes por trabalho', () => {
+    const analise: BancaDeAvaliacaoDto = {
+      faseId: 'f',
+      etapaId: 'e',
+      bancaId: 'b',
+      nome: 'Banca',
+      podeConduzir: false,
+      papel: PapelDaBancaCodigo.AVALIA_O_MERITO,
+      modoDeDeliberacao: ModoDeDeliberacao.ATO_INDIVIDUAL,
+    };
+    const pre: BancaDeAvaliacaoDto = {
+      ...analise,
+      bancaId: 'pre',
+      papel: PapelDaBancaCodigo.CONFERE_E_PEDE_REENVIO,
+    };
+
+    const atalhos = atalhosDoAcompanhamento(com('PUBLICADO'), {
+      ...NADA,
+      analisesDocumentais: [analise, pre],
+    });
+
+    expect(atalhos.map(({ rotulo, destino }) => [rotulo, destino.at(-1)])).toEqual([
+      ['Pré-análise dos documentos', 'pre-analise'],
+      ['Banca', 'analise-documental'],
+    ]);
+    expect(atalhos[0].destino).toContain('pre');
+  });
+
   it('leva a banca que decide por votação à lista da votação, pelo nome da banca', () => {
     const queVota: BancaDeAvaliacaoDto = {
       faseId: 'f',

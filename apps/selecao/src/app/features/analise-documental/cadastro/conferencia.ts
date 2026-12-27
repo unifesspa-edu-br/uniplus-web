@@ -4,6 +4,8 @@ import {
   type RespostaDaConferencia,
 } from '@uniplus/shared-data/selecao';
 
+import type { SituacaoDaGravacao } from './mudancas-por-gravar';
+
 export const ROTULO_DA_RESPOSTA = {
   [RespostaDaConferenciaCodigo.ATENDIDO]: 'Atendido',
   [RespostaDaConferenciaCodigo.NAO_ATENDIDO]: 'Não atendido',
@@ -36,9 +38,50 @@ export interface MarcacaoFeita {
   readonly resposta: RespostaDaConferencia | null;
 }
 
+export type GravacaoDasRespostas = Readonly<Partial<Record<string, SituacaoDaGravacao>>>;
+
 export function comMarcacao(
   respostas: RespostasDaConferencia,
   { chave, resposta }: MarcacaoFeita,
 ): RespostasDaConferencia {
   return { ...respostas, [chave]: resposta ?? undefined };
+}
+
+/** O que a pessoa escolheu em cada item e ainda não está gravado; nulo é a marcação retirada. */
+export type EscolhasPorGravar = Readonly<Record<string, RespostaDaConferencia | null>>;
+
+/**
+ * A escolha só deixa de ser guardada quando é igual ao que está gravado e não há gravação em
+ * curso nem pendente no item: a que termina pode ser a de uma marcação anterior.
+ */
+export function escolhasPorGravar(
+  gravadas: RespostasDaConferencia,
+  gravacao: GravacaoDasRespostas,
+  escolhas: EscolhasPorGravar,
+): EscolhasPorGravar {
+  const guardadas = Object.entries(escolhas).filter(
+    ([chave, resposta]) => resposta !== (gravadas[chave] ?? null) || emAndamento(gravacao[chave]),
+  );
+  return Object.fromEntries(guardadas);
+}
+
+function emAndamento(estado: SituacaoDaGravacao | undefined): boolean {
+  return estado !== undefined && estado.situacao !== 'gravada';
+}
+
+export function rotuloGravado(resposta: RespostaDaConferencia | null | undefined): string {
+  return resposta ? ROTULO_DA_RESPOSTA[resposta] : 'sem marcação';
+}
+
+/** O que se escreve no item; vazio quando não há o que dizer sobre a gravação. */
+export function textoDaGravacao(
+  estado: SituacaoDaGravacao | undefined,
+  gravada: RespostaDaConferencia | undefined,
+  escolhida: RespostaDaConferencia | undefined,
+): string {
+  const igual = gravada === escolhida;
+  if (!emAndamento(estado) && igual) return gravada ? 'Gravada.' : '';
+  const antes = igual ? '' : ` O que está gravado: ${rotuloGravado(gravada)}.`;
+  if (estado?.situacao === 'falha') return `Não foi gravada: ${estado.motivo}${antes}`;
+  return `${estado?.situacao === 'gravando' ? 'Gravando.' : 'Ainda não gravada.'}${antes}`;
 }

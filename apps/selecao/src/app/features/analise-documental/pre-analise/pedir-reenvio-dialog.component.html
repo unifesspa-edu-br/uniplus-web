@@ -1,0 +1,59 @@
+<ui-dialog
+  heading="Pedir reenvio"
+  [visible]="preenchimento.aberto()"
+  (visibleChange)="aoMudar($event)"
+  (closed)="recuperarFoco()"
+>
+  <div class="form-grid form-grid--1col" [id]="idDoCorpo">
+    @if (falhaGeral(); as motivo) {
+      <div data-recusa-geral tabindex="-1">
+        <ui-alert variant="danger" heading="O pedido não foi gravado">{{ motivo }}</ui-alert>
+      </div>
+    }
+    @if (preparo.ponto(); as ponto) {
+      <ui-valor-em-consulta rotulo="O que reenviar" [valor]="ponto.titulo" />
+    }
+    @if (prazo(); as doPonto) {
+      <p [id]="idDoPrazo">{{ doPonto.frase }}</p>
+    }
+    @if (gravadoDepois(); as depois) {
+      <sel-gravado-depois rotuloDoTexto="Explicação" [gravado]="depois.gravado" />
+    }
+    <ng-container [formGroup]="preenchimento.campos">
+      <ui-select
+        fieldLabel="Motivo do pedido de reenvio"
+        placeholderText="Escolha o motivo"
+        formControlName="motivoId"
+        [isRequired]="motivoObrigatorio"
+        [choices]="opcoes()"
+        [invalid]="erroDoMotivo() !== ''"
+        [errorMessage]="erroDoMotivo()"
+      />
+      <ui-textarea
+        fieldLabel="O que a pessoa candidata precisa corrigir (opcional)"
+        formControlName="texto"
+        [hint]="dica()"
+        [invalid]="erroDoTexto() !== ''"
+        [errorMessage]="erroDoTexto()"
+      />
+    </ng-container>
+    <p role="status" [id]="idDoAndamento">{{ andamento() }}</p>
+  </div>
+  <ng-container uiDialogFooter>
+    <button type="button" class="btn btn--tertiary" (click)="aoMudar(false)">
+      {{ andamento() ? 'Fechar' : 'Cancelar' }}
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="motivoParaNaoGravar()"
+      [attr.aria-busy]="andamento() ? 'true' : null"
+      (click)="gravar()"
+    >
+      @if (andamento()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      Gravar pedido
+    </button>
+  </ng-container>
+</ui-dialog>

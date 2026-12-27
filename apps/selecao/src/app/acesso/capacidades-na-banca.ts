@@ -1,5 +1,6 @@
 import {
   ModoDeDeliberacao,
+  PapelDaBancaCodigo,
   type BancaComSessoesDto,
   type BancaDeAvaliacaoDto,
   type CapacidadesNaBancaDto,
@@ -62,11 +63,24 @@ export function bancasDaAnalise(capacidades: CapacidadesNaBanca): readonly Banca
 
 /** A banca que decide por votação não faz a análise por uma só pessoa. */
 export function fazAnalisePorUmaPessoa(banca: BancaDeAvaliacaoDto): boolean {
-  return !decidePorVotacao(banca);
+  return !ehBancaDePreAnalise(banca) && !decidePorVotacao(banca);
 }
 
 export function decidePorVotacao(banca: BancaDeAvaliacaoDto): boolean {
-  return banca.modoDeDeliberacao === ModoDeDeliberacao.COLEGIADA_COM_VOTACAO;
+  return (
+    !ehBancaDePreAnalise(banca) &&
+    banca.modoDeDeliberacao === ModoDeDeliberacao.COLEGIADA_COM_VOTACAO
+  );
+}
+
+/** A banca de pré-análise confere e pede reenvio; as demais bancas de avaliação analisam. */
+export function ehBancaDePreAnalise(banca: BancaDeAvaliacaoDto): boolean {
+  return banca.papel === PapelDaBancaCodigo.CONFERE_E_PEDE_REENVIO;
+}
+
+/** A pré-análise é oferecida a quem avalia em ao menos uma banca de pré-análise do processo. */
+export function podePreAnalisar(capacidades: CapacidadesNaBanca): boolean {
+  return capacidades.bancasDeAvaliacao.some(ehBancaDePreAnalise);
 }
 
 /** A votação é oferecida a quem vota ou conduz em ao menos uma banca que decide assim. */

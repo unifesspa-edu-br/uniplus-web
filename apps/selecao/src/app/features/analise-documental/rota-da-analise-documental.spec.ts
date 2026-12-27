@@ -48,11 +48,14 @@ const BANCA: BancaDeAvaliacaoDto = {
   modoDeDeliberacao: ModoDeDeliberacao.ATO_INDIVIDUAL,
 };
 
-const URL_DA_VOTACAO = URL.replace('analise-documental', 'votacao');
-const QUE_VOTA: BancaDeAvaliacaoDto = {
+const URL_DA_PRE_ANALISE = URL.replace('analise-documental', 'pre-analise');
+const PRE_ANALISE: BancaDeAvaliacaoDto = {
   ...BANCA,
-  modoDeDeliberacao: ModoDeDeliberacao.COLEGIADA_COM_VOTACAO,
+  papel: PapelDaBancaCodigo.CONFERE_E_PEDE_REENVIO,
 };
+
+const URL_DA_VOTACAO = URL.replace('analise-documental', 'votacao');
+const QUE_VOTA = { ...BANCA, modoDeDeliberacao: ModoDeDeliberacao.COLEGIADA_COM_VOTACAO as const };
 
 describe('rotas da banca de avaliação', () => {
   beforeEach(() => {
@@ -91,6 +94,10 @@ describe('rotas da banca de avaliação', () => {
   });
 
   it.each([
+    ['a lista da pré-análise abre para essa banca', PRE_ANALISE, URL_DA_PRE_ANALISE, true],
+    ['o cadastro em pré-análise também', PRE_ANALISE, `${URL_DA_PRE_ANALISE}/a1`, true],
+    ['a banca de análise não entra na pré-análise', BANCA, URL_DA_PRE_ANALISE, false],
+    ['a banca de pré-análise não entra na análise documental', PRE_ANALISE, URL, false],
     ['a lista da votação abre para a banca que vota', QUE_VOTA, URL_DA_VOTACAO, true],
     ['o cadastro em votação também', QUE_VOTA, `${URL_DA_VOTACAO}/a1`, true],
     ['a banca de análise não entra na votação', BANCA, URL_DA_VOTACAO, false],

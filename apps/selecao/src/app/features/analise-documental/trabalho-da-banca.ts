@@ -4,40 +4,98 @@ import type {
   LocalDaBancaDeAvaliacao,
   ResumoDosCadastrosDaBancaDto,
 } from '@uniplus/shared-data/selecao';
+import { formatarDataBr, hojeNoFusoInstitucional } from '@uniplus/shared-utils';
 
-import { decidePorVotacao, fazAnalisePorUmaPessoa } from '../../acesso/capacidades-na-banca';
+import {
+  decidePorVotacao,
+  ehBancaDePreAnalise,
+  fazAnalisePorUmaPessoa,
+} from '../../acesso/capacidades-na-banca';
 import {
   rotaDaAnaliseDocumental,
+  rotaDaPreAnalise,
   rotaDaVotacao,
   SEGMENTO_DA_ANALISE,
+  SEGMENTO_DA_PRE_ANALISE,
   SEGMENTO_DA_VOTACAO,
 } from './rota-da-analise-documental';
 
 /** O que muda na lista de cadastros conforme o que a banca faz com eles. */
 export interface TrabalhoDaBanca {
+  /** Nulo quando a tela é chamada pelo nome da banca, que pode decidir por votação. */
+  readonly titulo: string | null;
   readonly segmento: string;
+  /** Como as frases dizem o cadastro que está com alguém: «2 cadastros em análise». */
+  readonly emAndamento: string;
+  readonly rotuloEmAndamento: string;
+  readonly nomeDaLista: string;
   /** Se esta tela atribui e redistribui os cadastros. */
   readonly distribui: boolean;
   /** Sem assumir, todo integrante vê todos os cadastros, e nenhum fica com uma só pessoa. */
   readonly seAssume: boolean;
   readonly atende: (banca: BancaDeAvaliacaoDto) => boolean;
   readonly rota: (local: LocalDaBancaDeAvaliacao) => string[];
+  /** Por que a chamada não permite assumir, quando a API diz que não permite. */
+  readonly motivoDeNaoPermitir: (
+    comecaEm: string | null | undefined,
+    agora: Date,
+    semEscolha: string,
+  ) => string;
+}
+
+const SEM_PERMISSAO_PARA_ASSUMIR = 'Os cadastros desta chamada ainda não podem ser assumidos.';
+
+/** Quem decide é `permiteAssumir`; a data só escolhe como explicar a recusa. */
+function naAnalise(comecaEm: string | null | undefined, agora: Date, semEscolha: string): string {
+  if (comecaEm === undefined) return SEM_PERMISSAO_PARA_ASSUMIR;
+  if (comecaEm === null || comecaEm <= hojeNoFusoInstitucional(agora)) {
+    return semEscolha;
+  }
+  return `A análise dos cadastros desta chamada ainda não começou. Ela começa em ${formatarDataBr(comecaEm)}.`;
+}
+
+/** Na pré-análise a API não diz qual dos dois motivos vale. */
+function naPreAnalise(): string {
+  return 'Os cadastros desta chamada não podem ser assumidos agora: ou o prazo de envio já terminou, ou nesta banca quem avalia não escolhe os cadastros.';
 }
 
 export const ANALISE_DOCUMENTAL: TrabalhoDaBanca = {
+  titulo: null,
   segmento: SEGMENTO_DA_ANALISE,
+  emAndamento: 'em análise',
+  rotuloEmAndamento: 'Em análise',
+  nomeDaLista: 'Cadastros da banca',
   distribui: true,
   seAssume: true,
   atende: fazAnalisePorUmaPessoa,
   rota: rotaDaAnaliseDocumental,
+  motivoDeNaoPermitir: naAnalise,
+};
+
+export const PRE_ANALISE: TrabalhoDaBanca = {
+  titulo: 'Pré-análise dos documentos',
+  segmento: SEGMENTO_DA_PRE_ANALISE,
+  emAndamento: 'em pré-análise',
+  rotuloEmAndamento: 'Em pré-análise',
+  nomeDaLista: 'Cadastros para pré-análise',
+  distribui: false,
+  seAssume: true,
+  atende: ehBancaDePreAnalise,
+  rota: rotaDaPreAnalise,
+  motivoDeNaoPermitir: naPreAnalise,
 };
 
 export const VOTACAO_DA_BANCA: TrabalhoDaBanca = {
+  titulo: null,
   segmento: SEGMENTO_DA_VOTACAO,
+  emAndamento: 'em análise',
+  rotuloEmAndamento: 'Em análise',
+  nomeDaLista: 'Cadastros da banca',
   distribui: false,
   seAssume: false,
   atende: decidePorVotacao,
   rota: rotaDaVotacao,
+  motivoDeNaoPermitir: naAnalise,
 };
 
 /** Presidência e vice conduzem a banca que distribui: veem e atribuem os cadastros dela. */

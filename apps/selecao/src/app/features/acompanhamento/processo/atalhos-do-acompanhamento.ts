@@ -14,6 +14,7 @@ import {
 import { rotaDasSessoes } from '../../analise-documental/rota-da-analise-documental';
 import {
   ANALISE_DOCUMENTAL,
+  PRE_ANALISE,
   VOTACAO_DA_BANCA,
   type TrabalhoDaBanca,
 } from '../../analise-documental/trabalho-da-banca';
@@ -102,14 +103,21 @@ function atalhosDasDecisoes(base: string[], bancas: readonly BancaParaEmitirPare
   return bancas.map((banca) => atalhoDaDecisao(base, banca, bancas.length > 1));
 }
 
+/** Sem título próprio, o trabalho é chamado pelo nome da banca. */
+function rotuloDoAtalho(trabalho: TrabalhoDaBanca, banca: BancaDeAvaliacaoDto, quantas: number) {
+  if (trabalho.titulo === null) return banca.nome;
+  return quantas > 1 ? `${trabalho.titulo} — ${banca.nome}` : trabalho.titulo;
+}
+
 function atalhosDoTrabalho(
   base: string[],
   bancas: readonly BancaDeAvaliacaoDto[],
-  { atende, segmento }: TrabalhoDaBanca,
+  trabalho: TrabalhoDaBanca,
 ) {
-  return bancas.filter(atende).map((banca) => ({
-    rotulo: banca.nome,
-    destino: [...base, ...caminhoDaBanca(banca), segmento],
+  const doTrabalho = bancas.filter(trabalho.atende);
+  return doTrabalho.map((banca) => ({
+    rotulo: rotuloDoAtalho(trabalho, banca, doTrabalho.length),
+    destino: [...base, ...caminhoDaBanca(banca), trabalho.segmento],
   }));
 }
 
@@ -117,9 +125,8 @@ function caminhoDaBanca({ faseId, etapaId, bancaId }: BancaDeAvaliacaoDto): stri
   return ['fases', faseId, 'etapas', etapaId, 'bancas', bancaId];
 }
 
-/** O nome da banca diz o que ela faz. */
 function atalhosDasAnalises(base: string[], bancas: readonly BancaDeAvaliacaoDto[]) {
-  return [ANALISE_DOCUMENTAL, VOTACAO_DA_BANCA].flatMap((trabalho) =>
+  return [PRE_ANALISE, ANALISE_DOCUMENTAL, VOTACAO_DA_BANCA].flatMap((trabalho) =>
     atalhosDoTrabalho(base, bancas, trabalho),
   );
 }

@@ -38,6 +38,7 @@ describe('lista de conferência', () => {
   const texto = () => elemento().textContent?.replace(/\s+/g, ' ') ?? '';
   const grupos = () => Array.from(elemento().querySelectorAll('fieldset'));
   const radios = (indice: number) => Array.from(grupos()[indice].querySelectorAll('input'));
+  const anuncio = () => elemento().querySelector('[role="status"]')?.textContent?.trim();
   const limpar = (indice: number) => grupos()[indice].querySelector('button');
   const descricao = (indice: number) =>
     (grupos()[indice].getAttribute('aria-describedby')?.split(' ') ?? [])
@@ -70,7 +71,7 @@ describe('lista de conferência', () => {
     ).toEqual(['Atendido', 'Não atendido', 'Não se aplica']);
   });
 
-  it('informa cada mudança e diz por escrito quantas faltam', () => {
+  it('informa cada mudança e diz por escrito quantas faltam, sem anunciar a cada item', () => {
     marcar(0);
     marcar(1, 2);
 
@@ -79,6 +80,7 @@ describe('lista de conferência', () => {
       { chave: 'c2', resposta: 'NAO_SE_APLICA' },
     ]);
     expect(texto()).toContain('Falta responder 198 de 200 itens.');
+    expect(anuncio()).toBe('');
   });
 
   it('limpa a resposta de um item, informa a resposta nula e devolve o foco ao item', () => {
@@ -95,10 +97,70 @@ describe('lista de conferência', () => {
     expect(texto()).toContain('Falta responder 200 de 200 itens.');
   });
 
-  it('mostra a recusa no item que ela aponta', () => {
+  it('sem gravação item a item, não fala em gravação', () => {
+    definir('respostas', { c1: 'ATENDIDO' });
+    marcar(1);
+
+    expect(texto()).not.toMatch(/grava/i);
+    expect(radios(0)[0].checked).toBe(true);
+  });
+
+  it('diz o que está gravado, gravando e por gravar', () => {
+    definir('respostas', { c1: 'ATENDIDO', c2: 'NAO_ATENDIDO' });
+    definir('gravacao', {});
+    expect(texto()).toContain('Gravadas: 2 de 200.');
+    expect(descricao(0)).toBe('Gravada.');
+
+    marcar(1);
+    definir('gravacao', { c2: { situacao: 'por-gravar' } });
+    expect(descricao(1)).toBe('Ainda não gravada. O que está gravado: Não atendido.');
+
+    definir('gravacao', { c2: { situacao: 'gravando' } });
+    expect(descricao(1)).toBe('Gravando. O que está gravado: Não atendido.');
+    expect(texto()).toContain('Gravadas: 1 de 200.');
+  });
+
+  it('na falha conserva a marcação escolhida, diz o motivo e anuncia uma vez', () => {
+    definir('gravacao', {});
+    marcar(0);
+    marcar(1);
+    definir('gravacao', { c1: { situacao: 'falha', motivo: 'Sem conexão.' } });
+    const primeiro = anuncio();
+    definir('gravacao', {
+      c1: { situacao: 'falha', motivo: 'Sem conexão.' },
+      c2: { situacao: 'falha', motivo: 'Sem conexão.' },
+    });
+
+    expect(radios(0)[0].checked).toBe(true);
+    expect(radios(1)[0].checked).toBe(true);
+    expect(descricao(0)).toBe('Não foi gravada: Sem conexão. O que está gravado: sem marcação.');
+    expect(primeiro).toBe('Há marcações que não foram gravadas. Veja o motivo em cada item.');
+    expect(anuncio()).toBe(primeiro);
+  });
+
+  it('o que acaba de ser gravado não apaga a escolha ainda por gravar de outro item', () => {
+    definir('gravacao', {});
+    marcar(0);
+    marcar(1);
+    definir('gravacao', { c1: { situacao: 'gravando' }, c2: { situacao: 'por-gravar' } });
+
+    definir('gravacao', { c1: { situacao: 'gravada' }, c2: { situacao: 'por-gravar' } });
+    definir('respostas', { c1: 'ATENDIDO' });
+
+    expect(radios(0)[0].checked).toBe(true);
+    expect(radios(1)[0].checked).toBe(true);
+    expect(descricao(0)).toBe('Gravada.');
+  });
+
+  it('avisa o item marcado antes do reenvio e mostra a recusa de cada item', () => {
+    definir(
+      'itens',
+      ITENS.map((item, indice) => (indice === 0 ? { ...item, anteriorAoReenvio: true } : item)),
+    );
     definir('respostas', { c1: 'ATENDIDO' });
     definir('erros', { c2: 'Marque uma resposta para este item.' });
 
+    expect(descricao(0)).toBe('Marcado antes do reenvio. Confira.');
     expect(descricao(1)).toBe('Marque uma resposta para este item.');
     expect(radios(1).every((radio) => radio.getAttribute('aria-invalid') === 'true')).toBe(true);
     expect(grupos()[2].hasAttribute('aria-describedby')).toBe(false);
@@ -134,12 +196,40 @@ describe('lista de conferência', () => {
   it('não tem violação de estrutura nem de nomes', async () => {
     definir('itens', ITENS.slice(0, 5));
     definir('respostas', { c1: 'ATENDIDO' });
-    definir('erros', { c2: 'Marque uma resposta para este item.' });
+    definir('gravacao', { c2: { situacao: 'falha', motivo: 'Sem conexão.' } });
 
     const resultado = await axe.run(elemento(), {
       rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
     });
 
     expect(resultado.violations.map((violacao) => violacao.id)).toEqual([]);
+  });
+
+  it('mantém a escolha que ainda não tem estado de gravação e segue o gravado quando iguala', () => {
+    definir('gravacao', {});
+    marcar(0);
+    marcar(1);
+
+    definir('gravacao', { c1: { situacao: 'gravando' } });
+    expect(radios(1)[0].checked).toBe(true);
+
+    definir('gravacao', { c1: { situacao: 'gravada' } });
+    definir('respostas', { c1: 'ATENDIDO', c2: 'ATENDIDO' });
+    definir('respostas', { c1: 'NAO_ATENDIDO', c2: 'ATENDIDO' });
+    expect(radios(0)[1].checked).toBe(true);
+  });
+
+  it('não perde a marcação trocada enquanto a anterior está sendo gravada', () => {
+    definir('respostas', { c1: 'NAO_ATENDIDO' });
+    definir('gravacao', {});
+    marcar(0);
+    definir('gravacao', { c1: { situacao: 'gravando' } });
+    marcar(0, 1);
+    definir('gravacao', { c1: { situacao: 'por-gravar' } });
+
+    definir('respostas', { c1: 'ATENDIDO' });
+
+    expect(radios(0)[1].checked).toBe(true);
+    expect(descricao(0)).toBe('Ainda não gravada. O que está gravado: Atendido.');
   });
 });

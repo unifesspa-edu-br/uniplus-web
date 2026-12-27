@@ -3,6 +3,9 @@
   @if (situacaoDeEntrega()) {
     <p>Situação da entrega: {{ situacaoDeEntrega() }}</p>
   }
+  @if (aviso()) {
+    <ui-alert variant="warning" [dynamic]="false">{{ aviso() }}</ui-alert>
+  }
   <ng-content />
   @if (erros().geral; as erro) {
     <p class="field__error" tabindex="-1" data-erro-do-documento>{{ erro }}</p>

@@ -24,6 +24,7 @@ import { rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo
 import { AcessoAAnalise } from './acesso-a-analise';
 import { ListaDosCadastrosComponent } from './lista-dos-cadastros.component';
 import { localDaRota } from './local-da-rota';
+import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
 
 @Component({
   selector: 'sel-analise-documental-page',
@@ -45,6 +46,7 @@ export class AnaliseDocumentalPage {
   private readonly injector = inject(Injector);
   private readonly parametros = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
   protected readonly acesso = inject(AcessoAAnalise);
+  protected readonly trabalho = inject(TRABALHO_DA_BANCA);
   protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
   protected readonly textoDeInscrito = INSCRITO;
   protected readonly local = computed(() => localDaRota(this.parametros()));
