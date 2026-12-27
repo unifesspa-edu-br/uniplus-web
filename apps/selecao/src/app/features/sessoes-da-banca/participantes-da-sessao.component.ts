@@ -36,19 +36,26 @@ export class ParticipantesDaSessaoComponent {
   });
   protected readonly idDoMotivo = computed(() => `sel-passar-${this.linha().sessao.id}`);
 
-  protected impedida(convocacaoId: string): boolean {
-    if (this.motivo() !== null) return true;
-    return this.marcacao.cheia() && !this.marcacao.marcada(convocacaoId);
+  protected motivoDaPessoa(pessoa: ParticipanteDaSessaoDto): string | null {
+    if (pessoa.remarcar?.permitida !== false) return null;
+    return pessoa.remarcar.motivo ?? 'Não é possível remarcar esta pessoa.';
   }
 
-  protected descricao(convocacaoId: string): string | null {
+  protected impedida(pessoa: ParticipanteDaSessaoDto): boolean {
+    if (this.motivo() !== null) return true;
+    if (this.motivoDaPessoa(pessoa) !== null) return true;
+    return this.marcacao.cheia() && !this.marcacao.marcada(pessoa.convocacaoId);
+  }
+
+  protected descricao(pessoa: ParticipanteDaSessaoDto): string | null {
     if (this.motivo() !== null) return this.idDoMotivo();
-    return this.impedida(convocacaoId) ? 'sessoes-limite' : null;
+    if (this.motivoDaPessoa(pessoa) !== null) return `sel-remarcar-${pessoa.participacaoId}`;
+    return this.impedida(pessoa) ? 'sessoes-limite' : null;
   }
 
   /** `aria-disabled` não segura o clique: a marca de quem está impedido é recusada aqui. */
-  protected conferir(evento: Event, convocacaoId: string): void {
-    if (this.impedida(convocacaoId)) evento.preventDefault();
+  protected conferir(evento: Event, pessoa: ParticipanteDaSessaoDto): void {
+    if (this.impedida(pessoa)) evento.preventDefault();
   }
 
   protected alternar(pessoa: ParticipanteDaSessaoDto): void {

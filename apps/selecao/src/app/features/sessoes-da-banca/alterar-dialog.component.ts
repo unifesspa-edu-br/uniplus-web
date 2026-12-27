@@ -9,6 +9,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FormaDaSessaoCodigo, SessoesDaBancaApi } from '@uniplus/shared-data/selecao';
 import {
   DialogComponent,
@@ -43,6 +45,7 @@ let semente = 0;
     DialogComponent,
     IndisponivelPeloMotivoDirective,
     RecusaNoDialogoComponent,
+    ReactiveFormsModule,
     SpinnerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,6 +70,18 @@ export class AlterarDialogComponent {
   );
   protected readonly recusa = computed(() => recusaDaAgenda(this.envio.recusa()));
   protected readonly formulario = formularioDaSessao();
+  private readonly valores = toSignal(this.formulario.valueChanges);
+  protected readonly motivo = new FormControl('', { nonNullable: true });
+  protected readonly exigeMotivo = computed(() => {
+    this.valores();
+    const sessao = this.alvo()?.sessao;
+    if (!sessao?.acoes?.alterarHorario.exigeMotivoDaRemarcacao) return false;
+    const periodo = periodoELocalAlterados(this.formulario.getRawValue(), sessao);
+    return (
+      Date.parse(periodo.inicio) !== Date.parse(sessao.inicio) ||
+      Date.parse(periodo.termino) !== Date.parse(sessao.termino)
+    );
+  });
   protected readonly idDoCorpo = `sel-alterar-${++semente}`;
   private readonly conferido = signal(false);
 
@@ -81,6 +96,26 @@ export class AlterarDialogComponent {
     return { ...locais, ...this.recusa().campos };
   }
 
+  protected erroDoMotivo(): string | undefined {
+    const problema = this.envio.recusa()?.problema;
+    const campo = this.recusa().campos['motivoDaRemarcacao'];
+    if (campo) return campo;
+    const causa = problema?.errors?.find(
+      ({ code }) => code === 'uniplus.selecao.sessao_da_banca.motivo_da_remarcacao_invalido',
+    );
+    if (causa) return causa.message;
+    if (problema?.code === 'uniplus.selecao.sessao_da_banca.motivo_da_remarcacao_invalido')
+      return problema.detail ?? problema.title;
+    return this.erroDePreenchimentoDoMotivo();
+  }
+
+  private erroDePreenchimentoDoMotivo(): string | undefined {
+    if (!this.conferido() || !this.exigeMotivo()) return undefined;
+    if (!this.motivo.value.trim()) return 'Informe o motivo da remarcação.';
+    if (this.motivo.value.length > 500) return 'O motivo deve ter até 500 caracteres.';
+    return undefined;
+  }
+
   protected cancelar(): void {
     if (!this.envio.enviando()) this.comandos.fechar();
   }
@@ -91,7 +126,10 @@ export class AlterarDialogComponent {
     const retido = this.pedidoIncerto.retido();
     if (retido) return this.enviar(retido);
     this.conferido.set(true);
-    if (Object.keys(errosDePreenchimento(this.formulario, this.presencial())).length > 0) {
+    if (
+      Object.keys(errosDePreenchimento(this.formulario, this.presencial())).length > 0 ||
+      (this.exigeMotivo() && (!this.motivo.value.trim() || this.motivo.value.length > 500))
+    ) {
       levarOFocoARecusa(this.injector, this.idDoCorpo);
       return;
     }
@@ -99,7 +137,10 @@ export class AlterarDialogComponent {
   }
 
   private montar(alvo: AlvoDaAlteracao): AlteracaoEnviada {
-    const pedido = periodoELocalAlterados(this.formulario.getRawValue(), alvo.sessao);
+    const periodo = periodoELocalAlterados(this.formulario.getRawValue(), alvo.sessao);
+    const pedido = this.exigeMotivo()
+      ? { ...periodo, motivoDaRemarcacao: this.motivo.value }
+      : periodo;
     return { local: this.estado.local(), alvo, pedido };
   }
 
@@ -110,6 +151,7 @@ export class AlterarDialogComponent {
     const aceito = await this.pedidoIncerto.enviar(alteracao, corpo, (contexto) =>
       this.api.alterar(local, alvo.sessao, pedido, contexto),
     );
+    if (aceito) this.alvo.set(null);
     if (aceito && this.comandos.daBancaEmVista(local)) return this.comandos.concluirAlteracao();
     if (aceito || this.destroyRef.destroyed) return;
     this.comandos.acompanharRecusa(this.envio.recusa());
@@ -117,12 +159,22 @@ export class AlterarDialogComponent {
   }
 
   private iniciar(): void {
+    if (this.alteracaoNaMesmaSessao()) return;
     this.pedidoIncerto.reabrir(
       ({ alvo, pedido }) => {
         this.alvo.set(alvo);
         this.formulario.reset(valoresDoPedido(pedido));
+        this.motivo.reset(pedido.motivoDaRemarcacao ?? '');
       },
       () => this.limpar(),
+    );
+  }
+
+  private alteracaoNaMesmaSessao(): boolean {
+    return (
+      (this.envio.recusa() !== null || this.motivo.dirty) &&
+      !this.envio.incerta() &&
+      this.alvo()?.sessao.id === this.sessao()?.id
     );
   }
 
@@ -131,6 +183,7 @@ export class AlterarDialogComponent {
     const sessao = this.sessao();
     if (!sessao) return;
     this.formulario.reset(valoresDaSessao(sessao));
+    this.motivo.reset('');
     this.alvo.set({ sessao, periodo: formatarPeriodoBr(sessao.inicio, sessao.termino) });
   }
 }

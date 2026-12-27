@@ -35,10 +35,13 @@ function motivoDaForma(
 }
 
 /** Por que a sessão não pode ser alterada; nulo quando se pode. */
-export function motivoParaAlterar({ acoes }: SessaoAgendadaDto): string | null {
+export function motivoParaAlterar({ acoes, forma }: SessaoAgendadaDto): string | null {
   const dados = acoes?.alterarDados;
-  if (dados?.permitida) return null;
-  return dados?.motivo ?? 'Não é possível alterar esta sessão.';
+  if (!dados?.permitida) return dados?.motivo ?? 'Não é possível alterar esta sessão.';
+  if (forma.codigo === FormaDaSessaoCodigo.PRESENCIAL || acoes?.alterarHorario?.permitida) {
+    return null;
+  }
+  return acoes?.alterarHorario?.motivo ?? 'Não é possível alterar o horário.';
 }
 
 /**

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   ACOES,
+  acoesDaSessao,
   URL_DA_BANCA,
   assentar,
   clicar,
@@ -21,6 +22,21 @@ import {
 
 const DIALOGO = 'dialog[open]';
 const MOTIVO = 'Esta sessão não pode mais ser alterada.';
+const ACOES_COM_MOTIVO = acoesDaSessao({
+  alterarHorario: { permitida: true, exigeMotivoDaRemarcacao: true },
+});
+
+function campoDoMotivo(): HTMLTextAreaElement {
+  const campo = document.querySelector<HTMLTextAreaElement>(`${DIALOGO} textarea`);
+  if (!campo) throw new Error('Não há campo para o motivo da remarcação.');
+  return campo;
+}
+
+function informarMotivo(valor: string): void {
+  const campo = campoDoMotivo();
+  campo.value = valor;
+  campo.dispatchEvent(new Event('input'));
+}
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -44,6 +60,11 @@ async function salvar(montagem: Montagem): Promise<void> {
   await clicar(montagem.tela, 'Salvar alteração', DIALOGO);
 }
 
+async function mudarHorario(montagem: Montagem): Promise<void> {
+  preencher(montagem.tela, 'Início', '2027-02-03T09:10');
+  await assentar(montagem.tela);
+}
+
 function pedidoDe(montagem: Montagem, caminho: string) {
   return montagem.http.expectOne((req) => req.url === `${URL_DA_BANCA}/${caminho}`);
 }
@@ -53,6 +74,159 @@ function indisponivel(caixa: HTMLInputElement): boolean {
 }
 
 describe('agenda das sessões: alterar', () => {
+  it('exige o motivo e envia o texto informado', async () => {
+    const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES_COM_MOTIVO }));
+    await mudarHorario(montagem);
+    const campo = campoDoMotivo();
+    expect(campo.required).toBe(true);
+    expect(campo.maxLength).toBe(500);
+    expect(document.querySelector(`label[for="${campo.id}"]`)?.textContent).toContain(
+      'Motivo da remarcação',
+    );
+    informarMotivo('Alteração necessária.');
+    await salvar(montagem);
+    expect(pedidoDe(montagem, 'sessoes/s1/alteracoes').request.body).toEqual({
+      inicio: '2027-02-03T09:10:00-03:00',
+      termino: '2027-02-03T12:30:00+00:00',
+      local: 'Sala 12 do bloco de teste',
+      motivoDaRemarcacao: 'Alteração necessária.',
+    });
+  });
+
+  it('não mostra nem envia o motivo quando não é exigido', async () => {
+    const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES }));
+    expect(document.querySelector(`${DIALOGO} textarea`)).toBeNull();
+    await salvar(montagem);
+    expect(pedidoDe(montagem, 'sessoes/s1/alteracoes').request.body).not.toHaveProperty(
+      'motivoDaRemarcacao',
+    );
+  });
+
+  it('mostra o motivo ao mudar o horário e guarda o texto ao voltar', async () => {
+    const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES_COM_MOTIVO }));
+    expect(document.querySelector(`${DIALOGO} textarea`)).toBeNull();
+    await mudarHorario(montagem);
+    informarMotivo('Alteração necessária.');
+    preencher(montagem.tela, 'Início', '2027-02-03T09:00');
+    await assentar(montagem.tela);
+    expect(document.querySelector(`${DIALOGO} textarea`)).toBeNull();
+    await mudarHorario(montagem);
+    expect(campoDoMotivo().value).toBe('Alteração necessária.');
+  });
+
+  it('não envia o motivo guardado quando só o local muda', async () => {
+    const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES_COM_MOTIVO }));
+    await mudarHorario(montagem);
+    informarMotivo('Alteração necessária.');
+    preencher(montagem.tela, 'Início', '2027-02-03T09:00');
+    preencher(montagem.tela, 'Local', 'Sala 3');
+    await assentar(montagem.tela);
+    await salvar(montagem);
+    expect(pedidoDe(montagem, 'sessoes/s1/alteracoes').request.body).not.toHaveProperty(
+      'motivoDaRemarcacao',
+    );
+  });
+
+  it('mantém o horário em consulta e permite alterar o local', async () => {
+    const acoes = acoesDaSessao({
+      alterarHorario: { permitida: false, motivo: MOTIVO, exigeMotivoDaRemarcacao: false },
+    });
+    const montagem = await abrirAlteracao(sessaoPresencial({ acoes }));
+    const horarios = document.querySelectorAll(`${DIALOGO} ui-valor-em-consulta`);
+    expect(horarios).toHaveLength(2);
+    for (const horario of horarios) {
+      expect(
+        document.getElementById(horario.getAttribute('aria-describedby') ?? '')?.textContent,
+      ).toContain(MOTIVO);
+    }
+    preencher(montagem.tela, 'Local', 'Sala 3');
+    await salvar(montagem);
+    expect(pedidoDe(montagem, 'sessoes/s1/alteracoes').request.body.local).toBe('Sala 3');
+  });
+
+  it('indisponibiliza a alteração de videoconferência quando o horário está bloqueado', async () => {
+    const acoes = acoesDaSessao({
+      alterarHorario: { permitida: false, motivo: MOTIVO, exigeMotivoDaRemarcacao: false },
+    });
+    await abrirAlteracao(sessaoPorVideo({ acoes }));
+    const botao = document.querySelector('sel-acoes-da-sessao button');
+    expect(botao?.getAttribute('aria-disabled')).toBe('true');
+    expect(
+      document.getElementById(botao?.getAttribute('aria-describedby') ?? '')?.textContent,
+    ).toContain(MOTIVO);
+    expect(document.querySelector(DIALOGO)).toBeNull();
+  });
+
+  it('não envia motivo vazio e associa o erro ao campo', async () => {
+    const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES_COM_MOTIVO }));
+    await mudarHorario(montagem);
+    informarMotivo('   ');
+    await salvar(montagem);
+    montagem.http.expectNone(`${URL_DA_BANCA}/sessoes/s1/alteracoes`);
+    const campo = campoDoMotivo();
+    expect(campo.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      document.getElementById(campo.getAttribute('aria-describedby') ?? '')?.textContent,
+    ).toContain('Informe o motivo');
+  });
+
+  it('mantém o motivo ao reabrir a mesma alteração antes de enviar', async () => {
+    const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES_COM_MOTIVO }));
+    await mudarHorario(montagem);
+    informarMotivo('Alteração necessária.');
+    await clicar(montagem.tela, 'Cancelar', DIALOGO);
+    await clicar(montagem.tela, 'Alterar');
+    expect(campoDoMotivo().value).toBe('Alteração necessária.');
+  });
+
+  it.each(['codigo', 'campo'])(
+    'mostra a recusa por %s junto ao campo e mantém o texto',
+    async (tipo) => {
+      const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES_COM_MOTIVO }));
+      await mudarHorario(montagem);
+      informarMotivo('Alteração necessária.');
+      await salvar(montagem);
+      const codigo = 'uniplus.selecao.sessao_da_banca.motivo_da_remarcacao_invalido';
+      recusar(
+        pedidoDe(montagem, 'sessoes/s1/alteracoes'),
+        422,
+        tipo === 'codigo'
+          ? { code: codigo, detail: 'Motivo recusado.' }
+          : {
+              errors: [{ field: 'motivoDaRemarcacao', code: codigo, message: 'Motivo recusado.' }],
+            },
+      );
+      await assentar(montagem.tela);
+      const campo = campoDoMotivo();
+      expect(campo.value).toBe('Alteração necessária.');
+      expect(
+        document.getElementById(campo.getAttribute('aria-describedby') ?? '')?.textContent,
+      ).toContain('Motivo recusado.');
+      await clicar(montagem.tela, 'Cancelar', DIALOGO);
+      await clicar(montagem.tela, 'Alterar');
+      expect(campoDoMotivo().value).toBe('Alteração necessária.');
+    },
+  );
+
+  it('repete o mesmo corpo após envio sem resposta e reabertura', async () => {
+    const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES_COM_MOTIVO }));
+    await mudarHorario(montagem);
+    informarMotivo('Alteração necessária.');
+    await salvar(montagem);
+    const primeiro = pedidoDe(montagem, 'sessoes/s1/alteracoes');
+    const corpo = primeiro.request.body;
+    expect(corpo.motivoDaRemarcacao).toBe('Alteração necessária.');
+    const chave = primeiro.request.headers.get('Idempotency-Key');
+    primeiro.error(new ProgressEvent('error'));
+    await assentar(montagem.tela);
+    await clicar(montagem.tela, 'Cancelar', DIALOGO);
+    await clicar(montagem.tela, 'Alterar');
+    expect(campoDoMotivo().value).toBe('Alteração necessária.');
+    await clicar(montagem.tela, 'Repetir envio', DIALOGO);
+    const repetido = pedidoDe(montagem, 'sessoes/s1/alteracoes').request;
+    expect(repetido.body).toEqual(corpo);
+    expect(repetido.headers.get('Idempotency-Key')).toBe(chave);
+  });
   it('devolve o período que não mudou como veio e o local, com a versão no If-Match', async () => {
     const montagem = await abrirAlteracao(sessaoPresencial({ versaoDaSessao: 5, acoes: ACOES }));
     preencher(montagem.tela, 'Local', 'Sala 3');
@@ -82,9 +256,11 @@ describe('agenda das sessões: alterar', () => {
   });
 
   it('sem poder mudar os dados, Alterar fica indisponível com o motivo da API', async () => {
-    const alterarDados = { permitida: false, motivo: MOTIVO, exigeMotivoDaRemarcacao: false };
+    const alterarDados = { permitida: false, motivo: MOTIVO };
 
-    const montagem = await abrirAlteracao(sessaoPorVideo({ acoes: { ...ACOES, alterarDados } }));
+    const montagem = await abrirAlteracao(
+      sessaoPorVideo({ acoes: acoesDaSessao({ alterarDados }) }),
+    );
 
     const botao = document.querySelector('sel-acoes-da-sessao button');
     expect(botao?.getAttribute('aria-disabled')).toBe('true');

@@ -7,14 +7,17 @@
             <input
               type="checkbox"
               [checked]="marcacao.marcada(pessoa.convocacaoId)"
-              [attr.aria-disabled]="impedida(pessoa.convocacaoId) || null"
-              [attr.aria-describedby]="descricao(pessoa.convocacaoId)"
-              (click)="conferir($event, pessoa.convocacaoId)"
+              [attr.aria-disabled]="impedida(pessoa) || null"
+              [attr.aria-describedby]="descricao(pessoa)"
+              (click)="conferir($event, pessoa)"
               (change)="alternar(pessoa)"
             />
             <span class="checkbox__box" aria-hidden="true"></span>
             <span class="sr-only">Marcar </span>{{ identificacao(pessoa) }}
           </label>
+          @if (motivoDaPessoa(pessoa); as motivo) {
+            <p class="field__hint" [id]="'sel-remarcar-' + pessoa.participacaoId">{{ motivo }}</p>
+          }
         } @else {
           {{ identificacao(pessoa) }}
         }

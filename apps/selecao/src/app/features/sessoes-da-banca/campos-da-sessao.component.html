@@ -1,17 +1,33 @@
 <div class="form-grid">
-  <ui-campo-de-data-e-hora
-    rotulo="Início"
-    [controle]="formulario().controls.inicio"
-    [obrigatorio]="true"
-    [ajuda]="ajudaDoInicio()"
-    [erro]="erros().inicio ?? ''"
-  />
-  <ui-campo-de-data-e-hora
-    rotulo="Término"
-    [controle]="formulario().controls.termino"
-    [obrigatorio]="true"
-    [erro]="erros().termino ?? ''"
-  />
+  @if (motivoDoHorario(); as motivo) {
+    <ui-valor-em-consulta
+      rotulo="Início"
+      role="group"
+      [valor]="horario(formulario().controls.inicio.value)"
+      [attr.aria-describedby]="idDoMotivoDoHorario"
+    />
+    <ui-valor-em-consulta
+      rotulo="Término"
+      role="group"
+      [valor]="horario(formulario().controls.termino.value)"
+      [attr.aria-describedby]="idDoMotivoDoHorario"
+    />
+    <p class="field__hint form-grid__full" [id]="idDoMotivoDoHorario">{{ motivo }}</p>
+  } @else {
+    <ui-campo-de-data-e-hora
+      rotulo="Início"
+      [controle]="formulario().controls.inicio"
+      [obrigatorio]="true"
+      [ajuda]="ajudaDoInicio()"
+      [erro]="erros().inicio ?? ''"
+    />
+    <ui-campo-de-data-e-hora
+      rotulo="Término"
+      [controle]="formulario().controls.termino"
+      [obrigatorio]="true"
+      [erro]="erros().termino ?? ''"
+    />
+  }
   @if (presencial()) {
     <label class="field form-grid__full" [class.is-error]="erros().local">
       <span class="field__label" [class.is-required]="localObrigatorio()">Local</span>
