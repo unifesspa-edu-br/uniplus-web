@@ -19,6 +19,12 @@
         [recusas]="porPessoa()"
         [recusaDaLista]="recusa().campos['participantes']"
       />
+      @if (exigeMotivo()) {
+        <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="envio.enviando() || envio.incerta()">
+          <legend class="sr-only">Motivo da remarcação</legend>
+          <sel-motivo-da-remarcacao [id]="idDoCorpo" [controle]="motivo" [erro]="erroDoMotivo()" />
+        </fieldset>
+      }
     }
   </div>
   <ng-container uiDialogFooter>
