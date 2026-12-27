@@ -74,6 +74,7 @@
         (convocada)="anuncioDasConvocacoes.registrar(inscricao, $event)"
       />
       }
+      <ng-container *ngTemplateOutlet="manifestacao; context: { $implicit: inscricao }" />
     </div>
     @if (acoesDe(inscricao).length > 0) {
     <div class="inscricao-lista-item__rodape">
@@ -99,7 +100,9 @@
       [destinoDoFoco]="titulo"
       (convocada)="anuncioDasConvocacoes.registrar(inscricao, $event)"
     />
-    } @if (acoesDe(inscricao).length > 0) {
+    }
+    <ng-container *ngTemplateOutlet="manifestacao; context: { $implicit: inscricao }" />
+    @if (acoesDe(inscricao).length > 0) {
     <div class="card__footer inscricao-card__rodape">
       <ng-container *ngTemplateOutlet="acoesDaInscricao; context: { $implicit: inscricao }" />
     </div>
@@ -183,6 +186,15 @@
     <span class="u-body-sm">Nº {{ inscricao.numero }}</span>
     }
   </div>
+</ng-template>
+
+<ng-template #manifestacao let-inscricao>
+  @if (inscricao.situacao.codigo === situacaoEnviada) {
+  <ptl-atalho-da-manifestacao
+    [processoId]="inscricao.processoId"
+    [nomeDoProcesso]="inscricao.nome"
+  />
+  }
 </ng-template>
 
 <ng-template #cursosDaInscricao let-inscricao>
