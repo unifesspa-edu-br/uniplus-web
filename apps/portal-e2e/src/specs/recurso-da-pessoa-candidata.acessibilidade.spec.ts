@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, prepararSeletorDeArquivo, runAxeWcagAA } from '@uniplus/shared-e2e';
-import { PRAZO_ID, simularRecurso } from '../support/recurso-api-simulada';
+import { SituacaoDoArquivoDoCandidatoCodigo } from '@uniplus/shared-data/selecao';
+import {
+  ARQUIVO_ID,
+  EXIGENCIA_COMPLEMENTAR,
+  PRAZO_ID,
+  simularRecurso,
+} from '../support/recurso-api-simulada';
 import {
   abrirFormulario,
   abrirInscricoes,
@@ -159,10 +165,58 @@ test('avisa a segunda aba ao salvar versão anterior e conserva o texto', async 
   await page
     .getByRole('textbox', { name: /Justificativa/ })
     .fill('Peço a revisão da classificação.');
+  const documento = page
+    .locator('section')
+    .filter({
+      has: page.getByRole('heading', { name: 'Documento complementar', exact: true }),
+    })
+    .last();
+  await documento.locator('input[type="file"]').setInputFiles({
+    name: 'documento.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('arquivo'),
+  });
+  await expect(documento.getByText('Arquivo 1 (documento.pdf)', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Enviar alteração' }).click();
   await expect(page.getByText('Recurso recebido', { exact: true })).toBeVisible();
+  expect(primeiraApi.etapasDoAnexo).toEqual(['iniciar', 'enviar', 'confirmar']);
+  segundaApi.versao = versao;
+  segundaApi.documentos = [
+    {
+      arquivoId: ARQUIVO_ID,
+      exigenciaId: EXIGENCIA_COMPLEMENTAR,
+      nome: 'Documento complementar',
+      rotulo: 'Arquivo 1',
+      tipoDeMidia: 'application/pdf',
+      tamanhoBytes: 7,
+      confirmadoEm: '2027-01-27T14:05:09Z',
+      situacao: {
+        codigo: SituacaoDoArquivoDoCandidatoCodigo.EM_VERIFICACAO,
+        rotulo: 'Em verificação',
+      },
+      mensagem: null,
+      naVersaoAtual: true,
+      retirado: false,
+      podeAbrir: true,
+      podeRetirar: true,
+    },
+  ];
   await segunda.getByRole('button', { name: 'Enviar alteração' }).click();
   await expect(segunda.getByText('O recurso foi atualizado', { exact: true })).toBeVisible();
+  await segunda.getByRole('button', { name: 'Carregar a última versão' }).click();
+  const documentoRelido = segunda
+    .locator('section')
+    .filter({
+      has: segunda.getByRole('heading', { name: 'Documento complementar', exact: true }),
+    })
+    .last();
+  await expect(documentoRelido.getByText('Arquivo 1', { exact: true })).toBeVisible();
+  await expect(
+    segunda.getByText('A lista de documentos foi alterada.', { exact: true }),
+  ).toBeVisible();
   await expect(segunda.getByRole('textbox', { name: /Justificativa/ })).toHaveValue(texto);
+  await expect(
+    segunda.getByRole('button', { name: 'Enviar alteração', exact: true }),
+  ).toBeEnabled();
   expect(respostas).toEqual([200, 412]);
 });
