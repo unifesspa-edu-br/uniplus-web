@@ -15,7 +15,9 @@ import type {
   ConteudoDoRecursoParaABancaDto,
   JulgamentoDeRecursoParaABancaDto,
   PedidoDeDecisaoDoJulgamento,
+  PedidoDePropostaDoJulgamento,
   PedidoDeVotoNoJulgamento,
+  PropostaDoJulgamentoDto,
 } from '@uniplus/shared-data/selecao';
 
 const PROCESSO = '00000000-0000-4000-8000-000000000001';
@@ -146,6 +148,20 @@ interface Pedido {
   chave: string | undefined;
 }
 
+type SituacaoDaNota = NonNullable<PropostaDoJulgamentoDto['notas']>[number]['situacao']['codigo'];
+
+function notasDaProposta(corpo: PedidoDePropostaDoJulgamento) {
+  return corpo.notas?.map((nota) => ({
+    edicaoCodigo: nota.edicaoCodigo ?? '',
+    areaCodigo: nota.areaCodigo ?? '',
+    nota: nota.nota ?? 0,
+    situacao: rotulo(
+      nota.situacao as SituacaoDaNota,
+      nota.situacao === 'PRESENTE' ? 'Presente' : 'Ausente',
+    ),
+  }));
+}
+
 export class ServidorDoJulgamento {
   readonly detalheId = JULGAMENTO;
   readonly pedidos: Pedido[] = [];
@@ -156,6 +172,9 @@ export class ServidorDoJulgamento {
   decisao: JulgamentoDeRecursoParaABancaDto['decisaoDoRecurso'] = null;
   devolucao: JulgamentoDeRecursoParaABancaDto['ultimaDevolucao'] = null;
   numero = 0;
+  edicoesDoEnemQueAceitamNota: JulgamentoDeRecursoParaABancaDto['edicoesDoEnemQueAceitamNota'];
+  conteudo = CONTEUDO;
+  recusarNota = false;
 
   async instalar(page: Page, permitido = true): Promise<void> {
     await page.route(/\/api\//, (route) => route.fulfill({ status: 404, headers: CABECALHOS }));
@@ -224,10 +243,11 @@ export class ServidorDoJulgamento {
       minhaParticipacao: this.participacao(),
       votacao: this.votacao(),
       motivosAceitos: [MOTIVO],
+      edicoesDoEnemQueAceitamNota: this.edicoesDoEnemQueAceitamNota,
     };
   }
 
-  private propor() {
+  private propor(corpo: PedidoDePropostaDoJulgamento) {
     if (this.proposta || this.decisao) return null;
     this.numero++;
     this.proposta = {
@@ -235,6 +255,7 @@ export class ServidorDoJulgamento {
       numero: this.numero,
       registradaEm: DATA,
       melhora: false,
+      ...(corpo.notas?.length ? { notas: notasDaProposta(corpo) } : {}),
     };
     return { id: this.proposta.id, melhora: false };
   }
@@ -290,7 +311,8 @@ export class ServidorDoJulgamento {
     const caminho = pedido.caminho;
     const raiz = `${API}/${JULGAMENTO}`;
     if (!pedido.chave) return null;
-    if (caminho === `${raiz}/propostas`) return this.propor();
+    if (caminho === `${raiz}/propostas`)
+      return this.propor(pedido.corpo as PedidoDePropostaDoJulgamento);
     if (caminho === `${raiz}/decisao`)
       return this.decidir(pedido.corpo as PedidoDeDecisaoDoJulgamento);
     return this.escreverNaProposta(pedido, `${raiz}/propostas/${this.proposta?.id}`);
@@ -309,7 +331,7 @@ export class ServidorDoJulgamento {
   private ler(caminho: string) {
     if (caminho === API) return [BASE];
     if (caminho === `${API}/${JULGAMENTO}`) return this.detalhe();
-    if (caminho === `${API}/${JULGAMENTO}/conteudo`) return CONTEUDO;
+    if (caminho === `${API}/${JULGAMENTO}/conteudo`) return this.conteudo;
     return null;
   }
 
@@ -320,8 +342,28 @@ export class ServidorDoJulgamento {
     const pedido = this.registrarPedido(route);
     const escrita = requisicao.method() === 'POST';
     if (escrita) this.pedidos.push(pedido);
+    if (escrita && this.recusarNota && pedido.caminho === `${API}/${JULGAMENTO}/propostas`)
+      return this.recusarNotaDaProposta(route);
     const corpo = escrita ? this.escrever(pedido) : this.ler(pedido.caminho);
     return this.responder(route, corpo, escrita);
+  }
+
+  private async recusarNotaDaProposta(route: Route): Promise<void> {
+    return route.fulfill({
+      status: 422,
+      headers: CABECALHOS,
+      contentType: 'application/problem+json',
+      json: {
+        type: 'about:blank',
+        title: 'Nota recusada',
+        status: 422,
+        code: 'uniplus.selecao.recurso.nota_invalida',
+        traceId: '',
+        errors: [
+          { field: 'notas[0].nota', code: 'nota_invalida', message: 'Confira a nota informada.' },
+        ],
+      },
+    });
   }
 
   private registrarPedido(route: Route): Pedido {
