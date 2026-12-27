@@ -98,6 +98,7 @@ export class CapacidadesNaBancaDoProcesso {
         ...capacidades,
         bancasDeHomologacao: capacidades.bancasDeHomologacao ?? [],
         bancasDeAvaliacao: capacidades.bancasDeAvaliacao ?? [],
+        bancasDeRecurso: capacidades.bancasDeRecurso ?? [],
         bancasComSessoes: capacidades.bancasComSessoes ?? [],
       },
     };

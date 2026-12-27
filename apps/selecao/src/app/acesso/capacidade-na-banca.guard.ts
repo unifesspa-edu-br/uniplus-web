@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { AuthService, MotivoDoAcessoNegadoService } from '@uniplus/shared-auth/bootstrap';
 
-import { CapacidadesNaBanca } from './capacidades-na-banca';
+import { bancaDeRecurso, CapacidadesNaBanca } from './capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso, LeituraDeCapacidades } from './capacidades-na-banca.service';
 
 const MOTIVO_SEM_CAPACIDADE = 'Você não tem acesso a esta tela neste processo seletivo.';
@@ -29,6 +29,17 @@ export function capacidadeNaBancaGuard(
     if (!auth.authenticated() || processoId === null) return false;
     return capacidades.ler(processoId).then((leitura) => decidir(leitura, permitido, destino));
   };
+}
+
+export function capacidadeNaBancaDeRecursoGuard(
+  rota: ActivatedRouteSnapshot,
+): Promise<boolean | UrlTree> | boolean {
+  const faseId = rota.paramMap.get('faseId');
+  const bancaId = rota.paramMap.get('bancaId');
+  if (faseId === null || bancaId === null) return false;
+  return capacidadeNaBancaGuard(
+    (capacidades) => bancaDeRecurso(capacidades, faseId, bancaId) !== null,
+  )(rota);
 }
 
 function decidir(

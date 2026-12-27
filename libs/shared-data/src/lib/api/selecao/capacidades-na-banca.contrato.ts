@@ -1,6 +1,7 @@
 import type { components } from './schema';
 
 export type BancaParaEmitirParecerDto = components['schemas']['BancaParaEmitirParecerDto'];
+export type BancaDeRecursoDto = components['schemas']['BancaDeRecursoDto'];
 
 /**
  * O que a pessoa pode fazer, no processo, por causa das bancas em que está designada. Cada campo é

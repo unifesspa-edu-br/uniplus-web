@@ -19,6 +19,11 @@ export {
   EfeitoNaAnaliseDoDocumentoCodigo,
   FormaDeComprovacaoCodigo,
   SentidoDoMotivoCodigo,
+  FuncaoNaBancaCodigo,
+  SituacaoDoJulgamentoCodigo,
+  SituacaoDaEdicaoComparadaCodigo,
+  SituacaoNoCursoCodigo,
+  SituacaoDoResultadoContestadoCodigo,
   SubclassificacaoDaAnaliseDocumentalCodigo,
   TipoPaginaFormularioCodigo,
   TipoObrigatoriedadeCodigo,
@@ -323,3 +328,6 @@ export * from './classificacao';
 export * from './confirmacoes-da-importacao-das-notas';
 export * from './convocados-da-avaliacao-biopsicossocial';
 export * from './resultado-preliminar';
+export * from './julgamento-do-recurso.contrato';
+export * from './julgamento-do-recurso.request';
+export * from './julgamento-do-recurso.api';
