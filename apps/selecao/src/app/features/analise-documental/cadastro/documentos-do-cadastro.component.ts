@@ -35,6 +35,9 @@ import type { PontoEnviado } from './ponto-enviado';
               }
             </h4>
             <p>Situação da entrega: {{ documento.entrega }}</p>
+            @if (arquivosAlterados().has(documento.chave)) {
+              <p>Os arquivos deste documento mudaram desde que você abriu o cadastro.</p>
+            }
             @if (documento.aviso) {
               <ui-alert variant="warning" [dynamic]="false">{{ documento.aviso }}</ui-alert>
             }
@@ -56,6 +59,7 @@ import type { PontoEnviado } from './ponto-enviado';
 export class DocumentosDoCadastroComponent {
   readonly titulo = input('Documentos');
   readonly documentos = input.required<readonly DocumentoDoCadastro[]>();
+  readonly arquivosAlterados = input<ReadonlySet<string>>(new Set());
   /** O que se faz com cada documento, abaixo dos arquivos dele. */
   readonly acao = input<TemplateRef<{ $implicit: PontoEnviado }> | null>(null);
   protected readonly pessoas = computed(() => porPessoa(this.documentos()));

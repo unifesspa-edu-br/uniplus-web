@@ -6,18 +6,26 @@
     [detalhes]="pedidos"
   />
   <ng-template #pedidos let-documento>
+    @if (leitura.documentosComArquivosAlterados().has(documento.itemId)) {
+      <p>Os arquivos deste documento mudaram desde que você abriu o cadastro.</p>
+    }
     <sel-pedidos-feitos
       [titulo]="documento.titulo"
       [pedidos]="pedidosPorItem()[documento.itemId] ?? []"
     />
   </ng-template>
   @if (soParaConferir().length > 0) {
-    <sel-documentos-do-cadastro titulo="Só para conferir" [documentos]="soParaConferir()" />
+    <sel-documentos-do-cadastro
+      titulo="Só para conferir"
+      [documentos]="soParaConferir()"
+      [arquivosAlterados]="leitura.documentosComArquivosAlterados()"
+    />
   }
   @if (semDecisaoPrevista().length > 0) {
     <sel-documentos-do-cadastro
       titulo="Exigências sem documento a decidir"
       [documentos]="semDecisaoPrevista()"
+      [arquivosAlterados]="leitura.documentosComArquivosAlterados()"
     />
   }
   @if (estado.conferencia().length > 0) {

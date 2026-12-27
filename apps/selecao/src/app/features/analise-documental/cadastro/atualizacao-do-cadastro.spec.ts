@@ -63,6 +63,21 @@ describe('atualização do cadastro', () => {
     await tela.responder(cadastroAberto(), '"3"');
   });
 
+  it('não anuncia falha da consulta de um cadastro que saiu da tela', async () => {
+    const resultado = leitura.atualizar();
+    const consulta = tela.pedidoDoCadastro();
+    const pedido = leitura.emTela();
+    if (!pedido) throw new Error('Cadastro não aberto');
+    leitura.abrir({ ...pedido, avaliacaoId: 'a2' });
+    await tela.assentar();
+    consulta.flush({}, { status: 500, statusText: 'Erro' });
+    expect(await resultado).toBe('retirado');
+    tela.http
+      .expectOne((req) => req.url.endsWith('/avaliacoes/a2'))
+      .flush(cadastroAberto({ avaliacaoId: 'a2' }));
+    await tela.assentar();
+  });
+
   it('descarta a resposta se houve gravação durante a consulta', async () => {
     let gravacao = 0;
     leitura.acompanharGravacao(

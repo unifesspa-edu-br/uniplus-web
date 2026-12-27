@@ -34,8 +34,8 @@ describe('atualização na pré-análise', () => {
     botao.focus();
     botao.click();
     botao.click();
-    const pedido = tela.pedidoDoCadastro();
     await tela.assentar();
+    const pedido = tela.pedidoDoCadastro();
     expect(botao.getAttribute('aria-disabled')).toBe('true');
     expect(document.activeElement).toBe(botao);
     pedido.flush(cadastroEmPreAnalise({ numeroInscricao: '2' }));
@@ -51,6 +51,7 @@ describe('atualização na pré-análise', () => {
     const texto = tela.um<HTMLTextAreaElement>('sel-parecer-preliminar textarea');
     await tela.escrever(texto, 'Confira o documento.');
     await tela.clicar('Atualizar cadastro');
+    await tela.assentar();
     await tela.recusar(tela.pedidoDoCadastro(), 500, {});
     expect(texto.value).toBe('Confira o documento.');
     expect(tela.todos('fieldset')[0].querySelector('input')?.checked).toBe(true);
