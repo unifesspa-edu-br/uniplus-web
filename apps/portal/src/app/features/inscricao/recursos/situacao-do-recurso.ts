@@ -45,17 +45,17 @@ export function versaoGravada({ naLista, gravado }: SituacaoLida): VersaoGravada
 }
 
 export function avisoDoPrazoTerminado(versao: VersaoGravada | null): string {
-  return `O prazo do recurso terminou. ${oQueVale(versao)}`;
+  return `O prazo do recurso terminou. ${avisoDoQueVale(versao)}`;
 }
 
 export function avisoDoImpedimento(
   impedimento: ImpedimentoDoRecursoDto,
   versao: VersaoGravada | null,
 ): string {
-  return versao ? `${impedimento.mensagem} ${oQueVale(versao)}` : impedimento.mensagem;
+  return versao ? `${impedimento.mensagem} ${avisoDoQueVale(versao)}` : impedimento.mensagem;
 }
 
-function oQueVale(versao: VersaoGravada | null): string {
+export function avisoDoQueVale(versao: VersaoGravada | null): string {
   return versao
     ? `Vale a versão ${versao.numero}, enviada em ${instanteEmBelem(versao.enviadaEm)}.`
     : 'Nenhum recurso foi enviado.';

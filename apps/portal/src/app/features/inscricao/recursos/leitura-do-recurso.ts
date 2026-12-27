@@ -27,6 +27,7 @@ import {
   type SituacaoLida,
   avisoDoImpedimento,
   avisoDoPrazoTerminado,
+  avisoDoQueVale,
   modoDoRecurso,
   prazoTerminou,
   versaoGravada,
@@ -71,6 +72,7 @@ export class LeituraDoRecurso {
   });
   readonly avisoDeSoLeitura = computed(() => {
     if (this.modo() !== 'soLeitura') return null;
+    if (this.prazoRecusado()) return avisoDoQueVale(this.versaoGravada());
     if (this.prazoEncerrado()) return avisoDoPrazoTerminado(this.versaoGravada());
     const impedimento = this.situacao()?.naLista.impedimento;
     return impedimento ? avisoDoImpedimento(impedimento, this.versaoGravada()) : null;

@@ -15,7 +15,7 @@ import { EnvioDoRecurso } from './envio-do-recurso';
 import { RecursoPage } from './recurso.page';
 import { CLASSIFICACAO } from './recurso.testing';
 
-async function abrir() {
+async function abrir(recurso: { versaoAtual: number; ultimaVersaoEm: string } | null = null) {
   const apresentar = vi.fn();
   const api = {
     listar: () =>
@@ -25,7 +25,7 @@ async function abrir() {
             prazoDeRecursoId: 'prazo',
             podeApresentar: true,
             podeAlterar: false,
-            recurso: null,
+            recurso,
             impedimento: null,
             decisoesContestaveis: [CLASSIFICACAO],
             resultado: { tipoNome: 'Resultado' },
@@ -113,4 +113,39 @@ it('liga a recusa das decisões às opções e mantém a mensagem no resumo', as
   expect(elemento.querySelector('#resumo-das-recusas')?.parentElement?.textContent).toContain(
     'Confira a decisão.',
   );
+});
+
+it.each([
+  [null, 'Nenhum recurso foi enviado.'],
+  [{ versaoAtual: 2, ultimaVersaoEm: '2027-01-01T12:00:00Z' }, 'Vale a versão 2, enviada em'],
+])('anuncia a recusa por prazo e o que vale', async (recurso, textoDoAviso) => {
+  const { tela, elemento, apresentar, envio } = await abrir(recurso);
+  apresentar.mockReturnValue(
+    of({
+      ok: false,
+      problem: mockProblemDetails({
+        status: 400,
+        errors: [
+          mockValidationError({
+            code: 'uniplus.selecao.recurso.fora_do_prazo',
+            message: 'O prazo do recurso terminou.',
+          }),
+        ],
+      }),
+    }),
+  );
+  await envio.enviar({
+    simulacao: { respostas: { NOME: 'Texto de teste' } },
+    termosAceitos: [],
+    decisoesMarcadas: [CLASSIFICACAO.decisao],
+  });
+  tela.detectChanges();
+  const alertas = [...elemento.querySelectorAll('[role="alert"]')].filter((alerta) =>
+    alerta.textContent?.includes('O prazo do recurso terminou.'),
+  );
+  expect(alertas).toHaveLength(1);
+  const aviso = [...elemento.querySelectorAll('[role="alert"]')].find((alerta) =>
+    alerta.textContent?.includes('Este recurso só pode ser consultado'),
+  );
+  expect(aviso?.textContent).toContain(textoDoAviso);
 });
