@@ -145,6 +145,7 @@ export class EnvioDoDocumentoComponent {
   readonly quantidadeMinima = input(1, { transform: (v: number | null | undefined) => v ?? 1 });
   /** A recusa do servidor desta exigência, por exemplo o documento obrigatório que falta. */
   readonly erroDoServidor = input<string | null>(null);
+  readonly descritoPor = input<string | null>(null);
   readonly envio = input.required<EnvioDeDocumentos>();
   /** Os arquivos desta exigência, com o que a API já confirmou nesta página. */
   readonly arquivos = input<readonly ArquivoEnviado[]>([]);
@@ -167,6 +168,7 @@ export class EnvioDoDocumentoComponent {
 
   protected readonly descricoes = computed(() =>
     idsDeDescricao(
+      this.descritoPor(),
       this.correcaoPedida() ? this.idDaCorrecao : null,
       this.somenteLeitura() ? this.idDaLeitura : null,
       this.quantidadeMinima() > 1 ? this.idDaDica : null,

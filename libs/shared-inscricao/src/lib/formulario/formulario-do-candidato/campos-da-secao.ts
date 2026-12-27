@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
+import type { ApresentacaoDoTextoLivre } from './controle-do-campo';
 import { type ConferenciaDasSecoes } from './conferencia-das-secoes';
 import type { OQueSeEnvia } from './envio-de-documentos';
 import { mensagemDosErros, type RespostaFixa } from './formulario-do-candidato.model';
@@ -37,6 +38,7 @@ export class CamposDaSecaoComponent {
   readonly permissao = input.required<PermissaoDeEdicao | null>();
   readonly municipiosGravados = input.required<MunicipiosGravados>();
   readonly envio = input.required<EnvioDasRespostas | null>();
+  readonly apresentacaoDoTextoLivre = input.required<ApresentacaoDoTextoLivre>();
   readonly documentosAnexados = input.required<ReadonlyMap<string, number>>();
   readonly oQueSeEnvia = input.required<OQueSeEnvia>();
 

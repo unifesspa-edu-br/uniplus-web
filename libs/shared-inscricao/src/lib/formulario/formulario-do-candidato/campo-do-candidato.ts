@@ -25,9 +25,17 @@ import { enderecoDa, respostaDoEndereco } from './endereco-do-campo';
 import { problemasDoCampo } from './problemas-do-campo';
 import { entradaDoCampo, numeroNaoReconhecido, respostaDoTexto, textoDa } from './texto-do-campo';
 import { type CampoNoPasso } from './passos-do-formulario';
-import { type ControleDoCampo, controleDoTipo } from './controle-do-campo';
+import {
+  type ApresentacaoDoTextoLivre,
+  type ControleDoCampo,
+  controleDoTipo,
+} from './controle-do-campo';
 import { dadoDaUf } from './regras-do-campo';
-import { limitesDaFaixaDeData, textoDosLimitesDeData } from './mensagens-das-restricoes';
+import {
+  limitesDaFaixaDeData,
+  textoDosCaracteresRestantes,
+  textoDosLimitesDeData,
+} from './mensagens-das-restricoes';
 import { opcoesDoCampo, semValoresConhecidos, type OpcaoDoCampo } from './opcoes-do-campo';
 import { type RespostaFixa } from './formulario-do-candidato.model';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
@@ -87,6 +95,7 @@ export class CampoDoCandidatoComponent {
   readonly erroLogradouro = input<string | null>(null);
   /** O dia do envio, `AAAA-MM-DD`, contra o qual contam os limites de data; nulo quando não se sabe. */
   readonly diaDoEnvio = input<string | null>(null);
+  readonly apresentacaoDoTextoLivre = input<ApresentacaoDoTextoLivre>('uma-linha');
 
   /** A confirmação, quando o campo a pede agora; quem hospeda a decide e guarda o digitado. */
   readonly confirmacao = input<EstadoDaConfirmacao | null>(null);
@@ -155,10 +164,16 @@ export class CampoDoCandidatoComponent {
   protected readonly controle = computed<ControleDoCampo>(() => {
     if (this.fixa()) return 'fixa';
     if (this.emLeitura()) return 'leitura';
-    return controleDoTipo(this.apresentacao().tipoDeCampo.codigo, {
+    const controle = controleDoTipo(this.apresentacao().tipoDeCampo.codigo, {
       semValoresConhecidos: this.semValoresConhecidos(),
       opcoes: this.opcoes().length,
     });
+    return controle === 'texto' &&
+      this.apresentacaoDoTextoLivre() === 'varias-linhas' &&
+      this.campo().formato?.codigo === 'LIVRE' &&
+      !this.apresentacao().pedirConfirmacao
+      ? 'texto-em-varias-linhas'
+      : controle;
   });
 
   /**
@@ -173,6 +188,11 @@ export class CampoDoCandidatoComponent {
         ? anterior.value
         : this.textoDaResposta(resposta),
   });
+  protected readonly caracteresRestantes = computed(() =>
+    this.controle() === 'texto-em-varias-linhas'
+      ? textoDosCaracteresRestantes(this.noPasso().regra, this.texto())
+      : null,
+  );
   /** O número digitado que não se reconhece: não vira resposta. */
   private readonly numeroInvalido = signal(false);
   /** O endereço do campo de endereço: composto no Geo, pelo CEP ou pela cidade. */
@@ -186,6 +206,9 @@ export class CampoDoCandidatoComponent {
   /** O município que depende da UF respondida antes espera por ela; sem essa regra, vale qualquer um. */
   protected readonly esperaAUf = computed(
     () => dadoDaUf(this.noPasso().regra) !== null && this.uf() === null,
+  );
+  protected readonly pedeAUfAntes = computed(
+    () => this.controle() === 'municipio' && this.esperaAUf(),
   );
   protected readonly municipios = computed(() =>
     typeof this.resposta() === 'string' ? [this.resposta() as string] : [],
@@ -267,9 +290,10 @@ export class CampoDoCandidatoComponent {
       this.emLeitura() ? `${this.id()}-leitura` : null,
       this.apresentacao().ajuda ? `${this.id()}-ajuda` : null,
       this.controle() === 'fixa' ? `${this.id()}-fixa` : null,
-      this.controle() === 'municipio' && this.esperaAUf() ? `${this.id()}-uf` : null,
+      this.pedeAUfAntes() ? `${this.id()}-uf` : null,
       this.dicaDaData() ? `${this.id()}-faixa` : null,
       this.dicaDasEscolhas() ? `${this.id()}-escolhas` : null,
+      this.caracteresRestantes() ? `${this.id()}-restantes` : null,
       this.problemas().length > 0 ? `${this.id()}-erro` : null,
     ),
   );

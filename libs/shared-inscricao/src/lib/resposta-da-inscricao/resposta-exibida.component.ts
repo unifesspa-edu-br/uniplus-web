@@ -24,7 +24,7 @@ import type { ValorExibido } from './valor-da-resposta';
         valor.situacao
       }}</ui-tag>
     } @else {
-      <ui-valor-apresentado [valor]="valor.valor" />
+      <ui-valor-apresentado [valor]="valor.valor" [seVazio]="seVazio()" />
     }
   `,
   styles: `
@@ -36,6 +36,7 @@ import type { ValorExibido } from './valor-da-resposta';
 })
 export class RespostaExibidaComponent {
   readonly exibido = input.required<ValorExibido>();
+  readonly seVazio = input('Não informado');
 
   protected readonly varianteDaSituacaoDaInscricao = varianteDaSituacaoDaInscricao;
 }

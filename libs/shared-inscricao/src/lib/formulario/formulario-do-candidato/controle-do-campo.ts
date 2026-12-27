@@ -6,6 +6,7 @@ export type ControleDoCampo =
   | 'fixa'
   | 'leitura'
   | 'texto'
+  | 'texto-em-varias-linhas'
   | 'numero'
   | 'data'
   | 'booleano'
@@ -18,6 +19,8 @@ export type ControleDoCampo =
 
 /** Os controles em que se responde; os demais só mostram a resposta. */
 type ControleDeEdicao = Exclude<ControleDoCampo, 'fixa' | 'leitura'>;
+
+export type ApresentacaoDoTextoLivre = 'uma-linha' | 'varias-linhas';
 
 const CONTROLE_PELO_TIPO: Readonly<Record<string, ControleDeEdicao>> = {
   SIM_OU_NAO: 'booleano',

@@ -1,4 +1,5 @@
 export { FormularioDoCandidatoComponent, type PendenciaDaSecao } from './formulario-do-candidato';
+export { EnvioDoDocumentoComponent } from './envio-do-documento';
 export type {
   CampoApresentado,
   DependenciasDaAvaliacao,
