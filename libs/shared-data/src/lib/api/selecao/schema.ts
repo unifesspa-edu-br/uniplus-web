@@ -1276,6 +1276,54 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/documentos-do-resultado/{documentoId}/arquivos/{arquivoId}/assinado": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["IniciarEnvioDoAssinadoDoDocumentoDoResultado"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/documentos-do-resultado/{documentoId}/arquivos/{arquivoId}/assinado/{assinadoId}/confirmacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ConfirmarEnvioDoAssinadoDoDocumentoDoResultado"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/documentos-do-resultado/{documentoId}/arquivos/{arquivoId}/assinado/{assinadoId}/acesso": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterAcessoAoAssinadoDoDocumentoDoResultado"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{id}/inscricao/convocacoes/{convocacaoId}/formularios/{codigo}/documentos/envios": {
         readonly parameters: {
             readonly query?: never;
@@ -4684,6 +4732,12 @@ export interface components {
             /** Format: date-time */
             readonly confirmadoEm: string;
         };
+        readonly ArquivoAssinadoDoAto: {
+            /** Format: uuid */
+            readonly arquivoId: string;
+            /** Format: uuid */
+            readonly assinadoId: string;
+        };
         readonly ArquivoDaApresentacaoDto: {
             /** Format: uuid */
             readonly arquivoId: string;
@@ -4724,6 +4778,8 @@ export interface components {
             readonly totalDePartes: number;
             /** Format: int64 */
             readonly tamanhoEmBytes: number;
+            readonly assinado: null | components["schemas"]["AssinadoDoResultadoDto"];
+            readonly assinadoConfirmado: null | components["schemas"]["AssinadoConfirmadoDoResultadoDto"];
         };
         readonly ArquivoDoItemDto: {
             /** Format: uuid */
@@ -4748,6 +4804,23 @@ export interface components {
             readonly situacao: components["schemas"]["SituacaoDoArquivoNoReexame"];
             /** Format: int64 */
             readonly tamanhoBytes?: null | number;
+        };
+        readonly AssinadoConfirmadoDoResultadoDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date-time */
+            readonly confirmadoEm: string;
+        };
+        readonly AssinadoDoResultadoDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly situacao: components["schemas"]["StatusArquivoEnviado"];
+            readonly motivoDaRecusa: null | string;
+            readonly mensagem: null | string;
+            /** Format: date-time */
+            readonly criadoEm: string;
+            /** Format: date-time */
+            readonly confirmadoEm: null | string;
         };
         readonly AssinanteDoDocumentoDoResultadoDto: {
             /** Format: int32 */
@@ -10456,6 +10529,7 @@ export interface components {
          *     - `ANEXO_DO_EDITAL`: Anexo do edital — Documento que acompanha o edital.
          *     - `DOCUMENTO_DE_ATO`: Documento de ato — Documento de um ato do processo.
          *     - `ANEXO_DO_RESULTADO`: Anexo do resultado — Documento gerado e usado só pelo sistema; não é aceito no envio nem no filtro.
+         *     - `LISTA_ASSINADA`: Lista assinada — PDF do resultado devolvido com as assinaturas; não é aceito no envio comum nem no filtro.
          * @enum {string}
          */
         readonly FinalidadeDoDocumentoCodigo: FinalidadeDoDocumentoCodigo;
@@ -11153,6 +11227,15 @@ export interface components {
             readonly tamanhoBytes: number;
             /** @description A pessoa da família, como vem em documentosNaoAceitos, sem alterar; nulo quando o documento não é pedido por pessoa da família. */
             readonly ocorrenciaId?: null | string;
+        };
+        readonly IniciarEnvioDoAssinadoDto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uri */
+            readonly urlUpload: string;
+            readonly contentTypeExigido: string;
+            /** Format: date-time */
+            readonly expiraEm: string;
         };
         readonly IniciarEnvioDoDocumentoAPublicarDto: {
             /** Format: uuid */
@@ -13336,9 +13419,10 @@ export interface components {
             readonly motivoDaCorrecao?: null | string;
             /**
              * Format: uuid
-             * @description Documento do resultado pronto do item: o ato publica as planilhas dele, e o campo `assinante` do ato recebe os nomes gravados no documento do resultado.
+             * @description Documento do resultado pronto do item: o ato publica os PDFs assinados e as planilhas, e o campo `assinante` recebe os nomes gravados no documento.
              */
             readonly documentoDoResultadoId?: null | string;
+            readonly arquivosAssinados?: null | readonly components["schemas"]["ArquivoAssinadoDoAto"][];
         };
         readonly QuadroDeVagasCertameDto: {
             /** Format: uuid */
@@ -23443,6 +23527,288 @@ export interface operations {
             };
         };
     };
+    readonly IniciarEnvioDoAssinadoDoDocumentoDoResultado: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly produtoId: string;
+                readonly documentoId: string;
+                readonly arquivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["IniciarEnvioDoAssinadoDto"];
+                    readonly "application/json": components["schemas"]["IniciarEnvioDoAssinadoDto"];
+                    readonly "text/json": components["schemas"]["IniciarEnvioDoAssinadoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O documento pode estar desatualizado (uniplus.selecao.documento_do_resultado.documento_desatualizado). */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ConfirmarEnvioDoAssinadoDoDocumentoDoResultado: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly produtoId: string;
+                readonly documentoId: string;
+                readonly arquivoId: string;
+                readonly assinadoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ConfirmacaoDoDocumentoAPublicar"];
+                readonly "text/json": components["schemas"]["ConfirmacaoDoDocumentoAPublicar"];
+                readonly "application/*+json": components["schemas"]["ConfirmacaoDoDocumentoAPublicar"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["AssinadoDoResultadoDto"];
+                    readonly "application/json": components["schemas"]["AssinadoDoResultadoDto"];
+                    readonly "text/json": components["schemas"]["AssinadoDoResultadoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O documento pode estar desatualizado (uniplus.selecao.documento_do_resultado.documento_desatualizado). */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterAcessoAoAssinadoDoDocumentoDoResultado: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly produtoId: string;
+                readonly documentoId: string;
+                readonly arquivoId: string;
+                readonly assinadoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.acesso-documento-a-publicar.v1+json": components["schemas"]["AcessoDocumentoAPublicarDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O acesso ou a leitura não pôde ser registrado (uniplus.autorizacao.registro_de_acesso.falha_ao_gravar), e o endereço não foi entregue. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly IniciarEnvioDeDocumentoDaConvocacao: {
         readonly parameters: {
             readonly query?: never;
@@ -26542,7 +26908,7 @@ export interface operations {
         };
         readonly requestBody?: never;
         readonly responses: {
-            /** @description OK */
+            /** @description Os impedimentos podem incluir a falta de arquivos assinados (uniplus.selecao.documento_do_resultado.sem_arquivo_assinado). */
             readonly 200: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -35535,7 +35901,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Entre as recusas: o documento do resultado não foi gerado, está desatualizado ou não se aplica (uniplus.selecao.documento_do_resultado.documento_nao_gerado, uniplus.selecao.documento_do_resultado.documento_desatualizado, uniplus.selecao.documento_do_resultado.lista_nao_se_aplica); faltam arquivos assinados, o arquivo informado não é uma parte do documento ou o assinado foi substituído (uniplus.selecao.documento_do_resultado.sem_arquivo_assinado, uniplus.selecao.documento_do_resultado.arquivo_informado_invalido, uniplus.selecao.documento_do_resultado.arquivo_assinado_substituido); o assinante foi informado junto com o documento (uniplus.selecao.documento_do_resultado.assinante_definido_na_geracao); e os arquivos do documento contam no limite de anexos e não podem ter o nome de um anexo enviado (uniplus.selecao.ato_do_processo.quantidade_de_anexos_excedida, uniplus.selecao.ato_do_processo.anexo_nome_repetido). */
             readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -40557,7 +40923,8 @@ export enum FinalidadeDoDocumentoCodigo {
     DOCUMENTO_DO_EDITAL = "DOCUMENTO_DO_EDITAL",
     ANEXO_DO_EDITAL = "ANEXO_DO_EDITAL",
     DOCUMENTO_DE_ATO = "DOCUMENTO_DE_ATO",
-    ANEXO_DO_RESULTADO = "ANEXO_DO_RESULTADO"
+    ANEXO_DO_RESULTADO = "ANEXO_DO_RESULTADO",
+    LISTA_ASSINADA = "LISTA_ASSINADA"
 }
 export enum FormaDaEvidenciaDoInepCodigo {
     EDICAO_NAO_INDICADA = "EDICAO_NAO_INDICADA",

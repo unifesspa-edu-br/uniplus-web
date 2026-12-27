@@ -18,18 +18,22 @@ const BASE = 'http://localhost:5000';
 const DO_PROCESSO = `${BASE}/api/selecao/processos-seletivos/processo-1`;
 export const DO_DOCUMENTO = `${DO_PROCESSO}/produtos-previstos/produto-1/documentos-do-resultado/documento-1`;
 
+const ANEXO_DA_CLASSIFICACAO: ArquivoDoDocumentoDoResultadoDto['anexo'] = {
+  codigo: 'CLASSIFICACAO' as ArquivoDoDocumentoDoResultadoDto['anexo']['codigo'],
+  rotulo: 'Anexo I – Classificação',
+};
+
 export function arquivo(parte: number): ArquivoDoDocumentoDoResultadoDto {
   return {
     id: `arquivo-${parte}`,
     nome: `anexo-i-parte-${parte}.pdf`,
-    anexo: {
-      codigo: 'CLASSIFICACAO' as ArquivoDoDocumentoDoResultadoDto['anexo']['codigo'],
-      rotulo: 'Anexo I – Classificação',
-    },
+    anexo: ANEXO_DA_CLASSIFICACAO,
     parte,
     totalDePartes: 3,
     tamanhoEmBytes: 2048,
     formato: { codigo: FormatoDeDocumentoCodigo.PDF, rotulo: 'PDF' },
+    assinado: null,
+    assinadoConfirmado: null,
   };
 }
 

@@ -43,6 +43,8 @@ const ARQUIVO = {
   totalDePartes: 2,
   tamanhoEmBytes: 2048,
   formato: { codigo: 'PDF', rotulo: 'PDF' },
+  assinado: null,
+  assinadoConfirmado: null,
 };
 
 export function documento(codigo: string, rotulo: string) {

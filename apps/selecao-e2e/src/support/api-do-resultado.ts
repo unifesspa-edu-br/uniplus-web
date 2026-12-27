@@ -14,6 +14,11 @@ type Exigencia = `${ExigenciaDoCalculoCodigo}`;
 type Situacao = `${SituacaoDoDocumentoDoResultadoCodigo}`;
 type Arquivo = DocumentoDoResultadoDto['arquivos'][number];
 
+const ANEXO_DA_CLASSIFICACAO: Arquivo['anexo'] = {
+  codigo: 'CLASSIFICACAO' as Arquivo['anexo']['codigo'],
+  rotulo: 'Anexo I – Classificação',
+};
+
 const exigencia = (codigo: Exigencia, rotulo: string) => ({
   codigo: codigo as ExigenciaDoCalculoCodigo,
   rotulo,
@@ -137,14 +142,13 @@ function arquivo(nome: string, parte: number): Arquivo {
   return {
     id: `arquivo-${parte}`,
     nome,
-    anexo: {
-      codigo: 'CLASSIFICACAO' as Arquivo['anexo']['codigo'],
-      rotulo: 'Anexo I – Classificação',
-    },
+    anexo: ANEXO_DA_CLASSIFICACAO,
     parte,
     totalDePartes: ARQUIVOS_GERADOS.length,
     tamanhoEmBytes: 2048,
     formato: { codigo: 'PDF' as Arquivo['formato']['codigo'], rotulo: 'PDF' },
+    assinado: null,
+    assinadoConfirmado: null,
   };
 }
 
