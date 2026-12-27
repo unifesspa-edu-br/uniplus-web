@@ -50,6 +50,47 @@ test('manifesta interesse só com o teclado e vê o comprovante', async ({ page 
   expect(servidor.confirmacoes).toEqual([{ numeroDaChamada: 1 }]);
 });
 
+async function abrirDialogoComTextoAmpliado(page: Page): Promise<void> {
+  const manifestar = page.getByRole('button', { name: 'Manifestar interesse na 1ª chamada' });
+  await tabAte(page, manifestar);
+  await expect(manifestar).toBeInViewport({ ratio: 1 });
+  expect(await horizontalOverflow(page)).toEqual([]);
+  await page.keyboard.press('Enter');
+}
+
+async function conferirDialogoComTextoAmpliado(page: Page): Promise<void> {
+  const dialogo = page.getByRole('dialog');
+  const fechar = dialogo.getByRole('button', { name: 'Fechar', exact: true });
+  await expect(fechar).toBeFocused();
+  await expect(fechar).toBeInViewport({ ratio: 1 });
+  for (const nome of ['Voltar', 'Confirmar manifestação']) {
+    const botao = dialogo.getByRole('button', { name: nome, exact: true });
+    await tabAte(page, botao);
+    await expect(botao).toBeInViewport({ ratio: 1 });
+  }
+  expect(await horizontalOverflow(page)).toEqual([]);
+  expect(await dialogo.evaluate((elemento) => elemento.scrollWidth <= elemento.clientWidth)).toBe(
+    true,
+  );
+}
+
+for (const width of [768, 1280]) {
+  test(`permite confirmar pelo teclado com texto a 200% em ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    const servidor = await simularManifestacao(page, 'ABERTO');
+    await abrirLista(page);
+    await acionarPeloTeclado(page, page.getByRole('link', { name: /Manifestação de interesse/ }));
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    await abrirDialogoComTextoAmpliado(page);
+    await conferirDialogoComTextoAmpliado(page);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Comprovante da manifestação' })).toBeVisible();
+    expect(servidor.confirmacoes).toEqual([{ numeroDaChamada: 1 }]);
+  });
+}
+
 test('com o prazo encerrado explica a consequência e não oferece a ação', async ({ page }) => {
   await simularManifestacao(page, 'ENCERRADO');
   await abrirLista(page);
