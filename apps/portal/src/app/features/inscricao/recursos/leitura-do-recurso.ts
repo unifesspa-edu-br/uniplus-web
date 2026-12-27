@@ -13,7 +13,7 @@ import {
   type FalhaDaLeitura,
   FALHA_SEM_RESPOSTA,
   lerCargaDoRecurso,
-  lerSituacaoGravada,
+  relerCargaDoRecurso,
 } from './carga-do-recurso';
 import {
   decisoesJaContestadas,
@@ -120,10 +120,11 @@ export class LeituraDoRecurso {
   async relerGravado(): Promise<boolean> {
     const identificacao = this.identificacaoPedida();
     if (identificacao === null) return false;
-    const leitura = lerSituacaoGravada(this.api, identificacao).pipe(catchError(() => of(null)));
+    const leitura = relerCargaDoRecurso(this.api, identificacao).pipe(catchError(() => of(null)));
     const desfecho = await firstValueFrom(leitura);
-    if (!desfecho?.ok) return false;
-    this.situacao.set(desfecho.dado);
+    if (!desfecho?.situacao.ok || (desfecho.formulario && !desfecho.formulario.ok)) return false;
+    this.situacao.set(desfecho.situacao.dado);
+    this.formularioDoRecurso.set(desfecho.formulario?.data ?? null);
     return true;
   }
 

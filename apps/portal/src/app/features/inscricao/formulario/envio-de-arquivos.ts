@@ -144,6 +144,11 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
     this.comandos.esquecerRemocoesInconclusivas();
   }
 
+  adotarDocumentosDoServidor(): void {
+    this.confirmados.set([]);
+    this.alterados.set(new Map());
+  }
+
   protected explicar(problema?: ProblemDetails): string {
     return this.meios.explicar(problema);
   }

@@ -85,13 +85,14 @@ export class FormularioDoRecursoComponent {
   protected readonly instanteEmBelem = instanteEmBelem;
   protected readonly caminhoDaVersao = caminhoDaVersao;
   protected readonly ultimaVersaoCarregada = signal(false);
+  protected readonly documentosAlterados = signal(false);
   protected readonly caminhoDoComprovante = computed(() => {
     const identificacao = this.leitura.identificacao();
     const recibo = this.envio.recibo();
     return identificacao && recibo ? caminhoDaVersao(identificacao, recibo.versao) : null;
   });
   protected readonly bloqueado = computed(
-    () => this.envio.enviando() || this.envio.edicaoBloqueada(),
+    () => this.envio.enviando() || this.envio.edicaoBloqueada() || this.envio.relendo(),
   );
 
   constructor() {
@@ -106,7 +107,31 @@ export class FormularioDoRecursoComponent {
   }
 
   protected async carregarUltimaVersao(): Promise<void> {
-    if (await this.envio.carregarUltimaVersao()) this.ultimaVersaoCarregada.set(true);
+    const anexos = this.anexos();
+    if (anexos?.ocupado()) return;
+    this.documentosAlterados.set(false);
+    const anteriores = this.idsDosDocumentos();
+    if (!(await this.envio.carregarUltimaVersao())) return;
+    if (this.leitura.modo() !== 'soLeitura') {
+      anexos?.adotarDocumentosDoServidor();
+      this.documentosAlterados.set(anteriores !== this.idsDosDocumentos());
+    }
+    this.ultimaVersaoCarregada.set(true);
+  }
+
+  private idsDosDocumentos(): string {
+    const dados = this.leitura.documentos();
+    const anexos = this.anexos();
+    const documentos = [
+      ...(dados?.documentos ?? []),
+      ...(dados?.documentosNaoAceitos.flatMap((d) => d.arquivos) ?? []),
+    ];
+    const ids = documentos
+      .filter((d) => !d.retirado && anexos?.alteracoes().get(d.arquivoId)?.tipo !== 'RETIRADO')
+      .map((d) => d.arquivoId);
+    return JSON.stringify(
+      [...new Set([...ids, ...(anexos?.arquivos().map((a) => a.arquivoId) ?? [])])].sort(),
+    );
   }
 
   protected enviar(): void {

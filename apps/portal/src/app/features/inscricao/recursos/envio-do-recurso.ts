@@ -42,6 +42,7 @@ export class EnvioDoRecurso {
   readonly recusas = signal<RecusasDoRecurso | null>(null);
   readonly conflito = signal(false);
   readonly falhaDaLeitura = signal(false);
+  readonly relendo = signal(false);
 
   async enviar(preenchimento: PreenchimentoDoRecurso): Promise<void> {
     if (this.edicaoBloqueada() || this.conflito() || this.recibo()) return;
@@ -56,11 +57,16 @@ export class EnvioDoRecurso {
   }
 
   async carregarUltimaVersao(): Promise<boolean> {
-    if (!this.conflito() || this.edicaoBloqueada()) return false;
-    const lida = await this.leitura.relerGravado();
-    this.falhaDaLeitura.set(!lida);
-    if (lida) this.conflito.set(false);
-    return lida;
+    if (!this.conflito() || this.edicaoBloqueada() || this.relendo()) return false;
+    this.relendo.set(true);
+    try {
+      const lida = await this.leitura.relerGravado();
+      this.falhaDaLeitura.set(!lida);
+      if (lida) this.conflito.set(false);
+      return lida;
+    } finally {
+      this.relendo.set(false);
+    }
   }
 
   private montarPedido(preenchimento: PreenchimentoDoRecurso): PedidoDeRecurso | null {

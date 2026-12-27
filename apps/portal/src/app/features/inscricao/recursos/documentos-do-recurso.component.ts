@@ -55,6 +55,7 @@ export class DocumentosDoRecursoComponent {
     documento: DocumentoNaoAceitoNoRecursoDto,
   ): readonly ArquivoEnviado[] {
     const chave = this.chave(documento);
+    const idsDoServidor = new Set(documento.arquivos.map((d) => d.arquivoId));
     const anteriores = documento.arquivos
       .filter((d) => !d.retirado && this.envio().alteracoes().get(d.arquivoId)?.tipo !== 'RETIRADO')
       .map((d) => ({ ...arquivoDoRecurso(d), chave }));
@@ -62,17 +63,21 @@ export class DocumentosDoRecursoComponent {
       ...anteriores,
       ...this.envio()
         .arquivos()
-        .filter((a) => a.chave === chave),
+        .filter((a) => a.chave === chave && !idsDoServidor.has(a.arquivoId)),
     ];
   }
 
   protected arquivos(exigenciaId: string): readonly ArquivoEnviado[] {
     const envio = this.envio();
+    const idsDoServidor = new Set(this.documentos().map((d) => d.arquivoId));
     const anteriores = this.documentos()
       .filter((d) => d.exigenciaId === exigenciaId && !d.ocorrenciaId && !d.retirado)
       .filter((d) => envio.alteracoes().get(d.arquivoId)?.tipo !== 'RETIRADO')
       .map(arquivoDoRecurso);
-    return [...anteriores, ...envio.arquivos().filter((a) => a.chave === exigenciaId)];
+    return [
+      ...anteriores,
+      ...envio.arquivos().filter((a) => a.chave === exigenciaId && !idsDoServidor.has(a.arquivoId)),
+    ];
   }
 }
 

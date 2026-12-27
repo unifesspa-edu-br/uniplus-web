@@ -77,6 +77,7 @@ it('mostra a versão carregada e seu comprovante sem apagar o texto', async () =
     recibo: signal(null),
     recusas: signal(null),
     enviando: signal(false),
+    relendo: signal(false),
     edicaoBloqueada: signal(false),
     conflito,
     falhaDaLeitura: signal(false),

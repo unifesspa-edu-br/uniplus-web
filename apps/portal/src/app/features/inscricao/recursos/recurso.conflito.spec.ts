@@ -111,11 +111,29 @@ it('mantém o texto digitado após resposta 412 e releitura do recurso', async (
   http
     .expectOne(recurso)
     .flush({ ...gravado, versao: 2 }, { headers: new HttpHeaders({ ETag: '"v2"' }) });
+  http.expectOne(`${recurso}/formulario`).flush(null, { status: 500, statusText: 'Erro' });
+  await tela.whenStable();
+  tela.detectChanges();
+  expect(envio.conflito()).toBe(true);
+  expect(elemento.textContent).toContain('Não foi possível carregar a última versão');
+  botao?.click();
+  http.expectOne(lista).flush([situacao]);
+  http
+    .expectOne(recurso)
+    .flush({ ...gravado, versao: 2 }, { headers: new HttpHeaders({ ETag: '"v2"' }) });
+  http.expectOne(`${recurso}/formulario`).flush({
+    formulario: FORMULARIO_DE_INSCRICAO_MOCK,
+    documentosAceitos: [],
+    documentosNaoAceitos: [],
+    documentos: [],
+  });
   await tela.whenStable();
   tela.detectChanges();
   expect(elemento.querySelector<HTMLInputElement>('input:not([type="file"])')?.value).toBe(
     'Texto preservado',
   );
   expect(elemento.textContent).toContain('versão mais nova enviada');
+  expect(elemento.textContent).not.toContain('A lista de documentos foi alterada.');
+  expect(envio.conflito()).toBe(false);
   http.verify();
 });

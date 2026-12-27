@@ -20,6 +20,88 @@ import {
 } from '../formulario/envio-de-documentos-da-inscricao.testing';
 
 describe('documentos do recurso', () => {
+  it.each(['opcional', 'não aceito'])(
+    'mostra uma vez o arquivo relido e confirmado: %s',
+    async (tipo) => {
+      TestBed.configureTestingModule({
+        providers: [
+          EnvioDeDocumentosDoRecurso,
+          {
+            provide: RecursosDaInscricaoApi,
+            useValue: {
+              iniciarEnvioDeDocumento: () => of(okResult(DESTINO)),
+              confirmarEnvioDeDocumento: () => of(okResult(CONFIRMADO)),
+            },
+          },
+          { provide: SignedUploadClient, useValue: { enviar: () => respostaDoArmazenamento() } },
+        ],
+      });
+      const envio = TestBed.inject(EnvioDeDocumentosDoRecurso).paraORecurso({
+        processoSeletivoId: 'p',
+        prazoDeRecursoId: 'r',
+      });
+      const arquivo: DocumentoDoRecursoDto = {
+        arquivoId: CONFIRMADO.arquivoId,
+        exigenciaId: 'exigencia',
+        nome: 'Comprovante',
+        rotulo: 'Arquivo 3',
+        tipoDeMidia: 'application/pdf',
+        tamanhoBytes: 7,
+        confirmadoEm: '2026-12-20T12:00:00Z',
+        situacao: { codigo: SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO, rotulo: 'Verificado' },
+        mensagem: null,
+        naVersaoAtual: true,
+        retirado: false,
+        podeAbrir: true,
+        podeRetirar: true,
+      };
+      const tela = TestBed.createComponent(DocumentosDoRecursoComponent);
+      tela.componentRef.setInput(
+        'documentosAceitos',
+        tipo === 'opcional'
+          ? [
+              {
+                exigenciaId: 'exigencia',
+                nome: 'Comprovante',
+                obrigatorio: false,
+                formatosAceitos: [{ codigo: FormatoPermitidoCodigo.PDF, rotulo: 'PDF' }],
+                tamanhoMaximoBytes: 1000,
+              },
+            ]
+          : [],
+      );
+      tela.componentRef.setInput(
+        'documentosNaoAceitos',
+        tipo === 'não aceito'
+          ? [
+              {
+                ...DOCUMENTO_NAO_ACEITO,
+                arquivos: [arquivo],
+              },
+            ]
+          : [],
+      );
+      tela.componentRef.setInput('documentos', tipo === 'opcional' ? [arquivo] : []);
+      tela.componentRef.setInput('envio', envio);
+      const chave = tipo === 'opcional' ? 'exigencia' : 'documentos.exigencia.pessoa-1';
+      await envio.enviar(
+        {
+          ...ALVO,
+          chave,
+          exigenciaId: 'exigencia',
+          ocorrenciaId: tipo === 'opcional' ? null : 'pessoa-1',
+        },
+        new File(['arquivo'], 'arquivo.pdf'),
+        vi.fn(),
+      );
+      tela.detectChanges();
+      expect(
+        (tela.nativeElement as HTMLElement).querySelectorAll(
+          `[data-remover="${arquivo.arquivoId}"]`,
+        ),
+      ).toHaveLength(1);
+    },
+  );
   it('explica as partes e liga parecer e recusa ao envio da pessoa sem identificação', () => {
     TestBed.configureTestingModule({
       providers: [
