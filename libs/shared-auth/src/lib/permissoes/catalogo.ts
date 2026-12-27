@@ -93,6 +93,8 @@ export const PERMISSAO = {
     inscricoesConsultar: 'selecao:inscricoes:consultar',
     inscricoesEmitirComprovante: 'selecao:inscricoes:emitir-comprovante',
     leiautesInepConsultar: 'selecao:leiautes-inep:consultar',
+    manifestacoesDeInteresseConsultar: 'selecao:manifestacoes-de-interesse:consultar',
+    manifestacoesDeInteresseDefinirPrazo: 'selecao:manifestacoes-de-interesse:definir-prazo',
     motivosDeDecisaoManter: 'selecao:motivos-de-decisao:manter',
     notasEnemImportar: 'selecao:notas-enem:importar',
     obrigatoriedadesLegaisManter: 'selecao:obrigatoriedades-legais:manter',
