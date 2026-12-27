@@ -6,7 +6,11 @@
   [detalheNaoEncontrada]="semProcesso.detalhe"
 />
 
-@if (fase.semFase()) {
+@if (!publicacao.recusa().incerta && publicacao.recusa().gerais.length > 0) {
+<ui-alert variant="danger" heading="A chamada não foi publicada">
+  <ui-recusa-do-campo [recusas]="publicacao.recusa().gerais" />
+</ui-alert>
+} @if (fase.semFase()) {
 <ui-empty-state heading="Este processo não tem esta fase organizada em chamadas" />
 } @if (fase.endereco(); as endereco) {
 <ui-estado-da-leitura
