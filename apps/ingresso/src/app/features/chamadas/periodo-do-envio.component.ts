@@ -10,9 +10,7 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import type { FaseDeChamadas, PropostaDaChamadaDto } from '@uniplus/shared-data/ingresso';
 import {
-  AlertComponent,
   CampoDeDataEHoraComponent,
-  RecusaDoCampoComponent,
   IndisponivelPeloMotivoDirective,
 } from '@uniplus/shared-ui/components';
 
@@ -25,10 +23,8 @@ import type { PublicacaoDaChamada } from './publicacao-da-chamada';
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    AlertComponent,
     AtoDaChamadaComponent,
     CampoDeDataEHoraComponent,
-    RecusaDoCampoComponent,
     IndisponivelPeloMotivoDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

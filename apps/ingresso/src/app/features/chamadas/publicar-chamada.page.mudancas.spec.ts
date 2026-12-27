@@ -164,4 +164,76 @@ describe('mudanças durante a publicação da chamada', () => {
     repetido.flush({ ...CHAMADA, id: 'publicada' }, { status: 201, statusText: 'Created' });
     await tela.responder(rotaProposta, proposta);
   });
+
+  it('mostra a recusa definitiva da repetição quando a proposta foi recusada', async () => {
+    await abrir();
+    await preencher();
+    await clicar('Publicar chamada');
+    await clicar('Confirmar a publicação');
+    tela.api
+      .expectOne((r) => r.url === ROTA_DAS_CHAMADAS && r.method === 'POST')
+      .error(new ProgressEvent('error'));
+    await tela.propagar();
+    await clicar('Cancelar');
+    await clicar('Ver os totais');
+    const tipo = 'https://erros.uniplus.unifesspa.edu.br/uniplus.ingresso.chamada';
+    tela.api
+      .expectOne((r) => r.url === rotaProposta)
+      .flush(
+        {
+          type: `${tipo}.numero_ja_usado`,
+          title: 'Recusado',
+          status: 409,
+          code: 'uniplus.ingresso.chamada.numero_ja_usado',
+          detail: 'O número 2 já foi usado nesta fase.',
+          traceId: 't1',
+        },
+        {
+          status: 409,
+          statusText: 'Conflict',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+    await tela.propagar();
+    await tela.responder(ROTA_DAS_CHAMADAS, [CHAMADA]);
+    await clicar('Repetir a publicação');
+    await clicar('Repetir envio');
+    tela.api
+      .expectOne((r) => r.url === ROTA_DAS_CHAMADAS && r.method === 'POST')
+      .flush(
+        {
+          type: `${tipo}.sem_permissao_para_publicar`,
+          title: 'Recusado',
+          status: 403,
+          code: 'uniplus.ingresso.chamada.sem_permissao_para_publicar',
+          detail: 'Acesso recusado na unidade.',
+          traceId: 't1',
+          errors: [
+            {
+              code: 'uniplus.ingresso.chamada.sem_permissao_para_publicar',
+              message: 'Acesso recusado na unidade.',
+            },
+            {
+              field: 'ato.assinante',
+              code: 'uniplus.selecao.ato.assinante',
+              message: 'Confira quem assina.',
+            },
+          ],
+        },
+        {
+          status: 403,
+          statusText: 'Forbidden',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+    await tela.propagar();
+    const avisos = [...tela.host.querySelectorAll('ui-alert')].filter((aviso) =>
+      aviso.textContent?.includes('A chamada não foi publicada'),
+    );
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0].textContent).toContain('Acesso recusado na unidade.');
+    expect(avisos[0].textContent).toContain('Confira quem assina.');
+    expect(avisos[0].querySelector('[role="alert"]')?.getAttribute('aria-live')).toBe('assertive');
+    expect(document.activeElement).toBe(tela.host.querySelector('#ing-numero'));
+  });
 });

@@ -160,6 +160,11 @@ describe('a publicação da chamada', () => {
     await tela.propagar();
 
     expect(tela.texto()).toContain(frase);
+    expect(
+      [...tela.host.querySelectorAll('ui-alert')].filter((aviso) =>
+        aviso.textContent?.includes('A chamada não foi publicada'),
+      ),
+    ).toHaveLength(1);
     expect(campos()[0].value).toBe('2027-01-29T08:00');
     expect(campos()[0].disabled).toBe(false);
     expect(tela.navegar).not.toHaveBeenCalled();
@@ -317,6 +322,11 @@ describe('a publicação da chamada', () => {
     await tela.propagar();
 
     expect(tela.host.querySelector('#ing-ato-assinante-erro')?.textContent).toContain(frase);
+    expect(
+      [...tela.host.querySelectorAll('ui-alert')].some((aviso) =>
+        aviso.textContent?.includes(frase),
+      ),
+    ).toBe(true);
   });
 
   it('com o envio recusado na unidade da fase, diz o que conferir e fica na tela', async () => {
