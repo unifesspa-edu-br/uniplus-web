@@ -23,8 +23,8 @@ import { textoDoEnvioRecebido } from './textos-do-envio-do-recurso';
 import { caminhoDaVersao } from './caminhos-do-recurso';
 import { DocumentosDoRecursoComponent } from './documentos-do-recurso.component';
 import { EnvioDeDocumentosDoRecurso } from './envio-de-documentos-do-recurso';
-import { dataDoEnvioPorExtenso } from './situacao-do-recurso';
 import { decisoesDoEnvio } from './decisoes-do-recurso';
+import { instanteEmBelem } from '../instante-em-belem';
 
 @Component({
   selector: 'ptl-formulario-do-recurso',
@@ -82,7 +82,7 @@ export class FormularioDoRecursoComponent {
     );
   });
   protected readonly textoDoEnvioRecebido = textoDoEnvioRecebido;
-  protected readonly dataDoEnvioPorExtenso = dataDoEnvioPorExtenso;
+  protected readonly instanteEmBelem = instanteEmBelem;
   protected readonly caminhoDaVersao = caminhoDaVersao;
   protected readonly ultimaVersaoCarregada = signal(false);
   protected readonly caminhoDoComprovante = computed(() => {

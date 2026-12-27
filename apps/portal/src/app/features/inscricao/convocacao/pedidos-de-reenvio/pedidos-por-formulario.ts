@@ -8,7 +8,6 @@ import {
 
 import { motivoDeNaoEnviar } from '../impedimento-do-envio';
 import { enderecoDo } from '../permissao-da-convocacao';
-import { instantePorExtenso } from '../situacao-do-envio';
 import { titulosQueDistinguem } from '../titulo-do-formulario';
 import {
   type Destino,
@@ -18,6 +17,7 @@ import {
   linkDoFormulario,
 } from './link-do-formulario';
 import { SE_PODE_CORRIGIR, fraseDaSituacao } from './situacao-do-item';
+import { instanteEmBelem } from '../../instante-em-belem';
 
 export interface ItemNaTela {
   readonly itemDoPedidoId: string;
@@ -201,10 +201,10 @@ function pedidoNaTela(
   pedido: PedidoDeReenvioDto,
   envio: EnvioDoFormulario,
 ): PedidoNaTela {
-  const fimDoPrazo = pedido.fimDoPrazo ? instantePorExtenso(pedido.fimDoPrazo) : null;
+  const fimDoPrazo = pedido.fimDoPrazo ? instanteEmBelem(pedido.fimDoPrazo) : null;
   return {
     pedidoId: pedido.pedidoId,
-    pedidoEm: instantePorExtenso(pedido.pedidoEm),
+    pedidoEm: instanteEmBelem(pedido.pedidoEm),
     fimDoPrazo,
     itens: pedido.itens.map((item) => itemComLink(destino, item, fimDoPrazo, envio)),
   };

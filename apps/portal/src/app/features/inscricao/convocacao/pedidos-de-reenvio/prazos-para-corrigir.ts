@@ -5,9 +5,10 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { motivoDeNaoEnviar } from '../impedimento-do-envio';
-import { foiEnviado, instantePorExtenso } from '../situacao-do-envio';
+import { foiEnviado } from '../situacao-do-envio';
 import { titulosQueDistinguem } from '../titulo-do-formulario';
 import { type LinkDoPedido, linkDoFormulario } from './link-do-formulario';
+import { instanteEmBelem } from '../../instante-em-belem';
 
 /** Até quando se pode corrigir um formulário já enviado. */
 export interface PrazoParaCorrigir {
@@ -36,7 +37,7 @@ function prazoDe(
 ): readonly PrazoParaCorrigir[] {
   const { codigo, fimDoEnvio, situacaoDoPrazo } = resumo;
   if (!foiEnviado(resumo) || fimDoEnvio === null) return [];
-  const fim = instantePorExtenso(fimDoEnvio);
+  const fim = instanteEmBelem(fimDoEnvio);
   if (situacaoDoPrazo.codigo !== Prazo.ABERTO) {
     return [{ codigo, frase: `${titulo}: o prazo de envio terminou em ${fim}.`, link: null }];
   }

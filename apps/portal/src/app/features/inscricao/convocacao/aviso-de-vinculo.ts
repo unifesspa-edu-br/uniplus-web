@@ -7,11 +7,12 @@ import {
 import type { UiAlertVariant } from '@uniplus/shared-ui/components';
 import { formatarDataBr } from '@uniplus/shared-utils';
 
-import { foiEnviado, instantePorExtenso } from './situacao-do-envio';
+import { foiEnviado } from './situacao-do-envio';
 import {
   type RecusaDaVerificacao,
   TEXTOS_DO_AVISO_DE_VINCULO as TEXTOS,
 } from './textos-do-aviso-de-vinculo';
+import { instanteEmBelem } from '../instante-em-belem';
 
 /** O que a pessoa lê na página sobre o vínculo de graduação dela. */
 export interface AvisoDeVinculo {
@@ -72,5 +73,5 @@ function dataDaConsulta({ consultadaEm }: ConsultaDeVinculoDto): string | null {
 }
 
 function fimPorExtenso({ fimDoEnvio }: FormularioDaConvocacaoResumoDto): string | null {
-  return fimDoEnvio === null ? null : instantePorExtenso(fimDoEnvio);
+  return fimDoEnvio === null ? null : instanteEmBelem(fimDoEnvio);
 }

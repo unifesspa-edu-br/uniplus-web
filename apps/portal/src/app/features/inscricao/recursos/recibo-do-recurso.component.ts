@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { ComprovanteDoRecursoDto } from '@uniplus/shared-data/selecao';
 import { DadoDirective, ListaDeDadosComponent, TagComponent } from '@uniplus/shared-ui/components';
-import { dataDoEnvioPorExtenso } from './situacao-do-recurso';
+import { instanteEmBelem } from '../instante-em-belem';
 
 @Component({
   selector: 'ptl-recibo-do-recurso',
@@ -25,7 +25,5 @@ import { dataDoEnvioPorExtenso } from './situacao-do-recurso';
 })
 export class ReciboDoRecursoComponent {
   readonly comprovante = input.required<ComprovanteDoRecursoDto>();
-  protected readonly enviadaEm = computed(() =>
-    dataDoEnvioPorExtenso(this.comprovante().apresentadaEm),
-  );
+  protected readonly enviadaEm = computed(() => instanteEmBelem(this.comprovante().apresentadaEm));
 }

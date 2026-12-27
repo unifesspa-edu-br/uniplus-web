@@ -3,7 +3,7 @@ import type {
   RecursoDaInscricaoDto,
   RecursoDto,
 } from '@uniplus/shared-data/selecao';
-import { FUSO_INSTITUCIONAL, formatarDataComFuso } from '@uniplus/shared-utils';
+import { instanteEmBelem } from '../instante-em-belem';
 
 export const FORA_DO_PRAZO = 'uniplus.selecao.recurso.fora_do_prazo';
 
@@ -44,11 +44,6 @@ export function versaoGravada({ naLista, gravado }: SituacaoLida): VersaoGravada
     : null;
 }
 
-/** Data e hora de um envio, no horário de Belém. */
-export function dataDoEnvioPorExtenso(instante: string): string {
-  return formatarDataComFuso(instante, { id: FUSO_INSTITUCIONAL, nome: 'Belém' });
-}
-
 export function avisoDoPrazoTerminado(versao: VersaoGravada | null): string {
   return `O prazo do recurso terminou. ${oQueVale(versao)}`;
 }
@@ -62,6 +57,6 @@ export function avisoDoImpedimento(
 
 function oQueVale(versao: VersaoGravada | null): string {
   return versao
-    ? `Vale a versão ${versao.numero}, enviada em ${dataDoEnvioPorExtenso(versao.enviadaEm)}.`
+    ? `Vale a versão ${versao.numero}, enviada em ${instanteEmBelem(versao.enviadaEm)}.`
     : 'Nenhum recurso foi enviado.';
 }
