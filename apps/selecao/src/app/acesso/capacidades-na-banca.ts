@@ -25,6 +25,7 @@ export const SEM_CAPACIDADES: CapacidadesNaBanca = {
   bancasDeAvaliacao: [],
   emitirParecerDaClassificacao: false,
   bancasDaClassificacao: [],
+  bancasDeRecurso: [],
   bancasComSessoes: [],
 };
 
