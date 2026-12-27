@@ -27,6 +27,8 @@ export {
   SituacaoDoParecerNaApuracaoCodigo,
 } from './schema';
 export { SELECAO_BASE_PATH } from './tokens';
+export * from './verificacao-de-vinculos.api';
+export type { ResultadoDaVerificacaoDeVinculos } from './verificacao-de-vinculos.contrato';
 export {
   PARAMETROS_DA_ELIMINACAO,
   PARAMETROS_DO_DESEMPATE,

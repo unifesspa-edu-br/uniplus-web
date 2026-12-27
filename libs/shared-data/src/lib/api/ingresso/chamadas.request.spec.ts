@@ -1,10 +1,14 @@
 import { HttpContext } from '@angular/common/http';
-import { VENDOR_MIME_TOKEN } from '@uniplus/shared-core/http';
+import {
+  RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA,
+  VENDOR_MIME_TOKEN,
+} from '@uniplus/shared-core/http';
 import {
   chamadaDetalhadaRequest,
   chamadasDaFaseRequest,
   convocacoesDaChamadaRequest,
   propostaDaChamadaRequest,
+  vinculosDaPropostaRequest,
 } from './chamadas.request';
 
 const BASE = 'http://api';
@@ -42,5 +46,17 @@ describe('pedidos de leitura das chamadas', () => {
     expect(pedido.url).toBe(`${CHAMADAS}/proposta`);
     expect(String(pedido.params)).toBe('numero=2');
     expect(tipo(pedido.context)).toEqual({ resource: 'proposta-de-chamada', version: 1 });
+  });
+
+  it('pede os vínculos somente para o curso informado', () => {
+    const pedido = vinculosDaPropostaRequest(BASE, FASE, { numero: 2, ofertaCursoId: 'curso' });
+    expect(pedido.url).toBe(`${CHAMADAS}/proposta/convocados/vinculo-ativo`);
+    expect(tipo(pedido.context)).toEqual({ resource: 'vinculos-da-proposta', version: 1 });
+  });
+
+  it('informa o número, o curso e o tratamento da recusa na consulta de vínculos', () => {
+    const pedido = vinculosDaPropostaRequest(BASE, FASE, { numero: 2, ofertaCursoId: 'curso' });
+    expect(String(pedido.params)).toBe('numero=2&ofertaCursoId=curso');
+    expect(pedido.context?.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
   });
 });

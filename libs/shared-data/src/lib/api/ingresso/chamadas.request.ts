@@ -15,6 +15,7 @@ export type ConvocacaoDaChamadaDto = components['schemas']['ConvocacaoDaChamadaD
 export type PropostaDaChamadaDto = components['schemas']['PropostaDaChamadaDto'];
 export type CursoDaPropostaDto = components['schemas']['CursoDaPropostaDto'];
 export type ConvocadosDaPropostaDto = components['schemas']['ConvocadosDaPropostaDto'];
+export type VinculosDaPropostaDto = components['schemas']['VinculosDaPropostaDto'];
 export type ConvocadoDaPropostaDto = components['schemas']['ConvocadoDaPropostaDto'];
 export type ModalidadeDaPropostaDto = components['schemas']['ModalidadeDaPropostaDto'];
 
@@ -64,6 +65,19 @@ export function convocadosDaPropostaRequest(
     url: `${rotaDasChamadas(basePath, fase)}/proposta/convocados`,
     params: new HttpParams().set('numero', numero).set('ofertaCursoId', ofertaCursoId),
     context: withVendorMime('convocados-da-proposta', 1, comRecusaDePermissaoTratadaNaChamada()),
+  };
+}
+
+/** Situações de vínculo das pessoas convocadas para o curso aberto. */
+export function vinculosDaPropostaRequest(
+  basePath: string,
+  fase: FaseDeChamadas,
+  curso: { readonly numero: number; readonly ofertaCursoId: string },
+): HttpResourceRequest {
+  return {
+    url: `${rotaDasChamadas(basePath, fase)}/proposta/convocados/vinculo-ativo`,
+    params: new HttpParams().set('numero', curso.numero).set('ofertaCursoId', curso.ofertaCursoId),
+    context: withVendorMime('vinculos-da-proposta', 1, comRecusaDePermissaoTratadaNaChamada()),
   };
 }
 
