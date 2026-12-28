@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { HttpHeaders } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -42,6 +43,7 @@ it('não conclui o diálogo novo quando a resposta chega depois do descarte', as
   const estado = signal('carregada');
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       { provide: PermissoesService, useValue: { estado: () => estado(), temAlguma: () => true } },
     ],
@@ -96,6 +98,7 @@ it('repete o encerramento da substituição após revalidar o acesso', async () 
   const estado = signal('carregada');
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       { provide: PermissoesService, useValue: { estado: () => estado(), temAlguma: () => true } },
     ],
@@ -160,6 +163,7 @@ it('repete o encerramento da substituição após revalidar o acesso', async () 
 it('ignora a resposta anterior ao trocar o processo com o diálogo montado', async () => {
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: PermissoesService,

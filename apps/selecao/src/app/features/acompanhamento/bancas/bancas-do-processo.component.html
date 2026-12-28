@@ -42,6 +42,9 @@
           description="O processo seletivo publicado não declara bancas em nenhuma fase ou etapa."
         />
       } @else {
+        @if (rotaDosRecursosSemBanca(); as rota) {
+          <a [routerLink]="rota">Recursos que aguardam banca</a>
+        }
         <sel-distribuicao-entre-bancas [processoId]="processoId()" [fases]="fases()" />
         <sel-cadastro-das-bancas
           [processoId]="processoId()"

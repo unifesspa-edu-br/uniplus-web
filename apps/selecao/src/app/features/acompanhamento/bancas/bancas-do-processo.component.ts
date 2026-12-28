@@ -6,6 +6,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { useApiResource } from '@uniplus/shared-core/http';
 import {
@@ -30,6 +31,7 @@ import { CadastroDasBancasComponent } from './cadastro/cadastro-das-bancas.compo
 import { DistribuicaoEntreBancasComponent } from './distribuicao/distribuicao-entre-bancas.component';
 import { fasesComAnalises } from './distribuicao/fases-com-analises';
 import { MudancasNasBancas } from './mudancas-nas-bancas';
+import { rotaDaTelaDosRecursos } from './recursos-sem-banca/rota-da-tela-dos-recursos';
 
 /** Se a conta pode ver as bancas: `verificando` enquanto as permissões carregam. */
 type AcessoAsBancas = 'verificando' | 'negado' | 'concedido';
@@ -48,6 +50,7 @@ type AcessoAsBancas = 'verificando' | 'negado' | 'concedido';
     DistribuicaoEntreBancasComponent,
     EmptyStateComponent,
     FalhaDeLeituraComponent,
+    RouterLink,
     SpinnerComponent,
   ],
   providers: [MudancasNasBancas],
@@ -107,5 +110,13 @@ export class BancasDoProcessoComponent {
             rotaDosRecursos(this.processoId(), banca),
           ]),
       ),
+  );
+  /** As fases em que a unidade pode ter recurso a encaminhar. */
+  protected readonly rotaDosRecursosSemBanca = computed(() =>
+    this.acesso() === 'concedido' &&
+    this.permissoes.temAlguma(PERMISSAO.selecao.bancasIndicar) &&
+    fasesComBancas(this.analises()).length > 0
+      ? rotaDaTelaDosRecursos(this.processoId())
+      : null,
   );
 }

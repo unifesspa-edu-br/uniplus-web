@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -37,6 +38,7 @@ it('recupera a confirmação após revalidar o acesso às bancas', async () => {
   ];
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: PermissoesService,
@@ -125,6 +127,7 @@ it('isola as bancas e preserva envio ao renovar a sessão da mesma pessoa', asyn
   const sessao = signal({ pessoa: 'primeira', token: 'original' });
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: CapacidadesNaBancaDoProcesso,

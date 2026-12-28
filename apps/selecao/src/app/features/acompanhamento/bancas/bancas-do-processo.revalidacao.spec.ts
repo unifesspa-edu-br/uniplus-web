@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -23,6 +24,7 @@ it.each(casos)('recupera $nome após revalidar acesso', async (caso) => {
   const estado = signal('carregada');
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: PermissoesService,
@@ -85,6 +87,7 @@ it.each(casos.flatMap((caso) => [false, true].map((trocarProcesso) => ({ caso, t
     const estado = signal('carregada');
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
         { provide: PermissoesService, useValue: { estado: () => estado(), temAlguma: () => true } },
       ],
@@ -136,6 +139,7 @@ it.each(casos.flatMap((caso) => [200, 500, 404, 403].map((status) => ({ caso, st
   async ({ caso, status }) => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
         {
           provide: PermissoesService,
@@ -179,6 +183,7 @@ it.each(casos.flatMap((caso) => [200, 500, 404, 403].map((status) => ({ caso, st
 it.each(casos)('repete $nome enquanto a releitura da banca está pendente', async (caso) => {
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       ...provedoresDosDialogos(EMISSOR, [bancasDoProcessoDeTeste]),
       {
         provide: PermissoesService,

@@ -1,0 +1,90 @@
+<section class="form-grid form-grid--1col" [attr.aria-labelledby]="'fase-' + faseId()">
+  <h2 [id]="'fase-' + faseId()">Fase {{ fase().nome }}</h2>
+  <ui-regiao-de-aviso [aviso]="anunciador.aviso()" />
+  <div #resultado tabindex="-1">
+    @if (concluido()) {
+      <ui-alert variant="success" [dynamic]="false">{{ concluido() }}</ui-alert>
+    }
+    <ui-recusa-no-dialogo
+      [recusa]="recusaAtual()"
+      [complemento]="complemento()"
+      [textoIncerto]="textoIncerto()"
+    />
+    @if (ato.envio.semConfirmacao(); as recurso) {
+      <p [id]="'encaminhar-sem-confirmacao-' + faseId()">
+        Há um envio sem confirmação. Repita-o antes de enviar outro comando.
+      </p>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [uiIndisponivelPeloMotivo]="ato.envio.enviando() ? 'encaminhar-enviando-' + faseId() : null"
+        (click)="encaminhar(recurso)"
+      >
+        Repetir envio
+      </button>
+    }
+    @if (indicacao.envio.semConfirmacao(); as recurso) {
+      <p [id]="'encaminhar-sem-confirmacao-' + faseId()">
+        Há um envio sem confirmação. Repita-o antes de enviar outro comando.
+      </p>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [uiIndisponivelPeloMotivo]="
+          indicacao.envio.enviando() ? 'encaminhar-enviando-' + faseId() : null
+        "
+        (click)="indicar(recurso)"
+      >
+        Repetir envio
+      </button>
+    }
+  </div>
+  @if (envioAtual().enviando()) {
+    <p [id]="'encaminhar-enviando-' + faseId()">Aguarde o envio anterior terminar.</p>
+  }
+  @if (recusaDaLista(); as recusa) {
+    <div role="alert">
+      <ui-empty-state
+        variant="error"
+        [heading]="textosDaRecusa[recusa].titulo"
+        [description]="textosDaRecusa[recusa].descricao"
+      />
+    </div>
+  } @else {
+    @if (lista.recomecou()) {
+      <ui-alert variant="info" heading="A lista voltou à primeira página">
+        A lista mudou e a página anterior deixou de estar disponível.
+      </ui-alert>
+    }
+    <ui-falha-de-leitura
+      titulo="Não foi possível carregar os recursos que aguardam banca"
+      [leitura]="leitura"
+    />
+    @if (lista.carregando()) {
+      <p [id]="'encaminhar-carregando-' + faseId()" role="status">
+        <ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando os recursos
+      </p>
+    }
+    <p role="status">{{ quantidade() }}</p>
+    @if (linhas().length > 0) {
+      <sel-tabela-dos-recursos
+        [linhas]="linhas()"
+        [faseId]="faseId()"
+        [idDoImpedimento]="idDoImpedimento()"
+        (encaminhar)="pedirParaEncaminhar($event)"
+        (indicar)="pedirIndicacao($event)"
+      />
+    }
+    <ui-list-footer
+      navigationLabel="Paginação dos recursos que aguardam banca"
+      [pageSizeOptions]="opcoesLimite"
+      [pageSize]="lista.limite()"
+      (pageSizeChange)="trocarLimite($event)"
+      [hasRows]="linhas().length > 0 || lista.cursores().anterior !== null"
+      [hasPrevious]="lista.cursores().anterior !== null"
+      [hasNext]="lista.cursores().proximo !== null"
+      (previous)="lista.paginaAnterior()"
+      (next)="lista.proximaPagina()"
+    />
+  }
+</section>
