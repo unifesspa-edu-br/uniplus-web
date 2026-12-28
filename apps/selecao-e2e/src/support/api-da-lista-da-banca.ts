@@ -86,6 +86,33 @@ function registrado(route: Route): PedidoRecebido {
   };
 }
 
+async function cumprir(route: Route, pedido: PedidoRecebido, resposta: Resposta) {
+  const { status = 200, corpo, cabecalhos } = resposta;
+  await route.fulfill({
+    status,
+    contentType: tipoDeConteudo(pedido.caminho, status),
+    headers: { ...CABECALHOS, ...cabecalhos },
+    body: JSON.stringify(corpo),
+  });
+}
+
+/** Responde a um pedido da tela à API simulada e o guarda em `recebidos`. */
+export async function atenderPedido(
+  route: Route,
+  recebidos: PedidoRecebido[],
+  responder: (pedido: PedidoRecebido) => Resposta,
+): Promise<void> {
+  if (route.request().method() === 'OPTIONS') {
+    await route.fulfill({ status: 204, headers: CABECALHOS });
+    return;
+  }
+  const pedido = registrado(route);
+  recebidos.push(pedido);
+  const resposta = responder(pedido);
+  if (resposta.semResposta) await route.abort('connectionreset');
+  else await cumprir(route, pedido, resposta);
+}
+
 function atendeAoFiltro(cadastro: CadastroSimuladoNaLista, consulta: URLSearchParams): boolean {
   const campos: readonly (readonly [string, string])[] = [
     ['situacao', cadastro.situacao],
@@ -133,14 +160,16 @@ export class ServidorDaListaDaBanca {
 
   async instalar(page: Page): Promise<void> {
     await page.route(/\/api\//, (route) =>
-      this.entregar(route, () => problema(404, 'uniplus.nao_simulado', 'Rota não simulada')),
+      atenderPedido(route, this.recebidos, () =>
+        problema(404, 'uniplus.nao_simulado', 'Rota não simulada'),
+      ),
     );
     await mockPermissoesEfetivas(page, []);
     await page.route(/\/capacidades-na-banca(\?.*)?$/, (route) =>
-      this.entregar(route, () => ({ corpo: this.capacidades() })),
+      atenderPedido(route, this.recebidos, () => ({ corpo: this.capacidades() })),
     );
     await page.route(RECURSOS_DA_BANCA, (route) =>
-      this.entregar(route, (pedido) => this.daBanca(pedido)),
+      atenderPedido(route, this.recebidos, (pedido) => this.daBanca(pedido)),
     );
   }
 
@@ -162,28 +191,6 @@ export class ServidorDaListaDaBanca {
     const recusa = this.recusaDoEnvio;
     this.recusaDoEnvio = null;
     return recusa ?? aceitar();
-  }
-
-  private async entregar(route: Route, responder: (pedido: PedidoRecebido) => Resposta) {
-    if (route.request().method() === 'OPTIONS') {
-      await route.fulfill({ status: 204, headers: CABECALHOS });
-      return;
-    }
-    const pedido = registrado(route);
-    this.recebidos.push(pedido);
-    const resposta = responder(pedido);
-    if (resposta.semResposta) await route.abort('connectionreset');
-    else await this.cumprir(route, pedido, resposta);
-  }
-
-  private async cumprir(route: Route, pedido: PedidoRecebido, resposta: Resposta) {
-    const { status = 200, corpo, cabecalhos } = resposta;
-    await route.fulfill({
-      status,
-      contentType: tipoDeConteudo(pedido.caminho, status),
-      headers: { ...CABECALHOS, ...cabecalhos },
-      body: JSON.stringify(corpo),
-    });
   }
 
   private capacidades() {
