@@ -72,6 +72,16 @@ export const appRoutes: Routes = [
         data: { breadcrumb: 'Pessoas da análise' },
       },
       {
+        // Os recursos que nenhuma banca recebeu, para a unidade que cuida das bancas.
+        path: 'acompanhamento/processos/:id/recursos-sem-banca',
+        canActivate: [permissaoGuard(PERMISSAO.selecao.bancasIndicar)],
+        loadComponent: () =>
+          import(
+            './features/acompanhamento/bancas/recursos-sem-banca/recursos-sem-banca.page'
+          ).then((m) => m.RecursosSemBancaPage),
+        data: { breadcrumb: 'Recursos sem banca' },
+      },
+      {
         // A lista das inscrições virou a aba Inscrições do acompanhamento. Só o endereço exato da
         // lista é redirecionado; o detalhe e os comprovantes seguem na rota abaixo, com a proteção.
         matcher: enderecoAntigoDaListaDeInscricoes,

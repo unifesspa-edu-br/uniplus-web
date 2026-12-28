@@ -1,0 +1,37 @@
+<ui-page-header heading="Recursos que aguardam banca">
+  <div uiPageActions>
+    <a class="btn btn--tertiary" [routerLink]="rotaDoProcesso()"
+      >Voltar ao acompanhamento do processo</a
+    >
+  </div>
+</ui-page-header>
+@if (!podeConsultar()) {
+<ui-empty-state
+  variant="error"
+  heading="Acesso negado"
+  description="Você não tem permissão para consultar as análises, necessárias para identificar as fases."
+/>
+} @else {
+<ui-falha-de-leitura titulo="Não foi possível carregar as análises" [leitura]="leitura.falha" />
+@switch (leitura.situacao()) { @case ('lendo') {
+<p role="status"><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando as análises</p>
+} @case ('acesso-negado') {
+<ui-empty-state
+  variant="error"
+  heading="Acesso negado"
+  description="Você não tem acesso às análises deste processo."
+/>
+} @case ('nao-encontrada') { <ui-empty-state heading="Nenhuma análise encontrada" /> } @case
+('lida') { @if (todasRecusadas()) {
+<ui-empty-state
+  variant="error"
+  heading="Acesso negado"
+  description="Você não tem acesso aos recursos das fases deste processo."
+/>
+} @else {
+<p role="status">{{ total() }}</p>
+}
+<div [hidden]="todasRecusadas()">
+  @for (fase of fases(); track fase.faseId) { <sel-recursos-da-fase [id]="id()" [fase]="fase" /> }
+</div>
+} } }

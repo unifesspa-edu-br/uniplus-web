@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -35,6 +36,7 @@ describe('BancasDoProcessoComponent, conta que não configura o processo', () =>
     TestBed.configureTestingModule({
       providers: [
         ...provedoresDaBanca(() => CONCEDIDAS),
+        provideRouter([]),
         {
           provide: PermissoesService,
           useValue: { estado: () => 'carregada', temAlguma: () => true },

@@ -1,0 +1,71 @@
+<div class="table-responsive" role="region" tabindex="0" aria-label="Recursos que aguardam banca">
+  <table>
+    <caption class="sr-only">
+      Recursos que aguardam banca
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Inscrição</th>
+        <th scope="col">Nome</th>
+        <th scope="col">Chamada</th>
+        <th scope="col">Modalidade</th>
+        <th scope="col">Recebido em</th>
+        <th scope="col">O que é contestado</th>
+        <th scope="col">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (linha of linhas(); track linha.id) {
+        <tr>
+          <td data-label="Inscrição">{{ linha.numeroInscricao ?? 'Não informada' }}</td>
+          <td data-label="Nome">{{ linha.nome ?? 'Não informado' }}</td>
+          <td data-label="Chamada">{{ linha.chamada ?? 'Fora de chamada' }}</td>
+          <td data-label="Modalidade">{{ linha.recurso.modalidade?.nome ?? 'Não informada' }}</td>
+          <td data-label="Recebido em">
+            {{ linha.recurso.recebidoEm | date: 'dd/MM/yyyy HH:mm' }}
+          </td>
+          <td data-label="O que é contestado">{{ linha.contestado }}</td>
+          <td data-label="Ações">
+            @if (linha.recurso.acoes.includes('ENCAMINHAR')) {
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm"
+                [attr.aria-label]="'Encaminhar o recurso: ' + linha.descricao"
+                [uiIndisponivelPeloMotivo]="idDoImpedimento()"
+                (click)="pedir(linha)"
+              >
+                Encaminhar
+              </button>
+            }
+            @if (linha.recurso.acoes.includes('INDICAR_BANCA')) {
+              <button
+                #botaoIndicacao
+                type="button"
+                class="btn btn--secondary btn--sm"
+                [attr.aria-label]="'Indicar banca para o recurso: ' + linha.descricao"
+                [uiIndisponivelPeloMotivo]="idDoImpedimento()"
+                (click)="abrirIndicacao(linha, botaoIndicacao)"
+              >
+                Indicar banca
+              </button>
+              @if (!linha.recurso.bancas.some(podeReceber)) {
+                <p>Nenhuma banca pode receber este recurso agora.</p>
+              }
+            }
+            @if (linha.recurso.acoes.length === 0) {
+              <p>Este recurso ainda não tem banca definida.</p>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@for (linha of escolhendo() ? [escolhendo()!] : []; track linha.id) {
+  <sel-indicacao-da-banca-do-recurso
+    [recurso]="linha.recurso"
+    [faseId]="faseId()"
+    (confirmar)="confirmarIndicacao(linha, $event)"
+    (cancelar)="cancelarIndicacao()"
+  />
+}

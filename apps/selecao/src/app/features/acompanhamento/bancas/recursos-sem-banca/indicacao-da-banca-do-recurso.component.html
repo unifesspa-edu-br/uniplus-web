@@ -1,0 +1,69 @@
+<section class="panel" [attr.aria-labelledby]="'indicacao-do-recurso-titulo-' + faseId()">
+  <div class="panel-body">
+    <h2 #titulo [id]="'indicacao-do-recurso-titulo-' + faseId()" tabindex="-1">
+      Indicar banca para o recurso
+    </h2>
+    @if (analises.isLoading()) {
+      <p role="status">Carregando integrantes das bancas.</p>
+    }
+    @if (analises.problem() || analises.error()) {
+      <p role="alert">Não foi possível consultar os integrantes das bancas.</p>
+    }
+    @if (!confirmando()) {
+      <fieldset>
+        <legend>Escolha uma banca</legend>
+        @for (banca of recurso().bancas; track banca.bancaId) {
+          <div>
+            @if (banca.podeReceber) {
+              <label>
+                <input
+                  type="radio"
+                  [name]="'banca-do-recurso-' + faseId()"
+                  [value]="banca.bancaId"
+                  [checked]="escolhida() === banca.bancaId"
+                  (change)="escolhida.set(banca.bancaId)"
+                />
+                {{ banca.nome || 'Banca ' + banca.numero }}
+              </label>
+              @for (periodo of banca.periodosDeTrabalho ?? []; track $index) {
+                <p>
+                  {{ periodo.iniciaEm | date: 'dd/MM/yyyy HH:mm' }} a
+                  {{ periodo.terminaEm | date: 'dd/MM/yyyy HH:mm' }}
+                </p>
+              }
+              @if (integrantes(banca); as nomes) {
+                <p>Integrantes: {{ nomes }}</p>
+              }
+            } @else {
+              <p>{{ banca.nome || 'Banca ' + banca.numero }}</p>
+              @if (recurso().quemEscolheABanca?.codigo !== 'SISTEMA') {
+                <p>Não pode receber este recurso.</p>
+              }
+            }
+          </div>
+        }
+      </fieldset>
+      @if (!bancaEscolhida()) {
+        <p [id]="'escolha-da-banca-' + faseId()">Escolha uma banca para continuar.</p>
+      }
+      <button
+        type="button"
+        class="btn btn--primary"
+        [attr.aria-disabled]="!bancaEscolhida()"
+        [attr.aria-describedby]="!bancaEscolhida() ? 'escolha-da-banca-' + faseId() : null"
+        (click)="mudarEtapa(true)"
+      >
+        Continuar
+      </button>
+    } @else {
+      <p>
+        Confirme a indicação de {{ bancaEscolhida()?.nome || 'Banca ' + bancaEscolhida()?.numero }}.
+      </p>
+      <button type="button" class="btn btn--primary" (click)="concluir()">
+        Confirmar indicação
+      </button>
+      <button type="button" class="btn btn--secondary" (click)="mudarEtapa(false)">Voltar</button>
+    }
+    <button type="button" class="btn btn--tertiary" (click)="cancelar.emit()">Cancelar</button>
+  </div>
+</section>

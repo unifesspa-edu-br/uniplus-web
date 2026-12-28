@@ -1,8 +1,8 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AceitesPendentes, PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -48,9 +48,12 @@ describe('BancasDoProcessoComponent', () => {
     fixture.detectChanges();
   };
 
-  async function montar(situacao = 'PUBLICADO'): Promise<void> {
+  async function montar(
+    situacao = 'PUBLICADO',
+    processo = processoComBancas(situacao),
+  ): Promise<void> {
     fixture = TestBed.createComponent(BancasDoProcessoComponent);
-    fixture.componentRef.setInput('processo', processoComBancas(situacao));
+    fixture.componentRef.setInput('processo', processo);
     fixture.detectChanges();
     const vaiLer =
       estadoDasPermissoes() === 'carregada' &&
@@ -65,9 +68,9 @@ describe('BancasDoProcessoComponent', () => {
     estadoDasPermissoes = signal('carregada');
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         EnviosDasBancas,
         CAPACIDADES_DO_TESTE,
-        provideRouter([]),
         provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
@@ -283,5 +286,44 @@ describe('BancasDoProcessoComponent', () => {
     expect(raiz.querySelector('.panel-body > sel-regras-do-edital')).toBeTruthy();
     expect(raiz.querySelector('.panel-body > sel-banca-do-processo')).toBeTruthy();
     expect(raiz.querySelector('.panel-body .panel-body')).toBeNull();
+  });
+
+  it('leva aos recursos que aguardam banca no processo, só quem pode indicar', async () => {
+    const link = () =>
+      (fixture.nativeElement as HTMLElement).querySelectorAll('a[href$="recursos-sem-banca"]');
+    await montar();
+    expect(link()).toHaveLength(0);
+
+    concedidas.set([PODE_CONSULTAR, PERMISSAO.selecao.bancasIndicar]);
+    await assentar();
+
+    expect(Array.from(link(), (item) => item.textContent?.trim())).toEqual([
+      'Recursos que aguardam banca',
+    ]);
+  });
+
+  it.each([
+    [[], 0],
+    [[PERMISSAO.selecao.bancasIndicar], 0],
+    [[PODE_CONSULTAR], 0],
+    [[PODE_CONSULTAR, PERMISSAO.selecao.bancasIndicar], 1],
+  ])('oferece a entrada conforme as permissões %s', async (permissoes, quantidade) => {
+    concedidas.set(permissoes);
+    await montar();
+
+    const links = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'a[href$="recursos-sem-banca"]',
+    );
+    expect(links).toHaveLength(quantidade);
+  });
+
+  it('quem só cuida das bancas recebe o processo sem fases e ainda chega aos recursos', async () => {
+    concedidas.set([PODE_CONSULTAR, PERMISSAO.selecao.bancasIndicar]);
+    await montar('PUBLICADO', { ...processoComBancas(), cronogramaFases: [], etapas: [] });
+
+    const link = (fixture.nativeElement as HTMLElement).querySelector(
+      'a[href$="recursos-sem-banca"]',
+    );
+    expect(link?.textContent?.trim()).toBe('Recursos que aguardam banca');
   });
 });
