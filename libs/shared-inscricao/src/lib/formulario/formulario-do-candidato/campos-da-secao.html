@@ -16,10 +16,28 @@ entrada.campo;
   [erroLogradouro]="mensagemDosErros(recusas().erros(), campo.campo.dadoCodigo + '.logradouro')"
   [diaDoEnvio]="diaDoEnvio()"
   [confirmacao]="conferencia().confirmacoes().get(campo.campo.dadoCodigo) ?? null"
-  (respondida)="respostas().responder(campo.campo.dadoCodigo, $event)"
+  (respondida)="responder(campo.campo.dadoCodigo, $event)"
   (confirmada)="respostas().confirmar(campo.campo.dadoCodigo, $event)"
 />
-} @else { @let grupo = entrada.grupo;
+@if (confirmacaoDoEmail; as confirmacao) { @if (confirmacao.resposta()?.dadoCodigo ===
+campo.campo.dadoCodigo) {
+<insc-confirmacao-do-email
+  [id]="idBase() + '-' + campo.campo.dadoCodigo + '-email'"
+  [resposta]="confirmacao.resposta()"
+  [confirmado]="confirmacao.confirmado()"
+  [enderecoDoPedidoCorresponde]="confirmacao.enderecoDoPedidoCorresponde()"
+  [segundosParaVencer]="confirmacao.segundosParaVencer()"
+  [segundosParaNovoCodigo]="confirmacao.segundosParaNovoCodigo()"
+  [anuncio]="confirmacao.anuncio()"
+  [recusasDoPedido]="confirmacao.recusasDoPedido()"
+  [recusasDaConfirmacao]="confirmacao.recusasDaConfirmacao()"
+  [motivoParaNaoPedir]="confirmacao.motivoParaNaoPedir()"
+  [motivoParaNaoConfirmar]="confirmacao.motivoParaNaoConfirmar()"
+  [manual]="confirmacao.manual()"
+  (pedirCodigo)="confirmacao.pedirCodigo()"
+  (confirmar)="confirmacao.confirmar($event)"
+/>
+} } } @else { @let grupo = entrada.grupo;
 <insc-grupo-do-candidato
   [apresentacaoDoTextoLivre]="apresentacaoDoTextoLivre()"
   [attr.data-campo]="grupo.grupo.codigo"

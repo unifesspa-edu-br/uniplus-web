@@ -1,0 +1,142 @@
+@if (resposta(); as confirmacao) {
+  <p tabindex="-1" data-situacao>
+    Situação:
+    {{
+      confirmado()
+        ? 'Confirmado'
+        : (confirmacao.ultimoPedido && !confirmacao.ultimoPedido.confirmado) ||
+            confirmacao.situacao.codigo === 'CONFIRMADO'
+          ? 'Aguardando confirmação'
+          : confirmacao.situacao.rotulo
+    }}
+  </p>
+  @if (confirmado()) {
+    <p>Se você trocar o endereço, precisará confirmá-lo novamente.</p>
+  }
+  @if (confirmacao.pedidoDeConfirmacao.codigo === 'INDISPONIVEL') {
+    <p>
+      A confirmação do endereço está indisponível no momento. Você pode salvar e enviar o formulário
+      sem ela.
+    </p>
+  } @else {
+    <button
+      type="button"
+      class="btn btn--secondary btn--sm btn--quebrar-linha"
+      [attr.aria-disabled]="motivoDoPedido() ? 'true' : null"
+      [attr.aria-describedby]="
+        (
+          (motivoDoPedido() ? id() + '-motivo-pedido ' : '') +
+          (recusasDoPedido().length ? id() + '-recusas-pedido' : '')
+        ).trim() || null
+      "
+      (click)="solicitarCodigo()"
+    >
+      Pedir código
+    </button>
+    @if (motivoDoPedido()) {
+      <p [id]="id() + '-motivo-pedido'">{{ motivoDoPedido() }}</p>
+    }
+  }
+  <div class="field__error" [id]="id() + '-recusas-pedido'" role="alert">
+    @for (recusa of recusasDoPedido(); track $index) {
+      <p>{{ recusa }}</p>
+    }
+  </div>
+  @if (confirmacao.ultimoPedido && !confirmacao.ultimoPedido.confirmado && !confirmado()) {
+    @if (!enderecoDoPedidoCorresponde()) {
+      <p>
+        O código enviado é para {{ confirmacao.ultimoPedido.endereco }}. Para o endereço digitado,
+        peça outro código.
+      </p>
+    } @else {
+      <p>O código foi enviado para {{ confirmacao.ultimoPedido.endereco }}.</p>
+      @if (segundosParaVencer() > 0) {
+        <p>Validade do código: {{ formatarTempo(segundosParaVencer()) }}.</p>
+      } @else {
+        <p>
+          {{
+            confirmacao.pedidoDeConfirmacao.codigo === 'INDISPONIVEL'
+              ? 'O código venceu.'
+              : 'O código venceu. Peça outro.'
+          }}
+        </p>
+      }
+      <div class="field">
+        <label class="field__label" [for]="id() + '-codigo'">Código de confirmação</label>
+        <input
+          data-confirmacao-codigo
+          class="input"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="255"
+          [id]="id() + '-codigo'"
+          [value]="codigo()"
+          [attr.aria-invalid]="recusasDaConfirmacao().length ? 'true' : null"
+          [attr.aria-describedby]="recusasDaConfirmacao().length ? id() + '-recusas' : null"
+          (input)="digitar($event)"
+          (keydown.enter)="confirmarCodigo($event)"
+        />
+        <div class="field__error" [id]="id() + '-recusas'" role="alert">
+          @for (recusa of recusasDaConfirmacao(); track $index) {
+            <p>{{ recusa }}</p>
+          }
+        </div>
+      </div>
+      <button
+        data-confirmacao-codigo
+        type="button"
+        class="btn btn--secondary btn--sm"
+        [uiIndisponivelPeloMotivo]="motivoParaNaoConfirmar() ? id() + '-motivo-confirmacao' : null"
+        (click)="confirmarCodigo()"
+      >
+        Confirmar código
+      </button>
+      @if (motivoParaNaoConfirmar()) {
+        <p [id]="id() + '-motivo-confirmacao'">{{ motivoParaNaoConfirmar() }}</p>
+      }
+    }
+  }
+}
+<div aria-live="polite" aria-atomic="true">{{ anuncio() }} {{ anuncioDaConfirmacao() }}</div>
+@if (manual(); as instrucoes) {
+  @if (instrucoes.blocos.length) {
+    <button
+      type="button"
+      class="btn btn--tertiary btn--sm btn--quebrar-linha"
+      [attr.aria-expanded]="manualAberto()"
+      [attr.aria-controls]="manualAberto() ? id() + '-manual' : null"
+      (click)="manualAberto.set(!manualAberto())"
+    >
+      {{ instrucoes.titulo }}
+    </button>
+    @if (manualAberto()) {
+      <div [id]="id() + '-manual'">
+        <h3>{{ instrucoes.titulo }}</h3>
+        @for (bloco of instrucoes.blocos; track $index) {
+          @if (bloco.subtitulo; as subtitulo) {
+            <h4>{{ subtitulo }}</h4>
+          }
+          @for (paragrafo of bloco.paragrafos; track $index) {
+            <p>{{ paragrafo }}</p>
+          }
+          @if (bloco.lista; as lista) {
+            @if (lista.numerada) {
+              <ol>
+                @for (item of lista.itens; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ol>
+            } @else {
+              <ul>
+                @for (item of lista.itens; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            }
+          }
+        }
+      </div>
+    }
+  }
+}

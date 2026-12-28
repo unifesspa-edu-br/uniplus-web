@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
 import { CampoDoCandidatoComponent } from './campo-do-candidato';
+import { ConfirmacaoDoEmailComponent } from './confirmacao-do-email.component';
+import { CONFIRMACAO_DO_EMAIL_NO_FORMULARIO } from './confirmacao-do-email-no-formulario';
 import type { ApresentacaoDoTextoLivre } from './controle-do-campo';
 import { type ConferenciaDasSecoes } from './conferencia-das-secoes';
 import type { OQueSeEnvia } from './envio-de-documentos';
@@ -23,11 +25,14 @@ import {
 @Component({
   selector: 'insc-campos-da-secao',
   standalone: true,
-  imports: [CampoDoCandidatoComponent, GrupoDoCandidatoComponent],
+  imports: [CampoDoCandidatoComponent, GrupoDoCandidatoComponent, ConfirmacaoDoEmailComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './campos-da-secao.html',
 })
 export class CamposDaSecaoComponent {
+  protected readonly confirmacaoDoEmail = inject(CONFIRMACAO_DO_EMAIL_NO_FORMULARIO, {
+    optional: true,
+  });
   readonly passo = input.required<PassoDoFormulario>();
   readonly respostas = input.required<RespostasDoFormulario>();
   readonly recusas = input.required<RecusasVigentes>();
@@ -44,6 +49,13 @@ export class CamposDaSecaoComponent {
 
   protected readonly mensagemDosErros = mensagemDosErros;
   protected readonly entradas = computed(() => entradasDoPasso(this.passo()));
+
+  protected responder(dado: string, valor: ValorJson | undefined): void {
+    this.respostas().responder(dado, valor);
+    if (this.confirmacaoDoEmail?.resposta()?.dadoCodigo === dado) {
+      this.confirmacaoDoEmail.enderecoAlterado(valor);
+    }
+  }
   /** O dia do envio, que os campos de data usam para dizer os limites; nulo sem envio que valha. */
   protected readonly diaDoEnvio = computed(() => {
     const dia = lerEnvio(this.envio());
