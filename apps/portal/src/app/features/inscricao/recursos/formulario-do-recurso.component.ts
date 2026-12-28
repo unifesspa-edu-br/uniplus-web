@@ -26,6 +26,7 @@ import { EnvioDeDocumentosDoRecurso } from './envio-de-documentos-do-recurso';
 import { decisoesDoEnvio } from './decisoes-do-recurso';
 import { instanteEmBelem } from '../instante-em-belem';
 import { VerificacaoDosAnexos } from './verificacao-dos-anexos';
+import { focarUmaVezPorEntrega } from '../formulario/focar-uma-vez-por-entrega';
 
 @Component({
   selector: 'ptl-formulario-do-recurso',
@@ -55,6 +56,7 @@ export class FormularioDoRecursoComponent {
   });
   private readonly formulario = viewChild(FormularioDoCandidatoComponent);
   private readonly resumo = viewChild<ElementRef<HTMLElement>>('resumo');
+  private readonly resultado = viewChild<ElementRef<HTMLElement>>('resultado');
   protected readonly marcadas = linkedSignal<readonly DecisaoContestadaDto[]>(
     () => this.leitura.partida()?.decisoesMarcadas ?? [],
   );
@@ -114,6 +116,7 @@ export class FormularioDoRecursoComponent {
   );
 
   constructor() {
+    focarUmaVezPorEntrega(() => this.envio.recibo() && [this.envio.recibo()], this.resultado);
     this.verificacao.acompanhar(
       () => this.leitura.identificacao(),
       () => this.documentosNaTela()?.arquivosVisiveis() ?? [],
