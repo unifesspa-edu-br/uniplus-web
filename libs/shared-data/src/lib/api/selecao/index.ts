@@ -157,6 +157,7 @@ export * from './analises-com-bancas-do-processo';
 export * from './indicacao-da-banca.contrato';
 export { IndicacaoDaBancaApi } from './indicacao-da-banca.api';
 export { resumoDasConvocacoesRequest } from './indicacao-da-banca.request';
+export * from './recursos-sem-banca';
 export {
   FormaDeAtribuicaoAosAvaliadores,
   FormaDeAberturaDoRecurso,
