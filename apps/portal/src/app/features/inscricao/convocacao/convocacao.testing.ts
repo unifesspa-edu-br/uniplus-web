@@ -149,12 +149,13 @@ const ACEITE: FormularioDaConvocacaoDto['aceites'][number] = {
   hashVersao: 'h1',
 };
 
-const SEM_DOCUMENTOS_NEM_VINCULO: Pick<
+const SEM_DOCUMENTOS_VINCULO_NEM_CONFIRMACAO: Pick<
   FormularioDaConvocacaoDto,
-  'documentos' | 'consultaDeVinculo'
+  'documentos' | 'consultaDeVinculo' | 'confirmacaoDoEmail'
 > = {
   documentos: { fases: [] },
   consultaDeVinculo: consultaDeVinculo(SituacaoDoVinculoAtivoCodigo.NAO_SE_APLICA),
+  confirmacaoDoEmail: null,
 };
 
 export function formularioAberto(
@@ -167,7 +168,7 @@ export function formularioAberto(
     grupos: {},
     aceites: [ACEITE],
     dadosConhecidos: { MODALIDADE_CONVOCACAO: 'LB_EP', FAIXA_ETARIA: 56 },
-    ...SEM_DOCUMENTOS_NEM_VINCULO,
+    ...SEM_DOCUMENTOS_VINCULO_NEM_CONFIRMACAO,
     eTag: '"inscricao-1:3:convocacao-1:HABILITACAO"',
     ...ajustes,
   };

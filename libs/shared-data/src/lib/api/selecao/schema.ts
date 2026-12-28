@@ -952,6 +952,38 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{id}/inscricao/convocacoes/{convocacaoId}/formularios/{codigo}/confirmacao-do-email/codigo": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["PedirCodigoDeConfirmacaoDoEmail"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{id}/inscricao/convocacoes/{convocacaoId}/formularios/{codigo}/confirmacao-do-email": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ConfirmarEmailDaBanca"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/convocados-da-avaliacao-biopsicossocial/chamadas": {
         readonly parameters: {
             readonly query?: never;
@@ -6099,6 +6131,22 @@ export interface components {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly etag: string;
         };
+        readonly ConfirmacaoDoEmailDto: {
+            readonly dadoCodigo: string;
+            readonly situacao: components["schemas"]["SituacaoDaConfirmacaoDto"];
+            readonly pedidoDeConfirmacao: components["schemas"]["PedidoDeConfirmacaoDto"];
+            readonly ultimoPedido: null | components["schemas"]["PedidoDeCodigoDto"];
+            readonly enderecoSugerido: null | string;
+            /** Format: date-time */
+            readonly novoCodigoAPartirDe: null | string;
+            /** Format: int32 */
+            readonly segundosParaNovoCodigo: null | number;
+            /** Format: date-time */
+            readonly alteravelAte: null | string;
+        };
+        readonly ConfirmarEmailRequest: {
+            readonly codigo: null | string;
+        };
         readonly ConfirmarEnvioDeDocumentoDaInscricaoRequest: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly etag: string;
@@ -10876,6 +10924,7 @@ export interface components {
             readonly aceites: readonly components["schemas"]["AceiteDeTermoInput"][];
             readonly dadosConhecidos: Record<string, never>;
             readonly documentos: components["schemas"]["DocumentosDaInscricaoDto"];
+            readonly confirmacaoDoEmail: null | components["schemas"]["ConfirmacaoDoEmailDto"];
             readonly eTag: string;
             readonly consultaDeVinculo: components["schemas"]["ConsultaDeVinculoDto"];
         };
@@ -12885,8 +12934,22 @@ export interface components {
             /** @default false */
             readonly atribuidaAMim: boolean;
         };
+        readonly PedidoDeCodigoDto: {
+            readonly endereco: string;
+            readonly confirmado: boolean;
+            /** Format: date-time */
+            readonly venceEm: string;
+            /** Format: int32 */
+            readonly segundosParaVencer: number;
+            /** Format: int32 */
+            readonly tentativasRestantes: number;
+        };
         readonly PedidoDeConfirmacaoDaComposicao: {
             readonly numeroDaPortaria: null | string;
+        };
+        readonly PedidoDeConfirmacaoDto: {
+            readonly codigo: string;
+            readonly rotulo: string;
         };
         readonly PedidoDeFormaDeEncaminhamento: {
             readonly formaDeEncaminhamento: null | components["schemas"]["FormaDeEncaminhamentoCodigo"];
@@ -12963,6 +13026,9 @@ export interface components {
         readonly PedidosDeReenvioDaConvocacaoDto: {
             readonly pedidos: readonly components["schemas"]["PedidoDeReenvioDaPessoaDto"][];
             readonly pareceresPreliminares: readonly components["schemas"]["ParecerPreliminarEntregueDto"][];
+        };
+        readonly PedirCodigoDoEmailRequest: {
+            readonly endereco: null | string;
         };
         readonly PendenciaDaAvaliacaoDto: {
             readonly dadoCodigo: string;
@@ -14694,6 +14760,10 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDaCondicaoCodigo: SituacaoDaCondicaoCodigo;
+        readonly SituacaoDaConfirmacaoDto: {
+            readonly codigo: string;
+            readonly rotulo: string;
+        };
         /** @enum {string} */
         readonly SituacaoDaConsultaAoInepDto: SituacaoDaConsultaAoInepDto;
         readonly SituacaoDaDecisaoPorAplicar: {
@@ -22010,6 +22080,221 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly PedirCodigoDeConfirmacaoDoEmail: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+                readonly convocacaoId: string;
+                readonly codigo: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PedirCodigoDoEmailRequest"];
+                readonly "text/json": components["schemas"]["PedirCodigoDoEmailRequest"];
+                readonly "application/*+json": components["schemas"]["PedirCodigoDoEmailRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.confirmacao-do-email.v1+json": components["schemas"]["ConfirmacaoDoEmailDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            readonly 429: {
+                headers: {
+                    /** @description Segundos que faltam para se aceitar um novo pedido de código. */
+                    readonly "Retry-After"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ConfirmarEmailDaBanca: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly id: string;
+                readonly convocacaoId: string;
+                readonly codigo: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ConfirmarEmailRequest"];
+                readonly "text/json": components["schemas"]["ConfirmarEmailRequest"];
+                readonly "application/*+json": components["schemas"]["ConfirmarEmailRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.confirmacao-do-email.v1+json": components["schemas"]["ConfirmacaoDoEmailDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado: releia o estado do processo e envie de novo. */
+            readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
