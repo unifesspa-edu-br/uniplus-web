@@ -1,15 +1,19 @@
-<sel-orientacao-para-assinar [assinantes]="assinantes()" />
+@if (!publicado()) {
+  <sel-orientacao-para-assinar [assinantes]="assinantes()" />
+}
 
 <section aria-labelledby="resultado-arquivos-titulo">
-  <h2 #titulo id="resultado-arquivos-titulo" tabindex="-1">Arquivos para assinar</h2>
+  <h2 #titulo id="resultado-arquivos-titulo" tabindex="-1">
+    {{ publicado() ? 'Arquivos do resultado' : 'Arquivos para assinar' }}
+  </h2>
 
-  @if (!podeBaixar()) {
+  @if (!acesso()) {
     <p>
       Você não tem acesso ao conteúdo desta lista. Para abrir os arquivos, é preciso ter permissão
       para consultar dados identificadores e dados sensíveis na unidade responsável pela fase e ter
       aceitado o Termo de Confidencialidade.
     </p>
-  } @else if (documento().arquivos.length > 1) {
+  } @else if (arquivosDisponiveis().length > 1) {
     <p id="resultado-aviso-de-varios-downloads">
       O navegador pode pedir autorização para baixar vários arquivos. Se pedir, autorize.
     </p>
@@ -17,7 +21,9 @@
       type="button"
       class="btn btn--secondary"
       [attr.aria-disabled]="ocupado() ? 'true' : null"
-      [attr.aria-describedby]="descricao() + ' resultado-aviso-de-varios-downloads'"
+      [attr.aria-describedby]="
+        (descricao() ? descricao() + ' ' : '') + 'resultado-aviso-de-varios-downloads'
+      "
       (click)="baixarTodos()"
     >
       Baixar todos
@@ -26,7 +32,7 @@
 
   <p [id]="idDoAndamento" role="status">{{ andamento() }}</p>
 
-  @if (podeBaixar() && sequenciaInterrompida(); as parada) {
+  @if (acesso() && sequenciaInterrompida(); as parada) {
     <div #avisoDaSequencia tabindex="-1">
       <ui-alert variant="danger" heading="Não foi possível baixar o arquivo">
         {{ parada.fila.arquivos[parada.posicao].nome }}: {{ parada.motivo }}
@@ -52,8 +58,33 @@
     </div>
   }
 
+  @if (ofereceEnvio()) {
+    <section aria-label="O que falta para os arquivos assinados">
+      <h3>O que falta</h3>
+      @if (faltam().length) {
+        <p>PDFs sem assinado confirmado:</p>
+        <ul>
+          @for (arquivo of faltam(); track arquivo.id) {
+            <li>{{ arquivo.nome }}</li>
+          }
+        </ul>
+      } @else {
+        <p>Todos os PDFs têm assinado confirmado.</p>
+      }
+    </section>
+    @if (envio.parouDeAcompanhar()) {
+      <ui-alert variant="info" heading="A consulta da situação dos arquivos parou">
+        <span alertaAcoes>
+          <button type="button" class="btn btn--secondary" (click)="envio.consultarDeNovo()">
+            Consultar de novo
+          </button>
+        </span>
+      </ui-alert>
+    }
+  }
+
   <ul class="arquivos">
-    @for (arquivo of documento().arquivos; track arquivo.id) {
+    @for (arquivo of partes(); track arquivo.id) {
       <li>
         <span class="arquivos__dados">
           <strong>{{ arquivo.nome }}</strong>
@@ -67,7 +98,7 @@
             <span>Planilha: não se assina.</span>
           }
         </span>
-        @if (podeBaixar()) {
+        @if (acesso() && (!publicado() || !pedeAssinatura(arquivo))) {
           <button
             type="button"
             class="btn btn--tertiary"
@@ -78,6 +109,24 @@
           >
             Baixar
           </button>
+        }
+        @if (
+          ofereceEnvio() &&
+          pedeAssinatura(arquivo) &&
+          arquivo.assinado !== undefined &&
+          arquivo.assinadoConfirmado !== undefined
+        ) {
+          <sel-assinado-da-parte
+            [arquivo]="arquivo"
+            [estado]="envio.estado().get(arquivo.id)"
+            [outraTransferencia]="transferencia()"
+            [downloadEmCurso]="ocupado()"
+            [idDoAndamento]="idDoAndamento"
+            (enviar)="envio.enviar(arquivo.id, $event)"
+            (repetirConfirmacao)="envio.retomar(arquivo.id)"
+            (descartarTentativa)="envio.descartarTentativa(arquivo.id)"
+            (abrir)="abrirAssinado(arquivo)"
+          />
         }
       </li>
     }

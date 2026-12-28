@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ArquivosNaTela,
   DO_DOCUMENTO,
+  arquivo,
   documentoCom,
   endereco,
 } from './arquivos-para-assinar.testing';
@@ -82,6 +83,23 @@ describe('ArquivosParaAssinarComponent: o download', () => {
     await estabilizar(PAUSA_ENTRE_DOWNLOADS_EM_MS);
     await entregar(3);
     expect(tela.baixados).toHaveLength(3);
+  });
+
+  it('informa o andamento no botão de abrir assinado enquanto outro arquivo é baixado', async () => {
+    const assinado = { ...arquivo(1), assinadoConfirmado: { id: 'assinado-1', confirmadoEm: '' } };
+    await abrir(documentoCom({ arquivos: [assinado, arquivo(2)] }));
+    await clicar('Baixar anexo-i-parte-2.pdf');
+
+    const abrirAssinado = botao('Abrir assinado de anexo-i-parte-1.pdf') as HTMLButtonElement;
+    const motivo = host().querySelector(`#${abrirAssinado.getAttribute('aria-describedby')}`);
+    expect(abrirAssinado.disabled).toBe(false);
+    expect(abrirAssinado.getAttribute('aria-disabled')).toBe('true');
+    expect(motivo?.textContent).toContain('Baixando o arquivo');
+    await clicar('Abrir assinado de anexo-i-parte-1.pdf');
+    tela.controller.expectNone(`${DO_DOCUMENTO}/arquivos/arquivo-1/assinado/assinado-1/acesso`);
+    await entregar(2);
+    expect(abrirAssinado.hasAttribute('aria-disabled')).toBe(false);
+    expect(abrirAssinado.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('para na primeira recusa, leva o foco ao motivo e continua dali quando pedem', async () => {
@@ -231,6 +249,8 @@ describe('ArquivosParaAssinarComponent: o download', () => {
 
     tela.fixture.componentRef.setInput('podeBaixar', false);
     await estabilizar(PAUSA_ENTRE_DOWNLOADS_EM_MS * 3);
+    tela.controller.expectOne(DO_DOCUMENTO).flush(documentoCom({ contaPodeAbrirArquivos: false }));
+    await estabilizar();
 
     expect(emCurso.cancelled).toBe(true);
     expect(andamento()).toBe('');
@@ -246,9 +266,13 @@ describe('ArquivosParaAssinarComponent: o download', () => {
 
     tela.fixture.componentRef.setInput('podeBaixar', false);
     await estabilizar();
+    tela.controller.expectOne(DO_DOCUMENTO).flush(documentoCom({ contaPodeAbrirArquivos: false }));
+    await estabilizar();
 
     expect(botao('Continuar o download')).toBeUndefined();
     tela.fixture.componentRef.setInput('podeBaixar', true);
+    await estabilizar();
+    tela.controller.expectOne(DO_DOCUMENTO).flush(documentoCom());
     await estabilizar();
     expect(botao('Continuar o download')).toBeUndefined();
   });

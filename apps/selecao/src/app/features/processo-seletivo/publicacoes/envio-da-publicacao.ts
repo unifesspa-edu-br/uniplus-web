@@ -25,6 +25,13 @@ export interface OrigemDoEnvio {
   readonly escolheAtoCorrigido: boolean;
   readonly atoDaCorrecao: AtoDoProcessoDto | null;
   readonly anexos: readonly AnexoConfirmado[];
+  readonly documentoDoResultado?: {
+    readonly id: string;
+    readonly arquivos: readonly {
+      readonly arquivoId: string;
+      readonly assinadoId: string | null;
+    }[];
+  } | null;
 }
 
 export function montarEnvio(
@@ -50,12 +57,30 @@ function envioDoItem(
 }
 
 function pedidoDoItemDaOrigem(origem: OrigemDoEnvio, documentoPrincipalId: string) {
-  return pedidoDoItem(
+  const pedido = pedidoDoItem(
     dadosDoPedido(origem),
     documentoPrincipalId,
     origem.anexos,
     origem.politicaExiste && origem.valores.politicaDeDivulgacaoConfirmada,
   );
+  const documento = origem.documentoDoResultado;
+  if (!documento || origem.atoDaCorrecao || origem.escolheAtoCorrigido) return pedido;
+  return pedidoComDocumentoDoResultado(pedido, documento);
+}
+
+function pedidoComDocumentoDoResultado(
+  pedido: ReturnType<typeof pedidoDoItem>,
+  documento: NonNullable<OrigemDoEnvio['documentoDoResultado']>,
+) {
+  const pedidoSemAssinante = { ...pedido };
+  delete pedidoSemAssinante.assinante;
+  return {
+    ...pedidoSemAssinante,
+    documentoDoResultadoId: documento.id,
+    arquivosAssinados: documento.arquivos.flatMap(({ arquivoId, assinadoId }) =>
+      assinadoId ? [{ arquivoId, assinadoId }] : [],
+    ),
+  };
 }
 
 function envioDoAtoAvulso(origem: OrigemDoEnvio, documentoPrincipalId: string): EnvioDaPublicacao {

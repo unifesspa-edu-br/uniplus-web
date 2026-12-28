@@ -1,0 +1,99 @@
+<div class="field">
+  <label class="field__label" [for]="id()">
+    Arquivo assinado de {{ arquivo().nome }}, parte {{ arquivo().parte }} de
+    {{ arquivo().totalDePartes }}
+  </label>
+  <input
+    #campo
+    class="input"
+    type="file"
+    accept=".pdf,application/pdf"
+    [id]="id()"
+    [attr.aria-invalid]="
+      recusas().length || erroDaEscolha() || estado()?.fase === 'erro' ? 'true' : null
+    "
+    [attr.aria-describedby]="
+      recusas().length || erroDaEscolha() || estado()?.fase === 'erro' ? id() + '-recusa' : null
+    "
+    (change)="escolher(campo)"
+  />
+  <div [id]="id() + '-recusa'" role="status" aria-live="polite">
+    @if (erroDaEscolha()) {
+      <p class="field__error" [id]="id() + '-erro-escolha'">{{ erroDaEscolha() }}</p>
+    }
+    @if (recusas().length) {
+      <div #avisoDaRecusa tabindex="-1"><ui-recusa-do-campo [recusas]="recusas()" /></div>
+    }
+    @if (estado()?.fase === 'erro' && estado()?.mensagem && !recusas().length) {
+      <p class="field__error">{{ estado()?.mensagem }}</p>
+    }
+    <p>Último envio: {{ arquivo().assinado?.situacao?.rotulo ?? 'Ainda não enviado' }}</p>
+    @if (arquivo().assinado; as assinado) {
+      @if (assinado.motivoDaRecusa) {
+        <p>{{ assinado.motivoDaRecusa }}</p>
+      }
+      @if (assinado.mensagem) {
+        <p>{{ assinado.mensagem }}</p>
+      }
+    }
+    @if (estado(); as atual) {
+      <p>
+        {{ fases[atual.fase] }}
+        @if (atual.fase === 'enviando') {
+          : {{ atual.progress }}%
+        }
+      </p>
+    }
+  </div>
+  @if (impedimento(); as motivo) {
+    <p [id]="id() + '-impedimento'">{{ motivo }}</p>
+  }
+  <button
+    type="button"
+    class="btn btn--primary"
+    [uiIndisponivelPeloMotivo]="
+      erroDaEscolha() ? id() + '-erro-escolha' : impedimento() ? id() + '-impedimento' : null
+    "
+    [attr.aria-label]="'Enviar assinado de ' + arquivo().nome"
+    (click)="enviarArquivo()"
+  >
+    Enviar
+  </button>
+</div>
+@if (estado()?.confirmacaoIndefinida) {
+  @if (estado()?.outroEnvioRegistrado) {
+    <p>Outro envio foi registrado para esta parte.</p>
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [uiIndisponivelPeloMotivo]="ocupado() ? id() + '-impedimento' : null"
+      [attr.aria-label]="'Enviar outro arquivo de ' + arquivo().nome"
+      (click)="descartar()"
+    >
+      Enviar outro arquivo
+    </button>
+  }
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [uiIndisponivelPeloMotivo]="ocupado() ? id() + '-impedimento' : null"
+    [attr.aria-label]="'Repetir confirmação de ' + arquivo().nome"
+    (click)="repetir()"
+  >
+    Repetir confirmação
+  </button>
+}
+@if (anterior()) {
+  <p>Há um assinado anterior confirmado</p>
+}
+@if (arquivo().assinadoConfirmado) {
+  <button
+    type="button"
+    class="btn btn--secondary"
+    [attr.aria-label]="'Abrir assinado de ' + arquivo().nome"
+    [uiIndisponivelPeloMotivo]="downloadEmCurso() ? idDoAndamento() : null"
+    (click)="abrirAssinado()"
+  >
+    Abrir assinado
+  </button>
+}

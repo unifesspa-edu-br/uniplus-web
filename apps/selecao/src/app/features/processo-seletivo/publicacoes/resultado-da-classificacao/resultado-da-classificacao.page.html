@@ -45,12 +45,14 @@
   (gerar)="situacao.gerar()"
   (atualizar)="gerado.atualizarDocumento()"
 />
-<!-- Depois de publicado não há o que assinar, e os arquivos gerados são apagados. -->
-@if (!publicado() && documentoComArquivos(); as documento) {
+@if (publicado()) {
+<p>Os PDFs gerados e os assinados que não foram publicados não estão mais disponíveis.</p>
+} @if (documentoComArquivos(); as documento) {
 <sel-arquivos-para-assinar
   [processoId]="id()"
   [produtoId]="produtoId()"
   [documento]="documento"
+  [publicado]="publicado()"
   [podeBaixar]="dados.contaPodeAbrirArquivos && documento.contaPodeAbrirArquivos"
 />
 } } } @else if (situacao.conferindo()) {
