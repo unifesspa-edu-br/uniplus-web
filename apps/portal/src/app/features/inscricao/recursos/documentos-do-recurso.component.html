@@ -64,9 +64,10 @@
             <p><strong>Itens do edital:</strong> {{ documento.itensDoEdital.join(', ') }}</p>
           }
         </div>
-        <p>
-          Para contestar a análise deste documento, anexe-o novamente, mesmo que seja o mesmo
-          arquivo.
+        <p [id]="chave(documento) + '-orientacao'">
+          Para contestar a análise deste documento, anexe-o de novo, completo. Se ele tem mais de um
+          arquivo, como frente e verso, envie todos, inclusive os que não mudaram. Pode ser o mesmo
+          arquivo. Se o recurso for aceito, valerão só os arquivos enviados aqui.
         </p>
         @if (arquivosNaoAceitos(documento).length === 0) {
           <p>Não enviado</p>
@@ -79,7 +80,7 @@
             nome: documento.nomeDoDocumento,
           }"
           [obrigatorio]="obrigatorio(documento)"
-          [descritoPor]="chave(documento) + '-parecer'"
+          [descritoPor]="chave(documento) + '-parecer ' + chave(documento) + '-orientacao'"
           [erroDoServidor]="erroDoDocumento(documento.exigenciaId, documento.ocorrenciaId)"
           [formatos]="formatos(documento)"
           [tamanhoMaximoBytes]="documento.tamanhoMaximoBytes"
