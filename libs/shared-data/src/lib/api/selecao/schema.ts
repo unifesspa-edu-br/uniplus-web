@@ -14432,6 +14432,7 @@ export interface components {
          * @description - `LIVRE`: Livre
          *     - `COM_VOCE`: Com você
          *     - `COM_OUTRA_PESSOA`: Com outra pessoa
+         *     - `AGUARDA_NOVA_ATRIBUICAO`: Aguarda nova atribuição
          * @enum {string}
          */
         readonly SituacaoDaAtribuicaoDoRecursoCodigo: SituacaoDaAtribuicaoDoRecursoCodigo;
@@ -15553,6 +15554,7 @@ export interface components {
             /** @description Se o voto de todos os titulares encerra a votação. */
             readonly encerraSozinha: boolean;
             readonly placar: null | components["schemas"]["PlacarDoJulgamentoDto"];
+            readonly desempate?: null | components["schemas"]["DesempateDaVotacao"];
         };
         readonly VotarNoJulgamentoRequest: {
             readonly sentido: components["schemas"]["SentidoDoMotivoCodigo"];
@@ -41217,7 +41219,8 @@ export enum SituacaoDaAnaliseDaPessoaCodigo {
 export enum SituacaoDaAtribuicaoDoRecursoCodigo {
     LIVRE = "LIVRE",
     COM_VOCE = "COM_VOCE",
-    COM_OUTRA_PESSOA = "COM_OUTRA_PESSOA"
+    COM_OUTRA_PESSOA = "COM_OUTRA_PESSOA",
+    AGUARDA_NOVA_ATRIBUICAO = "AGUARDA_NOVA_ATRIBUICAO"
 }
 export enum SituacaoDaChamadaDoCandidatoCodigo {
     AINDA_NAO_ABERTO = "AINDA_NAO_ABERTO",
