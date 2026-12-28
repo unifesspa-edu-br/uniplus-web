@@ -18,7 +18,11 @@ import { EnvioDoRecurso } from './envio-do-recurso';
 import { LeituraDoRecurso } from './leitura-do-recurso';
 import { VerificacaoDosAnexos } from './verificacao-dos-anexos';
 
-async function abrir(modo: 'apresentar' | 'alterar', situacao: 'EM_VERIFICACAO' | 'VERIFICADO') {
+async function abrir(
+  modo: 'apresentar' | 'alterar',
+  situacao: 'EM_VERIFICACAO' | 'VERIFICADO',
+  destino?: HTMLElement,
+) {
   const modelo = FORMULARIO_DE_INSCRICAO_MOCK;
   const formulario = {
     ...modelo,
@@ -51,6 +55,7 @@ async function abrir(modo: 'apresentar' | 'alterar', situacao: 'EM_VERIFICACAO' 
     decisoesMarcaveis: signal([]),
     contestadasNoGravado: signal([]),
     modo: signal(modo),
+    versaoGravada: signal(modo === 'alterar' ? { numero: 1 } : null),
     identificacao: signal({ processoSeletivoId: 'processo', prazoDeRecursoId: 'prazo' }),
     documentos: signal({
       formulario,
@@ -110,6 +115,7 @@ async function abrir(modo: 'apresentar' | 'alterar', situacao: 'EM_VERIFICACAO' 
     ],
   }).compileComponents();
   const tela = TestBed.createComponent(FormularioDoRecursoComponent);
+  destino?.append(tela.nativeElement as HTMLElement);
   tela.detectChanges();
   const elemento = tela.nativeElement as HTMLElement;
   const campo = elemento.querySelector<HTMLInputElement>('input:not([type="file"])');
@@ -135,6 +141,42 @@ const recibo = okResult({
   versao: 1,
   apresentadaEm: '2026-12-20T15:30:00Z',
   codigoDeVerificacao: 'ABC',
+});
+
+it.each(['apresentar', 'alterar'] as const)('foca o resultado após %s o recurso', async (modo) => {
+  const { tela, elemento, apresentar, alterar } = await abrir(modo, 'EM_VERIFICACAO');
+  document.body.append(elemento);
+  try {
+    apresentar.mockReturnValue(of(recibo));
+    alterar.mockReturnValue(of(recibo));
+    await enviar(tela);
+    await tela.whenStable();
+    const grupo = elemento.querySelector<HTMLElement>(
+      '[role="group"][aria-label="Resultado do envio"]',
+    );
+    expect(grupo).not.toBeNull();
+    expect(document.activeElement).toBe(grupo);
+    const descricao = elemento.querySelector(`#${grupo?.getAttribute('aria-describedby')}`);
+    expect(descricao?.textContent).toContain('Recurso recebido');
+    expect(descricao?.textContent).toContain('Verificação dos arquivos');
+  } finally {
+    elemento.remove();
+  }
+});
+
+it('não muda o foco ao abrir um recurso já enviado', async () => {
+  const anterior = document.createElement('button');
+  const destino = document.createElement('div');
+  document.body.append(anterior, destino);
+  anterior.focus();
+  try {
+    const { tela } = await abrir('alterar', 'VERIFICADO', destino);
+    await tela.whenStable();
+    expect(document.activeElement).toBe(anterior);
+  } finally {
+    destino.remove();
+    anterior.remove();
+  }
 });
 
 it('avisa o nome do arquivo em verificação ao apresentar o recurso', async () => {

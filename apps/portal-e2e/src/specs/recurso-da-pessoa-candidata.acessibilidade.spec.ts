@@ -14,6 +14,20 @@ import {
   tabularAte,
 } from '../support/recurso-na-tela';
 
+test('apresenta recurso e abre o comprovante pelo teclado', async ({ page }) => {
+  await simularRecurso(page);
+  await abrirFormulario(page);
+  await tabularAte(page, page.getByRole('textbox', { name: /Justificativa/ }));
+  await page.keyboard.type('Peço a revisão da classificação apresentada.');
+  await tabularAte(page, page.getByRole('button', { name: 'Enviar recurso', exact: true }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('group', { name: 'Resultado do envio' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Ver comprovante', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Versões enviadas' })).toBeVisible();
+});
+
 test('altera e consulta as versões e o comprovante pelo teclado', async ({ page }) => {
   const api = await simularRecurso(page);
   api.apresentado = true;
@@ -28,7 +42,9 @@ test('altera e consulta as versões e o comprovante pelo teclado', async ({ page
   await tabularAte(page, page.getByRole('button', { name: 'Enviar alteração', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.getByText('Recurso recebido', { exact: true })).toBeVisible();
-  await tabularAte(page, page.getByRole('link', { name: 'Ver comprovante', exact: true }));
+  await expect(page.getByRole('group', { name: 'Resultado do envio' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Ver comprovante', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Versões enviadas' })).toBeVisible();
   await tabularAte(page, page.getByRole('link', { name: 'Versão 1', exact: true }));

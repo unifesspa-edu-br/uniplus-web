@@ -1,25 +1,35 @@
 @if (leitura.partida(); as partida) {
   @if (envio.recibo(); as recibo) {
-    <ui-alert variant="success" heading="Recurso recebido">{{
-      textoDoEnvioRecebido(recibo)
-    }}</ui-alert>
-    @if (arquivosEmVerificacaoNoEnvio().length) {
-      <ui-alert variant="warning" heading="Verificação dos arquivos">
-        <p>A verificação dos seguintes arquivos ainda não terminou:</p>
-        <ul>
-          @for (nome of arquivosEmVerificacaoNoEnvio(); track $index) {
-            <li>{{ nome }}</li>
-          }
-        </ul>
-        <p>
-          Abra este recurso novamente enquanto o prazo estiver aberto. Se um arquivo tiver sido
-          recusado, troque o arquivo e envie o recurso outra vez.
-        </p>
-      </ui-alert>
-    }
-    @if (caminhoDoComprovante(); as caminho) {
-      <a class="btn btn--secondary" [routerLink]="caminho">Ver comprovante</a>
-    }
+    <div
+      #resultado
+      role="group"
+      tabindex="-1"
+      aria-label="Resultado do envio"
+      aria-describedby="recurso-resultado"
+    >
+      <div id="recurso-resultado">
+        <ui-alert variant="success" heading="Recurso recebido" [dynamic]="false">{{
+          textoDoEnvioRecebido(recibo)
+        }}</ui-alert>
+        @if (arquivosEmVerificacaoNoEnvio().length) {
+          <ui-alert variant="warning" heading="Verificação dos arquivos" [dynamic]="false">
+            <p>A verificação dos seguintes arquivos ainda não terminou:</p>
+            <ul>
+              @for (nome of arquivosEmVerificacaoNoEnvio(); track $index) {
+                <li>{{ nome }}</li>
+              }
+            </ul>
+            <p>
+              Abra este recurso novamente enquanto o prazo estiver aberto. Se um arquivo tiver sido
+              recusado, troque o arquivo e envie o recurso outra vez.
+            </p>
+          </ui-alert>
+        }
+        @if (caminhoDoComprovante(); as caminho) {
+          <a class="btn btn--secondary" [routerLink]="caminho">Ver comprovante</a>
+        }
+      </div>
+    </div>
   } @else {
     @if (envio.recusas(); as recusas) {
       <section #resumo tabindex="-1" role="alert" aria-labelledby="resumo-das-recusas">
