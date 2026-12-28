@@ -13,3 +13,7 @@ export {
 export * from './lista-de-documentos/arquivos-do-modelo.component';
 
 export { ancoraDaSecao } from './formulario-do-candidato/ancoras-das-secoes';
+export {
+  CONFIRMACAO_DO_EMAIL_NO_FORMULARIO,
+  type ConfirmacaoDoEmailNoFormulario,
+} from './formulario-do-candidato/confirmacao-do-email-no-formulario';
