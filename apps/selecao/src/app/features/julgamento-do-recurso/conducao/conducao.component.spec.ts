@@ -50,6 +50,34 @@ describe('ConducaoComponent', () => {
   );
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
+  it('anuncia a mudança do motivo associado ao encerramento', () => {
+    const fixture = preparar();
+    const host = fixture.nativeElement as HTMLElement;
+    const estado = host.querySelector('#motivo-encerramento');
+    expect(estado?.getAttribute('role')).toBe('status');
+    fixture.componentRef.setInput('julgamento', {
+      ...JULGAMENTO,
+      minhaParticipacao: {
+        ...JULGAMENTO.minhaParticipacao,
+        podeEncerrar: false,
+        impedimentosDoEncerramento: [
+          {
+            codigo: 'uniplus.selecao.banca.votos_insuficientes_para_encerrar',
+            mensagem: 'Aguarde os votos que faltam.',
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+    expect(estado?.textContent).toContain('Falta o voto da presidência.');
+    expect(host.querySelector('button')?.getAttribute('aria-describedby')).toBe(
+      'motivo-encerramento',
+    );
+    fixture.componentRef.setInput('julgamento', JULGAMENTO);
+    fixture.detectChanges();
+    expect(estado?.textContent).not.toContain('Falta o voto da presidência.');
+  });
+
   it('associa a recusa da justificativa ao campo e a retira ao editar', async () => {
     const fixture = preparar();
     const host = fixture.nativeElement as HTMLElement;
@@ -112,6 +140,100 @@ describe('ConducaoComponent', () => {
     expect(host.querySelector('dialog[open]')).toBeNull();
     TestBed.inject(HttpTestingController).expectNone(`${BASE}/encerramento`);
   });
+
+  it('informa que falta o voto da presidência no motivo do encerramento', () => {
+    const fixture = preparar();
+    fixture.componentRef.setInput('julgamento', {
+      ...JULGAMENTO,
+      minhaParticipacao: {
+        ...JULGAMENTO.minhaParticipacao,
+        podeEncerrar: false,
+        impedimentosDoEncerramento: [
+          {
+            codigo: 'uniplus.selecao.banca.votos_insuficientes_para_encerrar',
+            mensagem: 'Aguarde os votos que faltam.',
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#motivo-encerramento')?.textContent).toContain(
+      'Falta o voto da presidência.',
+    );
+  });
+
+  it('informa a falta do voto da presidência na recusa do encerramento', async () => {
+    const fixture = preparar();
+    const host = fixture.nativeElement as HTMLElement;
+    clicar(host, 'Encerrar votação');
+    fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${BASE}/encerramento`)
+      .flush(
+        {
+          code: 'uniplus.selecao.banca.votos_insuficientes_para_encerrar',
+          title: 'Recusa',
+          detail: 'Aguarde os votos que faltam.',
+          status: 409,
+        },
+        {
+          status: 409,
+          statusText: 'Recusa',
+          headers: { 'Content-Type': 'application/problem+json' },
+        },
+      );
+    await atualizar();
+    expect(host.querySelector('[role="status"]')?.textContent).toContain(
+      'Falta o voto da presidência.',
+    );
+  });
+
+  it.each(['impedida', 'pode encerrar', 'encerrada'])(
+    'retira a recusa após releitura %s',
+    async (situacao) => {
+      const fixture = preparar();
+      const host = fixture.nativeElement as HTMLElement;
+      clicar(host, 'Encerrar votação');
+      fixture.detectChanges();
+      host.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
+      TestBed.inject(HttpTestingController)
+        .expectOne(`${BASE}/encerramento`)
+        .flush(
+          { code: 'uniplus.selecao.banca.votos_insuficientes_para_encerrar', status: 409 },
+          {
+            status: 409,
+            statusText: 'Recusa',
+            headers: { 'Content-Type': 'application/problem+json' },
+          },
+        );
+      await atualizar();
+      fixture.componentRef.setInput('julgamento', {
+        ...JULGAMENTO,
+        situacao: { codigo: situacao === 'encerrada' ? 'DECIDIDO' : 'PRONTO_PARA_JULGAR' },
+        minhaParticipacao: {
+          ...JULGAMENTO.minhaParticipacao,
+          podeEncerrar: situacao === 'pode encerrar',
+          impedimentosDoEncerramento:
+            situacao === 'impedida'
+              ? [
+                  {
+                    codigo: 'uniplus.selecao.banca.votos_insuficientes_para_encerrar',
+                    mensagem: 'Aguarde.',
+                  },
+                ]
+              : [],
+        },
+      });
+      fixture.detectChanges();
+      expect(host.querySelector('[role="status"]')?.textContent).not.toContain(
+        'Falta o voto da presidência.',
+      );
+      expect(host.textContent?.includes('Falta o voto da presidência.')).toBe(
+        situacao === 'impedida',
+      );
+    },
+  );
 
   it('confirma o encerramento, evita envio repetido e apresenta a recusa da API', async () => {
     const fixture = preparar();

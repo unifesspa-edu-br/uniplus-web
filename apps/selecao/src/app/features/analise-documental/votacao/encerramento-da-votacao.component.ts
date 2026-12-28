@@ -18,6 +18,7 @@ import {
 import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 
 import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
+import { textoDoVotoDaPresidencia } from '../../comum-das-bancas/voto-da-presidencia';
 import { LeituraDoCadastro, type CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
 import { tituloDoRegistro } from '../cadastro/titulo-do-registro';
 import { AtosDaVotacao } from './atos-da-votacao';
@@ -43,6 +44,7 @@ import { TITULO_DA_RECUSA_DO_ENCERRAMENTO, quantosNaoVotaram } from './textos-da
   templateUrl: './encerramento-da-votacao.component.html',
 })
 export class EncerramentoDaVotacaoComponent {
+  protected readonly textoDoVotoDaPresidencia = textoDoVotoDaPresidencia;
   private readonly leituraDoCadastro = inject(LeituraDoCadastro);
   private readonly leitura = inject(LeituraDaVotacao);
   private readonly preenchimento = inject(PreenchimentoDoVoto);
@@ -82,9 +84,20 @@ export class EncerramentoDaVotacaoComponent {
     if (this.oferecido() || !this.aberta() || !participacao?.conduz) return [];
     return participacao.impedimentosDoEncerramento;
   });
-  protected readonly recusa = computed(() =>
-    recusaVista(comTextoDaPermissao(this.atos.encerramento.recusa()), {}, TABELA_DA_VOTACAO),
-  );
+  protected readonly recusa = computed(() => {
+    const vista = recusaVista(
+      comTextoDaPermissao(this.atos.encerramento.recusa()),
+      {},
+      TABELA_DA_VOTACAO,
+    );
+    return {
+      ...vista,
+      gerais: vista.gerais.map((item) => ({
+        ...item,
+        mensagem: textoDoVotoDaPresidencia(item.codigo) ?? item.mensagem,
+      })),
+    };
+  });
   protected readonly visivel = computed(
     () =>
       this.oferecido() ||

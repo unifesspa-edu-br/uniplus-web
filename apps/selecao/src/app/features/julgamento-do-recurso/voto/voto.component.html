@@ -8,8 +8,13 @@
         <dd>{{ votacao.votosNecessarios }}</dd>
         <dt>Votos registrados</dt>
         <dd>{{ votacao.votosRegistrados }}</dd>
-        <dt>Votos que faltam</dt>
-        <dd>{{ votacao.faltam }}</dd>
+        @if (votacao.faltam === 0) {
+          <dt>Situação dos votos</dt>
+          <dd>{{ quantoFaltaParaEncerrar(votacao.faltam) }}</dd>
+        } @else {
+          <dt>Votos que faltam</dt>
+          <dd>{{ votacao.faltam }}</dd>
+        }
         @if (julgamento.minhaParticipacao.voto || julgamento.minhaParticipacao.podeVotar) {
           <dt>Meu voto</dt>
           <dd>{{ julgamento.minhaParticipacao.voto?.rotulo || 'Ainda não registrado' }}</dd>
