@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
+import type { ConfirmacaoDoEmailDto } from './confirmacao-do-email.contrato';
 import type {
   AvaliacaoDaConvocacaoRequest,
   ComprovanteDaConvocacaoDto,
@@ -70,6 +71,26 @@ export class ConvocacoesApi {
         headers: { 'If-Match': eTag },
         context: withVendorMime('formulario-da-convocacao', 1),
       },
+    );
+  }
+
+  pedirCodigoDeConfirmacaoDoEmail(
+    formulario: IdentificacaoDoFormularioDaConvocacao,
+    endereco: string,
+  ): Observable<ApiResult<ConfirmacaoDoEmailDto>> {
+    return this.http.post<ApiResult<ConfirmacaoDoEmailDto>>(
+      `${this.urlDoFormulario(formulario)}/confirmacao-do-email/codigo`,
+      { endereco },
+    );
+  }
+
+  confirmarEmail(
+    formulario: IdentificacaoDoFormularioDaConvocacao,
+    codigo: string,
+  ): Observable<ApiResult<ConfirmacaoDoEmailDto>> {
+    return this.http.post<ApiResult<ConfirmacaoDoEmailDto>>(
+      `${this.urlDoFormulario(formulario)}/confirmacao-do-email`,
+      { codigo },
     );
   }
 

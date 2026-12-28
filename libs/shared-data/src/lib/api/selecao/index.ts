@@ -81,6 +81,7 @@ export { rotuloDoSentido, SENTIDOS_DE_DECISAO, type SentidoDeDecisao } from './s
 export { OFERTA_NAO_IDENTIFICADA, ofertasEmOrdem, type OfertaExibida } from './ofertas-escolhidas';
 export * from './convocacoes.api';
 export * from './convocacoes.contrato';
+export * from './confirmacao-do-email.contrato';
 export * from './pedidos-de-reenvio.contrato';
 export { InscricoesApi } from './inscricoes.api';
 export * from './recursos';
