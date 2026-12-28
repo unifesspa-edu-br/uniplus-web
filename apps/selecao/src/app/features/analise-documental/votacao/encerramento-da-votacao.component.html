@@ -10,7 +10,7 @@
       </div>
     }
     @for (impedimento of impedimentos(); track $index) {
-      <p>{{ impedimento.mensagem }}</p>
+      <p>{{ textoDoVotoDaPresidencia(impedimento.codigo) ?? impedimento.mensagem }}</p>
     }
     @if (atos.encerramento.situacao() === 'enviando') {
       <p role="status" [id]="idDaSecao + '-enviando'">Enviando. Aguarde.</p>

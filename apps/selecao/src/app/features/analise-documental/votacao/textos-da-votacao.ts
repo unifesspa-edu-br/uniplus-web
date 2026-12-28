@@ -7,15 +7,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import type { MensagensDoEnvio } from '../../comum-das-bancas/situacao-do-envio.component';
-
-/**
- * Os votos que faltam são os do quórum, contados pela API: alcançado o mínimo, ainda pode haver
- * integrante sem votar.
- */
-export function quantoFaltaParaEncerrar(faltam: number): string {
-  if (faltam === 0) return 'Mínimo de votos alcançado';
-  return faltam === 1 ? 'Falta 1 voto' : `Faltam ${faltam} votos`;
-}
+import { quantoFaltaParaEncerrar } from '../../comum-das-bancas/quanto-falta-para-encerrar';
 
 /** Com a votação aberta, a lista diz quanto falta; depois, o rótulo da API basta. */
 export function situacaoNaLista({ situacao, faltam, euVotei }: VotacaoNaListaDto): string {

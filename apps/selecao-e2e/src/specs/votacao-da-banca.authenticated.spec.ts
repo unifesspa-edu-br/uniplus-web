@@ -70,6 +70,35 @@ test.describe('Votação da banca: voto', () => {
     await expect(page.getByRole('heading', { name: 'Observações dos votos' })).toHaveCount(0);
   });
 
+  test('informa que falta o voto da presidência mesmo com o mínimo alcançado', async ({ page }) => {
+    const aberta = votacaoAberta(true);
+    const votacao = {
+      ...aberta,
+      votosNecessarios: 2,
+      faltam: 0,
+      minhaParticipacao: {
+        ...aberta.minhaParticipacao,
+        impedimentosDoEncerramento: [
+          {
+            codigo: 'uniplus.selecao.banca.votos_insuficientes_para_encerrar',
+            mensagem: 'Aguarde os votos que faltam.',
+          },
+        ],
+      },
+    };
+    await abrirVotacao(page, new ServidorDaVotacao({ presidencia: true, votacao }));
+    await expect(situacaoDaVotacao(page)).toHaveText('Falta o voto da presidência.');
+    await expect(
+      page
+        .locator('sel-situacao-da-votacao p')
+        .getByText('Mínimo de votos alcançado para encerrar.'),
+    ).toBeVisible();
+    await expect(page.locator('sel-encerramento-da-votacao section')).toContainText(
+      'Falta o voto da presidência.',
+    );
+    await expect(page.getByRole('button', { name: 'Encerrar votação' })).toHaveCount(0);
+  });
+
   test('registra o voto e depois o altera, sem nada no console', async ({ page }) => {
     const mensagens = mensagensDoNavegador(page);
     const servidor = await abrirVotacao(page);

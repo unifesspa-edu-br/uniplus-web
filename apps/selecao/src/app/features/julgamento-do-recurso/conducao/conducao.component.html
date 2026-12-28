@@ -16,9 +16,7 @@
         >
           Encerrar votação
         </button>
-        @if (motivoEncerramento()) {
-          <p id="motivo-encerramento">{{ motivoEncerramento() }}</p>
-        }
+        <p id="motivo-encerramento" role="status">{{ motivoEncerramento() }}</p>
         <ui-confirm-dialog
           heading="Encerrar a votação?"
           message="Confirma o encerramento da votação?"

@@ -15,9 +15,11 @@ import {
 } from '@uniplus/shared-ui/components';
 import { SituacaoDaVotacaoCodigo } from '@uniplus/shared-data/selecao';
 
+import { quantoFaltaParaEncerrar } from '../../comum-das-bancas/quanto-falta-para-encerrar';
+import { textoDoVotoDaPresidencia } from '../../comum-das-bancas/voto-da-presidencia';
 import { LeituraDoCadastro } from '../cadastro/leitura-do-cadastro';
 import { LeituraDaVotacao } from './leitura-da-votacao';
-import { nomeDoLugar, quantoFaltaParaEncerrar } from './textos-da-votacao';
+import { nomeDoLugar } from './textos-da-votacao';
 
 /** Onde a votação está, quantos votos faltam e quem compõe a banca, sem dizer quem votou. */
 @Component({
@@ -40,6 +42,17 @@ export class SituacaoDaVotacaoComponent {
   });
   protected readonly anuncio = computed(() => {
     if (this.leitura.carregando()) return 'Carregando a votação';
+    const votacao = this.leitura.votacao();
+    if (
+      votacao?.situacao.codigo === SituacaoDaVotacaoCodigo.ABERTA &&
+      votacao.minhaParticipacao.conduz &&
+      !votacao.minhaParticipacao.podeEncerrar &&
+      votacao.minhaParticipacao.impedimentosDoEncerramento.some((item) =>
+        textoDoVotoDaPresidencia(item.codigo),
+      )
+    ) {
+      return 'Falta o voto da presidência.';
+    }
     return this.quantoFalta() || (this.leitura.votacao()?.situacao.rotulo ?? '');
   });
   protected readonly acompanhamento = acompanharLeitura({

@@ -10,6 +10,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
   type OnChanges,
   type SimpleChanges,
@@ -37,6 +38,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { mensagemDaRecusa } from './mensagem-da-recusa';
 import { encerraAcessoAoJulgamento } from '../acesso-ao-julgamento';
+import { textoDoVotoDaPresidencia } from '../../comum-das-bancas/voto-da-presidencia';
 import {
   justificativaDoParecer,
   TAMANHO_MAXIMO_DO_TEXTO,
@@ -124,7 +126,7 @@ export class ConducaoComponent implements OnChanges {
     if (this.devolucao.semConfirmacao()) return 'Confirme o resultado da devolução.';
     if (this.consultando()) return 'Aguarde a atualização do julgamento.';
     return this.impedimentos()
-      .map((item) => item.mensagem)
+      .map((item) => textoDoVotoDaPresidencia(item.codigo) ?? item.mensagem)
       .join(' ');
   });
   protected readonly motivoDevolucao = computed(() => {
@@ -174,15 +176,26 @@ export class ConducaoComponent implements OnChanges {
     let anterior: JulgamentoDeRecursoParaABancaDto | null = null;
     effect(() => {
       const atual = this.julgamento();
-      if (
-        anterior &&
-        atual &&
-        (anterior.proposta?.id !== atual.proposta?.id ||
-          anterior.situacao.codigo !== atual.situacao.codigo)
-      )
-        this.mudarProposta(anterior.proposta?.id !== atual.proposta?.id);
+      if (anterior && atual) {
+        this.limparAvisoDeVotosInsuficientes(anterior, atual);
+        const propostaMudou = anterior.proposta?.id !== atual.proposta?.id;
+        if (propostaMudou || anterior.situacao.codigo !== atual.situacao.codigo)
+          this.mudarProposta(propostaMudou);
+      }
       if (atual) anterior = atual;
     });
+  }
+
+  private limparAvisoDeVotosInsuficientes(
+    anterior: JulgamentoDeRecursoParaABancaDto,
+    atual: JulgamentoDeRecursoParaABancaDto,
+  ): void {
+    if (
+      anterior !== atual &&
+      untracked(this.mensagem) ===
+        textoDoVotoDaPresidencia('uniplus.selecao.banca.votos_insuficientes_para_encerrar')
+    )
+      this.mensagem.set('');
   }
 
   private mudarProposta(propostaMudou: boolean): void {
@@ -241,12 +254,12 @@ export class ConducaoComponent implements OnChanges {
     recusa: RecusaDoComando | null,
     operacao: keyof typeof MENSAGENS,
   ): void {
-    const [sucesso, alternativa] = MENSAGENS[operacao];
+    const [sucesso, padrao] = MENSAGENS[operacao];
     if (encerraAcessoAoJulgamento(recusa?.problema?.status)) this.semAcesso.emit();
-    const mensagem = resultado === 'aceito' ? sucesso : mensagemDaRecusa(recusa, alternativa);
+    const mensagem = resultado === 'aceito' ? sucesso : mensagemDaRecusa(recusa, padrao, operacao);
     const texto = this.justificativa.value;
     this.mensagem.set(
-      operacao === 'devolucao' && texto && mensagem.includes(texto) ? alternativa : mensagem,
+      operacao === 'devolucao' && texto && mensagem.includes(texto) ? padrao : mensagem,
     );
     if (resultado !== 'sem-confirmacao') this.atualizar.emit();
     afterNextRender(() => this.aviso().nativeElement.focus(), { injector: this.injector });

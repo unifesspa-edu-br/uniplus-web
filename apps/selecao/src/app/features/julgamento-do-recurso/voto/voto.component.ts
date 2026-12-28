@@ -30,6 +30,7 @@ import {
 } from '@uniplus/shared-ui/components';
 import { mensagemDaRecusa } from '../conducao/mensagem-da-recusa';
 import { encerraAcessoAoJulgamento } from '../acesso-ao-julgamento';
+import { quantoFaltaParaEncerrar } from '../../comum-das-bancas/quanto-falta-para-encerrar';
 
 interface VotoAEnviar extends PedidoDeVotoNoJulgamento {
   readonly propostaId: string;
@@ -57,6 +58,7 @@ export class VotoComponent implements OnChanges {
   protected readonly campo = new FormControl<PedidoDeVotoNoJulgamento['sentido'] | null>(null);
   protected readonly escolha = toSignal(this.campo.valueChanges, { initialValue: null });
   protected readonly mensagem = signal('');
+  protected readonly quantoFaltaParaEncerrar = quantoFaltaParaEncerrar;
   protected readonly confirmando = signal(false);
   protected readonly envio = new EnvioComDesfecho<VotoAEnviar, ReciboDoVotoNoJulgamento>({
     chamar: (voto, contexto) =>

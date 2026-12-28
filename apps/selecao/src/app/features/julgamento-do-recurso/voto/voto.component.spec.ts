@@ -39,6 +39,21 @@ describe('VotoComponent', () => {
   );
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
+  it.each([
+    [1, 'Votos que faltam', '1'],
+    [0, 'Situação dos votos', 'Mínimo de votos alcançado'],
+  ])('mostra a situação para %i votos por registrar', (faltam, rotulo, valor) => {
+    const fixture = preparar();
+    fixture.componentRef.setInput('julgamento', {
+      ...JULGAMENTO,
+      votacao: { ...JULGAMENTO.votacao, faltam },
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(rotulo);
+    expect(fixture.nativeElement.textContent).toContain(valor);
+    expect(fixture.nativeElement.textContent).not.toContain('Falta o voto da presidência');
+  });
+
   it('mostra as quantidades e apenas o próprio voto; o placar depende da resposta', () => {
     const fixture = preparar();
     const host = fixture.nativeElement as HTMLElement;
@@ -60,6 +75,48 @@ describe('VotoComponent', () => {
     expect(host.textContent).toContain('Placar');
     expect(host.textContent).toContain('2 desfavoráveis');
     expect(host.textContent).not.toContain('Outra pessoa');
+  });
+
+  it('mostra o mínimo alcançado mesmo quando há impedimento ao encerramento', () => {
+    const fixture = preparar();
+    fixture.componentRef.setInput('julgamento', {
+      ...JULGAMENTO,
+      votacao: { ...JULGAMENTO.votacao, faltam: 0 },
+      minhaParticipacao: {
+        ...JULGAMENTO.minhaParticipacao,
+        impedimentosDoEncerramento: [
+          {
+            codigo: 'uniplus.selecao.banca.votos_insuficientes_para_encerrar',
+            mensagem: 'Aguarde os votos que faltam.',
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Mínimo de votos alcançado');
+    expect(fixture.nativeElement.textContent).not.toContain('Falta o voto da presidência');
+    expect(fixture.nativeElement.textContent).not.toContain('Votos que faltam');
+  });
+
+  it('mantém a contagem quando há unanimidade e não há impedimento', () => {
+    const fixture = preparar();
+    fixture.componentRef.setInput('julgamento', {
+      ...JULGAMENTO,
+      minhaParticipacao: {
+        ...JULGAMENTO.minhaParticipacao,
+        podeEncerrar: true,
+        impedimentosDoEncerramento: [],
+      },
+      votacao: {
+        ...JULGAMENTO.votacao,
+        faltam: 0,
+        placar: { sentido: { rotulo: 'Favorável' }, favoraveis: 2, desfavoraveis: 0 },
+      },
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Mínimo de votos alcançado');
+    expect(fixture.nativeElement.textContent).not.toContain('Votos que faltam');
+    expect(fixture.nativeElement.textContent).not.toContain('Falta o voto da presidência');
   });
 
   it('exige escolha e confirmação, impede envio duplo e atualiza após sucesso', async () => {

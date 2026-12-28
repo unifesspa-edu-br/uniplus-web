@@ -25,6 +25,10 @@ const FALTAM = {
   codigo: 'uniplus.selecao.votacao.faltam_votos',
   mensagem: 'Falta 1 voto para encerrar a votação.',
 };
+const PRESIDENCIA = {
+  codigo: 'uniplus.selecao.banca.votos_insuficientes_para_encerrar',
+  mensagem: 'Aguarde os votos que faltam.',
+};
 
 describe('CadastroDaVotacaoPage: encerramento', () => {
   let tela: TelaDaVotacao;
@@ -39,6 +43,26 @@ describe('CadastroDaVotacaoPage: encerramento', () => {
   const secao = () => tela.todos('sel-encerramento-da-votacao section');
   const pergunta = () =>
     tela.um('sel-encerramento-da-votacao dialog').textContent?.replace(/\s+/g, ' ') ?? '';
+
+  it('anuncia o impedimento somente a quem conduz e conserva o mínimo alcançado', async () => {
+    await tela.abrirCom(comParticipacao({ conduz: true }, { faltam: 0 }));
+    const estado = tela.um('sel-situacao-da-votacao [role="status"]');
+    await tela.clicar('Atualizar votação');
+    await tela.responderVotacao(
+      comParticipacao({ conduz: true, impedimentosDoEncerramento: [PRESIDENCIA] }, { faltam: 0 }),
+    );
+    expect(estado.textContent).toContain('Falta o voto da presidência.');
+    expect(tela.um('sel-situacao-da-votacao').textContent).toContain('Mínimo de votos alcançado');
+    await tela.clicar('Atualizar votação');
+    await tela.responderVotacao(comParticipacao({}, { faltam: 0 }));
+    expect(tela.texto()).not.toContain('Falta o voto da presidência.');
+    await tela.clicar('Atualizar votação');
+    await tela.responderVotacao({ ...CONDUZ, faltam: 0 });
+    expect(tela.texto()).not.toContain('Falta o voto da presidência.');
+    await tela.clicar('Atualizar votação');
+    await tela.responderVotacao(ENCERRADA);
+    expect(tela.texto()).not.toContain('Falta o voto da presidência.');
+  });
 
   async function confirmar(): Promise<void> {
     tela.um<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]').click();
@@ -154,6 +178,24 @@ describe('CadastroDaVotacaoPage: encerramento', () => {
 
     expect(secao()[0]?.textContent).toContain(FALTAM.mensagem);
     expect(tela.todos('sel-encerramento-da-votacao section button')).toHaveLength(0);
+  });
+
+  it('mostra o mínimo alcançado e o impedimento em suas seções', async () => {
+    await tela.abrirCom(
+      comParticipacao({ conduz: true, impedimentosDoEncerramento: [PRESIDENCIA] }, { faltam: 0 }),
+    );
+    expect(secao()[0]?.textContent).toContain('Falta o voto da presidência.');
+    expect(tela.um('sel-situacao-da-votacao').textContent).toContain('Mínimo de votos alcançado');
+  });
+
+  it('informa que falta o voto da presidência na recusa do encerramento', async () => {
+    await tela.abrirCom(CONDUZ);
+    await tela.recusar(await encerrar(), 422, {
+      code: PRESIDENCIA.codigo,
+      detail: PRESIDENCIA.mensagem,
+    });
+    expect(secao()[0]?.textContent).toContain('Falta o voto da presidência.');
+    await tela.responderVotacao(CONDUZ);
   });
 
   it('quem não conduz não vê o encerramento', async () => {
