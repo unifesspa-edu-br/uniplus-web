@@ -149,7 +149,7 @@ const ACEITE: FormularioDaConvocacaoDto['aceites'][number] = {
   hashVersao: 'h1',
 };
 
-const SEM_DOCUMENTOS_VINCULO_NEM_CONFIRMACAO: Pick<
+const SEM_DOCUMENTOS_VINCULO_NEM_CONFIRMACAO_DO_EMAIL: Pick<
   FormularioDaConvocacaoDto,
   'documentos' | 'consultaDeVinculo' | 'confirmacaoDoEmail'
 > = {
@@ -168,7 +168,7 @@ export function formularioAberto(
     grupos: {},
     aceites: [ACEITE],
     dadosConhecidos: { MODALIDADE_CONVOCACAO: 'LB_EP', FAIXA_ETARIA: 56 },
-    ...SEM_DOCUMENTOS_VINCULO_NEM_CONFIRMACAO,
+    ...SEM_DOCUMENTOS_VINCULO_NEM_CONFIRMACAO_DO_EMAIL,
     eTag: '"inscricao-1:3:convocacao-1:HABILITACAO"',
     ...ajustes,
   };

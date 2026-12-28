@@ -35,7 +35,9 @@
 
 <ui-alert [variant]="carga.situacao.variante" [heading]="carga.situacao.titulo" [dynamic]="false">
   <p>{{ carga.situacao.texto }}</p>
-  @if (carga.numeroDoUltimoComprovante; as numero) {
+  @if (confirmacaoDoEmail.avisoDoPrazo(); as aviso) {
+  <p>{{ aviso }}</p>
+  } @if (carga.numeroDoUltimoComprovante; as numero) {
   <p>
     <a [routerLink]="rotaDoComprovante(carga.identificacao, numero)">
       Ver o comprovante do último envio

@@ -50,6 +50,10 @@ import { EnvioDaConvocacao } from './envio-da-convocacao';
 import { guardarOFocoSemOEnvio } from './foco-sem-o-envio';
 import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
+import {
+  LigacaoDaConfirmacaoDoEmail,
+  PROVEDORES_DA_CONFIRMACAO_DO_EMAIL,
+} from './ligacao-da-confirmacao-do-email';
 import { motivoDoBloqueio } from './motivo-do-bloqueio';
 import { MudancasNosDocumentosComponent } from './mudancas-nos-documentos.component';
 import { PedidosDoFormulario } from './pedidos-do-formulario';
@@ -102,6 +106,7 @@ import { VerificacaoDeVinculo } from './verificacao-de-vinculo';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
+    ...PROVEDORES_DA_CONFIRMACAO_DO_EMAIL,
     LeituraDaConvocacao,
     GravacaoDaConvocacao,
     VerificacaoDeVinculo,
@@ -127,6 +132,7 @@ export class FormularioDaConvocacaoPage {
   private readonly saida = viewChild.required(ConfirmacaoDeSaidaComponent);
   private readonly avisoDeVinculo = viewChild(AvisoDeVinculoComponent);
   protected readonly leitura = inject(LeituraDaConvocacao);
+  protected readonly confirmacaoDoEmail = inject(LigacaoDaConfirmacaoDoEmail);
   protected readonly gravacao = inject(GravacaoDaConvocacao);
   protected readonly vinculo = inject(VerificacaoDeVinculo);
   protected readonly dia = inject(DiaDaConvocacao);
