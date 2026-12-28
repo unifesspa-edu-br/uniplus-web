@@ -1,4 +1,5 @@
 export { SituacaoDaConsultaAoInepDto } from './schema';
+export * from './arquivo-assinado';
 export { DocumentoDaConfiguracaoBancasFormaDaSessaoForma as FormaDaSessaoDaBanca } from './schema';
 export * from './valores-do-documento-da-configuracao';
 export {

@@ -7,11 +7,40 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { DocumentoDoResultadoApi } from './documento-do-resultado.api';
+import type { DocumentoDoResultadoDto } from './documento-do-resultado.contrato';
+import {
+  AnexoDoResultadoCodigo,
+  FormatoDeDocumentoCodigo,
+  SituacaoDoDocumentoDoResultadoCodigo,
+} from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
 const BASE = 'http://localhost:5000';
 const ITEM = { processoSeletivoId: 'processo-1', produtoId: 'produto-1' };
 const DO_ITEM = `${BASE}/api/selecao/processos-seletivos/processo-1/produtos-previstos/produto-1`;
+const documento: DocumentoDoResultadoDto = {
+  id: 'documento-1',
+  calculoId: 'calculo-1',
+  situacao: { codigo: SituacaoDoDocumentoDoResultadoCodigo.PRONTO, rotulo: 'Pronto' },
+  falha: null,
+  pedidoEm: '2027-01-01T00:00:00Z',
+  geradoEm: '2027-01-01T00:01:00Z',
+  contaPodeAbrirArquivos: true,
+  assinantes: [],
+  arquivos: [
+    {
+      id: 'arquivo-1',
+      nome: 'resultado.pdf',
+      anexo: { codigo: AnexoDoResultadoCodigo.CLASSIFICACAO, rotulo: 'Classificação' },
+      formato: { codigo: FormatoDeDocumentoCodigo.PDF, rotulo: 'PDF' },
+      parte: 1,
+      totalDePartes: 1,
+      tamanhoEmBytes: 10,
+      assinado: null,
+      assinadoConfirmado: { id: 'assinado-1', confirmadoEm: '2027-01-01T00:02:00Z' },
+    },
+  ],
+};
 
 describe('DocumentoDoResultadoApi', () => {
   let api: DocumentoDoResultadoApi;
@@ -63,6 +92,12 @@ describe('DocumentoDoResultadoApi', () => {
       `${DO_ITEM}/documentos-do-resultado/documento-1/arquivos/arquivo-1/acesso`,
       'acesso-documento-a-publicar',
     );
+  });
+
+  it('recebe o último envio e o assinado confirmado de cada arquivo', async () => {
+    const resposta = firstValueFrom(api.consultar(ITEM, 'documento-1'));
+    controller.expectOne(`${DO_ITEM}/documentos-do-resultado/documento-1`).flush(documento);
+    expect(await resposta).toMatchObject({ data: documento });
   });
 
   it('pede a geração sem corpo, com a chave do pedido', async () => {
