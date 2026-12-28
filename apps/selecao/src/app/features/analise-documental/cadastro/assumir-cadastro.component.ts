@@ -4,7 +4,6 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -33,6 +32,7 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
+import { focarOResultado } from '../../../foco-no-resultado';
 import { AssuncaoDeCadastro, type CadastroEmAssuncao } from '../assuncao-de-cadastro';
 import { citacoesDoCadastro } from '../linha-do-cadastro';
 import { impedimentoParaAssumir } from '../regras-para-assumir';
@@ -191,7 +191,7 @@ export class AssumirCadastroComponent {
       return;
     }
     if (desfecho === 'recusado') this.reagirARecusa();
-    this.focarOResultado(acionado);
+    focarOResultado(acionado, () => this.areaDoResultado().nativeElement, this.injector);
   }
 
   private reagirARecusa(): void {
@@ -206,15 +206,6 @@ export class AssumirCadastroComponent {
       this.leitura.reler();
       this.regras.reler();
     }
-  }
-
-  /** Quem já foi para outro controle enquanto o pedido corria continua onde está. */
-  private focarOResultado(acionado: Element | null): void {
-    const atual = document.activeElement;
-    if (atual !== acionado && atual !== document.body) return;
-    afterNextRender(() => this.areaDoResultado().nativeElement.focus(), {
-      injector: this.injector,
-    });
   }
 
   private descricaoDe(avaliacaoId: string): string | null {

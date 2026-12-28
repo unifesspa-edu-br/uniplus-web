@@ -27,6 +27,7 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
+import { focarOResultado } from '../../foco-no-resultado';
 import { AcessoAAnalise, fimDoAcesso } from './acesso-a-analise';
 import { AssuncaoDeCadastro, type CadastroEmAssuncao } from './assuncao-de-cadastro';
 import {
@@ -208,17 +209,7 @@ export class ListaDosCadastrosComponent {
     if (desfecho === null || this.destroyRef.destroyed) return;
     if (desfecho === 'aceito') this.confirmar(cadastro);
     if (desfecho !== 'sem-confirmacao') this.relerDepoisDaRecusa();
-    this.focarOResultado(acionado);
-  }
-
-  /**
-   * O botão acionado pode sair da tabela, e o aviso recebe o foco. Quem já foi para outro controle
-   * enquanto o pedido corria continua onde está.
-   */
-  private focarOResultado(acionado: Element | null): void {
-    const atual = document.activeElement;
-    if (atual !== acionado && atual !== document.body) return;
-    this.focarDepoisDeMostrar(() => this.areaDoResultado().nativeElement);
+    focarOResultado(acionado, () => this.areaDoResultado().nativeElement, this.injector);
   }
 
   private confirmar({ avaliacaoId }: CadastroEmAssuncao): void {
