@@ -1016,6 +1016,38 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/calculos-da-classificacao/decisoes-de-recurso-por-aplicar": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarDecisoesDeRecursoPorAplicar"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/calculos-da-classificacao/decisoes-de-recurso-por-aplicar/{decisaoId}/reenvios": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ReenviarDecisaoDeRecurso"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/composicao": {
         readonly parameters: {
             readonly query?: never;
@@ -5502,6 +5534,18 @@ export interface components {
          * @enum {string}
          */
         readonly CategoriaObrigatoriedadeCodigo: CategoriaObrigatoriedadeCodigo;
+        readonly CausaDaDecisaoPorAplicar: {
+            readonly codigo: components["schemas"]["CausaDaDecisaoPorAplicarCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `CONFLITO_DO_INEP`: Há conflito no retorno do INEP. Resolva o conflito e reenvie.
+         *     - `APLICACAO_NAO_CONFIRMADA`: A aplicação automática não foi confirmada. Reenvie.
+         *     - `CONFIGURACAO_INDISPONIVEL`: A configuração do processo na data da decisão precisa de verificação técnica. Procure o suporte.
+         *     - `FALHA_TECNICA`: A aplicação precisa de verificação técnica. Procure o suporte.
+         * @enum {string}
+         */
+        readonly CausaDaDecisaoPorAplicarCodigo: CausaDaDecisaoPorAplicarCodigo;
         readonly CausaDaEliminacaoDto: {
             readonly codigo: string;
             readonly rotulo: string;
@@ -6482,6 +6526,16 @@ export interface components {
             readonly lugar: string;
             /** @description Se o recurso já apresentado contesta esta decisão. */
             readonly contestada: boolean;
+        };
+        readonly DecisaoDeRecursoPorAplicarDto: {
+            /** Format: uuid */
+            readonly decisaoId: string;
+            /** Format: uuid */
+            readonly julgamentoId: string;
+            /** Format: date-time */
+            readonly decididaEm: string;
+            readonly situacao: components["schemas"]["SituacaoDaDecisaoPorAplicar"];
+            readonly causa: null | components["schemas"]["CausaDaDecisaoPorAplicar"];
         };
         readonly DecisaoDoDocumentoRequest: {
             /** Format: uuid */
@@ -13741,6 +13795,10 @@ export interface components {
             readonly texto?: null | string;
             readonly itensDoEdital: readonly string[];
         };
+        readonly ReenvioDaDecisaoSobreNotaDto: {
+            readonly resultado: components["schemas"]["ResultadoDoReenvioDaDecisao"];
+            readonly causa: null | components["schemas"]["CausaDaDecisaoPorAplicar"];
+        };
         readonly ReexameAbertoDto: {
             /** Format: uuid */
             readonly recursoId: string;
@@ -14251,6 +14309,18 @@ export interface components {
          * @enum {string}
          */
         readonly ResultadoDoRecursoCodigo: ResultadoDoRecursoCodigo;
+        readonly ResultadoDoReenvioDaDecisao: {
+            readonly codigo: components["schemas"]["ResultadoDoReenvioDaDecisaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `APLICADA`: Decisão aplicada
+         *     - `JA_APLICADA`: Decisão já estava aplicada
+         *     - `IMPEDIDA`: Decisão não aplicada: há impedimento
+         *     - `FALHOU`: Decisão não aplicada por problema técnico
+         * @enum {string}
+         */
+        readonly ResultadoDoReenvioDaDecisaoCodigo: ResultadoDoReenvioDaDecisaoCodigo;
         readonly ResultadoNoCursoDto: {
             /**
              * Format: int32
@@ -14521,6 +14591,16 @@ export interface components {
         readonly SituacaoDaCondicaoCodigo: SituacaoDaCondicaoCodigo;
         /** @enum {string} */
         readonly SituacaoDaConsultaAoInepDto: SituacaoDaConsultaAoInepDto;
+        readonly SituacaoDaDecisaoPorAplicar: {
+            readonly codigo: components["schemas"]["SituacaoDaDecisaoPorAplicarCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `AGUARDA_APLICACAO_AUTOMATICA`: Aguarda a aplicação automática
+         *     - `PRECISA_DE_ACAO`: Precisa de ação
+         * @enum {string}
+         */
+        readonly SituacaoDaDecisaoPorAplicarCodigo: SituacaoDaDecisaoPorAplicarCodigo;
         readonly SituacaoDaEdicaoComparada: {
             readonly codigo: components["schemas"]["SituacaoDaEdicaoComparadaCodigo"];
             readonly rotulo: string;
@@ -22187,6 +22267,202 @@ export interface operations {
                 };
             };
             /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarDecisoesDeRecursoPorAplicar: {
+        readonly parameters: {
+            readonly query?: {
+                /** @description Cursor opaco AES-GCM emitido pelo servidor no header Link da página anterior. Ausente na primeira página. Cliente trata como string opaca — não decodificar (ADR-0026, ADR-0031). */
+                readonly cursor?: string;
+                /** @description Tamanho máximo da página de resultados. Limites configurados em CursorPaginationOptions; valores fora do intervalo retornam 422 com code uniplus.pagination.limit_invalido (ADR-0026). */
+                readonly limit?: number;
+                /** @description Direção de navegação keyset (ADR-0089): 'next' (default) avança, 'prev' retrocede. Normalmente o cliente apenas segue o cursor opaco do rel="prev"/rel="next" do header Link — que já inclui o direction correto. */
+                readonly direction?: PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdProdutosPrevistosProdutoIdCalculosDaClassificacaoDecisoesDeRecursoPorAplicarGetParametersQueryDirection;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly produtoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description Links de navegação da paginação (RFC 5988/8288). rel="self" sempre presente; rel="prev"/rel="next" quando há página anterior/próxima (ADR-0089). Cada link carrega o cursor opaco no parâmetro `cursor` e o `direction` correspondente (ADR-0026). */
+                    readonly Link?: string;
+                    /** @description Quantidade de itens retornados na página atual (sempre menor ou igual ao limit efetivo). */
+                    readonly "X-Page-Size"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.decisao-de-recurso-por-aplicar.v1+json": readonly components["schemas"]["DecisaoDeRecursoPorAplicarDto"][];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Gone */
+            readonly 410: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ReenviarDecisaoDeRecurso: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly produtoId: string;
+                readonly decisaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.reenvio-da-decisao-de-recurso.v1+json": components["schemas"]["ReenvioDaDecisaoSobreNotaDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave. */
             readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;
@@ -40512,6 +40788,10 @@ export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdChamadasChamadaId
     next = "next",
     prev = "prev"
 }
+export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdProdutosPrevistosProdutoIdCalculosDaClassificacaoDecisoesDeRecursoPorAplicarGetParametersQueryDirection {
+    next = "next",
+    prev = "prev"
+}
 export enum PathsApiSelecaoProcessosSeletivosProcessoSeletivoIdFasesFaseIdConvocacoesDaAnaliseConsultaPostParametersQueryDirection {
     next = "next",
     prev = "prev"
@@ -40612,6 +40892,12 @@ export enum CategoriaObrigatoriedadeCodigo {
     FADA = "FADA",
     ATENDIMENTO = "ATENDIMENTO",
     OUTROS = "OUTROS"
+}
+export enum CausaDaDecisaoPorAplicarCodigo {
+    CONFLITO_DO_INEP = "CONFLITO_DO_INEP",
+    APLICACAO_NAO_CONFIRMADA = "APLICACAO_NAO_CONFIRMADA",
+    CONFIGURACAO_INDISPONIVEL = "CONFIGURACAO_INDISPONIVEL",
+    FALHA_TECNICA = "FALHA_TECNICA"
 }
 export enum CausaDaPendenciaDoCalculoCodigo {
     CONFLITO_DO_INEP = "CONFLITO_DO_INEP",
@@ -41241,6 +41527,12 @@ export enum ResultadoDoRecursoCodigo {
     DEFERIDO = "DEFERIDO",
     INDEFERIDO = "INDEFERIDO"
 }
+export enum ResultadoDoReenvioDaDecisaoCodigo {
+    APLICADA = "APLICADA",
+    JA_APLICADA = "JA_APLICADA",
+    IMPEDIDA = "IMPEDIDA",
+    FALHOU = "FALHOU"
+}
 export enum ResultadoSemUnanimidadeCodigo {
     FAVORAVEL = "FAVORAVEL",
     DESFAVORAVEL = "DESFAVORAVEL",
@@ -41286,6 +41578,10 @@ export enum SituacaoDaConsultaAoInepDto {
     POR_FAZER = "POR_FAZER",
     RETORNO_AGUARDADO = "RETORNO_AGUARDADO",
     CONCLUIDA = "CONCLUIDA"
+}
+export enum SituacaoDaDecisaoPorAplicarCodigo {
+    AGUARDA_APLICACAO_AUTOMATICA = "AGUARDA_APLICACAO_AUTOMATICA",
+    PRECISA_DE_ACAO = "PRECISA_DE_ACAO"
 }
 export enum SituacaoDaEdicaoComparadaCodigo {
     VALIDA = "VALIDA",
