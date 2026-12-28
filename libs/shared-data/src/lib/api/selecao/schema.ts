@@ -6504,6 +6504,16 @@ export interface components {
             readonly decididaEm: string;
             readonly itensDoEdital?: null | readonly string[];
         };
+        readonly DecisaoPublicadaDto: {
+            readonly decisao: components["schemas"]["DecisaoContestadaDto"];
+            readonly resultado: components["schemas"]["ResultadoDoRecurso"];
+            readonly motivo: null | components["schemas"]["MotivoDaDecisaoPublicadaDto"];
+            readonly justificativa: string;
+            readonly banca: components["schemas"]["BancaResponsavelPeloResultadoDto"];
+            readonly unidadeResponsavel: string;
+            /** Format: date-time */
+            readonly publicadaEm: string;
+        };
         readonly DecisaoVigenteDoConflitoDto: {
             /** Format: uuid */
             readonly id: string;
@@ -11952,6 +11962,11 @@ export interface components {
             readonly id: string;
             readonly nome: string;
         };
+        readonly MotivoDaDecisaoPublicadaDto: {
+            readonly codigo: string;
+            readonly descricao: string;
+            readonly itensDoEdital: readonly string[];
+        };
         readonly MotivoDaDesatualizacaoDoCalculo: {
             readonly codigo: components["schemas"]["MotivoDaDesatualizacaoDoCalculoCodigo"];
             readonly rotulo: string;
@@ -13686,6 +13701,8 @@ export interface components {
             readonly aceites: readonly components["schemas"]["AceiteDeTermoInput"][];
             /** @description Todos os arquivos enviados no recurso, os do formulário e os de documento não aceito, inclusive os que ainda não constam da última versão. Não voltam no pedido de alteração: o sistema inclui na versão nova os que não foram retirados. */
             readonly documentos: readonly components["schemas"]["DocumentoDoRecursoDto"][];
+            /** @description As decisões do recurso já publicadas pelo resultado definitivo. Lista vazia quer dizer só que nenhuma decisão foi publicada: a resposta é a mesma com o recurso sem julgar, em julgamento ou já julgado. */
+            readonly decisoesPublicadas?: readonly components["schemas"]["DecisaoPublicadaDto"][];
         };
         readonly RecursoOfertadoDto: {
             /** Format: uuid */
@@ -14224,6 +14241,16 @@ export interface components {
          * @enum {string}
          */
         readonly ResultadoDoParecerCodigo: ResultadoDoParecerCodigo;
+        readonly ResultadoDoRecurso: {
+            readonly codigo: components["schemas"]["ResultadoDoRecursoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `DEFERIDO`: Deferido
+         *     - `INDEFERIDO`: Indeferido
+         * @enum {string}
+         */
+        readonly ResultadoDoRecursoCodigo: ResultadoDoRecursoCodigo;
         readonly ResultadoNoCursoDto: {
             /**
              * Format: int32
@@ -41209,6 +41236,10 @@ export enum ResultadoDoItemDoParecerCodigo {
 export enum ResultadoDoParecerCodigo {
     DEFERIDA = "DEFERIDA",
     INDEFERIDA = "INDEFERIDA"
+}
+export enum ResultadoDoRecursoCodigo {
+    DEFERIDO = "DEFERIDO",
+    INDEFERIDO = "INDEFERIDO"
 }
 export enum ResultadoSemUnanimidadeCodigo {
     FAVORAVEL = "FAVORAVEL",
