@@ -9960,6 +9960,8 @@ export interface components {
             readonly situacao: components["schemas"]["SituacaoDoArquivoDoCandidato"];
             /** @description Se o arquivo pode ser aberto pela banca. */
             readonly podeAbrir: boolean;
+            /** @description Os reexames do documento, um por banca; ausente quando o documento não passa por reexame. */
+            readonly reexames?: null | readonly components["schemas"]["ReexameDoDocumentoParaABancaDto"][];
         };
         readonly DocumentoDoResultadoDto: {
             /** Format: uuid */
@@ -13735,6 +13737,7 @@ export interface components {
             /** Format: date-time */
             readonly concluidoEm?: null | string;
             readonly itens: readonly components["schemas"]["ItemDoReexameDto"][];
+            readonly respostasQueDispensaram?: null | readonly components["schemas"]["RespostaQueDispensouDto"][];
             readonly motivos: readonly components["schemas"]["MotivoParaDecidirDto"][];
             readonly impedimentos: readonly components["schemas"]["ImpedimentoDoParecerDto"][];
             readonly podeConcluir?: boolean;
@@ -13746,6 +13749,11 @@ export interface components {
             readonly concluidoEm: string;
             /** Format: int32 */
             readonly aguardandoVerificacao: number;
+        };
+        readonly ReexameDoDocumentoParaABancaDto: {
+            /** @description A situação do documento; NAO_REEXAMINADO indica que nenhum dos seus arquivos pôde ser aberto. */
+            readonly situacao: components["schemas"]["SituacaoDoDocumentoNoReexame"];
+            readonly conclusao?: null | components["schemas"]["ConclusaoDoDocumentoDto"];
         };
         readonly ReexameNaListaDto: {
             /** Format: uuid */
