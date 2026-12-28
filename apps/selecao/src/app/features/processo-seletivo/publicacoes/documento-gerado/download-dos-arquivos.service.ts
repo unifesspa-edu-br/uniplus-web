@@ -1,6 +1,10 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { baixarPeloAcesso, motivoDaRecusa, type ProblemDetails } from '@uniplus/shared-core/http';
-import { DocumentoDoResultadoApi, type ItemDoResultado } from '@uniplus/shared-data/selecao';
+import {
+  ArquivoAssinadoApi,
+  DocumentoDoResultadoApi,
+  type ItemDoResultado,
+} from '@uniplus/shared-data/selecao';
 import { EmptyError, Subject, firstValueFrom, takeUntil } from 'rxjs';
 
 import { LeiturasEmOrdem } from '../../leitura';
@@ -14,6 +18,7 @@ export const PAUSA_ENTRE_DOWNLOADS_EM_MS = 1000;
 export interface ArquivoParaBaixar {
   readonly id: string;
   readonly nome: string;
+  readonly assinadoId?: string;
 }
 
 /** Os arquivos de um documento, na ordem em que se baixam. */
@@ -44,6 +49,7 @@ const deVarios = (fila: FilaDeDownload): boolean => fila.arquivos.length > 1;
 @Injectable()
 export class DownloadDosArquivos {
   private readonly api = inject(DocumentoDoResultadoApi);
+  private readonly assinados = inject(ArquivoAssinadoApi);
   private readonly sequencias = new LeiturasEmOrdem();
   private readonly abandono = new Subject<void>();
 
@@ -111,10 +117,7 @@ export class DownloadDosArquivos {
 
   /** A recusa da API; `null` quando o download começou ou o pedido foi abandonado. */
   private async baixarUm(fila: FilaDeDownload, posicao: number): Promise<ProblemDetails | null> {
-    const { item, documentoId, arquivos } = fila;
-    const acesso$ = this.api
-      .acessarArquivo(item, documentoId, arquivos[posicao].id)
-      .pipe(takeUntil(this.abandono));
+    const acesso$ = this.pedirAcesso(fila, fila.arquivos[posicao]).pipe(takeUntil(this.abandono));
     try {
       const desfecho = await baixarPeloAcesso(() => firstValueFrom(acesso$));
       return desfecho.situacao === 'recusado' ? desfecho.problem : null;
@@ -122,5 +125,11 @@ export class DownloadDosArquivos {
       if (erro instanceof EmptyError) return null;
       throw erro;
     }
+  }
+
+  private pedirAcesso({ item, documentoId }: FilaDeDownload, arquivo: ArquivoParaBaixar) {
+    return arquivo.assinadoId === undefined
+      ? this.api.acessarArquivo(item, documentoId, arquivo.id)
+      : this.assinados.acessar({ item, documentoId, arquivoId: arquivo.id }, arquivo.assinadoId);
   }
 }

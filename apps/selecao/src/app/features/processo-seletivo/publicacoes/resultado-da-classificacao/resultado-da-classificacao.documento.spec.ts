@@ -324,6 +324,10 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
   it('não oferece baixar os arquivos a quem não pode, e diz o motivo', async () => {
     await abrir({ ...comDocumento('PRONTO'), contaPodeAbrirArquivos: false });
     await responder(`${DOCUMENTOS}/documento-1`, documento('PRONTO', 'Pronto'));
+    await responder(`${DOCUMENTOS}/documento-1`, {
+      ...documento('PRONTO', 'Pronto'),
+      contaPodeAbrirArquivos: false,
+    });
 
     expect(texto()).toContain('Você não tem acesso ao conteúdo desta lista');
     expect(tela.botao('Baixar anexo-i.pdf')).toBeUndefined();
@@ -331,6 +335,10 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
 
   it('não oferece baixar quando o documento nega acesso aos arquivos', async () => {
     await abrir(comDocumento('PRONTO'));
+    await responder(`${DOCUMENTOS}/documento-1`, {
+      ...documento('PRONTO', 'Pronto'),
+      contaPodeAbrirArquivos: false,
+    });
     await responder(`${DOCUMENTOS}/documento-1`, {
       ...documento('PRONTO', 'Pronto'),
       contaPodeAbrirArquivos: false,

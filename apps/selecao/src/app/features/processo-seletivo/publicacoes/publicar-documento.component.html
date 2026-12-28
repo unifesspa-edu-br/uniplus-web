@@ -36,8 +36,21 @@
 
   @let descritoPelaEspera = publicando() ? espera.id : null;
   <div role="status">
+    @if (semResposta()) {
+      <p id="pub-sem-resposta">
+        A publicação anterior ficou sem resposta. Publicar de novo repete o mesmo pedido.
+      </p>
+    }
     @if (publicando()) {
       <sel-motivo-da-indisponibilidade [identificador]="espera.id" [texto]="espera.texto" />
+    }
+    @if (leitura.motivo(); as motivo) {
+      <sel-motivo-da-indisponibilidade identificador="pub-leitura" [texto]="motivo" />
+      @if (leitura.estado() === 'falhou') {
+        <button type="button" class="btn btn--tertiary" (click)="leitura.reler()">
+          Ler de novo
+        </button>
+      }
     }
   </div>
 
@@ -129,21 +142,23 @@
           }
         </div>
 
-        <div class="field" [class.is-error]="erroDoCampo('assinante')">
-          <label class="field__label is-required" for="pub-assinante">Quem assina</label>
-          <input
-            id="pub-assinante"
-            class="input"
-            type="text"
-            autocomplete="off"
-            formControlName="assinante"
-            [attr.aria-invalid]="erroDoCampo('assinante') ? 'true' : null"
-            [attr.aria-describedby]="erroDoCampo('assinante') ? 'pub-assinante-erro' : null"
-          />
-          @if (erroDoCampo('assinante'); as erro) {
-            <span class="field__error" id="pub-assinante-erro">{{ erro }}</span>
-          }
-        </div>
+        @if (!documentoDoSistema()) {
+          <div class="field" [class.is-error]="erroDoCampo('assinante')">
+            <label class="field__label is-required" for="pub-assinante">Quem assina</label>
+            <input
+              id="pub-assinante"
+              class="input"
+              type="text"
+              autocomplete="off"
+              formControlName="assinante"
+              [attr.aria-invalid]="erroDoCampo('assinante') ? 'true' : null"
+              [attr.aria-describedby]="erroDoCampo('assinante') ? 'pub-assinante-erro' : null"
+            />
+            @if (erroDoCampo('assinante'); as erro) {
+              <span class="field__error" id="pub-assinante-erro">{{ erro }}</span>
+            }
+          </div>
+        }
       </div>
     </section>
 
@@ -219,7 +234,7 @@
         acceptLabel="PDF"
         [maxSizeMb]="tamanhoMaximoDoPrincipalMb"
         [maxFiles]="1"
-        [disabled]="publicando()"
+        [disabled]="publicando() || semResposta()"
         [itens]="principal.itens()"
         [permitirBaixar]="faseDoAto() !== null"
         (itemBaixado)="abrirEnviado(principal, $event)"
@@ -231,7 +246,7 @@
 
     <sel-anexos-da-publicacao
       [envios]="anexos"
-      [desabilitado]="publicando()"
+      [desabilitado]="publicando() || semResposta()"
       [permitirBaixar]="faseDoAto() !== null"
       (itemBaixado)="abrirEnviado(anexos, $event)"
     />
@@ -246,6 +261,22 @@
         [erro]="erroDoCampo('politicaDeDivulgacaoConfirmada')"
         [descritoPor]="descritoPelaEspera"
       />
+    }
+    @if (mostrarOrientacao()) {
+      <section id="pub-orientacao" aria-labelledby="pub-orientacao-titulo">
+        <h3 id="pub-orientacao-titulo" class="form-section__title">Confira antes de publicar</h3>
+        <p>
+          Confira se a lista assinada é a mesma que o sistema gerou e se todas as pessoas indicadas
+          assinaram.
+        </p>
+      </section>
+    }
+    @if (impedimentosDaLeitura().length > 0) {
+      <ul class="u-list wrap-anywhere">
+        @for (mensagem of impedimentosDaLeitura(); track $index) {
+          <li>{{ mensagem }}</li>
+        }
+      </ul>
     }
   </form>
 
@@ -263,8 +294,18 @@
       type="submit"
       form="pub-form"
       class="btn btn--primary"
-      [attr.aria-disabled]="publicando() ? 'true' : null"
-      [attr.aria-describedby]="descritoPelaEspera"
+      [attr.aria-disabled]="
+        descritoPelaEspera || (!semResposta() && leitura.motivo()) ? 'true' : null
+      "
+      [attr.aria-busy]="publicando() ? 'true' : null"
+      [attr.aria-describedby]="
+        idsDeDescricao(
+          mostrarOrientacao() ? 'pub-orientacao' : null,
+          semResposta() ? 'pub-sem-resposta' : null,
+          descritoPelaEspera,
+          !semResposta() && leitura.motivo() ? 'pub-leitura' : null
+        )
+      "
     >
       @if (publicando()) {
         <ui-spinner spinnerSize="sm" />

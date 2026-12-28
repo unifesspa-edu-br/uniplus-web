@@ -1,7 +1,13 @@
 import type { DocumentoDoResultadoDto } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ArquivosNaTela, arquivo, documentoCom, planilha } from './arquivos-para-assinar.testing';
+import {
+  ArquivosNaTela,
+  arquivo,
+  documentoCom,
+  planilha,
+  DO_DOCUMENTO,
+} from './arquivos-para-assinar.testing';
 
 describe('ArquivosParaAssinarComponent: o que mostra', () => {
   let tela: ArquivosNaTela;
@@ -40,15 +46,18 @@ describe('ArquivosParaAssinarComponent: o que mostra', () => {
     expect(passos()).toEqual([
       'Baixe cada PDF. Não junte arquivos nem imprima em PDF.',
       'Assine no gov.br. Se mais de uma pessoa assina, uma assina depois da outra, sempre sobre o último arquivo assinado.',
-      'Publique os PDFs assinados como anexos, em Publicar o resultado.',
+      'Envie aqui o PDF assinado de cada arquivo da lista. Quando todos estiverem recebidos, volte às publicações e clique em Publicar, no item do resultado.',
     ]);
-    for (const alvo of botoes()) {
+    const botoesDeDownload = botoes().filter((alvo) =>
+      (alvo.getAttribute('aria-label') ?? alvo.textContent?.trim() ?? '').startsWith('Baixar'),
+    );
+    for (const alvo of botoesDeDownload) {
       expect(alvo.getAttribute('aria-describedby')).toContain('resultado-como-assinar');
       expect(orientacao.compareDocumentPosition(alvo) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
         0,
       );
     }
-    expect(botoes()).toHaveLength(4);
+    expect(botoesDeDownload).toHaveLength(4);
   });
 
   it('numera quem assina pela ordem, ainda que a posição na lista da fase pule números', async () => {
@@ -81,12 +90,12 @@ describe('ArquivosParaAssinarComponent: o que mostra', () => {
     const semTamanho = { ...arquivo(2), tamanhoEmBytes: undefined as unknown as number };
     await abrir(documentoCom({ arquivos: [arquivo(1), semTamanho] }));
 
-    const linhas = Array.from(host().querySelectorAll('ul.arquivos li')).map((li) =>
-      (li.textContent ?? '').replace(/\s+/g, ' ').trim(),
+    const linhas = Array.from(host().querySelectorAll('ul.arquivos > li > .arquivos__dados')).map(
+      (dados) => (dados.textContent ?? '').replace(/\s+/g, ' ').trim(),
     );
     expect(linhas).toEqual([
-      'anexo-i-parte-1.pdf Anexo I – Classificação, parte 1 de 3 (2 KB) Baixar',
-      'anexo-i-parte-2.pdf Anexo I – Classificação, parte 2 de 3 Baixar',
+      'anexo-i-parte-1.pdf Anexo I – Classificação, parte 1 de 3 (2 KB)',
+      'anexo-i-parte-2.pdf Anexo I – Classificação, parte 2 de 3',
     ]);
   });
 
@@ -97,6 +106,8 @@ describe('ArquivosParaAssinarComponent: o que mostra', () => {
     expect(texto()).not.toContain('pedir autorização');
 
     tela.fixture.componentRef.setInput('documento', documentoCom());
+    await estabilizar();
+    tela.controller.expectOne(DO_DOCUMENTO).flush(documentoCom());
     await estabilizar();
 
     const todos = botao('Baixar todos') as HTMLButtonElement;
@@ -111,8 +122,37 @@ describe('ArquivosParaAssinarComponent: o que mostra', () => {
     expect(botao('Baixar todos')).toBeDefined();
   });
 
+  it('após publicar oferece somente as planilhas no download conjunto', async () => {
+    await abrir(documentoCom({ arquivos: [arquivo(1), planilha(2), planilha(3)] }));
+    tela.fixture.componentRef.setInput('publicado', true);
+    await estabilizar();
+
+    expect(botao('Baixar anexo-i-parte-1.pdf')).toBeUndefined();
+    expect(botao('Baixar anexo-i-parte-2.ods')?.getAttribute('aria-describedby')).toBeNull();
+    expect(texto()).not.toContain('Como assinar');
+    expect(host().querySelector('input[type="file"]')).toBeNull();
+    await tela.clicar('Baixar todos');
+    tela.controller.expectOne(`${DO_DOCUMENTO}/arquivos/planilha-2/acesso`).flush({
+      url: 'https://arquivos.exemplo/planilha-2.ods',
+      expiraEm: '2027-01-26T09:20:00Z',
+    });
+    await estabilizar();
+    await estabilizar(1000);
+    tela.controller.expectOne(`${DO_DOCUMENTO}/arquivos/planilha-3/acesso`).flush({
+      url: 'https://arquivos.exemplo/planilha-3.ods',
+      expiraEm: '2027-01-26T09:20:00Z',
+    });
+    await estabilizar();
+    expect(tela.baixados).toEqual([
+      'https://arquivos.exemplo/planilha-2.ods',
+      'https://arquivos.exemplo/planilha-3.ods',
+    ]);
+  });
+
   it('diz por que a conta não baixa, sem oferecer botão', async () => {
     await abrir(documentoCom(), false);
+    tela.controller.expectOne(DO_DOCUMENTO).flush(documentoCom({ contaPodeAbrirArquivos: false }));
+    await estabilizar();
 
     expect(texto()).toContain('Você não tem acesso ao conteúdo desta lista');
     expect(botoes()).toEqual([]);

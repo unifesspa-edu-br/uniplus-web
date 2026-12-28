@@ -11,10 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import {
-  ExigenciaDoCalculoCodigo,
-  SituacaoDoDocumentoDoResultadoCodigo,
-} from '@uniplus/shared-data/selecao';
+import { SituacaoDoDocumentoDoResultadoCodigo } from '@uniplus/shared-data/selecao';
 import {
   acompanharLeitura,
   AlertComponent,
@@ -30,7 +27,7 @@ import { DocumentosGeradosComponent } from '../documento-gerado/documentos-gerad
 import { DownloadDosArquivos } from '../documento-gerado/download-dos-arquivos.service';
 import { ItemDoResultadoLido } from './item-do-resultado.service';
 import { OQueFaltaParaPublicarComponent } from './o-que-falta-para-publicar.component';
-import { SituacaoDoResultado } from './situacao-do-resultado.service';
+import { geraDocumento, SituacaoDoResultado } from './situacao-do-resultado.service';
 
 /**
  * O resultado da classificação de um item do edital: o que falta para publicá-lo e o documento que
@@ -66,10 +63,7 @@ export class ResultadoDaClassificacaoPage {
   protected readonly podeConfigurar = computed(() =>
     this.permissoes.tem(PERMISSAO.selecao.processosConfigurar),
   );
-  protected readonly geraDocumento = computed(() => {
-    const exigencia = this.situacao.impedimentos()?.exigencia.codigo;
-    return exigencia === ExigenciaDoCalculoCodigo.CALCULO_EXIGIDO;
-  });
+  protected readonly geraDocumento = computed(() => geraDocumento(this.situacao.impedimentos()));
   protected readonly publicado = computed(
     () => this.situacao.impedimentos()?.impedimentosDaPrimeiraPublicacao === null,
   );

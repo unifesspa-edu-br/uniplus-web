@@ -3,7 +3,6 @@ import {
   Component,
   ElementRef,
   Injector,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -42,7 +41,6 @@ import {
   ConfirmDialogComponent,
   DrawerComponent,
   FileUploadComponent,
-  levarOPrimeiroAvisoAVista,
   SpinnerComponent,
   recusaDoProblema,
 } from '@uniplus/shared-ui/components';
@@ -56,10 +54,11 @@ import { rotuloDoAto } from './apresentacao-do-ato';
 import { mensagemDoErroDoCampo, type CampoDoFormulario } from './campos-da-publicacao';
 import { montarEnvio, type EnvioDaPublicacao, type OrigemDoEnvio } from './envio-da-publicacao';
 import {
+  acompanharAssinanteDoDocumento,
   ajustarObrigatoriedade,
   criarFormularioDaPublicacao,
   descartarRecusasDoServidor,
-  esvaziar,
+  iniciarFormularioVazio,
   marcarRecusasDoServidor,
 } from './formulario-da-publicacao';
 import { impedimentosDaPublicacao } from './impedimentos-da-publicacao';
@@ -77,18 +76,12 @@ import { PoliticaDeDivulgacaoComponent } from './politica-de-divulgacao.componen
 import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
 import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
+import { LeituraParaPublicar } from './resultado-da-classificacao/leitura-para-publicar.service';
+import { focarAvisoDaPublicacao, primeiroCampoInvalido } from './foco-da-publicacao';
+import { dadosDaPublicacaoSemResposta, PublicacoesSemResposta } from './publicacao-sem-resposta';
 
 const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
 
-/**
- * O formulário lateral que publica um documento avulso do processo, corrige um ato já publicado
- * ou publica um item que o edital declara, com a política de divulgação do certame quando o item é
- * resultado.
- *
- * O servidor decide o que vale: quais tipos servem a documento avulso, a vigência, a cadeia de
- * correção e os documentos. A tela oferece o que o catálogo declara, avisa antes do que não se
- * desfaz e mostra a recusa sem perder o que foi preenchido nem os arquivos já enviados.
- */
 @Component({
   selector: 'sel-publicar-documento',
   standalone: true,
@@ -104,13 +97,14 @@ const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
     MotivoDaIndisponibilidadeComponent,
     PoliticaDeDivulgacaoComponent,
   ],
-  providers: [AberturaDeDocumento],
+  providers: [AberturaDeDocumento, LeituraParaPublicar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './publicar-documento.component.html',
   styleUrl: './publicar-documento.component.css',
 })
 export class PublicarDocumentoComponent {
   private readonly api = inject(DocumentosEAtosDoProcessoApi);
+  protected readonly leitura = inject(LeituraParaPublicar);
   private readonly rotas = inject(RotasDosArquivosDoAto);
   protected readonly abertura = inject(AberturaDeDocumento);
   private readonly notificacoes = inject(NotificationService);
@@ -128,7 +122,6 @@ export class PublicarDocumentoComponent {
 
   /** O ato foi publicado pelo servidor. */
   readonly publicado = output<void>();
-
   protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly espera = ESPERA_DA_PUBLICACAO;
   protected readonly tamanhoMaximoDoPrincipalMb = TAMANHO_MAXIMO_DO_DOCUMENTO_PRINCIPAL_MB;
@@ -136,14 +129,13 @@ export class PublicarDocumentoComponent {
   protected readonly rotuloDoAto = rotuloDoAto;
 
   protected readonly form = criarFormularioDaPublicacao();
-
   protected readonly faseDoAto = computed(() => faseDo(this.modo()));
   private readonly rotasDoAto = computed(() =>
     this.rotas.para(this.processoId(), this.faseDoAto()),
   );
 
   private readonly arquivos = new ArquivosDaPublicacao({
-    travada: () => this.publicando(),
+    travada: () => this.publicando() || this.semResposta(),
     rotas: () => this.rotasDoAto(),
     upload: inject(SignedUploadClient),
     explicar: motivoDaRecusa,
@@ -152,8 +144,8 @@ export class PublicarDocumentoComponent {
   });
   protected readonly principal = this.arquivos.principal;
   protected readonly anexos = this.arquivos.anexos;
-
   protected readonly publicando = signal(false);
+  protected readonly semResposta = signal(false);
   protected readonly recusa = signal<readonly string[]>([]);
   protected readonly confirmando = signal(false);
   protected readonly tentouEnviar = signal(false);
@@ -168,6 +160,8 @@ export class PublicarDocumentoComponent {
   );
 
   private chave = new ChaveDeSubstituicao();
+  private readonly publicacoesSemResposta = new PublicacoesSemResposta();
+  private envioPendente: EnvioDaPublicacao | null = null;
   private readonly resumo = viewChild<ElementRef<HTMLElement>>('resumo');
 
   private readonly tipoEscolhido = toSignal(this.form.controls.tipoAtoCodigo.valueChanges, {
@@ -175,28 +169,32 @@ export class PublicarDocumentoComponent {
   });
 
   protected readonly opcoesDeTipo = computed(() => this.tipos());
-
   protected readonly tipoSelecionado = computed(() =>
     this.opcoesDeTipo().find((tipo) => tipo.codigo === this.tipoEscolhido()),
   );
-
   protected readonly atoDaCorrecao = computed(() => atoDaCorrecao(this.modo()));
   protected readonly escolheOTipo = computed(() => escolheOTipo(this.modo()));
   protected readonly item = computed(() => itemDo(this.modo()));
+  protected readonly documentoDoSistema = computed(() => this.leitura.estado() === 'com documento');
+  protected readonly impedimentosDaLeitura = this.leitura.impedimentos;
+  protected readonly mostrarOrientacao = computed(
+    () =>
+      this.item()?.decideClassificacao === true &&
+      this.atoDaCorrecao() === null &&
+      this.leitura.mostrarOrientacao(),
+  );
   protected readonly politica = computed(() => politicaDo(this.modo()));
   protected readonly titulo = computed(() => tituloDa(this.modo()));
 
   protected readonly escolheOAtoCorrigido = computed(
     () => this.atoDaCorrecao() === null && this.tipoSelecionado()?.exigeAtoCorrigido === true,
   );
-
   protected readonly corrige = computed(
     () => this.atoDaCorrecao() !== null || this.escolheOAtoCorrigido(),
   );
 
   protected readonly rotuloDoPapel = rotuloDoPapel;
   protected readonly nomeDoProduto = nomeDoProduto;
-
   protected readonly semTipoParaCorrecao = computed(
     () => this.modo()?.tipo === 'correcao' && this.opcoesDeTipo().length === 0,
   );
@@ -211,14 +209,15 @@ export class PublicarDocumentoComponent {
   protected readonly resumoVisivel = computed(
     () => this.recusa().length > 0 || this.impedimentos().length > 0,
   );
-
   constructor() {
+    this.leitura.acompanhar(this.aberto, this.modo, this.processoId);
     effect(() => {
       if (!this.aberto()) return;
       const modo = untracked(() => this.modo());
       untracked(() => this.iniciar(modo));
     });
     this.acompanharObrigatoriedadeDosCampos();
+    acompanharAssinanteDoDocumento(this.form, this.documentoDoSistema, this.semResposta);
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.recusa.set([]));
   }
 
@@ -239,7 +238,11 @@ export class PublicarDocumentoComponent {
   }
 
   protected solicitar(): void {
-    if (this.publicando()) return;
+    if (this.publicando() || (!this.semResposta() && this.leitura.motivo())) return;
+    if (this.envioPendente) {
+      this.confirmando.set(true);
+      return;
+    }
 
     this.tentouEnviar.set(true);
     this.recusa.set([]);
@@ -252,23 +255,35 @@ export class PublicarDocumentoComponent {
 
   private podeConfirmar(): boolean {
     if (this.impedimentos().length > 0) {
-      this.focarDepoisDeRenderizar(() => this.resumo()?.nativeElement);
+      focarAvisoDaPublicacao(
+        this.host.nativeElement,
+        this.injector,
+        () => this.resumo()?.nativeElement,
+      );
       return false;
     }
     if (this.form.invalid) {
-      this.focarDepoisDeRenderizar(() => this.primeiroInvalido());
+      this.focarCampoInvalido();
       return false;
     }
     return true;
   }
 
+  private focarCampoInvalido(): void {
+    focarAvisoDaPublicacao(this.host.nativeElement, this.injector, () =>
+      primeiroCampoInvalido(this.host.nativeElement),
+    );
+  }
+
   protected async publicar(): Promise<void> {
     const principal = this.principal.confirmados()[0];
-    if (principal === undefined || this.publicando()) return;
+    if (this.publicando() || (!this.semResposta() && this.leitura.motivo())) return;
+    const envio =
+      this.envioPendente ??
+      (principal && montarEnvio(this.origemDoEnvio(), principal.documentoAPublicarId));
+    if (!envio) return;
 
-    const { resultado, inconclusiva } = await this.enviarPublicacao(
-      montarEnvio(this.origemDoEnvio(), principal.documentoAPublicarId),
-    );
+    const { resultado, inconclusiva } = await this.enviarPublicacao(envio);
     if (isApiOk(resultado)) {
       this.concluirPublicacao();
     } else {
@@ -289,9 +304,22 @@ export class PublicarDocumentoComponent {
     this.publicando.set(true);
     this.form.disable({ emitEvent: false });
     const resposta = await comChave(this.chave, envio.pedido, envio.enviar);
+    this.registrarResposta(envio, resposta.inconclusiva);
     this.publicando.set(false);
-    this.form.enable({ emitEvent: false });
+    if (!resposta.inconclusiva) this.form.enable({ emitEvent: false });
+    if (this.documentoDoSistema()) this.form.controls.assinante.disable({ emitEvent: false });
     return resposta;
+  }
+
+  private registrarResposta(envio: EnvioDaPublicacao, inconclusiva: boolean): void {
+    this.envioPendente = inconclusiva ? envio : null;
+    this.semResposta.set(inconclusiva);
+    if (!inconclusiva) {
+      this.publicacoesSemResposta.retirar(this.processoId(), this.modo());
+      return;
+    }
+    const dados = dadosDaPublicacaoSemResposta(this.chave, envio, this.form, this.arquivos);
+    this.publicacoesSemResposta.guardar(this.processoId(), this.modo(), dados);
   }
 
   private concluirPublicacao(): void {
@@ -320,17 +348,24 @@ export class PublicarDocumentoComponent {
 
   private iniciar(modo: ModoDaPublicacao | null): void {
     this.abertura.abandonar();
-    this.arquivos.descartar();
-    this.chave = new ChaveDeSubstituicao();
+    const pendente = this.publicacoesSemResposta.prepararFormulario(
+      this.processoId(),
+      modo,
+      this.form,
+      this.arquivos,
+    );
+    this.semResposta.set(!!pendente);
+    this.chave = pendente?.chave ?? new ChaveDeSubstituicao();
+    this.envioPendente = pendente?.envio ?? null;
+    this.reiniciarEstadoDaPublicacao();
+    if (pendente) return;
+    iniciarFormularioVazio(this.form, modo, this.tipos());
+  }
+
+  private reiniciarEstadoDaPublicacao(): void {
     this.recusa.set([]);
     this.tentouEnviar.set(false);
     this.confirmando.set(false);
-
-    esvaziar(this.form);
-
-    if (modo?.tipo === 'correcao' && this.tipos().length === 1) {
-      this.form.controls.tipoAtoCodigo.setValue(this.tipos()[0].codigo);
-    }
   }
 
   private origemDoEnvio(): OrigemDoEnvio {
@@ -343,10 +378,12 @@ export class PublicarDocumentoComponent {
       escolheAtoCorrigido: this.escolheOAtoCorrigido(),
       atoDaCorrecao: this.atoDaCorrecao(),
       anexos: this.anexos.confirmados(),
+      documentoDoResultado: this.leitura.documentoParaPublicar(),
     };
   }
 
   private mostrarRecusa(problema: ProblemDetails, inconclusiva: boolean): void {
+    if (!inconclusiva) this.leitura.relerSeDesatualizado(problema);
     const recusa = distribuirRecusaDaPublicacao(problema, {
       motivo: motivoDaRecusa(problema),
       exigencias: this.exigencias(),
@@ -354,20 +391,10 @@ export class PublicarDocumentoComponent {
     });
     marcarRecusasDoServidor(this.form, recusa.dosCampos);
     this.recusa.set(recusa.mensagens);
-    this.focarDepoisDeRenderizar(() => this.resumo()?.nativeElement ?? this.primeiroInvalido());
-  }
-
-  private primeiroInvalido(): HTMLElement | null {
-    return this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
-  }
-
-  private focarDepoisDeRenderizar(alvo: () => HTMLElement | null | undefined): void {
-    afterNextRender(
-      () => {
-        alvo()?.focus();
-        levarOPrimeiroAvisoAVista(this.host.nativeElement);
-      },
-      { injector: this.injector },
+    focarAvisoDaPublicacao(
+      this.host.nativeElement,
+      this.injector,
+      () => this.resumo()?.nativeElement ?? primeiroCampoInvalido(this.host.nativeElement),
     );
   }
 }

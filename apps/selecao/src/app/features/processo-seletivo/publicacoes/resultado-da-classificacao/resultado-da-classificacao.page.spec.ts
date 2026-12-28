@@ -5,12 +5,16 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { planilha } from './arquivos-para-assinar.testing';
 import {
   DO_PROCESSO,
+  DOCUMENTOS,
   FALHA_DO_SERVIDOR,
   IMPEDIMENTOS,
   SEM_DOCUMENTO,
   TelaDoResultado,
+  comDocumento,
+  documento,
 } from './resultado-da-classificacao.page.testing';
 
 describe('ResultadoDaClassificacaoPage', () => {
@@ -127,6 +131,26 @@ describe('ResultadoDaClassificacaoPage', () => {
     expect(texto()).toContain('Este resultado já foi publicado neste ciclo');
     expect(texto()).toContain('Foi publicado sem o cálculo do sistema.');
     expect(texto()).not.toContain('Gerar documento');
+  });
+
+  it('mantém a planilha e explica a indisponibilidade dos PDFs após publicar', async () => {
+    await abrir({ ...comDocumento('PRONTO'), impedimentosDaPrimeiraPublicacao: null });
+    const pronto = documento('PRONTO', 'Pronto');
+    await responder(`${DOCUMENTOS}/documento-1`, {
+      ...pronto,
+      arquivos: [...pronto.arquivos, planilha(2)],
+    });
+
+    const explicacao =
+      'Os PDFs gerados e os assinados que não foram publicados não estão mais disponíveis.';
+    expect(texto()).toContain(explicacao);
+    const alertas = Array.from(tela.host().querySelectorAll('[role="alert"]'));
+    expect(alertas.some((alerta) => alerta.textContent?.includes(explicacao))).toBe(false);
+    expect(tela.botao('Baixar anexo-i.pdf')).toBeUndefined();
+    expect(tela.botao('Baixar anexo-i-parte-2.ods')).toBeDefined();
+    expect(texto()).not.toContain('Como assinar');
+    expect(texto()).not.toContain('O que falta para os arquivos assinados');
+    expect(tela.host().querySelector('input[type="file"]')).toBeNull();
   });
 
   it.each([

@@ -25,6 +25,12 @@
   min-width: 0;
 }
 
+.arquivos sel-assinado-da-parte {
+  flex-basis: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .arquivos__acoes {
   display: flex;
   flex-wrap: wrap;

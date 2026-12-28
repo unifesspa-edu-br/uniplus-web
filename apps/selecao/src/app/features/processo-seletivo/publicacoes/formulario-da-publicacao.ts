@@ -1,3 +1,4 @@
+import { effect, untracked, type Signal } from '@angular/core';
 import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
 
 import {
@@ -6,6 +7,8 @@ import {
 } from '@uniplus/shared-data/envio-de-documentos';
 import { hojeNoFusoInstitucional } from '@uniplus/shared-utils';
 import type { CampoDoFormulario } from './campos-da-publicacao';
+import type { ModoDaPublicacao } from './modo-da-publicacao';
+import type { TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 
 const MOTIVO_TAMANHO_MAXIMO = 1000;
 
@@ -42,6 +45,20 @@ export function criarFormularioDaPublicacao() {
 
 export type FormularioDaPublicacao = ReturnType<typeof criarFormularioDaPublicacao>;
 
+export function acompanharAssinanteDoDocumento(
+  formulario: FormularioDaPublicacao,
+  documentoDoSistema: Signal<boolean>,
+  semResposta: Signal<boolean>,
+): void {
+  effect(() => {
+    const comDocumento = documentoDoSistema();
+    untracked(() => {
+      if (comDocumento) formulario.controls.assinante.disable({ emitEvent: false });
+      else if (!semResposta()) formulario.controls.assinante.enable({ emitEvent: false });
+    });
+  });
+}
+
 /** Cada abertura começa de um formulário em branco, com a data de hoje na data do ato. */
 export function esvaziar(formulario: FormularioDaPublicacao): void {
   formulario.reset({
@@ -53,6 +70,17 @@ export function esvaziar(formulario: FormularioDaPublicacao): void {
     motivoDaCorrecao: '',
     politicaDeDivulgacaoConfirmada: false,
   });
+}
+
+export function iniciarFormularioVazio(
+  formulario: FormularioDaPublicacao,
+  modo: ModoDaPublicacao | null,
+  tipos: readonly TipoAtoPublicadoDto[],
+): void {
+  esvaziar(formulario);
+  if (modo?.tipo === 'correcao' && tipos.length === 1) {
+    formulario.controls.tipoAtoCodigo.setValue(tipos[0].codigo);
+  }
 }
 
 /** O campo que só aparece na tela quando a exigência dele vale; os demais aparecem sempre. */

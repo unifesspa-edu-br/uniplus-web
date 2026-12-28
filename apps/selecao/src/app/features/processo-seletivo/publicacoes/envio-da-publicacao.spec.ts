@@ -79,4 +79,40 @@ describe('montarEnvio', () => {
     const envio = montarEnvio(origem, 'principal');
     expect(envio.pedido).not.toHaveProperty('atoCorrigidoId');
   });
+  it('envia o documento do resultado e apenas os arquivos com assinatura confirmada', () => {
+    const envio = montarEnvio(
+      {
+        ...origem,
+        item: { id: 'item' } as OrigemDoEnvio['item'],
+        documentoDoResultado: {
+          id: 'resultado',
+          arquivos: [
+            { arquivoId: 'arquivo-1', assinadoId: 'assinado-1' },
+            { arquivoId: 'arquivo-2', assinadoId: null },
+          ],
+        },
+      },
+      'principal',
+    );
+    expect(envio.pedido).toMatchObject({
+      documentoPrincipalId: 'principal',
+      documentoDoResultadoId: 'resultado',
+      arquivosAssinados: [{ arquivoId: 'arquivo-1', assinadoId: 'assinado-1' }],
+    });
+    expect(envio.pedido).not.toHaveProperty('assinante');
+  });
+  it('não envia documento do resultado nem arquivos assinados na correção', () => {
+    const envio = montarEnvio(
+      {
+        ...origem,
+        item: { id: 'item' } as OrigemDoEnvio['item'],
+        atoDaCorrecao: { id: 'corrigido' } as OrigemDoEnvio['atoDaCorrecao'],
+        documentoDoResultado: { id: 'resultado', arquivos: [] },
+      },
+      'principal',
+    );
+    expect(envio.pedido).not.toHaveProperty('documentoDoResultadoId');
+    expect(envio.pedido).not.toHaveProperty('arquivosAssinados');
+    expect(envio.pedido).toHaveProperty('assinante');
+  });
 });

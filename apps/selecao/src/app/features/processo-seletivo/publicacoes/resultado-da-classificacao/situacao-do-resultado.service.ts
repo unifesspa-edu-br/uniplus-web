@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { ProblemI18nService, isApiOk, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   DocumentoDoResultadoApi,
+  ExigenciaDoCalculoCodigo,
   SituacaoDoDocumentoDoResultadoCodigo,
   type ImpedimentosDaPublicacaoDto,
   type ItemDoResultado,
@@ -13,6 +14,10 @@ import { LeiturasEmOrdem } from '../../leitura';
 
 /** Repetir a conferência não muda a resposta: sem acesso, item inexistente ou que não se aplica. */
 const RECUSAS_DEFINITIVAS: readonly number[] = [403, 404, 422];
+
+export function geraDocumento(dados: ImpedimentosDaPublicacaoDto | null): boolean {
+  return dados?.exigencia.codigo === ExigenciaDoCalculoCodigo.CALCULO_EXIGIDO;
+}
 
 /**
  * A conferência do que impede publicar um item, e o que ela diz sobre o documento gerado. Quem
