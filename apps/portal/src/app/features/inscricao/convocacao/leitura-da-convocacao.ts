@@ -95,6 +95,7 @@ export interface ConvocacaoCarregada {
   readonly documentos: DocumentosDaInscricaoDto;
   /** O que o formulário usa sem perguntar, como a modalidade; vem pronto da API. */
   readonly dadosConhecidos: Readonly<Record<string, ValorJson>>;
+  readonly confirmacaoDoEmail: Pick<FormularioDaConvocacaoDto, 'confirmacaoDoEmail' | 'respostas'>;
   readonly vinculo: VinculoNaPagina;
 }
 
@@ -277,7 +278,8 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
     const { mostraFormulario } = envio.situacao;
     if (mostraFormulario) this.nomearMunicipios(gravado);
     const vinculo = vinculoDoFormulario(VINCULO_NAO_LIDO, aberto.consultaDeVinculo);
-    const partida = { mostraFormulario, formulario: gravado, gravado, vinculo };
+    const formulario = comSugestaoDeEmail(gravado, aberto);
+    const partida = { mostraFormulario, formulario, gravado, vinculo };
     return { identificacao, convocacao, ...envio, ...partida, ...daRevisao(aberto) };
   }
 
@@ -312,18 +314,55 @@ export class LeituraDaConvocacao implements CargaDosFormularios {
   }
 }
 
-function doEnvio({ resumo }: FormularioDaConvocacaoDto) {
-  const situacao = situacaoDoEnvio(resumo);
+const CONFIRMACAO_INDISPONIVEL = {
+  dadoCodigo: 'EMAIL_GOOGLE_BANCA',
+  pedidoDeConfirmacao: { codigo: 'INDISPONIVEL', rotulo: 'Indisponível' },
+  situacao: { codigo: 'NAO_INFORMADO', rotulo: 'Não informado' },
+  ultimoPedido: null,
+  enderecoSugerido: null,
+  novoCodigoAPartirDe: null,
+  segundosParaNovoCodigo: null,
+  alteravelAte: null,
+};
+
+function confirmacaoNaLeitura(aberto: FormularioDaConvocacaoDto) {
+  const { respostas, confirmacaoDoEmail } = aberto;
+  if (confirmacaoDoEmail !== undefined) return { confirmacaoDoEmail, respostas };
+  const itens = aberto.formulario.formulario.coleta.itens;
+  const confirmacao = itens.some((item) => item.dadoCodigo === 'EMAIL_GOOGLE_BANCA')
+    ? CONFIRMACAO_INDISPONIVEL
+    : null;
+  return { confirmacaoDoEmail: confirmacao, respostas };
+}
+
+function doEnvio(aberto: FormularioDaConvocacaoDto) {
+  const situacao = situacaoDoEnvio(aberto.resumo);
   return {
-    titulo: tituloDoFormulario(resumo),
-    resumo,
+    titulo: tituloDoFormulario(aberto.resumo),
+    resumo: aberto.resumo,
     situacao,
-    aceitaRascunho: resumo.aceitaRascunho,
+    aceitaRascunho: aberto.resumo.aceitaRascunho,
     aceitaEnvio: situacao.mostraFormulario,
-    jaEnviado: resumo.jaEnviado,
-    enviado: foiEnviado(resumo),
-    numeroDoUltimoComprovante: resumo.numeroDoUltimoComprovante,
-    alteracaoNaoEnviada: resumo.alteracaoNaoEnviada,
+    jaEnviado: aberto.resumo.jaEnviado,
+    enviado: foiEnviado(aberto.resumo),
+    numeroDoUltimoComprovante: aberto.resumo.numeroDoUltimoComprovante,
+    alteracaoNaoEnviada: aberto.resumo.alteracaoNaoEnviada,
+    confirmacaoDoEmail: confirmacaoNaLeitura(aberto),
+  };
+}
+
+function comSugestaoDeEmail(formulario: FormularioCarregado, aberto: FormularioDaConvocacaoDto) {
+  const confirmacao = aberto.confirmacaoDoEmail;
+  if (!confirmacao?.enderecoSugerido || Object.hasOwn(aberto.respostas, confirmacao.dadoCodigo)) {
+    return formulario;
+  }
+  const inicial = formulario.inicial;
+  return {
+    ...formulario,
+    inicial: {
+      ...inicial,
+      respostas: { ...inicial.respostas, [confirmacao.dadoCodigo]: confirmacao.enderecoSugerido },
+    },
   };
 }
 
