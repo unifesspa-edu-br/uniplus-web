@@ -68,10 +68,19 @@ export const VINCULO_NAO_SE_APLICA: ComprovanteDaConvocacaoDto['consultaDeVincul
 
 const SEM_DOCUMENTOS_VINCULO_NEM_CONFIRMACAO: Pick<
   FormularioDaConvocacaoDto,
-  'documentos' | 'consultaDeVinculo' | 'confirmacaoDoEmail'
+  'documentos' | 'consultaDeVinculo'
 > = {
   documentos: { fases: [] },
   consultaDeVinculo: { ...VINCULO_NAO_SE_APLICA, podeVerificar: false },
+};
+
+const FORMULARIO_AINDA_NAO_PREENCHIDO: Pick<
+  FormularioDaConvocacaoDto,
+  'respostas' | 'grupos' | 'aceites' | 'confirmacaoDoEmail'
+> = {
+  respostas: {},
+  grupos: {},
+  aceites: [],
   confirmacaoDoEmail: null,
 };
 
@@ -81,9 +90,7 @@ function formularioDaConvocacao(
   return {
     formulario: { ...formulario, codigo: resumo.codigo },
     resumo,
-    respostas: {},
-    grupos: {},
-    aceites: [],
+    ...FORMULARIO_AINDA_NAO_PREENCHIDO,
     dadosConhecidos: { MODALIDADE_CONVOCACAO: CONVOCACAO.modalidadeCodigo },
     ...SEM_DOCUMENTOS_VINCULO_NEM_CONFIRMACAO,
     eTag: '"inscricao:1:convocacao:HABILITACAO"',
