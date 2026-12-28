@@ -95,14 +95,34 @@ describe('documentos disponíveis no recurso', () => {
     expect(elemento.querySelectorAll('input[type="file"]')).toHaveLength(1);
   });
 
-  it('informa que o mesmo arquivo pode ser anexado e não mostra avaliador nem votos', () => {
+  it('descreve o envio de cada documento não aceito com a orientação completa e o parecer', () => {
     const tela = preparar();
-    tela.componentRef.setInput('documentosNaoAceitos', [DOCUMENTO_NAO_ACEITO]);
+    tela.componentRef.setInput('documentosNaoAceitos', [
+      DOCUMENTO_NAO_ACEITO,
+      { ...DOCUMENTO_NAO_ACEITO, ocorrenciaId: 'pessoa-2', pessoaDaFamilia: 'Pessoa dois' },
+    ]);
     tela.detectChanges();
-    const texto = (tela.nativeElement as HTMLElement).textContent ?? '';
-    expect(texto).toContain('mesmo que seja o mesmo');
-    expect(texto).toContain('arquivo');
-    expect(texto).not.toMatch(/avaliador|votos/i);
+    const elemento = tela.nativeElement as HTMLElement;
+    const cartoes = elemento.querySelectorAll('section section');
+    const orientacao =
+      'Para contestar a análise deste documento, anexe-o de novo, completo. ' +
+      'Se ele tem mais de um arquivo, como frente e verso, envie todos, inclusive os que não mudaram. ' +
+      'Pode ser o mesmo arquivo. Se o recurso for aceito, valerão só os arquivos enviados aqui.';
+    expect(cartoes).toHaveLength(2);
+    for (const cartao of cartoes) {
+      const campo = cartao.querySelector('input[type="file"]');
+      const ids = campo?.getAttribute('aria-describedby')?.split(/\s+/) ?? [];
+      const descricoes = ids.map((id) => elemento.querySelector(`[id="${id}"]`));
+      expect(
+        descricoes.some(
+          (descricao) => descricao?.textContent?.replace(/\s+/g, ' ').trim() === orientacao,
+        ),
+      ).toBe(true);
+      expect(descricoes.some((descricao) => descricao?.textContent?.includes('Ilegível'))).toBe(
+        true,
+      );
+    }
+    expect(elemento.textContent).not.toMatch(/avaliador|votos/i);
   });
 
   it('avisa que o anexo e a exclusão só valem após enviar o recurso ou a alteração', () => {
