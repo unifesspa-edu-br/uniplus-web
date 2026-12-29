@@ -143,7 +143,12 @@ describe('o formulário já enviado, com o prazo aberto', () => {
   describe('com documento mudado depois do envio', () => {
     const desfazer = async (): Promise<TestRequest> => {
       await abrir({ resumo: COM_MUDANCA });
+      const botao = pagina.botao(DESFAZER);
+      expect(botao).toBeDefined();
+      botao?.focus();
+      expect(document.activeElement).toBe(botao);
       pagina.clicar(DESFAZER);
+      await pagina.assentar();
       pagina.clicar('Desfazer as mudanças');
       await pagina.assentar();
       return pagina.pedidoA('DELETE', '/correcao-pendente');
@@ -198,6 +203,9 @@ describe('o formulário já enviado, com o prazo aberto', () => {
       ['não há mais mudança, tira o aviso e leva o foco ao título', ENVIADO, false],
     ])('se a inscrição mudou no meio e %s', async (_, resumo, continua) => {
       const pedido = await desfazer();
+      const botao = pagina.botao('Desfazendo…');
+      expect(botao).toBeDefined();
+      expect(document.activeElement).toBe(botao);
       const code = 'uniplus.selecao.documento_da_inscricao.inscricao_alterada';
       await pagina.atender(pedido, ...recusaDaApi(409, 'A inscrição foi alterada.', { code }));
       await pagina.reler(comLaudoEnviado(2, { resumo }));
@@ -205,7 +213,7 @@ describe('o formulário já enviado, com o prazo aberto', () => {
       const aviso = pagina.alerta(AVISO_DA_MUDANCA);
       expect(aviso !== undefined).toBe(continua);
       if (continua) expect(semEspacos(aviso)).toContain('A inscrição foi alterada.');
-      expect(document.activeElement === pagina.tela.querySelector('h1')).toBe(!continua);
+      expect(document.activeElement).toBe(continua ? botao : pagina.tela.querySelector('h1'));
     });
 
     it('a falha ao desfazer aparece junto do botão', async () => {
