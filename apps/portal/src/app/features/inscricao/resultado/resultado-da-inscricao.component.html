@@ -9,11 +9,77 @@
 />
 @if ((resultados.dado()?.length ?? 0) > 0 || prazos().length > 0) {
   <section>
-    <h3>Resultados e recursos</h3>
+    <h3 class="card__title">
+      @if ((resultados.dado()?.length ?? 0) > 0) {
+        Resultados e recursos
+      } @else {
+        Recursos
+      }
+    </h3>
+    @if (publicacoesLidas.carregando()) {
+      <p aria-live="polite">Carregando os documentos publicados...</p>
+    }
+    <ui-falha-de-leitura
+      titulo="Não foi possível carregar os documentos publicados"
+      [leitura]="publicacoesLidas.acompanhamento"
+    />
+    @if (publicacoesLidas.dado()?.aviso; as aviso) {
+      <p>{{ aviso }}</p>
+    }
     @for (resultado of resultados.dado() ?? []; track resultado.publicacao.atoId) {
+      @let papelDoResultado = resultado.publicacao.papel;
+      @let mostraPapel =
+        papelDoResultado.codigo === papel.PRELIMINAR ||
+        papelDoResultado.codigo === papel.DEFINITIVO;
       <article>
-        <h4>{{ resultado.publicacao.tipoNome }}</h4>
-        <p>Publicado em {{ data(resultado.publicacao.publicadoEm) }}</p>
+        <h4>
+          {{ resultado.publicacao.tipoNome }}
+          @if (mostraPapel) {
+            — {{ papelDoResultado.rotulo }}
+          }
+          — Publicado em {{ data(resultado.publicacao.publicadoEm) }}
+        </h4>
+        @if (publicacoesLidas.dado(); as publicacoes) {
+          @let documentos = documentosDoResultado(resultado, publicacoes);
+          @if (documentos?.principal; as principal) {
+            <p>
+              <a [href]="principal.url"
+                >{{ principal.nome
+                }}<span class="sr-only"
+                  >: {{ resultado.publicacao.tipoNome }} — {{ papelDoResultado.rotulo }},
+                  {{ nomeDoProcesso() }}</span
+                ></a
+              >
+              ({{ principal.formato }}, {{ principal.tamanho }})
+            </p>
+          }
+          @for (anexo of documentos?.anexos ?? []; track anexo.url) {
+            <p>
+              <a [href]="anexo.url"
+                >{{ anexo.nome
+                }}<span class="sr-only"
+                  >: {{ resultado.publicacao.tipoNome }} — {{ papelDoResultado.rotulo }},
+                  {{ nomeDoProcesso() }}</span
+                ></a
+              >
+              ({{ anexo.formato }}, {{ anexo.tamanho }})
+            </p>
+          }
+          @if (!documentos?.principal && !documentos?.anexos?.length) {
+            <p>
+              Os documentos deste resultado ainda não estão disponíveis. Tente novamente mais tarde.
+            </p>
+          }
+          @if (!documentos?.principal && documentos?.anexos?.length) {
+            <p>O documento principal ainda não está disponível. Tente novamente mais tarde.</p>
+          }
+          @if (documentos?.principal || documentos?.anexos?.length) {
+            <p>
+              Se o documento não abrir, tente novamente mais tarde ou entre em contato com a
+              instituição.
+            </p>
+          }
+        }
         @if (resultado.habilitacao; as habilitacao) {
           <ptl-habilitacao-no-resultado [habilitacao]="habilitacao" />
         } @else if (resultado.participou === false) {
@@ -50,10 +116,17 @@
                 <p>{{ recurso.impedimento }}</p>
               }
               @for (acao of recurso.acoes; track acao.texto) {
-                <a class="btn" [routerLink]="acao.caminho"
+                <a
+                  class="btn btn--sm btn--quebrar-linha"
+                  [class.btn--secondary]="!acao.principal"
+                  [routerLink]="acao.caminho"
                   >{{ acao.texto
                   }}<span class="sr-only"
-                    >: {{ resultado.publicacao.tipoNome }}, {{ nomeDoProcesso() }}</span
+                    >: {{ resultado.publicacao.tipoNome }}
+                    @if (mostraPapel) {
+                      — {{ papelDoResultado.rotulo }}
+                    }
+                    , {{ nomeDoProcesso() }}</span
                   ></a
                 >
               }
@@ -70,7 +143,10 @@
           <p>{{ prazo.impedimento }}</p>
         }
         @for (acao of prazo.acoes; track acao.texto) {
-          <a class="btn" [class.btn--secondary]="!acao.principal" [routerLink]="acao.caminho"
+          <a
+            class="btn btn--sm btn--quebrar-linha"
+            [class.btn--secondary]="!acao.principal"
+            [routerLink]="acao.caminho"
             >{{ acao.texto
             }}<span class="sr-only">: {{ prazo.resultado }}, {{ nomeDoProcesso() }}</span></a
           >
@@ -78,7 +154,9 @@
       </article>
     }
     @if (prazos().length > 0) {
-      <a class="btn btn--secondary" [routerLink]="['/inscricao', processoId(), 'recursos']"
+      <a
+        class="btn btn--secondary btn--sm btn--quebrar-linha"
+        [routerLink]="['/inscricao', processoId(), 'recursos']"
         >Ver recursos<span class="sr-only">: {{ nomeDoProcesso() }}</span></a
       >
     }
