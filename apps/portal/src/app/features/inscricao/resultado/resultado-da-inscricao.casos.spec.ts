@@ -3,34 +3,16 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import {
+  PapelDaPublicacaoPrevistaCodigo,
   RecursosDaInscricaoApi,
   SituacaoDaAnaliseDaPessoaCodigo,
   TipoDeBancaCodigo,
 } from '@uniplus/shared-data/selecao';
-import type { ResultadoDaInscricaoDto } from '@uniplus/shared-data/selecao';
+import type { ResultadoDaInscricaoDto, RecursoDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import { okResult } from '@uniplus/shared-testing';
 import { ResultadoDaInscricaoComponent } from './resultado-da-inscricao.component';
+import { provedoresDePublicacoes, resultado, recurso } from './resultado-da-inscricao.testing';
 
-const resultado = {
-  habilitacao: null,
-  publicacao: { atoId: 'ato', tipoNome: 'Resultado', publicadoEm: '2027-01-26T21:00:00Z' },
-  participou: true,
-  cursos: [
-    { opcao: 1, curso: 'Curso', situacao: { rotulo: 'Classificada' }, modalidadeDaVaga: null },
-  ],
-  parecer: null,
-  prazoDeRecurso: null,
-};
-const recurso = {
-  prazoDeRecursoId: 'prazo',
-  resultado: { tipoNome: 'Resultado', publicadoEm: '2027-01-26T21:00:00Z' },
-  prazo: { encerraEm: '2027-01-29T03:00:00Z' },
-  decisoesContestaveis: [],
-  recurso: null,
-  impedimento: null,
-  podeApresentar: true,
-  podeAlterar: false,
-};
 const habilitacao: NonNullable<ResultadoDaInscricaoDto['habilitacao']> = {
   chamadaNumero: 1,
   analises: [
@@ -51,10 +33,14 @@ const habilitacao: NonNullable<ResultadoDaInscricaoDto['habilitacao']> = {
   ],
 };
 
-async function mostrar(resultados: object[], recursos: object[]): Promise<HTMLElement> {
+async function mostrar(
+  resultados: ResultadoDaInscricaoDto[],
+  recursos: RecursoDaInscricaoDto[],
+): Promise<HTMLElement> {
   TestBed.configureTestingModule({
     imports: [ResultadoDaInscricaoComponent],
     providers: [
+      ...provedoresDePublicacoes,
       provideRouter([]),
       {
         provide: RecursosDaInscricaoApi,
@@ -75,6 +61,61 @@ async function mostrar(resultados: object[], recursos: object[]): Promise<HTMLEl
 }
 
 describe('resultado da inscrição', () => {
+  it('não mostra seção sem resultados nem recursos', async () => {
+    const elemento = await mostrar([], []);
+    expect(elemento.querySelector('section')).toBeNull();
+  });
+
+  it('mostra título de resultados quando há resultado sem recurso', async () => {
+    const elemento = await mostrar([resultado], []);
+    expect(elemento.querySelector('h3')?.textContent?.trim()).toBe('Resultados e recursos');
+  });
+
+  it.each([
+    [PapelDaPublicacaoPrevistaCodigo.PRELIMINAR, 'Preliminar'],
+    [PapelDaPublicacaoPrevistaCodigo.DEFINITIVO, 'Definitivo'],
+  ])('mostra o rótulo da API no título e na ação: %s', async (codigo, rotulo) => {
+    const publicacao = { ...resultado.publicacao, papel: { codigo, rotulo } };
+    const prazoDeRecurso = { prazoDeRecursoId: 'prazo', prazo: recurso.prazo };
+    const elemento = await mostrar([{ ...resultado, publicacao, prazoDeRecurso }], [recurso]);
+    expect(elemento.querySelector('h4')?.textContent).toMatch(
+      new RegExp(`Resultado\\s*— ${rotulo}\\s*— Publicado em.*2027`),
+    );
+    expect(elemento.querySelector('article a')?.textContent).toMatch(
+      new RegExp(`Resultado\\s*— ${rotulo}`),
+    );
+  });
+
+  it('mantém o definitivo antes do preliminar na ordem recebida', async () => {
+    const definitivo = {
+      ...resultado,
+      publicacao: {
+        ...resultado.publicacao,
+        atoId: 'definitivo',
+        papel: { codigo: PapelDaPublicacaoPrevistaCodigo.DEFINITIVO, rotulo: 'Definitivo' },
+      },
+    };
+    const elemento = await mostrar([definitivo, resultado], []);
+    const titulos = elemento.querySelectorAll('article h4');
+    expect(titulos[0].textContent).toContain('Definitivo');
+    expect(titulos[1].textContent).toContain('Preliminar');
+  });
+
+  it('mantém o papel informado para o resultado corrigido', async () => {
+    const publicacao = { ...resultado.publicacao, atoId: 'ato-corrigido' };
+    const elemento = await mostrar([{ ...resultado, publicacao }], []);
+    expect(elemento.querySelector('h4')?.textContent).toContain('Preliminar');
+    expect(elemento.querySelector('h4')?.textContent).toContain('26/01/2027');
+  });
+
+  it.each(['Habilitação', 'Convocação'])('mostra o papel informado para %s', async (tipoNome) => {
+    const publicacao = { ...resultado.publicacao, tipoNome };
+    const elemento = await mostrar([{ ...resultado, publicacao }], []);
+    expect(elemento.querySelector('h4')?.textContent).toContain(tipoNome);
+    expect(elemento.querySelector('h4')?.textContent).toContain('Preliminar');
+    expect(elemento.querySelector('h4')?.textContent).not.toContain('Definitivo');
+  });
+
   it('associa o prazo à habilitação sem atribuir participação', async () => {
     const prazoDeRecurso = { prazoDeRecursoId: 'prazo', prazo: recurso.prazo };
     const elemento = await mostrar(

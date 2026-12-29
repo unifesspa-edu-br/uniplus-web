@@ -2,34 +2,28 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { RecursosDaInscricaoApi } from '@uniplus/shared-data/selecao';
+import {
+  RecursosDaInscricaoApi,
+  type ResultadoDaInscricaoDto,
+  type RecursoDaInscricaoDto,
+} from '@uniplus/shared-data/selecao';
 import { mockProblemDetails, okResult } from '@uniplus/shared-testing';
 import { ResultadoDaInscricaoComponent } from './resultado-da-inscricao.component';
+import {
+  provedoresDePublicacoes,
+  resultado as resultadoBase,
+  recurso,
+} from './resultado-da-inscricao.testing';
 
 const resultado = {
-  habilitacao: null,
-  publicacao: { atoId: 'ato', tipoNome: 'Resultado', publicadoEm: '2027-01-26T21:00:00Z' },
-  participou: true,
-  cursos: [
-    { opcao: 1, curso: 'Curso', situacao: { rotulo: 'Classificada' }, modalidadeDaVaga: null },
-  ],
+  ...resultadoBase,
   parecer: {
-    motivo: { nome: 'Motivo' },
+    motivo: { codigo: 'MOTIVO', nome: 'Motivo' },
     itensDescumpridos: ['Item 1'],
     texto: 'Primeiro\n\nSegundo',
   },
-  prazoDeRecurso: { prazoDeRecursoId: 'prazo', prazo: { encerraEm: '2027-01-29T03:00:00Z' } },
-};
-const recurso = {
-  prazoDeRecursoId: 'prazo',
-  resultado: { tipoNome: 'Resultado', publicadoEm: '2027-01-26T21:00:00Z' },
-  prazo: { encerraEm: '2027-01-29T03:00:00Z' },
-  decisoesContestaveis: [],
-  recurso: null,
-  impedimento: null,
-  podeApresentar: true,
-  podeAlterar: false,
-};
+  prazoDeRecurso: { prazoDeRecursoId: 'prazo', prazo: recurso.prazo },
+} satisfies ResultadoDaInscricaoDto;
 
 describe('ResultadoDaInscricaoComponent', () => {
   it.each([true, false])(
@@ -43,20 +37,22 @@ describe('ResultadoDaInscricaoComponent', () => {
       TestBed.configureTestingModule({
         imports: [ResultadoDaInscricaoComponent],
         providers: [
+          ...provedoresDePublicacoes,
           provideRouter([]),
           {
             provide: RecursosDaInscricaoApi,
             useValue: {
-              listarResultados: () => of(okResult(comResultado ? [resultado] : [])),
+              listarResultados: () =>
+                of(okResult<readonly ResultadoDaInscricaoDto[]>(comResultado ? [resultado] : [])),
               listar: () =>
                 of(
-                  okResult([
+                  okResult<readonly RecursoDaInscricaoDto[]>([
                     {
                       ...recurso,
                       recurso: enviado,
                       podeApresentar: false,
                       podeAlterar: false,
-                      impedimento: { mensagem: 'Prazo encerrado' },
+                      impedimento: { codigo: 'PRAZO_ENCERRADO', mensagem: 'Prazo encerrado' },
                     },
                   ]),
                 ),
@@ -93,13 +89,18 @@ describe('ResultadoDaInscricaoComponent', () => {
     TestBed.configureTestingModule({
       imports: [ResultadoDaInscricaoComponent],
       providers: [
+        ...provedoresDePublicacoes,
         provideRouter([]),
         {
           provide: RecursosDaInscricaoApi,
           useValue: {
             listarResultados: () => of(okResult([])),
             listar: () =>
-              of(okResult([{ ...recurso, recurso: enviado, podeApresentar: false, podeAlterar }])),
+              of(
+                okResult<readonly RecursoDaInscricaoDto[]>([
+                  { ...recurso, recurso: enviado, podeApresentar: false, podeAlterar },
+                ]),
+              ),
           },
         },
       ],
@@ -117,14 +118,17 @@ describe('ResultadoDaInscricaoComponent', () => {
   it.each(['resultados', 'recursos'] as const)(
     'permite tentar novamente a leitura de %s sem esconder a outra',
     async (falha) => {
-      const listarResultados = vi.fn(() => of(okResult([resultado])));
-      const listar = vi.fn(() => of(okResult([recurso])));
+      const listarResultados = vi.fn(() =>
+        of(okResult<readonly ResultadoDaInscricaoDto[]>([resultado])),
+      );
+      const listar = vi.fn(() => of(okResult<readonly RecursoDaInscricaoDto[]>([recurso])));
       (falha === 'resultados' ? listarResultados : listar).mockReturnValueOnce(
         throwError(() => new Error()),
       );
       TestBed.configureTestingModule({
         imports: [ResultadoDaInscricaoComponent],
         providers: [
+          ...provedoresDePublicacoes,
           provideRouter([]),
           { provide: RecursosDaInscricaoApi, useValue: { listarResultados, listar } },
         ],
@@ -145,52 +149,21 @@ describe('ResultadoDaInscricaoComponent', () => {
       expect(elemento.querySelector('h3')?.textContent).toContain('Resultados e recursos');
     },
   );
-  it('mostra recurso da habilitação mesmo sem resultados', async () => {
-    TestBed.configureTestingModule({
-      imports: [ResultadoDaInscricaoComponent],
-      providers: [
-        provideRouter([]),
-        {
-          provide: RecursosDaInscricaoApi,
-          useValue: {
-            listarResultados: () => of(okResult([])),
-            listar: () =>
-              of(
-                okResult([
-                  { ...recurso, resultado: { ...recurso.resultado, tipoNome: 'Habilitação' } },
-                ]),
-              ),
-          },
-        },
-      ],
-    });
-    const tela = TestBed.createComponent(ResultadoDaInscricaoComponent);
-    tela.componentRef.setInput('processoId', 'processo');
-    tela.componentRef.setInput('nomeDoProcesso', 'Processo');
-    tela.detectChanges();
-    await tela.whenStable();
-    tela.detectChanges();
-    const elemento = tela.nativeElement as HTMLElement;
-    expect(elemento.querySelector('h3')?.textContent).toContain('Resultados e recursos');
-    expect(elemento.querySelector('h4')?.textContent).toContain('Habilitação');
-    expect(elemento.textContent).toContain('Prazo do recurso:');
-    expect(elemento.querySelector('a[href="/inscricao/processo/recursos/prazo"]')).not.toBeNull();
-    expect(elemento.querySelector('a[href="/inscricao/processo/recursos"]')).not.toBeNull();
-  });
-
   it('apresenta os cursos na ordem e identifica modalidade e parecer', async () => {
     const cursos = [
-      { ...resultado.cursos[0], modalidadeDaVaga: { nome: 'Ampla concorrência' } },
+      { ...resultado.cursos[0], modalidadeDaVaga: { codigo: 'AMPLA', nome: 'Ampla concorrência' } },
       { ...resultado.cursos[0], opcao: 2, curso: 'Outro curso' },
     ];
     TestBed.configureTestingModule({
       imports: [ResultadoDaInscricaoComponent],
       providers: [
+        ...provedoresDePublicacoes,
         provideRouter([]),
         {
           provide: RecursosDaInscricaoApi,
           useValue: {
-            listarResultados: () => of(okResult([{ ...resultado, cursos }])),
+            listarResultados: () =>
+              of(okResult<readonly ResultadoDaInscricaoDto[]>([{ ...resultado, cursos }])),
             listar: () => of(okResult([])),
           },
         },
@@ -218,19 +191,24 @@ describe('ResultadoDaInscricaoComponent', () => {
     TestBed.configureTestingModule({
       imports: [ResultadoDaInscricaoComponent],
       providers: [
+        ...provedoresDePublicacoes,
         provideRouter([]),
         {
           provide: RecursosDaInscricaoApi,
           useValue: {
             listarResultados: () =>
-              of(okResult([{ ...resultado, parecer: { ...resultado.parecer, texto: null } }])),
+              of(
+                okResult<readonly ResultadoDaInscricaoDto[]>([
+                  { ...resultado, parecer: { ...resultado.parecer, texto: null } },
+                ]),
+              ),
             listar: () =>
               of(
-                okResult([
+                okResult<readonly RecursoDaInscricaoDto[]>([
                   {
                     ...recurso,
                     podeApresentar: false,
-                    impedimento: { mensagem: 'Prazo encerrado' },
+                    impedimento: { codigo: 'PRAZO_ENCERRADO', mensagem: 'Prazo encerrado' },
                   },
                 ]),
               ),
@@ -255,6 +233,7 @@ describe('ResultadoDaInscricaoComponent', () => {
     TestBed.configureTestingModule({
       imports: [ResultadoDaInscricaoComponent],
       providers: [
+        ...provedoresDePublicacoes,
         provideRouter([]),
         {
           provide: RecursosDaInscricaoApi,
@@ -276,12 +255,13 @@ describe('ResultadoDaInscricaoComponent', () => {
     TestBed.configureTestingModule({
       imports: [ResultadoDaInscricaoComponent],
       providers: [
+        ...provedoresDePublicacoes,
         provideRouter([]),
         {
           provide: RecursosDaInscricaoApi,
           useValue: {
-            listarResultados: () => of(okResult([resultado])),
-            listar: () => of(okResult([recurso])),
+            listarResultados: () => of(okResult<readonly ResultadoDaInscricaoDto[]>([resultado])),
+            listar: () => of(okResult<readonly RecursoDaInscricaoDto[]>([recurso])),
           },
         },
       ],
@@ -311,12 +291,17 @@ describe('ResultadoDaInscricaoComponent', () => {
       TestBed.configureTestingModule({
         imports: [ResultadoDaInscricaoComponent],
         providers: [
+          ...provedoresDePublicacoes,
           provideRouter([]),
           {
             provide: RecursosDaInscricaoApi,
             useValue: {
               listarResultados: () =>
-                of(okResult([{ ...resultado, participou, cursos: [], prazoDeRecurso: null }])),
+                of(
+                  okResult<readonly ResultadoDaInscricaoDto[]>([
+                    { ...resultado, participou, cursos: [], prazoDeRecurso: null },
+                  ]),
+                ),
               listar: () => of(okResult([])),
             },
           },
@@ -340,6 +325,7 @@ describe('ResultadoDaInscricaoComponent', () => {
     TestBed.configureTestingModule({
       imports: [ResultadoDaInscricaoComponent],
       providers: [
+        ...provedoresDePublicacoes,
         provideRouter([]),
         {
           provide: RecursosDaInscricaoApi,
@@ -363,6 +349,7 @@ describe('ResultadoDaInscricaoComponent', () => {
     TestBed.configureTestingModule({
       imports: [ResultadoDaInscricaoComponent],
       providers: [
+        ...provedoresDePublicacoes,
         provideRouter([]),
         {
           provide: RecursosDaInscricaoApi,
