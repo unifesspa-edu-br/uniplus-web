@@ -52,6 +52,45 @@ test.describe('Notas do ENEM — matriz DS @ds', () => {
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
   });
 
+  test('o cartão distingue quem faltou de quem não veio no arquivo', async ({ page }, testInfo) => {
+    await abrirComEdicao(page, {
+      lotes: [lote({ ocorrencias: null, totalDeInscritosAusentes: 1 })],
+      inscricoesSemLinha: { ...json(inscricoesSemLinha()), headers: { 'X-Total-Count': '2' } },
+    });
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      temaDoProject(testInfo.project.name),
+    );
+    const celula = cartaoDeImportacao(page).locator(
+      'td[data-label="Faltaram à prova de alguma área"]',
+    );
+    await expect(celula).toBeVisible();
+    await expect(celula).toHaveText('1');
+    const semLinha = page.locator('sel-inscricoes-ainda-sem-linha');
+    await expect(semLinha.getByText('Total de inscrições: 2')).toBeVisible();
+    await expect(semLinha).toContainText(FERNANDA.nome);
+    await expect(semLinha).toContainText(HELENA.nome);
+    expect(await transbordo(page)).toBe(false);
+    expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
+    await page.setViewportSize({ width: 320, height: 720 });
+    await expect(celula).toBeVisible();
+    await expect(celula).toHaveText('1');
+    const rotulo = await celula.evaluate((elemento) => {
+      const estilo = getComputedStyle(elemento, '::before');
+      return { texto: estilo.content, display: estilo.display, visibilidade: estilo.visibility };
+    });
+    expect(rotulo).toEqual({
+      texto: '"Faltaram à prova de alguma área"',
+      display: 'block',
+      visibilidade: 'visible',
+    });
+    await expect(semLinha.getByText('Total de inscrições: 2')).toBeVisible();
+    await expect(semLinha).toContainText(FERNANDA.nome);
+    await expect(semLinha).toContainText(HELENA.nome);
+    expect(await transbordo(page)).toBe(false);
+    expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
+  });
+
   test('os dois formatos de retorno do ENEM não transbordam e não violam WCAG 2.1 AA', async ({
     page,
   }) => {
@@ -93,7 +132,7 @@ test.describe('Notas do ENEM — matriz DS @ds', () => {
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
 
     await page.getByRole('button', { name: /^Ver ocorrências/ }).click();
-    for (const aba of [/^Ausentes/, /^Linhas sem inscrito/, /^Conflitos/]) {
+    for (const aba of [/^Faltaram à prova de alguma área/, /^Linhas sem inscrito/, /^Conflitos/]) {
       await page.getByRole('tab', { name: aba }).click();
       expect(await transbordo(page)).toBe(false);
       expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);

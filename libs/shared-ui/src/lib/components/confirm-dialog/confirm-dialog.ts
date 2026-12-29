@@ -23,7 +23,9 @@ let dialogIdSeed = 0;
       role="dialog"
       aria-modal="true"
       [attr.aria-labelledby]="headingId()"
-      [attr.aria-describedby]="messageId()"
+      [attr.aria-describedby]="
+        additionalDescriptionId() ? messageId() + ' ' + additionalDescriptionId() : messageId()
+      "
       (cancel)="onCancel($event)"
       (close)="onNativeClose()"
     >
@@ -60,11 +62,16 @@ let dialogIdSeed = 0;
             [attr.data-variant]="confirmVariant()"
             class="btn"
             [class.btn--danger]="confirmVariant() === 'danger'"
+            [attr.aria-disabled]="confirmDisabledReason() ? 'true' : null"
+            [attr.aria-describedby]="confirmDisabledReason() ? confirmDisabledReasonId() : null"
             (click)="onConfirm()"
           >
             {{ confirmLabel() }}
           </button>
         </div>
+        @if (confirmDisabledReason(); as reason) {
+          <p [id]="confirmDisabledReasonId()" role="status">{{ reason }}</p>
+        }
       </div>
     </dialog>
   `,
@@ -73,9 +80,12 @@ export class ConfirmDialogComponent {
   readonly visible = model<boolean>(false);
   readonly heading = input<string>('Confirmação');
   readonly message = input<string>('Deseja realmente prosseguir?');
+  readonly additionalDescriptionId = input<string | null>(null);
   readonly confirmLabel = input<string>('Confirmar');
   readonly cancelLabel = input<string>('Cancelar');
   readonly confirmVariant = input<'primary' | 'danger'>('primary');
+  readonly closeOnConfirm = input(true);
+  readonly confirmDisabledReason = input<string | null>(null);
 
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
@@ -83,12 +93,16 @@ export class ConfirmDialogComponent {
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   private readonly closeButtonRef = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
   private lastFocusedElement: HTMLElement | null = null;
+  private abertura = 0;
 
   /** IDs únicos por instância, garantindo aria-labelledby/describedby
    *  válidos quando múltiplos dialogs convivem no DOM. */
   private readonly idSuffix = ++dialogIdSeed;
   protected readonly headingId = computed(() => `ui-confirm-dialog-heading-${this.idSuffix}`);
   protected readonly messageId = computed(() => `ui-confirm-dialog-msg-${this.idSuffix}`);
+  protected readonly confirmDisabledReasonId = computed(
+    () => `ui-confirm-dialog-reason-${this.idSuffix}`,
+  );
 
   constructor() {
     effect(() => {
@@ -105,8 +119,9 @@ export class ConfirmDialogComponent {
   }
 
   onConfirm(): void {
+    if (this.confirmDisabledReason()) return;
     this.confirmed.emit();
-    this.visible.set(false);
+    if (this.closeOnConfirm()) this.visible.set(false);
   }
 
   onCancel(event?: Event): void {
@@ -143,10 +158,15 @@ export class ConfirmDialogComponent {
     } else {
       dialog.setAttribute('open', '');
     }
-    queueMicrotask(() => this.closeButtonRef()?.nativeElement.focus());
+    const abertura = ++this.abertura;
+    queueMicrotask(() => {
+      if (this.abertura === abertura && this.visible() && dialog.open)
+        this.closeButtonRef()?.nativeElement.focus();
+    });
   }
 
   private closeDialog(dialog: HTMLDialogElement): void {
+    this.abertura++;
     if (!dialog.open) return;
     if (typeof dialog.close === 'function') {
       dialog.close();

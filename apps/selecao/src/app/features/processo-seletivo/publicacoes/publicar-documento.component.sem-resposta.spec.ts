@@ -32,13 +32,14 @@ describe('Publicação sem resposta', () => {
 
   afterEach(() => tela.controller.verify());
 
-  function confirmar(): void {
+  async function confirmar(lerPrevistos = false): Promise<void> {
     tela.clicar('button[type="submit"]');
+    if (lerPrevistos) await tela.responderPrevistos();
     tela.clicar('[data-testid="confirm-dialog-confirm"]');
   }
 
   async function semResposta() {
-    confirmar();
+    await confirmar(true);
     const requisicao = tela.controller.expectOne(ROTA_PRODUTO);
     const corpo = requisicao.request.body;
     const chave = requisicao.request.headers.get('Idempotency-Key');
@@ -57,6 +58,39 @@ describe('Publicação sem resposta', () => {
     await tela.fixture.whenStable();
     tela.fixture.detectChanges();
   }
+
+  it('repete a publicação antecipada sem nova leitura nem novo aceite', async () => {
+    tela.clicar('button[type="submit"]');
+    tela.controller.expectOne(ROTA_PRODUTO.replace(/\/[^/]+\/publicacoes$/, '')).flush({
+      fases: [
+        {
+          id: 'fase-1',
+          inicioDaFase: '2099-01-01T00:00:00Z',
+          etapas: [],
+          produtos: [{ ...modo.item, cabeRecurso: false, prazoPrevistoDoRecurso: null }],
+        },
+      ],
+    });
+    await tick();
+    tela.fixture.detectChanges();
+    tela.clicar('input[type="checkbox"]');
+    tela.clicar('[data-testid="confirm-dialog-confirm"]');
+    const primeira = tela.controller.expectOne(ROTA_PRODUTO);
+    const corpo = primeira.request.body;
+    const chave = primeira.request.headers.get('Idempotency-Key');
+    primeira.error(new ProgressEvent('error'));
+    await tick();
+    tela.fixture.detectChanges();
+    tela.clicar('button[type="submit"]');
+    tela.controller.expectNone(ROTA_PRODUTO.replace(/\/[^/]+\/publicacoes$/, ''));
+    expect(tela.host.querySelector('input[type="checkbox"]')).toBeNull();
+    tela.clicar('[data-testid="confirm-dialog-confirm"]');
+    const repetida = tela.controller.expectOne(ROTA_PRODUTO);
+    expect(repetida.request.body).toEqual(corpo);
+    expect(repetida.request.headers.get('Idempotency-Key')).toBe(chave);
+    repetida.flush({}, { status: 201, statusText: 'Created' });
+    await tick();
+  });
 
   it('mantém campos e arquivos visíveis e não editáveis e associa o aviso ao botão', async () => {
     await semResposta();
@@ -80,7 +114,7 @@ describe('Publicação sem resposta', () => {
     await reabrir(modo);
     expect(tela.valorDe('#pub-numero')).toBe('01/2026');
     expect(tela.confirmadosNo('pub-principal-titulo')).toBe(1);
-    confirmar();
+    await confirmar();
     const requisicao = tela.controller.expectOne(ROTA_PRODUTO);
     expect(requisicao.request.body).toEqual(anterior.corpo);
     expect(requisicao.request.headers.get('Idempotency-Key')).toBe(anterior.chave);

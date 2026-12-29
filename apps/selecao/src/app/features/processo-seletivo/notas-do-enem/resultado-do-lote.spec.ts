@@ -117,13 +117,13 @@ describe('agruparOcorrencias', () => {
     });
   });
 
-  it('os ausentes viram a aba Ausentes, com as áreas em nome curto e a desconhecida como veio', () => {
+  it('quem faltou a alguma prova aparece com as áreas em nome curto e a desconhecida como veio', () => {
     const grupos = agruparOcorrencias({
       ocorrencias: null,
       ausentes: [ausente('INS-2', ['CIENCIAS_DA_NATUREZA', 'REDACAO', 'AREA_NOVA'])],
     } as unknown as LoteDeNotasDoEnemDto);
 
-    expect(grupos.map((g) => g.rotulo)).toEqual(['Ausentes']);
+    expect(grupos.map((g) => g.rotulo)).toEqual(['Faltaram à prova de alguma área']);
     expect(grupos[0].itens[0].areas).toEqual(['Natureza', 'Redação', 'AREA_NOVA']);
   });
 

@@ -84,6 +84,15 @@
 
     <section aria-labelledby="pub-identificacao" [attr.aria-describedby]="descritoPelaEspera">
       <h3 id="pub-identificacao" class="form-section__title">Identificação</h3>
+      @if (leitura.exigeLeitura(modo())) {
+        <p id="pub-orientacao-assinante" tabindex="-1">
+          @if (leitura.estado() === 'falhou') {
+            Não foi possível confirmar o acesso à lista gerada.
+          } @else {
+            A leitura da lista gerada determina se é necessário informar quem assina.
+          }
+        </p>
+      }
       <div class="form-grid form-grid--1col">
         @if (escolheOTipo()) {
           <div class="field" [class.is-error]="erroDoCampo('tipoAtoCodigo')">
@@ -142,7 +151,7 @@
           }
         </div>
 
-        @if (!documentoDoSistema()) {
+        @if (leitura.mostrarAssinante(processoId(), modo())) {
           <div class="field" [class.is-error]="erroDoCampo('assinante')">
             <label class="field__label is-required" for="pub-assinante">Quem assina</label>
             <input
@@ -315,10 +324,10 @@
   </div>
 </ui-drawer>
 
-<ui-confirm-dialog
-  [(visible)]="confirmando"
-  heading="Publicar o documento?"
-  message="A publicação não pode ser desfeita. Depois de publicado, o documento só se corrige por errata ou retificação."
-  confirmLabel="Publicar"
-  (confirmed)="publicar()"
+<sel-confirmacao-de-publicacao-antecipada
+  [(aberto)]="confirmando"
+  [processoId]="processoId()"
+  [modo]="modo()"
+  [semResposta]="semResposta()"
+  (confirmado)="publicar()"
 />

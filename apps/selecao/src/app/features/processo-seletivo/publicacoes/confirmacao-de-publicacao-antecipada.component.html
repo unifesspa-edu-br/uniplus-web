@@ -1,0 +1,70 @@
+<ui-confirm-dialog
+  [(visible)]="aberto"
+  heading="Publicar o documento?"
+  message="A publicação não pode ser desfeita. Depois de publicado, o documento só se corrige por errata ou retificação."
+  [additionalDescriptionId]="
+    idsDeDescricao(
+      aviso() ? 'pub-aviso-antes-de-publicar' : null,
+      exigeLeitura() && !motivo() && antecipada() ? 'pub-aviso-antecipacao' : null
+    )
+  "
+  [closeOnConfirm]="false"
+  [confirmDisabledReason]="exigeLeitura() ? motivo() : null"
+  confirmLabel="Publicar"
+  (confirmed)="confirmar()"
+>
+  @if (aviso(); as aviso) {
+    <ui-alert id="pub-aviso-antes-de-publicar" variant="warning" heading="Aviso" [dynamic]="false">
+      {{ aviso }}
+    </ui-alert>
+  }
+  @if (exigeLeitura()) {
+    <div #areaDeLeitura tabindex="-1">
+      @if (motivo(); as mensagem) {
+        <p role="status">{{ mensagem }}</p>
+        @if (mensagem !== 'Lendo as datas previstas.') {
+          <button type="button" class="btn btn--tertiary" (click)="reler()">Ler de novo</button>
+        }
+      } @else if (antecipada()) {
+        <ui-alert variant="warning" heading="Publicação antecipada" [dynamic]="false">
+          <div id="pub-aviso-antecipacao">
+            <p>
+              A fase começa em {{ formatar(inicio()!, 'datetime') }}. A publicação será antes da
+              data prevista.
+            </p>
+            @if (fim(); as dataDoFim) {
+              <p>
+                Se publicado agora, o recurso seria aceito antes de
+                {{ formatar(dataDoFim, 'datetime') }}.
+              </p>
+            }
+          </div>
+        </ui-alert>
+        <div class="field" [class.is-error]="erro()">
+          <label class="checkbox">
+            <input
+              #controle
+              type="checkbox"
+              [formControl]="confirmacao"
+              [attr.aria-invalid]="erro() ? 'true' : null"
+              aria-labelledby="pub-aviso-antecipacao pub-antecipacao-rotulo"
+              [attr.aria-describedby]="
+                idsDeDescricao(
+                  aviso() ? 'pub-aviso-antes-de-publicar' : null,
+                  erro() ? 'pub-antecipacao-erro' : null
+                )
+              "
+            />
+            <span class="checkbox__box" aria-hidden="true"></span>
+            <span id="pub-antecipacao-rotulo">Quero publicar antes da data prevista</span>
+          </label>
+          @if (erro()) {
+            <p class="field__error" id="pub-antecipacao-erro">
+              Confirme que quer publicar antes da data prevista.
+            </p>
+          }
+        </div>
+      }
+    </div>
+  }
+</ui-confirm-dialog>

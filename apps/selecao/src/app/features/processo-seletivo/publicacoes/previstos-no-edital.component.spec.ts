@@ -49,6 +49,16 @@ const botoesDasLinhas = (el: Element) =>
   Array.from(el.querySelectorAll('td[data-label="Ações"] button'), (b) => b.textContent?.trim());
 
 describe('PrevistosNoEditalComponent — papel do resultado', () => {
+  it('mostra somente o aviso recebido e mantém a publicação disponível', () => {
+    const { el } = montar(
+      previstos(item('com', { avisoAntesDePublicar: 'Confira o resultado.' }), item('sem')),
+    );
+    const [com, sem] = linhas(el);
+    expect(com.querySelector('ui-alert')?.textContent).toContain('Confira o resultado.');
+    expect(sem.querySelector('ui-alert')).toBeNull();
+    expect(botoesDasLinhas(el)).toEqual(['Publicar', 'Publicar']);
+  });
+
   it.each([
     ['PRELIMINAR', 'Resultado Preliminar'],
     ['DEFINITIVO', 'Resultado Definitivo'],

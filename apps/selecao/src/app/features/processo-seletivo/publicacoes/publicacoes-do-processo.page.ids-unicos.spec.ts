@@ -122,12 +122,23 @@ async function prepararFormularioComArquivos(pagina: PaginaDePublicacoes): Promi
   await enviarArquivo(pagina, '#pub-anexos', '01960000-0000-7000-0000-0000000005d2');
 }
 
-function confirmarPublicacao(pagina: PaginaDePublicacoes): void {
+async function confirmarPublicacao(pagina: PaginaDePublicacoes): Promise<void> {
   document.querySelector<HTMLInputElement>('#pub-politica')?.click();
   pagina.fixture.detectChanges();
   document
     .querySelector<HTMLButtonElement>('sel-publicar-documento button[type="submit"]')
     ?.click();
+  pagina.fixture.detectChanges();
+  const resposta = previstos(
+    item('previsto', { cabeRecurso: false, prazoPrevistoDoRecurso: null }),
+  );
+  pagina.controller
+    .expectOne((pedido) => pedido.url.endsWith('/produtos-previstos'))
+    .flush({
+      ...resposta,
+      fases: resposta.fases.map((fase) => ({ ...fase, inicioDaFase: null })),
+    });
+  await tick();
   pagina.fixture.detectChanges();
   document.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')?.click();
   pagina.fixture.detectChanges();
@@ -231,7 +242,7 @@ describe('Identificadores e descrições da página', () => {
     pagina.fixture.detectChanges();
     await prepararFormularioComArquivos(pagina);
     conferirPoliticaEAnexo();
-    confirmarPublicacao(pagina);
+    await confirmarPublicacao(pagina);
     const requisicao = pagina.controller.expectOne((pedido) =>
       pedido.url.endsWith('/produtos-previstos/previsto/publicacoes'),
     );

@@ -1,3 +1,4 @@
+import { responderSnapshotDoProcesso } from './snapshot-do-processo.testing';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -69,6 +70,7 @@ it('repete o encerramento após reler o processo e reconstruir a banca', async (
   await Promise.resolve();
   harness.detectChanges();
   responderAnalises(http);
+  responderSnapshotDoProcesso(http, PROCESSO);
   await assentar(harness.fixture);
   const dados = composicao(
     [designacao({ designacaoId: 'a', ...PRESIDENCIA }), designacao({ designacaoId: 'b', ...VICE })],
@@ -104,6 +106,7 @@ it('repete o encerramento após reler o processo e reconstruir a banca', async (
   await Promise.resolve();
   harness.detectChanges();
   responderAnalises(http);
+  responderSnapshotDoProcesso(http, PROCESSO);
   await assentar(harness.fixture);
   await clicar(harness.fixture, 'Banca de homologação das inscrições');
   http.expectOne(leitura).flush(dados);

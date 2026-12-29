@@ -42,6 +42,7 @@ export class PublicacoesSimuladas {
   /** O corpo de cada pedido de publicação recebido. */
   readonly pedidos: unknown[] = [];
   semDocumentos = false;
+  inicioDaFase: string | null = null;
   private atoNovo: AtoDoProcessoDto | null = null;
 
   constructor(private readonly permissoes: readonly string[]) {}
@@ -73,7 +74,12 @@ export class PublicacoesSimuladas {
   }
 
   private previstos() {
-    return this.semDocumentos ? PREVISTOS_DO_PROCESSO : previstosDoProcesso(this.atoNovo);
+    if (this.semDocumentos) return PREVISTOS_DO_PROCESSO;
+    const previstos = previstosDoProcesso(this.atoNovo);
+    return {
+      ...previstos,
+      fases: previstos.fases.map((fase) => ({ ...fase, inicioDaFase: this.inicioDaFase })),
+    };
   }
 
   private atos(): readonly AtoDoProcessoDto[] {

@@ -1,12 +1,11 @@
+import { dependenciasDaDecisao } from './dependencias-da-decisao.testing';
 import { TestBed } from '@angular/core/testing';
 import {
   TipoDeOcorrenciaDoLoteCodigo,
   type LoteDeNotasDoEnemDto,
 } from '@uniplus/shared-data/selecao';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { LoteDeNotasComponent } from './lote-de-notas.component';
-import { DecisaoDoCursoComponent } from './decisao-do-curso.component';
-import { DecisaoDoConflito } from './decisao-do-conflito';
 import { umConflito } from './conflito-do-retorno.testing';
 
 function montar() {
@@ -33,11 +32,7 @@ function montar() {
   document.body.append(fixture.nativeElement);
   return fixture;
 }
-beforeEach(() =>
-  TestBed.overrideComponent(DecisaoDoCursoComponent, {
-    set: { providers: [{ provide: DecisaoDoConflito, useValue: { registrar: vi.fn() } }] },
-  }),
-);
+beforeEach(() => TestBed.configureTestingModule({ providers: dependenciasDaDecisao() }));
 describe('conflitos do lote', () => {
   it('apresenta resumo, situação e ação acessível', () => {
     const fixture = montar();

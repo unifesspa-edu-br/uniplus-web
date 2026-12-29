@@ -1,4 +1,4 @@
-import { effect, untracked, type Signal } from '@angular/core';
+import { computed, effect, ElementRef, inject, untracked, type Signal } from '@angular/core';
 import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
 
 import {
@@ -9,6 +9,7 @@ import { hojeNoFusoInstitucional } from '@uniplus/shared-utils';
 import type { CampoDoFormulario } from './campos-da-publicacao';
 import type { ModoDaPublicacao } from './modo-da-publicacao';
 import type { TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
+import { LeituraParaPublicar } from './resultado-da-classificacao/leitura-para-publicar.service';
 
 const MOTIVO_TAMANHO_MAXIMO = 1000;
 
@@ -45,17 +46,78 @@ export function criarFormularioDaPublicacao() {
 
 export type FormularioDaPublicacao = ReturnType<typeof criarFormularioDaPublicacao>;
 
+type ContextoDaPublicacao = {
+  aberto: Signal<boolean>;
+  processoId: Signal<string>;
+  modo: Signal<ModoDaPublicacao | null>;
+};
+
 export function acompanharAssinanteDoDocumento(
   formulario: FormularioDaPublicacao,
   documentoDoSistema: Signal<boolean>,
   semResposta: Signal<boolean>,
+  contexto: ContextoDaPublicacao,
 ): void {
+  acompanharContextoDoAssinante(formulario, contexto);
+  acompanharFocoDoAssinante(contexto);
   effect(() => {
     const comDocumento = documentoDoSistema();
-    untracked(() => {
-      if (comDocumento) formulario.controls.assinante.disable({ emitEvent: false });
-      else if (!semResposta()) formulario.controls.assinante.enable({ emitEvent: false });
-    });
+    untracked(() => aplicarEstadoDoAssinante(formulario, semResposta, comDocumento));
+  });
+}
+
+function acompanharFocoDoAssinante(contexto: ContextoDaPublicacao): void {
+  const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  const leitura = inject(LeituraParaPublicar);
+  effect(() => {
+    if (contexto.aberto() && !leitura.mostrarAssinante(contexto.processoId(), contexto.modo()))
+      focarOrientacaoDoAssinante(host);
+  });
+}
+
+function aplicarEstadoDoAssinante(
+  formulario: FormularioDaPublicacao,
+  semResposta: Signal<boolean>,
+  comDocumento: boolean,
+): void {
+  if (comDocumento) formulario.controls.assinante.disable({ emitEvent: false });
+  else if (!semResposta()) formulario.controls.assinante.enable({ emitEvent: false });
+}
+
+function focarOrientacaoDoAssinante(host: HTMLElement): void {
+  const campo = host.querySelector<HTMLInputElement>('#pub-assinante');
+  if (campo && campo.ownerDocument.activeElement === campo) {
+    host.querySelector<HTMLElement>('#pub-orientacao-assinante')?.focus();
+  }
+}
+
+function identidadeDaPublicacao(contexto: ContextoDaPublicacao) {
+  return computed(
+    () => {
+      const modo = contexto.modo();
+      return [
+        contexto.aberto(),
+        contexto.processoId(),
+        modo?.tipo,
+        modo?.tipo === 'previsto' ? modo.item.id : modo?.tipo === 'correcao' ? modo.ato.id : null,
+      ];
+    },
+    { equal: (anterior, atual) => anterior.every((valor, indice) => valor === atual[indice]) },
+  );
+}
+
+function acompanharContextoDoAssinante(
+  formulario: FormularioDaPublicacao,
+  contexto: ContextoDaPublicacao,
+): void {
+  const identidade = identidadeDaPublicacao(contexto);
+  let anterior: ReturnType<typeof identidade> | undefined;
+  effect(() => {
+    const atual = identidade();
+    if (anterior && (!atual[0] || (anterior[0] && atual[0]))) {
+      untracked(() => formulario.controls.assinante.reset('', { emitEvent: false }));
+    }
+    anterior = atual;
   });
 }
 

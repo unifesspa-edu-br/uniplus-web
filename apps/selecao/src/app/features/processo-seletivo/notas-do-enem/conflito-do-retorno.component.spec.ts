@@ -1,8 +1,7 @@
+import { dependenciasDaDecisao } from './dependencias-da-decisao.testing';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConflitoDoRetornoComponent } from './conflito-do-retorno.component';
-import { DecisaoDoCursoComponent } from './decisao-do-curso.component';
-import { DecisaoDoConflito } from './decisao-do-conflito';
 import { umConflito, umCurso } from './conflito-do-retorno.testing';
 
 function montar(conflito = umConflito()) {
@@ -26,11 +25,7 @@ function paresDeIdentificacao(raiz: HTMLElement): string[][] {
       termo.nextElementSibling?.textContent?.trim() ?? '',
     ]);
 }
-beforeEach(() => {
-  TestBed.overrideComponent(DecisaoDoCursoComponent, {
-    set: { providers: [{ provide: DecisaoDoConflito, useValue: { registrar: vi.fn() } }] },
-  });
-});
+beforeEach(() => TestBed.configureTestingModule({ providers: dependenciasDaDecisao() }));
 describe('detalhe do conflito', () => {
   it('mostra o número da inscrição no título', () => {
     expect(montar().nativeElement.querySelector('h3').textContent).toContain('2027000123');

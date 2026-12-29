@@ -3,6 +3,7 @@ import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import {
   ERICK,
   HELENA,
+  KEVIN,
   arquivoDeEnvio,
   retornoSemUmInscrito,
 } from '../fixtures/arquivo-do-inep-sintetico';
@@ -11,6 +12,7 @@ import {
   ROTA_DA_TELA,
   cpfMascarado,
   lote,
+  json,
   problema,
   processo,
   simularApi,
@@ -28,6 +30,7 @@ import {
   identificadoresDe,
   semNenhumCpfNaTela,
 } from '../support/passos-da-tela-de-notas-do-enem';
+import { inscricoesSemLinha } from '../fixtures/inscricoes-sem-linha-do-enem';
 
 /** Tela de notas do ENEM do processo (UNI-REQ-0174), com a API simulada e o
  * Keycloak do ambiente local preparado. Os arquivos são gerados das personas fictícias do portal. */
@@ -148,7 +151,7 @@ test.describe('Notas do ENEM do processo', () => {
 
     await expect(page.getByRole('heading', { name: 'Ocorrências da importação' })).toBeFocused();
     await expect(cartaoDeImportacao(page).getByRole('tab')).toHaveText([
-      /^\s*Ausentes/,
+      /^\s*Faltaram à prova de alguma área/,
       /^\s*Linhas sem inscrito/,
       /^\s*Conflitos/,
     ]);
@@ -159,6 +162,35 @@ test.describe('Notas do ENEM do processo', () => {
     await expect(cartaoDeImportacao(page).getByRole('tabpanel')).toContainText(
       cpfMascarado(ERICK.cpf),
     );
+  });
+
+  test('distingue faltas às provas de inscrições sem linha no histórico', async ({ page }) => {
+    await simularApi(page, {
+      lotes: [lote({ ocorrencias: null })],
+      inscricoesSemLinha: { ...json(inscricoesSemLinha()), headers: { 'X-Total-Count': '2' } },
+    });
+    await abrir(page);
+    await escolherEdicao(cartaoDeImportacao(page), 'Importações de notas desta edição');
+    const historico = cartaoDeImportacao(page).getByRole('table');
+    await expect(
+      historico.getByRole('columnheader', { name: 'Faltaram à prova de alguma área' }),
+    ).toBeVisible();
+    const semLinha = page.locator('sel-inscricoes-ainda-sem-linha');
+    await expect(
+      semLinha.getByText('Inscrições que ainda não aparecem em nenhum arquivo do INEP').first(),
+    ).toBeVisible();
+    await expect(semLinha).toContainText(HELENA.nome);
+    await cartaoDeImportacao(page)
+      .getByRole('button', { name: /^Ver ocorrências/ })
+      .click();
+    await cartaoDeImportacao(page)
+      .getByRole('tab', { name: /^Faltaram à prova de alguma área/ })
+      .click();
+    const detalhe = cartaoDeImportacao(page).getByRole('tabpanel');
+    await expect(detalhe).toContainText(KEVIN.nome);
+    await expect(detalhe).toContainText('Matemática');
+    await expect(detalhe).toContainText('Redação');
+    await expect(detalhe).not.toContainText(HELENA.nome);
   });
 
   test('o processo em rascunho explica que falta divulgar', async ({ page }) => {
@@ -216,7 +248,7 @@ test.describe('Notas do ENEM do processo', () => {
     await cartaoDeImportacao(page)
       .getByRole('button', { name: /^Ver ocorrências/ })
       .click();
-    for (const aba of [/^Ausentes/, /^Linhas sem inscrito/, /^Conflitos/]) {
+    for (const aba of [/^Faltaram à prova de alguma área/, /^Linhas sem inscrito/, /^Conflitos/]) {
       await cartaoDeImportacao(page).getByRole('tab', { name: aba }).click();
       expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
     }

@@ -72,6 +72,11 @@
             <td data-label="Documento">
               <div class="table-responsive__pilha">
                 <div class="table-responsive__primary">{{ nomeDoItem(item) }}</div>
+                @if (item.avisoAntesDePublicar; as aviso) {
+                  <ui-alert variant="warning" heading="Aviso" [dynamic]="false">{{
+                    aviso
+                  }}</ui-alert>
+                }
                 @if (rotuloDoPapel(item.papel?.codigo ?? null); as papel) {
                   <div class="previstos__detalhe">Resultado {{ papel }}</div>
                 }

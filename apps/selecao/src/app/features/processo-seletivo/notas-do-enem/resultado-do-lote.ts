@@ -51,7 +51,7 @@ const TIPOS_CONHECIDOS: Readonly<Partial<Record<string, TipoDeGrupo>>> = {
 
 const DESCRICAO: Readonly<Record<TipoDeGrupo, { rotulo: string; texto: string }>> = {
   ausente: {
-    rotulo: 'Ausentes',
+    rotulo: 'Faltaram à prova de alguma área',
     texto: 'Estes inscritos constam no arquivo, mas não têm nota nas áreas indicadas.',
   },
   linhaSemInscrito: {

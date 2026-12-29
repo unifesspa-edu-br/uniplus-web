@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { snapshotVigente } from '../../processo-seletivo/notas-do-enem/notas-do-enem.testing';
 
 import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
 import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
@@ -58,7 +59,13 @@ describe('AcompanhamentoDoProcessoPage — aba Inscrições', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    try {
+      http.verify();
+    } finally {
+      TestBed.resetTestingModule();
+    }
+  });
 
   const propagar = async () => {
     await new Promise((resolve) => setTimeout(resolve));
@@ -81,6 +88,12 @@ describe('AcompanhamentoDoProcessoPage — aba Inscrições', () => {
       { status, statusText: status === 200 ? 'OK' : 'Erro' },
     );
     await propagar();
+    if (status === 200) {
+      http.expectOne(`${processoUrl(id)}/snapshot-vigente`).flush(snapshotVigente());
+      await propagar();
+    } else {
+      http.expectNone(`${processoUrl(id)}/snapshot-vigente`);
+    }
   };
   const responderLista = async (id: string, itens: readonly InscricaoDoProcessoDto[]) => {
     http.expectOne((r) => r.url === listaUrl(id)).flush(itens);
@@ -128,6 +141,7 @@ describe('AcompanhamentoDoProcessoPage — aba Inscrições', () => {
     await responderLista(ID_A, [FERNANDA]);
 
     await clicarNaAba('notas');
+    http.expectOne(`${processoUrl(ID_A)}/snapshot-vigente`).flush(snapshotVigente());
     expect(url()).toBe(`/acompanhamento/processos/${ID_A}?aba=notas`);
     await clicarNaAba('inscricoes');
 

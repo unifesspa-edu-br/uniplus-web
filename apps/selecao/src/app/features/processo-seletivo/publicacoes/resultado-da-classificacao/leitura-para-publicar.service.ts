@@ -10,6 +10,7 @@ import {
 import { isApiOk, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   DocumentoDoResultadoApi,
+  ExigenciaDoCalculoCodigo,
   FormatoDeDocumentoCodigo,
   type DocumentoDoResultadoDto,
   type ImpedimentosDaPublicacaoDto,
@@ -27,6 +28,12 @@ function primeiraPublicacaoDeClassificacao(
   modo: ModoDaPublicacao | null,
 ): modo is Extract<ModoDaPublicacao, { tipo: 'previsto' }> {
   return modo?.tipo === 'previsto' && !modo.corrigido && modo.item.decideClassificacao;
+}
+
+function motivoDaAusencia(dados: ImpedimentosDaPublicacaoDto): string {
+  return dados.exigencia.codigo === ExigenciaDoCalculoCodigo.CONFIGURACAO_INCOMPLETA
+    ? 'A configuração do cálculo está incompleta.'
+    : 'O documento do resultado ainda não foi gerado.';
 }
 
 function recusaExigeReleitura(problema: ProblemDetails): boolean {
@@ -53,13 +60,19 @@ export class LeituraParaPublicar {
   private readonly mensagensAtuais = signal<readonly string[]>([]);
   private readonly documentoAtual = signal<DocumentoDoResultadoDto | null>(null);
   private readonly orientacaoAtual = signal(true);
+  private readonly motivoDaExigencia = signal<string | null>(null);
   private itemAtual: ItemDoResultado | null = null;
+  private readonly decisaoDoAssinante = signal<{
+    processoId: string;
+    produtoId: string;
+    mostrar: boolean;
+  } | null>(null);
 
   readonly estado = this.estadoAtual.asReadonly();
   readonly motivo = computed(() => {
     if (this.estadoAtual() === 'lendo') return 'Lendo a lista gerada.';
     if (this.estadoAtual() === 'falhou') return 'Não foi possível ler a lista gerada.';
-    return null;
+    return this.motivoDaExigencia();
   });
   readonly impedimentos = this.mensagensAtuais.asReadonly();
   readonly documento = this.documentoAtual.asReadonly();
@@ -100,9 +113,20 @@ export class LeituraParaPublicar {
     });
   }
 
+  readonly exigeLeitura = primeiraPublicacaoDeClassificacao;
+
+  mostrarAssinante(processoId: string, modo: ModoDaPublicacao | null): boolean {
+    if (!primeiraPublicacaoDeClassificacao(modo)) return true;
+    const decisao = this.decisaoDoAssinante();
+    return (
+      decisao?.processoId === processoId && decisao.produtoId === modo.item.id && decisao.mostrar
+    );
+  }
+
   fechar(): void {
     this.leituras.descartar();
     this.itemAtual = null;
+    this.decisaoDoAssinante.set(null);
     this.limpar();
     this.estadoAtual.set('sem documento do sistema');
   }
@@ -114,7 +138,7 @@ export class LeituraParaPublicar {
     this.estadoAtual.set('lendo');
     const resposta = await firstValueFrom(this.api.consultarImpedimentos(item));
     if (!aindaVale()) return;
-    if (!isApiOk(resposta)) return this.falhar();
+    if (!isApiOk(resposta)) return this.falhar(resposta.problem);
     await this.receberImpedimentos(item, resposta.data, aindaVale);
   }
 
@@ -134,10 +158,23 @@ export class LeituraParaPublicar {
     this.mensagensAtuais.set((dados.impedimentosDaPrimeiraPublicacao ?? []).map((i) => i.mensagem));
     this.orientacaoAtual.set(geraDocumento(dados));
     if (!geraDocumento(dados) || !dados.documento) {
-      this.estadoAtual.set('sem documento do sistema');
+      this.receberAusenciaDeDocumento(item, dados);
       return;
     }
     await this.lerDocumento(item, dados.documento.id, aindaVale);
+  }
+
+  private receberAusenciaDeDocumento(
+    item: ItemDoResultado,
+    dados: ImpedimentosDaPublicacaoDto,
+  ): void {
+    if (dados.exigencia.codigo === ExigenciaDoCalculoCodigo.SEM_CALCULO_NO_SISTEMA) {
+      this.confirmarDecisao(item, 'sem documento do sistema');
+    } else {
+      this.decisaoDoAssinante.set(null);
+      this.motivoDaExigencia.set(motivoDaAusencia(dados));
+      this.estadoAtual.set('sem documento do sistema');
+    }
   }
 
   private async lerDocumento(
@@ -147,17 +184,31 @@ export class LeituraParaPublicar {
   ): Promise<void> {
     const resposta = await firstValueFrom(this.api.consultar(item, id));
     if (!aindaVale()) return;
-    if (!isApiOk(resposta)) return this.falhar();
+    if (!isApiOk(resposta)) return this.falhar(resposta.problem);
     this.documentoAtual.set(resposta.data);
-    this.estadoAtual.set('com documento');
+    this.confirmarDecisao(item, 'com documento');
   }
 
-  private falhar(): void {
+  private confirmarDecisao(
+    item: ItemDoResultado,
+    estado: 'com documento' | 'sem documento do sistema',
+  ): void {
+    this.decisaoDoAssinante.set({
+      processoId: item.processoSeletivoId,
+      produtoId: item.produtoId,
+      mostrar: estado === 'sem documento do sistema',
+    });
+    this.estadoAtual.set(estado);
+  }
+
+  private falhar(problema: ProblemDetails): void {
+    if (problema.status === 401 || problema.status === 403) this.decisaoDoAssinante.set(null);
     this.limpar();
     this.estadoAtual.set('falhou');
   }
 
   private limpar(): void {
+    this.motivoDaExigencia.set(null);
     this.mensagensAtuais.set([]);
     this.documentoAtual.set(null);
     this.orientacaoAtual.set(true);
