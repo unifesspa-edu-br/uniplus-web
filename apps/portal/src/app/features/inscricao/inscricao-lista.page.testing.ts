@@ -7,6 +7,7 @@ import { Observable, of, Subject } from 'rxjs';
 import { type MockInstance, vi } from 'vitest';
 import { UserContextService } from '@uniplus/shared-auth/bootstrap';
 import { type ApiResult, apiOk } from '@uniplus/shared-core/http';
+import { PORTAL_BASE_PATH } from '@uniplus/shared-data/portal';
 import {
   type AcoesDaInscricaoDto,
   ConvocacoesApi,
@@ -309,6 +310,7 @@ export class CenarioDaListaDeInscricoes {
 
   private provedoresDasConsultasDaInscricao(): Provider[] {
     return [
+      { provide: PORTAL_BASE_PATH, useValue: '' },
       { provide: ConvocacoesApi, useValue: { listar: this.listarConvocacoes } },
       { provide: RecursosDaInscricaoApi, useValue: this.apiDeRecursos },
     ];
