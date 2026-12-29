@@ -184,7 +184,7 @@ export function tick(): Promise<void> {
 
 /**
  * Responde a leitura inicial da página: o processo, o snapshot vigente (que só se lê com o processo
- * publicado; `null` é a ausência dele, um 404) e os dois catálogos de leiautes.
+ * publicado; `null` é a ausência dele, um 422) e os dois catálogos de leiautes.
  */
 export async function responderALeituraInicial(
   controller: HttpTestingController,
@@ -239,6 +239,14 @@ function responderLeiautes(
     .flush(leiautes);
 }
 
+const VERSAO_VIGENTE_AUSENTE = {
+  type: 'about:blank',
+  title: 'Sem versão publicada',
+  status: 422,
+  code: 'uniplus.selecao.snapshot.vigente_ausente',
+  traceId: '',
+};
+
 async function responderSnapshot(
   controller: HttpTestingController,
   publicada: ConfiguracaoPublicada | null,
@@ -246,7 +254,11 @@ async function responderSnapshot(
   await tick();
   const requisicao = controller.expectOne(ROTA_SNAPSHOT);
   if (publicada === null)
-    requisicao.flush({ title: 'Sem versão publicada' }, { status: 404, statusText: 'Not Found' });
+    requisicao.flush(VERSAO_VIGENTE_AUSENTE, {
+      status: 422,
+      statusText: 'Unprocessable Entity',
+      headers: { 'Content-Type': 'application/problem+json' },
+    });
   else requisicao.flush(publicada);
 }
 

@@ -44,6 +44,53 @@ describe('ConfirmDialogComponent', () => {
     fixture.detectChanges();
   }
 
+  it('não move o foco após abertura e fechamento imediatos', async () => {
+    const acionador = document.createElement('button');
+    document.body.appendChild(acionador);
+    try {
+      acionador.focus();
+      const { fixture } = setup();
+      open(fixture);
+      fixture.componentRef.setInput('visible', false);
+      fixture.detectChanges();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(acionador);
+    } finally {
+      acionador.remove();
+    }
+  });
+
+  it('foca o diálogo após reabertura rápida', async () => {
+    const { fixture, closeButton } = setup();
+    open(fixture);
+    fixture.componentRef.setInput('visible', false);
+    fixture.detectChanges();
+    open(fixture);
+    await Promise.resolve();
+    expect(document.activeElement).toBe(closeButton().nativeElement);
+  });
+
+  it('cancela pelo evento nativo e devolve o foco ao acionador', async () => {
+    const acionador = document.createElement('button');
+    document.body.appendChild(acionador);
+    try {
+      acionador.focus();
+      const { fixture, closeButton, cancelledSpy, confirmedSpy } = setup();
+      open(fixture);
+      await Promise.resolve();
+      expect(document.activeElement).toBe(closeButton().nativeElement);
+      const dialogo = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+      dialogo.dispatchEvent(new Event('cancel', { cancelable: true }));
+      fixture.detectChanges();
+      expect(dialogo.open).toBe(false);
+      expect(cancelledSpy).toHaveBeenCalledOnce();
+      expect(confirmedSpy).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(acionador);
+    } finally {
+      acionador.remove();
+    }
+  });
+
   describe('estado inicial', () => {
     it('inicializa o componente sem erros', () => {
       const { component } = setup();
@@ -82,6 +129,28 @@ describe('ConfirmDialogComponent', () => {
   });
 
   describe('emissão de eventos', () => {
+    it('permite ao chamador manter a confirmação aberta', () => {
+      const { fixture, component, confirmButton, confirmedSpy } = setup();
+      fixture.componentRef.setInput('closeOnConfirm', false);
+      open(fixture);
+      (confirmButton().nativeElement as HTMLButtonElement).click();
+      expect(confirmedSpy).toHaveBeenCalledOnce();
+      expect(component.visible()).toBe(true);
+    });
+
+    it('explica e impede a confirmação enquanto indisponível', () => {
+      const { fixture, confirmButton, confirmedSpy } = setup();
+      fixture.componentRef.setInput('confirmDisabledReason', 'Lendo as datas previstas.');
+      open(fixture);
+      const button = confirmButton().nativeElement as HTMLButtonElement;
+      expect(button.getAttribute('aria-disabled')).toBe('true');
+      expect(
+        fixture.nativeElement.querySelector(`#${button.getAttribute('aria-describedby')}`)
+          .textContent,
+      ).toContain('Lendo as datas');
+      button.click();
+      expect(confirmedSpy).not.toHaveBeenCalled();
+    });
     it('emite cancelled() e fecha o dialog ao clicar em Cancelar', () => {
       const { fixture, component, cancelButton, cancelledSpy } = setup();
       open(fixture);
@@ -127,6 +196,16 @@ describe('ConfirmDialogComponent', () => {
   });
 
   describe('inputs customizados', () => {
+    it('associa uma descrição adicional sem retirar a mensagem', () => {
+      const { fixture, dialog, message } = setup();
+      fixture.componentRef.setInput('additionalDescriptionId', 'aviso');
+      open(fixture);
+      expect(dialog().nativeElement.getAttribute('aria-describedby').split(' ')).toEqual([
+        message().nativeElement.id,
+        'aviso',
+      ]);
+    });
+
     it('aceita título customizado', () => {
       const { fixture, heading } = setup();
       const titulo = 'Tela de Confirmação';

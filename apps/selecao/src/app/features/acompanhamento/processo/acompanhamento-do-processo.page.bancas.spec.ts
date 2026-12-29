@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { snapshotVigente } from '../../processo-seletivo/notas-do-enem/notas-do-enem.testing';
 
 import { CAPACIDADES_DO_TESTE } from '../../../acesso/capacidades-na-banca.testing';
 import { PermissoesService, UserContextService } from '@uniplus/shared-auth/bootstrap';
@@ -48,7 +49,13 @@ describe('AcompanhamentoDoProcessoPage — aba Bancas', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    try {
+      http.verify();
+    } finally {
+      TestBed.resetTestingModule();
+    }
+  });
 
   async function abrir(endereco: string): Promise<void> {
     harness = await RouterTestingHarness.create(endereco);
@@ -62,6 +69,9 @@ describe('AcompanhamentoDoProcessoPage — aba Bancas', () => {
     });
     await Promise.resolve();
     harness.detectChanges();
+    http
+      .expectOne(`/api/selecao/processos-seletivos/${ID}/snapshot-vigente`)
+      .flush(snapshotVigente());
     if (endereco.endsWith('aba=bancas')) {
       TestBed.tick();
       http.expectOne(rotaDasAnalises(ID)).flush({ analises: [] });
@@ -81,6 +91,10 @@ describe('AcompanhamentoDoProcessoPage — aba Bancas', () => {
     expect(secao()).not.toBeNull();
 
     await harness.navigateByUrl(`/acompanhamento/processos/${ID}?aba=notas`);
+    TestBed.tick();
+    http
+      .expectOne(`/api/selecao/processos-seletivos/${ID}/snapshot-vigente`)
+      .flush(snapshotVigente());
     expect(secao()).not.toBeNull();
   });
 });

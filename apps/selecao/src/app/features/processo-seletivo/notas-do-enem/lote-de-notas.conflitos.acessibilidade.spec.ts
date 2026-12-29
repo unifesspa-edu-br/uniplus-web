@@ -1,13 +1,12 @@
+import { dependenciasDaDecisao } from './dependencias-da-decisao.testing';
 import { TestBed } from '@angular/core/testing';
 import {
   TipoDeOcorrenciaDoLoteCodigo,
   type LoteDeNotasDoEnemDto,
 } from '@uniplus/shared-data/selecao';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import axe from 'axe-core';
 import { LoteDeNotasComponent } from './lote-de-notas.component';
-import { DecisaoDoCursoComponent } from './decisao-do-curso.component';
-import { DecisaoDoConflito } from './decisao-do-conflito';
 import { umConflito } from './conflito-do-retorno.testing';
 
 function montar() {
@@ -34,11 +33,7 @@ function montar() {
   document.body.append(fixture.nativeElement);
   return fixture;
 }
-beforeEach(() =>
-  TestBed.overrideComponent(DecisaoDoCursoComponent, {
-    set: { providers: [{ provide: DecisaoDoConflito, useValue: { registrar: vi.fn() } }] },
-  }),
-);
+beforeEach(() => TestBed.configureTestingModule({ providers: dependenciasDaDecisao() }));
 it('não apresenta violações de acessibilidade na aba e na comparação', async () => {
   const fixture = montar();
   const raiz = fixture.nativeElement as HTMLElement;

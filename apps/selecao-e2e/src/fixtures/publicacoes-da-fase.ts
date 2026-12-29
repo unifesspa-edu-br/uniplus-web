@@ -60,6 +60,8 @@ const ITEM_DECLARADO = {
   ciclo: 1,
   cicloNovoNaRetificacao: null,
   prazoDeRecurso: null,
+  cabeRecurso: false,
+  prazoPrevistoDoRecurso: null,
   decideClassificacao: false,
   publicadoComCalculo: null,
   avisoAntesDePublicar: null,
@@ -98,7 +100,13 @@ function fase(
   ordem: number,
   dados: Pick<Fase, 'codigo' | 'unidadeResponsavel' | 'temPermissaoParaPublicar' | 'produtos'>,
 ): Fase {
-  return { id: `01960000-0000-7000-0000-000000000b${ordem}0`, ordem, etapas: [], ...dados };
+  return {
+    id: `01960000-0000-7000-0000-000000000b${ordem}0`,
+    ordem,
+    etapas: [],
+    inicioDaFase: null,
+    ...dados,
+  };
 }
 
 function faseDaUnidade(atoDoResultado: AtoDoProcessoDto | null): Fase {

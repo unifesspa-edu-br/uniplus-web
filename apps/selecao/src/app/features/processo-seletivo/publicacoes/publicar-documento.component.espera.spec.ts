@@ -123,14 +123,14 @@ describe('espera nas seções condicionais', () => {
 
   it('descreve a correção durante o envio', async () => {
     await prepararCorrecao(tela);
-    iniciarConfirmacao(tela);
+    await iniciarConfirmacao(tela);
     verificarSecaoEmEspera(tela, '[aria-labelledby="pub-correcao"]');
     await concluirPublicacao(tela, ROTA_ATOS);
   });
 
   it('descreve a política durante o envio', async () => {
     await prepararPolitica(tela);
-    iniciarConfirmacao(tela);
+    await iniciarConfirmacao(tela, true);
     verificarSecaoEmEspera(tela, '[aria-labelledby="pub-politica-titulo"]');
     await concluirPublicacao(tela, ROTA_PRODUTO);
   });
@@ -138,7 +138,7 @@ describe('espera nas seções condicionais', () => {
   it('trava a confirmação da política durante o envio e a libera na recusa', async () => {
     await prepararPolitica(tela);
     const caixa = tela.host.querySelector<HTMLInputElement>('#pub-politica');
-    iniciarConfirmacao(tela);
+    await iniciarConfirmacao(tela, true);
     expect(caixa?.disabled).toBe(true);
 
     await recusarPublicacao(tela, ROTA_PRODUTO);
@@ -270,8 +270,12 @@ async function prepararPolitica(tela: TelaDePublicarDocumento): Promise<void> {
   verificarControles(tela.host, false);
 }
 
-function iniciarConfirmacao(tela: TelaDePublicarDocumento): void {
+async function iniciarConfirmacao(
+  tela: TelaDePublicarDocumento,
+  lerPrevistos = false,
+): Promise<void> {
   tela.clicar('button[type="submit"]');
+  if (lerPrevistos) await tela.responderPrevistos();
   tela.clicar('[data-testid="confirm-dialog-confirm"]');
 }
 

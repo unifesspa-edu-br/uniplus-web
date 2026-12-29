@@ -6015,6 +6015,11 @@ export interface components {
             /** @description Se a conta pode ver as análises de cada pessoa na unidade que conduz a fase. */
             readonly contaPodeVerPessoas: boolean;
             /**
+             * Format: date-time
+             * @description Início da fase no cronograma da versão vigente; nulo quando não há data declarada.
+             */
+            readonly inicioDaFase?: null | string;
+            /**
              * Format: int32
              * @description Quantas pessoas não enviaram todos os formulários obrigatórios da chamada. Quem os enviou em outra convocação não conta. Só vem depois do fim do envio.
              */
@@ -10617,6 +10622,11 @@ export interface components {
             readonly unidadeResponsavel: null | components["schemas"]["UnidadeResponsavelDto"];
             /** @description Se quem consulta tem a permissão de publicar os itens desta fase e das etapas dela. Se cada item pode ser publicado agora está em podePublicar. */
             readonly temPermissaoParaPublicar: boolean;
+            /**
+             * Format: date-time
+             * @description Início da fase no cronograma da versão vigente; nulo quando não há data declarada.
+             */
+            readonly inicioDaFase?: null | string;
         };
         readonly FaseCronogramaCertameDto: {
             /** Format: int32 */
@@ -13512,6 +13522,9 @@ export interface components {
             readonly publicadoComCalculo: null | boolean;
             /** @description Aviso a mostrar a quem vai publicar o resultado, sem impedir a publicação: com a configuração vigente, ninguém conseguiria recorrer dele pelo sistema. Nulo quando não há o que avisar ou quando o item já foi publicado no ciclo. */
             readonly avisoAntesDePublicar: null | string;
+            readonly prazoPrevistoDoRecurso?: null | components["schemas"]["PrazoPrevistoDoRecursoDto"];
+            /** @description A versão vigente declara recurso contra este resultado preliminar. É falso para resultado definitivo e preliminar sem recurso. O valor continua verdadeiro após a publicação quando a versão vigente declara recurso. */
+            readonly cabeRecurso?: boolean;
         };
         readonly ProdutosPrevistosDoProcessoDto: {
             readonly nomeDoProcesso: string;

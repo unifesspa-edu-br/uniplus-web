@@ -38,7 +38,6 @@ import {
 } from '@uniplus/shared-data/envio-de-documentos';
 import {
   AlertComponent,
-  ConfirmDialogComponent,
   DrawerComponent,
   FileUploadComponent,
   SpinnerComponent,
@@ -79,6 +78,7 @@ import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
 import { LeituraParaPublicar } from './resultado-da-classificacao/leitura-para-publicar.service';
 import { focarAvisoDaPublicacao, primeiroCampoInvalido } from './foco-da-publicacao';
 import { dadosDaPublicacaoSemResposta, PublicacoesSemResposta } from './publicacao-sem-resposta';
+import { ConfirmacaoDePublicacaoAntecipadaComponent } from './confirmacao-de-publicacao-antecipada.component';
 
 const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
 
@@ -88,7 +88,6 @@ const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
   imports: [
     ReactiveFormsModule,
     AlertComponent,
-    ConfirmDialogComponent,
     DateBrPipe,
     DrawerComponent,
     FileUploadComponent,
@@ -96,6 +95,7 @@ const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
     AnexosDaPublicacaoComponent,
     MotivoDaIndisponibilidadeComponent,
     PoliticaDeDivulgacaoComponent,
+    ConfirmacaoDePublicacaoAntecipadaComponent,
   ],
   providers: [AberturaDeDocumento, LeituraParaPublicar],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -217,7 +217,7 @@ export class PublicarDocumentoComponent {
       untracked(() => this.iniciar(modo));
     });
     this.acompanharObrigatoriedadeDosCampos();
-    acompanharAssinanteDoDocumento(this.form, this.documentoDoSistema, this.semResposta);
+    acompanharAssinanteDoDocumento(this.form, this.documentoDoSistema, this.semResposta, this);
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.recusa.set([]));
   }
 

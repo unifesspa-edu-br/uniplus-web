@@ -1,3 +1,4 @@
+import { responderSnapshotDoProcesso } from '../bancas/snapshot-do-processo.testing';
 import { signal } from '@angular/core';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -72,6 +73,7 @@ async function montar(): Promise<{ harness: RouterTestingHarness; http: HttpTest
   await Promise.resolve();
   harness.detectChanges();
   responderAnalises(http);
+  responderSnapshotDoProcesso(http, PROCESSO);
   await assentar(harness.fixture);
   return { harness, http };
 }
@@ -92,6 +94,7 @@ it.each(
   await assentar(fixture);
   if (mudanca === 'aba') {
     await harness.navigateByUrl(`${base}${PROCESSO}?aba=notas`);
+    responderSnapshotDoProcesso(http, PROCESSO);
     await harness.navigateByUrl(`${base}${PROCESSO}?aba=bancas`);
     await assentar(fixture);
   } else if (mudanca === 'banca') {
@@ -105,6 +108,7 @@ it.each(
     await Promise.resolve();
     harness.detectChanges();
     responderAnalises(http, outro);
+    responderSnapshotDoProcesso(http, outro);
     await assentar(fixture);
     await clicar(fixture, 'Banca de homologação das inscrições');
     http.expectOne(leitura.replace(PROCESSO, outro)).flush(dados);

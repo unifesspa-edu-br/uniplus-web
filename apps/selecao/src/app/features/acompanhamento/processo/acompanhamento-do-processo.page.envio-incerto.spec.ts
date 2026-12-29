@@ -1,3 +1,4 @@
+import { responderSnapshotDoProcesso } from '../bancas/snapshot-do-processo.testing';
 import { signal } from '@angular/core';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -74,6 +75,7 @@ it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => 
   await Promise.resolve();
   harness.detectChanges();
   responderAnalises(http);
+  responderSnapshotDoProcesso(http, PROCESSO);
   await assentar(harness.fixture);
   const pagina = harness.routeDebugElement;
   if (!pagina) throw new Error('Página de acompanhamento não encontrada');
@@ -89,6 +91,7 @@ it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => 
     ),
   );
   await harness.navigateByUrl(`${base}${PROCESSO}?aba=notas`);
+  responderSnapshotDoProcesso(http, PROCESSO);
   expect(envios.daBanca(LOCAL_DA_FASE).confirmacao.retido()).not.toBeNull();
   const outro = '01960000-0000-7000-0000-000000000b01';
   await harness.navigateByUrl(`${base}${outro}?aba=bancas`);
@@ -98,6 +101,7 @@ it('conserva envio ao trocar aba e descarta ao trocar de processo', async () => 
   await Promise.resolve();
   harness.detectChanges();
   responderAnalises(http, outro);
+  responderSnapshotDoProcesso(http, outro);
   expect(envios.daBanca(LOCAL_DA_FASE).confirmacao.retido()).toBeNull();
   http.verify();
 });
@@ -138,6 +142,7 @@ it('preserva o envio na troca de aba e o descarta ao navegar para outro processo
   await Promise.resolve();
   harness.detectChanges();
   responderAnalises(http);
+  responderSnapshotDoProcesso(http, PROCESSO);
   await assentar(harness.fixture);
   const dados = composicao([
     designacao({
@@ -166,6 +171,7 @@ it('preserva o envio na troca de aba e o descarta ao navegar para outro processo
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
   await assentar(harness.fixture);
   await harness.navigateByUrl(`${base}${PROCESSO}?aba=notas`);
+  responderSnapshotDoProcesso(http, PROCESSO);
   await harness.navigateByUrl(`${base}${PROCESSO}?aba=bancas`);
   await assentar(harness.fixture);
   expect(textoDe(harness.fixture)).toContain('Este é o envio anterior');
@@ -188,6 +194,7 @@ it('preserva o envio na troca de aba e o descarta ao navegar para outro processo
   await Promise.resolve();
   harness.detectChanges();
   responderAnalises(http, outro);
+  responderSnapshotDoProcesso(http, outro);
   await assentar(harness.fixture);
   await clicar(harness.fixture, 'Banca de homologação das inscrições');
   http.expectOne(`${ROTA_DA_BANCA_DA_FASE.replace(PROCESSO, outro)}/composicao`).flush(dados);

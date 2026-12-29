@@ -24,8 +24,9 @@ describe('PublicarDocumentoComponent — item do edital', () => {
 
   afterEach(() => tela.controller.verify());
 
-  const confirmar = (): void => {
+  const confirmar = async (lerPrevistos = false): Promise<void> => {
     tela.clicar('button[type="submit"]');
+    if (lerPrevistos) await tela.responderPrevistos();
     if (tela.confirmando()) tela.clicar('[data-testid="confirm-dialog-confirm"]');
   };
 
@@ -65,7 +66,7 @@ describe('PublicarDocumentoComponent — item do edital', () => {
   it('não publica o resultado sem a confirmação da política, e leva o foco à confirmação', async () => {
     await preparar(publicarResultado);
 
-    confirmar();
+    await confirmar();
     await tick();
     tela.fixture.detectChanges();
 
@@ -85,7 +86,7 @@ describe('PublicarDocumentoComponent — item do edital', () => {
     (tela.host.querySelector('#pub-politica') as HTMLInputElement).click();
     tela.fixture.detectChanges();
 
-    confirmar();
+    await confirmar(true);
 
     const requisicao = tela.controller.expectOne(ROTA_PRODUTO);
     expect(requisicao.request.body).toMatchObject({
@@ -116,7 +117,7 @@ describe('PublicarDocumentoComponent — item do edital', () => {
       tela.host.querySelector('[aria-labelledby="pub-item-titulo"]')?.textContent,
     ).not.toContain('— resultado');
 
-    confirmar();
+    await confirmar();
 
     const requisicao = tela.controller.expectOne(ROTA_PRODUTO);
     expect(requisicao.request.body).toMatchObject({ politicaDeDivulgacaoConfirmada: false });
@@ -128,7 +129,7 @@ describe('PublicarDocumentoComponent — item do edital', () => {
     await preparar({ ...publicarResultado, corrigido: aviso });
     expect(tela.host.textContent).toContain('Corrigir Aviso nº 01/2026');
 
-    confirmar();
+    await confirmar();
     expect(tela.confirmando()).toBe(false);
     expect(tela.host.querySelector('#pub-motivo')?.closest('.field')?.textContent).toContain(
       'Campo obrigatório.',
@@ -138,7 +139,7 @@ describe('PublicarDocumentoComponent — item do edital', () => {
     tela.preencher({ motivoDaCorrecao: 'Corrige a classificação.' });
     (tela.host.querySelector('#pub-politica') as HTMLInputElement).click();
     tela.fixture.detectChanges();
-    confirmar();
+    await confirmar();
 
     const requisicao = tela.controller.expectOne(ROTA_PRODUTO);
     expect(requisicao.request.body).toMatchObject({
@@ -152,7 +153,7 @@ describe('PublicarDocumentoComponent — item do edital', () => {
 
   it('mostra a frase da API quando o item já não está entre as publicações previstas', async () => {
     await preparar({ ...publicarResultado, politica: null, item: item({ papel: null }) });
-    confirmar();
+    await confirmar();
     const recusa = problema(
       404,
       'uniplus.selecao.ato_do_processo.produto_nao_declarado',
@@ -180,7 +181,7 @@ describe('PublicarDocumentoComponent — item do edital', () => {
     });
     (tela.host.querySelector('#pub-politica') as HTMLInputElement).click();
     tela.fixture.detectChanges();
-    confirmar();
+    await confirmar(true);
 
     const recusa = problema(
       422,

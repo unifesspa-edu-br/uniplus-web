@@ -45,6 +45,18 @@ function etapaDoEnemDe(configuracao: Objeto): EtapaDoEnem | null {
   return typeof id === 'string' && typeof nome === 'string' ? { id, nome } : null;
 }
 
+/** Confere os campos necessários para distinguir ausência de etapa de configuração inválida. */
+export function configuracaoDoEnemValida(configuracao: unknown): boolean {
+  if (!ehObjeto(configuracao) || !Array.isArray(configuracao['etapas'])) return false;
+  return configuracao['etapas'].every(etapaValida);
+}
+
+function etapaValida(etapa: unknown): boolean {
+  if (!ehObjeto(etapa) || !ehObjeto(etapa['tipoEtapa'])) return false;
+  if (typeof etapa['tipoEtapa']['notaDeOrigemNoEnem'] !== 'boolean') return false;
+  return typeof etapa['id'] === 'string' && typeof etapa['nome'] === 'string';
+}
+
 /** A etapa vem da configuração publicada; as edições vêm da API da banca. */
 export function etapaDoEnemPublicada(configuracao: unknown): EtapaDoEnem | null {
   return ehObjeto(configuracao) ? etapaDoEnemDe(configuracao) : null;

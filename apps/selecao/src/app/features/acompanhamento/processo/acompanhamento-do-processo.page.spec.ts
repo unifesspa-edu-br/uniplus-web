@@ -15,7 +15,11 @@ import {
 import { apiOk, apiResultInterceptor } from '@uniplus/shared-core/http';
 import { TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { PUBLICACOES_BASE_PATH } from '@uniplus/shared-data/publicacoes';
-import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import {
+  PublicacaoDoProcessoApi,
+  SELECAO_BASE_PATH,
+  type SnapshotVigenteDto,
+} from '@uniplus/shared-data/selecao';
 
 import {
   CAPACIDADES_DO_TESTE,
@@ -33,9 +37,19 @@ import {
   processoComBancas,
   responderAnalises,
 } from '../bancas/bancas.testing';
+import { snapshotVigente } from '../../processo-seletivo/notas-do-enem/notas-do-enem.testing';
 import { AcompanhamentoDoProcessoPage } from './acompanhamento-do-processo.page';
 
 const ID = '11111111-1111-4111-8111-111111111111';
+const snapshotDeTeste = (etapaDoEnem = true): SnapshotVigenteDto => ({
+  snapshotPublicacaoId: 'snapshot-1',
+  atoId: 'ato-1',
+  schemaVersion: '1',
+  algoritmoHash: 'SHA-256',
+  hashConfiguracao: 'abc',
+  hashEdital: 'def',
+  configuracao: snapshotVigente({ etapaDoEnem }).configuracao,
+});
 const AVISO = 'Não há informações de acompanhamento disponíveis no momento';
 
 describe('AcompanhamentoDoProcessoPage', () => {
@@ -43,8 +57,10 @@ describe('AcompanhamentoDoProcessoPage', () => {
   let configurar: ReturnType<typeof signal<boolean>>;
   let publicarDaFase: ReturnType<typeof signal<boolean>>;
   let harness: RouterTestingHarness;
+  let requisicoes: string[];
 
   beforeEach(async () => {
+    requisicoes = [];
     capacidadesDoTeste.set(SEM_CAPACIDADES);
     configurar = signal(false);
     publicarDaFase = signal(false);
@@ -54,7 +70,16 @@ describe('AcompanhamentoDoProcessoPage', () => {
           { path: 'acompanhamento/processos/:id', component: AcompanhamentoDoProcessoPage },
           { path: '', children: [] },
         ]),
-        provideHttpClient(withInterceptors([apiResultInterceptor, bancasDoProcessoDeTeste])),
+        provideHttpClient(
+          withInterceptors([
+            (pedido, proximo) => {
+              requisicoes.push(pedido.url);
+              return proximo(pedido);
+            },
+            apiResultInterceptor,
+            bancasDoProcessoDeTeste,
+          ]),
+        ),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },
         { provide: PUBLICACOES_BASE_PATH, useValue: '' },
@@ -241,11 +266,114 @@ describe('AcompanhamentoDoProcessoPage', () => {
   it('trocar de aba mantém a trilha e os atalhos e não consulta nada', async () => {
     configurar.set(true);
     await responder('Vestibular', 'publicado');
+    http
+      .expectOne(`/api/selecao/processos-seletivos/${ID}/snapshot-vigente`)
+      .flush(snapshotDeTeste());
+    await harness.fixture.whenStable();
+    harness.detectChanges();
     harness.routeNativeElement?.querySelector<HTMLButtonElement>('#processo-aba-notas')?.click();
     harness.detectChanges();
     http.expectNone(() => true);
     expect(texto()).toContain('Publicações');
     expect(trilha()).toEqual(['Painel de processos', 'Vestibular', 'Acompanhamento']);
+  });
+
+  it.each([
+    ['gerar envio', { gerarEnvioAoInep: true }],
+    ['importar retorno', { importarRetornoDoInep: true }],
+    ['consultar envios', { consultarEnviosDoInep: true }],
+    ['consultar retorno', { consultarRetornoDoInep: true }],
+    ['resolver conflito', { resolverConflitoDoInep: true }],
+  ] as const)('a aba Notas oferece o destino para quem pode %s', async (_caso, capacidade) => {
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, ...capacidade });
+    vi.spyOn(TestBed.inject(PublicacaoDoProcessoApi), 'obterSnapshotVigente').mockReturnValue(
+      of(apiOk(snapshotDeTeste(), 200, new HttpHeaders())),
+    );
+    await responder('Vestibular', 'publicado');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('#processo-aba-notas')?.click();
+    harness.detectChanges();
+    const painel = harness.routeNativeElement?.querySelector(
+      '[aria-labelledby="processo-aba-notas"]',
+    );
+    const link = painel?.querySelector<HTMLAnchorElement>(
+      `a[href="/processo-seletivo/${ID}/notas-do-enem"]`,
+    );
+    expect(link?.textContent).toContain('Notas do ENEM');
+  });
+
+  it('a aba explica o tratamento das notas quando o acesso está ausente', async () => {
+    vi.spyOn(TestBed.inject(PublicacaoDoProcessoApi), 'obterSnapshotVigente').mockReturnValue(
+      of(apiOk(snapshotDeTeste(), 200, new HttpHeaders())),
+    );
+    await responder('Vestibular', 'publicado');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('#processo-aba-notas')?.click();
+    harness.detectChanges();
+    expect(texto()).toContain('banca de importação');
+    expect(
+      harness.routeNativeElement?.querySelector(`a[href="/processo-seletivo/${ID}/notas-do-enem"]`),
+    ).toBeNull();
+  });
+
+  it.each([
+    [{ estado: 'lendo' } as const, 'Confirmando acesso às notas'],
+    [{ estado: 'recusada' } as const, 'Não foi possível confirmar o acesso às notas'],
+    [
+      { estado: 'indisponivel', mensagem: 'falha' } as const,
+      'Não foi possível confirmar o acesso às notas',
+    ],
+  ])('informa o estado de confirmação de acesso %o', async (leitura, mensagem) => {
+    vi.spyOn(TestBed.inject(CapacidadesNaBancaDoProcesso), 'capacidadesDe').mockReturnValue(
+      leitura,
+    );
+    vi.spyOn(TestBed.inject(PublicacaoDoProcessoApi), 'obterSnapshotVigente').mockReturnValue(
+      of(apiOk(snapshotDeTeste(), 200, new HttpHeaders())),
+    );
+    await responder('Vestibular', 'publicado');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('#processo-aba-notas')?.click();
+    harness.detectChanges();
+    expect(texto()).toContain(mensagem);
+    expect(texto()).not.toContain('banca de importação');
+    expect(harness.routeNativeElement?.querySelector(`[conteudoDasNotas] a`)).toBeNull();
+  });
+
+  it('mantém a mensagem padrão sem etapa ENEM', async () => {
+    vi.spyOn(TestBed.inject(PublicacaoDoProcessoApi), 'obterSnapshotVigente').mockReturnValue(
+      of(apiOk(snapshotDeTeste(false), 200, new HttpHeaders())),
+    );
+    await responder('Vestibular', 'publicado');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(texto()).toContain('Não há informações de Notas disponíveis no momento');
+  });
+
+  it('rascunho não consulta a configuração publicada nem notas pessoais', async () => {
+    await responder('Vestibular', 'rascunho');
+    http.expectNone(`/api/selecao/processos-seletivos/${ID}/snapshot-vigente`);
+    http.expectNone((pedido) => /edicoes|historico|notas-do-enem/.test(pedido.url));
+  });
+
+  it('não consulta notas pessoais durante a leitura e abertura da aba', async () => {
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, consultarEnviosDoInep: true });
+    await responder('Vestibular', 'publicado');
+    const snapshot = `/api/selecao/processos-seletivos/${ID}/snapshot-vigente`;
+    http.expectOne(snapshot).flush(snapshotDeTeste());
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('#processo-aba-notas')?.click();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    expect(requisicoes).toContain(snapshot);
+    expect(
+      requisicoes.filter((url) =>
+        /edicoes-do-enem|lotes-de-notas|envios-ao-inep|notas-pessoais|notas-do-enem/.test(url),
+      ),
+    ).toEqual([]);
   });
 
   it('limpa a trilha ao sair', async () => {

@@ -1,15 +1,12 @@
+import { dependenciasDaDecisao } from './dependencias-da-decisao.testing';
 import { TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 import { ConflitoDoRetornoComponent } from './conflito-do-retorno.component';
-import { DecisaoDoCursoComponent } from './decisao-do-curso.component';
-import { DecisaoDoConflito } from './decisao-do-conflito';
 import { umConflito, umCurso, umaLinha } from './conflito-do-retorno.testing';
 
 it('não apresenta violações com duas linhas e dois cursos', async () => {
-  TestBed.overrideComponent(DecisaoDoCursoComponent, {
-    set: { providers: [{ provide: DecisaoDoConflito, useValue: { registrar: vi.fn() } }] },
-  });
+  TestBed.configureTestingModule({ providers: dependenciasDaDecisao() });
   const fixture = TestBed.createComponent(ConflitoDoRetornoComponent);
   fixture.componentRef.setInput(
     'conflito',

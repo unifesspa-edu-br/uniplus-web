@@ -6,20 +6,30 @@ import {
   effect,
   inject,
   linkedSignal,
+  signal,
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
+import { map, pairwise } from 'rxjs';
 
 import {
   PERMISSAO,
   PermissoesService,
   type CodigoDePermissao,
 } from '@uniplus/shared-auth/bootstrap';
+import {
+  PublicacaoDoProcessoApi,
+  SituacaoDoProcessoSeletivoCodigo,
+} from '@uniplus/shared-data/selecao';
+import { lerEtapaDoEnemPublicada } from '../../processo-seletivo/notas-do-enem/leitura-da-etapa-do-enem';
 import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 
-import { SEM_CAPACIDADES, recursoPorVotacao } from '../../../acesso/capacidades-na-banca';
+import {
+  SEM_CAPACIDADES,
+  podeEntrarNasNotasDoEnem,
+  recursoPorVotacao,
+} from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import {
   PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO,
@@ -46,6 +56,15 @@ import {
 import { convocadosDoAcompanhamento } from './convocados-do-acompanhamento';
 
 const ROTA_DO_PAINEL = '/dashboard';
+
+function estadoDaEtapa(resultado: Awaited<ReturnType<typeof lerEtapaDoEnemPublicada>>) {
+  if (
+    resultado === 'configuracaoInvalida' ||
+    (typeof resultado === 'object' && resultado !== null && 'ok' in resultado)
+  )
+    return 'falha';
+  return resultado === null || resultado === 'rascunho' ? 'semEtapa' : 'enem';
+}
 
 /**
  * Página contextual do acompanhamento: lê a rota, consulta o processo, decide os atalhos pelas
@@ -107,12 +126,60 @@ const ROTA_DO_PAINEL = '/dashboard';
           [bancasDeRecurso]="bancasDeRecursoPermitidas()"
         />
       }
+      <div
+        conteudoDasNotas
+        [attr.aria-busy]="
+          estadoDasNotas() === 'lendo' ||
+          (estadoDasNotas() === 'enem' && acessoAsNotas() === 'pendente')
+        "
+      >
+        <div role="status" aria-live="polite">
+          @switch (estadoDasNotas()) {
+            @case ('lendo') {
+              <p>Carregando informações das notas...</p>
+            }
+            @case ('falha') {
+              <p>Não foi possível carregar as informações das notas.</p>
+            }
+            @case ('enem') {
+              @if (acessoAsNotas() === 'confirmado') {
+                <p>Acesso às notas confirmado.</p>
+              } @else if (acessoAsNotas() === 'semAcesso') {
+                <p>As notas vêm do INEP e são tratadas pela banca de importação.</p>
+              } @else if (acessoAsNotas() === 'falha') {
+                <p>Não foi possível confirmar o acesso às notas.</p>
+              } @else {
+                <p>Confirmando acesso às notas...</p>
+              }
+            }
+            @default {
+              <p>Não há informações de Notas disponíveis no momento</p>
+            }
+          }
+        </div>
+        @if (estadoDasNotas() === 'enem' && acessoAsNotas() === 'confirmado') {
+          <a [routerLink]="['/processo-seletivo', processoDoAcompanhamento()?.id, 'notas-do-enem']"
+            >Notas do ENEM</a
+          >
+        }
+      </div>
     </sel-acompanhamento-do-processo>
   `,
 })
 export class AcompanhamentoDoProcessoPage {
   protected readonly consulta = inject(ConsultaDoAcompanhamento);
   private readonly envios = inject(EnviosDasBancas);
+  private readonly publicacao = inject(PublicacaoDoProcessoApi);
+  private readonly revisaoDasNotas = signal(0);
+  protected readonly estadoDasNotas = signal<'lendo' | 'falha' | 'enem' | 'semEtapa'>('lendo');
+  protected readonly acessoAsNotas = computed(() => {
+    const leitura = this.leituraDasCapacidades();
+    if (leitura?.estado === 'lida')
+      return podeEntrarNasNotasDoEnem(leitura.capacidades) ? 'confirmado' : 'semAcesso';
+    return leitura?.estado === 'indisponivel' || leitura?.estado === 'recusada'
+      ? 'falha'
+      : 'pendente';
+  });
   private readonly permissoes = inject(PermissoesService);
   private readonly capacidades = inject(CapacidadesNaBancaDoProcesso);
   private readonly trilha = inject(TrilhaContextual);
@@ -231,7 +298,67 @@ export class AcompanhamentoDoProcessoPage {
         untracked(() => void this.capacidades.ler(situacao.processo.id, true));
     });
     inject(DestroyRef).onDestroy(() => this.trilha.limpar());
+    this.acompanharEtapaDoEnem();
+    this.acompanharEntradaNasNotas();
     this.acompanharRota();
+  }
+
+  private acompanharEtapaDoEnem(): void {
+    effect((onCleanup) => {
+      const revisao = this.revisaoDasNotas();
+      const situacao = this.consulta.situacao();
+      const pessoa = this.capacidades.pessoaDaSessao();
+      const controle = new AbortController();
+      onCleanup(() => controle.abort());
+      this.estadoDasNotas.set('lendo');
+      if (situacao.estado !== 'lido') return;
+      this.lerEtapaDoEnem(situacao.processo, () =>
+        this.leituraAindaValida(controle.signal, situacao, pessoa, revisao),
+      );
+    });
+  }
+
+  private leituraAindaValida(
+    sinal: AbortSignal,
+    situacao: SituacaoDoAcompanhamento,
+    pessoa: ReturnType<CapacidadesNaBancaDoProcesso['pessoaDaSessao']>,
+    revisao: number,
+  ): boolean {
+    return (
+      !sinal.aborted &&
+      this.revisaoDasNotas() === revisao &&
+      this.consulta.situacao() === situacao &&
+      this.capacidades.pessoaDaSessao() === pessoa
+    );
+  }
+
+  private lerEtapaDoEnem(processo: ProcessoSeletivoDto, valida: () => boolean): void {
+    void lerEtapaDoEnemPublicada(this.publicacao, processo.id, processo)
+      .then((resultado) => {
+        if (valida()) this.estadoDasNotas.set(estadoDaEtapa(resultado));
+      })
+      .catch(() => {
+        if (valida()) this.estadoDasNotas.set('falha');
+      });
+  }
+
+  private acompanharEntradaNasNotas(): void {
+    this.rota.queryParamMap
+      .pipe(
+        map((p) => abaDoParametro(p.get('aba'))),
+        pairwise(),
+        takeUntilDestroyed(),
+      )
+      .subscribe(([anterior, atual]) => {
+        if (anterior !== 'notas' && atual === 'notas') this.revalidarNotas();
+      });
+  }
+
+  private revalidarNotas(): void {
+    const situacao = this.consulta.situacao();
+    if (situacao.estado !== 'lido') return;
+    if (situacao.processo.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.RASCUNHO) return;
+    this.revisaoDasNotas.update((valor) => valor + 1);
   }
 
   private acompanharRota(): void {

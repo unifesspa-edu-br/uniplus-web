@@ -126,6 +126,15 @@ function limpar(tela: ReturnType<typeof preparar>) {
   tela.raiz.remove();
 }
 describe('conflitos no histórico', () => {
+  it('identifica a contagem no cabeçalho e nos cartões', () => {
+    const tela = preparar();
+    const rotulo = 'Faltaram à prova de alguma área';
+    expect(
+      [...tela.raiz.querySelectorAll('th')].some((th) => th.textContent?.trim() === rotulo),
+    ).toBe(true);
+    expect(tela.raiz.querySelector(`td[data-label="${rotulo}"]`)?.textContent?.trim()).toBe('0');
+    limpar(tela);
+  });
   it('passa os conflitos e o escopo e respeita a capacidade de decisão', async () => {
     const tela = preparar();
     await abrir(tela);

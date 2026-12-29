@@ -15,7 +15,6 @@ import {
   type EscopoDaEdicaoDoEnem,
   type LeiauteDoInepDto,
   type LoteDeNotasDoEnemDto,
-  SituacaoDoProcessoSeletivoCodigo,
   type ProcessoSeletivoDto,
   type TipoDeLeiaute,
 } from '@uniplus/shared-data/selecao';
@@ -26,10 +25,10 @@ import { LENDO, LeiturasEmOrdem, type Leitura } from '../leitura';
 import {
   ESCOPO_DE_RASCUNHO,
   escopoDoEnem,
-  etapaDoEnemPublicada,
   type EscopoDoEnem,
   type EtapaDoEnem,
 } from './escopo-do-enem';
+import { lerEtapaDoEnemPublicada } from './leitura-da-etapa-do-enem';
 import { ultimoEnvio } from './situacao-do-envio';
 import { PedidosComChave } from './pedidos-com-chave';
 
@@ -307,9 +306,11 @@ export class NotasDoEnemDoProcesso {
     await Promise.all(leituras);
   }
 
-  /** A mensagem de uma recusa de leitura, no texto do catálogo de problemas. */
-  mensagemDaFalha(resultado: ApiFailure): string {
-    return this.problemI18n.resolve(resultado.problem).title;
+  /** A mensagem de uma falha de leitura ou de configuração publicada inválida. */
+  mensagemDaFalha(resultado: ApiFailure | 'configuracaoInvalida'): string {
+    return resultado === 'configuracaoInvalida'
+      ? 'A configuração publicada é inválida.'
+      : this.problemI18n.resolve(resultado.problem).title;
   }
 
   private async lerProcesso(processoId: string, aindaVale: () => boolean): Promise<void> {
@@ -330,7 +331,7 @@ export class NotasDoEnemDoProcesso {
   ): Promise<void> {
     const escopo = await this.lerEscopo(processoId, processo);
     if (!aindaVale()) return;
-    if ('ok' in escopo) {
+    if (escopo === 'configuracaoInvalida' || 'ok' in escopo) {
       this.processo.set({ estado: 'falha', mensagem: this.mensagemDaFalha(escopo) });
       return;
     }
@@ -338,21 +339,15 @@ export class NotasDoEnemDoProcesso {
     this.processo.set({ estado: 'lido', dados: processo });
   }
 
-  /** O processo sem versão publicada (rascunho ou snapshot ausente) não tem edital a operar. */
   private async lerEscopo(
     processoId: string,
     processo: ProcessoSeletivoDto,
-  ): Promise<EscopoDoEnem | ApiFailure> {
-    if (processo.situacao.codigo === SituacaoDoProcessoSeletivoCodigo.RASCUNHO)
-      return ESCOPO_DE_RASCUNHO;
-    const registroDaConfiguracao = await firstValueFrom(
-      this.publicacaoApi.obterSnapshotVigente(processoId),
-    );
-    if (!isApiOk(registroDaConfiguracao))
-      return registroDaConfiguracao.status === 404 ? ESCOPO_DE_RASCUNHO : registroDaConfiguracao;
-    const etapa = etapaDoEnemPublicada(registroDaConfiguracao.data.configuracao);
-    const edicoes = await this.lerEdicoes(processoId, etapa);
-    return edicoes !== null && 'ok' in edicoes ? edicoes : escopoDoEnem(etapa, edicoes);
+  ): Promise<EscopoDoEnem | ApiFailure | 'configuracaoInvalida'> {
+    const leitura = await lerEtapaDoEnemPublicada(this.publicacaoApi, processoId, processo);
+    if (leitura === 'rascunho') return ESCOPO_DE_RASCUNHO;
+    if (leitura === 'configuracaoInvalida' || (leitura !== null && 'ok' in leitura)) return leitura;
+    const edicoes = await this.lerEdicoes(processoId, leitura);
+    return edicoes !== null && 'ok' in edicoes ? edicoes : escopoDoEnem(leitura, edicoes);
   }
 
   private async lerEdicoes(

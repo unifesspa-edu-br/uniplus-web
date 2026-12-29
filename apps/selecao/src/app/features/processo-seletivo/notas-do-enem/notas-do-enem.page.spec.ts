@@ -79,10 +79,10 @@ describe('NotasDoEnemPage', () => {
     expect(texto()).toContain('O processo não declara edições do ENEM');
   });
 
-  it('o processo publicado sem snapshot vigente é tratado como não divulgado', async () => {
+  it('a falha ao ler o snapshot de processo publicado é apresentada', async () => {
     await abrir(processo(), null);
 
-    expect(texto()).toContain('O processo ainda não foi divulgado');
+    expect(texto()).toContain('Não foi possível carregar o processo seletivo');
   });
 
   it('uma configuração que removeu a edição depois da publicação não tira a edição publicada da tela', async () => {

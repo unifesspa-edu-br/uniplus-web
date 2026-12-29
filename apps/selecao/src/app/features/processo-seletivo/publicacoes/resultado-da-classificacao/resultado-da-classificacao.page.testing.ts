@@ -35,6 +35,16 @@ export const SEM_DOCUMENTO: ImpedimentosDaPublicacaoDto = {
   conferidoEm: '2027-01-26T09:05:00Z',
 };
 
+export const SEM_CALCULO: ImpedimentosDaPublicacaoDto = {
+  ...SEM_DOCUMENTO,
+  exigencia: {
+    codigo: ExigenciaDoCalculoCodigo.SEM_CALCULO_NO_SISTEMA,
+    rotulo: 'Sem cálculo no sistema',
+  },
+  calculoId: null,
+  impedimentosDaPrimeiraPublicacao: [],
+};
+
 const ARQUIVO = {
   id: 'arquivo-1',
   nome: 'anexo-i.pdf',

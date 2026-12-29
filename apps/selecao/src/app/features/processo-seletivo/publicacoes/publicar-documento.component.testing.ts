@@ -284,6 +284,23 @@ export class TelaDePublicarDocumento {
     this.fixture.detectChanges();
   }
 
+  async responderPrevistos(): Promise<void> {
+    const modo = this.fixture.componentInstance.modo();
+    if (modo?.tipo !== 'previsto') throw new Error('Item previsto ausente.');
+    this.controller.expectOne(`${ROTA_PROCESSO}/produtos-previstos`).flush({
+      fases: [
+        {
+          id: modo.faseId,
+          inicioDaFase: null,
+          produtos: [{ ...modo.item, cabeRecurso: false, prazoPrevistoDoRecurso: null }],
+          etapas: [],
+        },
+      ],
+    });
+    await tick();
+    this.fixture.detectChanges();
+  }
+
   textoDoResumo(): string {
     return (this.host.querySelector('.pub__resumo')?.textContent ?? '').trim();
   }

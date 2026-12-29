@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escopoDoEnem, etapaDoEnemPublicada } from './escopo-do-enem';
+import { configuracaoDoEnemValida, escopoDoEnem, etapaDoEnemPublicada } from './escopo-do-enem';
 
 describe('etapaDoEnemPublicada', () => {
   it('escolhe a etapa cuja nota vem do ENEM', () => {
@@ -48,4 +48,21 @@ describe('escopoDoEnem', () => {
       edicoes: ['2026', '2025'],
     });
   });
+});
+
+describe('configuracaoDoEnemValida', () => {
+  it('aceita ausência de etapa e etapas com origem declarada', () => {
+    expect(configuracaoDoEnemValida({ etapas: [] })).toBe(true);
+    expect(
+      configuracaoDoEnemValida({
+        etapas: [{ id: 'a', nome: 'Prova', tipoEtapa: { notaDeOrigemNoEnem: false } }],
+      }),
+    ).toBe(true);
+  });
+  it.each([null, {}, { etapas: [{}] }, { etapas: [{ id: 'a', nome: 'Prova', tipoEtapa: {} }] }])(
+    'recusa configuração incompleta %s',
+    (configuracao) => {
+      expect(configuracaoDoEnemValida(configuracao)).toBe(false);
+    },
+  );
 });

@@ -37,7 +37,7 @@
                 <tr>
                   <th scope="col">Importado em</th>
                   <th scope="col" class="table-responsive__num">CPFs atualizados</th>
-                  <th scope="col" class="table-responsive__num">Ausentes</th>
+                  <th scope="col" class="table-responsive__num">Faltaram à prova de alguma área</th>
                   <th scope="col" class="table-responsive__num">Linhas sem inscrito</th>
                   <th scope="col" class="table-responsive__num">Conflitos</th>
                   <th scope="col"><span class="sr-only">Ações</span></th>
@@ -64,7 +64,7 @@
                       {{ total(importacao.totalDeInscritosAtualizados) }}
                     </td>
                     <td
-                      data-label="Ausentes"
+                      data-label="Faltaram à prova de alguma área"
                       class="table-responsive__num"
                       [class.notas__problema]="temOcorrencia(importacao.totalDeInscritosAusentes)"
                     >

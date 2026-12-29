@@ -6,7 +6,7 @@ import {
   SituacaoDoProdutoPrevistoCodigo,
   type ProdutoPrevistoDto,
 } from '@uniplus/shared-data/selecao';
-import { EmptyStateComponent, TagComponent } from '@uniplus/shared-ui/components';
+import { AlertComponent, EmptyStateComponent, TagComponent } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 
 import { rotuloDoAto } from './apresentacao-do-ato';
@@ -38,6 +38,7 @@ import type { ModoDaPublicacao } from './modo-da-publicacao';
     RouterLink,
     ArquivosDoAtoComponent,
     DateBrPipe,
+    AlertComponent,
     EmptyStateComponent,
     TagComponent,
   ],
