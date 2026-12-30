@@ -2,11 +2,15 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   effect,
+  inject,
   input,
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 
@@ -30,12 +34,26 @@ export class TabelaDosRecursosComponent {
   readonly indicar = output<{ linha: LinhaDoRecurso; bancaId: string }>();
   protected readonly escolhendo = signal<LinhaDoRecurso | null>(null);
   private botaoDaIndicacao: HTMLButtonElement | null = null;
+  private readonly elemento = inject(ElementRef<HTMLElement>);
+  private readonly regiao = viewChild.required<ElementRef<HTMLElement>>('regiao');
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.focoNaIndicacao())
+        this.elemento.nativeElement.closest('section')?.querySelector('h2')?.focus();
+    });
     effect(() => {
       this.linhas();
-      untracked(() => this.escolhendo.set(null));
+      untracked(() => {
+        if (this.focoNaIndicacao()) this.regiao().nativeElement.focus();
+        this.escolhendo.set(null);
+      });
     });
+  }
+
+  private focoNaIndicacao(): boolean {
+    const painel = this.elemento.nativeElement.querySelector('sel-indicacao-da-banca-do-recurso');
+    return this.escolhendo() !== null && !!painel?.contains(document.activeElement);
   }
 
   protected pedir(linha: LinhaDoRecurso): void {

@@ -109,6 +109,47 @@ describe('Ações dos recursos', () => {
     expect(host.querySelector('sel-indicacao-da-banca-do-recurso')).toBeNull();
   });
 
+  it.each([true, false])(
+    'ao reler, preserva o foco conforme esteja na indicação (%s)',
+    (dentro) => {
+      TestBed.configureTestingModule({
+        providers: [
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          { provide: SELECAO_BASE_PATH, useValue: '' },
+        ],
+      });
+      const fixture = TestBed.createComponent(TabelaDosRecursosComponent);
+      const linha = linhaDoRecurso({
+        ...recurso,
+        acoes: ['INDICAR_BANCA'],
+        bancas: [{ bancaId: 'b', nome: 'Banca', numero: 1, podeReceber: true }],
+      });
+      fixture.componentRef.setInput('linhas', [linha]);
+      fixture.componentRef.setInput('faseId', 'f');
+      fixture.componentRef.setInput('idDoImpedimento', null);
+      document.body.appendChild(fixture.nativeElement);
+      fixture.detectChanges();
+      const host = fixture.nativeElement as HTMLElement;
+      host.querySelector<HTMLButtonElement>('button')?.click();
+      fixture.detectChanges();
+      TestBed.tick();
+      const externo = document.createElement('button');
+      document.body.appendChild(externo);
+      if (!dentro) externo.focus();
+      fixture.componentRef.setInput('linhas', [
+        linhaDoRecurso({ ...recurso, julgamentoId: 'outro' }),
+      ]);
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(host.querySelector('sel-indicacao-da-banca-do-recurso')).toBeNull();
+      expect(document.activeElement).toBe(dentro ? host.querySelector('[role=region]') : externo);
+      fixture.destroy();
+      host.remove();
+      externo.remove();
+    },
+  );
+
   it('mantém o foco ao mudar de etapa e ao cancelar a indicação', () => {
     TestBed.configureTestingModule({
       providers: [
@@ -161,5 +202,36 @@ describe('Ações dos recursos', () => {
     expect(abertura.getAttribute('aria-expanded')).toBe('false');
     fixture.destroy();
     host.remove();
+  });
+
+  it('leva o foco ao título da fase quando a lista desaparece', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SELECAO_BASE_PATH, useValue: '' },
+      ],
+    });
+    const fixture = TestBed.createComponent(TabelaDosRecursosComponent);
+    fixture.componentRef.setInput('linhas', [
+      linhaDoRecurso({
+        ...recurso,
+        acoes: ['INDICAR_BANCA'],
+        bancas: [{ bancaId: 'b', nome: 'Banca', numero: 1, podeReceber: true }],
+      }),
+    ]);
+    fixture.componentRef.setInput('faseId', 'f');
+    fixture.componentRef.setInput('idDoImpedimento', null);
+    const fase = document.createElement('section');
+    fase.innerHTML = '<h2 tabindex="-1">Fase</h2>';
+    fase.appendChild(fixture.nativeElement);
+    document.body.appendChild(fase);
+    fixture.detectChanges();
+    fase.querySelector<HTMLButtonElement>('button')?.click();
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.destroy();
+    expect(document.activeElement).toBe(fase.querySelector('h2'));
+    fase.remove();
   });
 });
