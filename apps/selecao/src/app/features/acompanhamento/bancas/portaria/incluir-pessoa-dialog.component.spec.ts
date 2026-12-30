@@ -118,6 +118,22 @@ describe('IncluirPessoaDialogComponent', () => {
     expect(atualizar).toHaveBeenCalledOnce();
   });
 
+  it('devolve o foco ao CPF quando os campos já estão habilitados', async () => {
+    await prontaParaIncluir();
+    const pedido = await incluirComTermo();
+    const cpf = elemento<HTMLInputElement>('input[id$="-cpf"]');
+    const grupo = cpf?.closest('fieldset');
+    const estadosAoFocar: boolean[] = [];
+    cpf?.addEventListener('focus', () => estadosAoFocar.push(grupo?.disabled ?? true));
+    expect(grupo?.disabled).toBe(true);
+
+    pedido.flush({ id: 'pessoa-1', nome: 'Fernanda Teste' });
+    await assentar(fixture);
+
+    expect(estadosAoFocar).toEqual([false]);
+    expect(document.activeElement).toBe(cpf);
+  });
+
   it('pede a releitura da portaria quando ela muda durante a inclusão', async () => {
     await prontaParaIncluir();
     const pedido = await incluirComTermo();
