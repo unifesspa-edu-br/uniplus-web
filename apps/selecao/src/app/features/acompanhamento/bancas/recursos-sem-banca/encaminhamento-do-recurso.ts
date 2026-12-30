@@ -14,6 +14,7 @@ const SEM_BANCA_APTA = 'uniplus.selecao.recurso.sem_banca_apta';
 const RECUSAS_QUE_PEDEM_RELEITURA = [
   JA_ENCAMINHADO,
   SEM_BANCA_APTA,
+  'uniplus.selecao.recurso.banca_nao_apta',
   'uniplus.selecao.recurso.destino_nao_definido',
   'uniplus.selecao.recurso.analise_manual',
   'uniplus.selecao.recurso.analise_automatica',

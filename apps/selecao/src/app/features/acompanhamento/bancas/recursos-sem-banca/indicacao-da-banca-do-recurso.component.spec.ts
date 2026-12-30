@@ -55,6 +55,7 @@ describe('Indicação da banca do recurso', () => {
     const fixture = TestBed.createComponent(IndicacaoDaBancaDoRecursoComponent);
     fixture.componentRef.setInput('recurso', item);
     fixture.componentRef.setInput('faseId', 'f');
+    fixture.componentRef.setInput('descricao', 'inscrição 123');
     fixture.detectChanges();
     await esperarUmTurno();
     const pedido = TestBed.inject(HttpTestingController).expectOne(

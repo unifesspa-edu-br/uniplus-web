@@ -138,8 +138,13 @@ describe('Ações dos recursos', () => {
       return encontrado;
     };
     const abertura = botao('Indicar banca');
+    expect(abertura.getAttribute('aria-expanded')).toBe('false');
     abertura.click();
     fixture.detectChanges();
+    TestBed.tick();
+    expect(abertura.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(host.querySelector('h2'));
+    expect(host.querySelector('h2')?.textContent).toContain('123');
     host.querySelector<HTMLInputElement>('input')?.click();
     fixture.detectChanges();
     botao('Continuar').click();
@@ -153,6 +158,7 @@ describe('Ações dos recursos', () => {
     botao('Cancelar').click();
     fixture.detectChanges();
     expect(document.activeElement).toBe(abertura);
+    expect(abertura.getAttribute('aria-expanded')).toBe('false');
     fixture.destroy();
     host.remove();
   });

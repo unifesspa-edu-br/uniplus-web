@@ -213,6 +213,55 @@ describe('RecursosSemBancaPage', () => {
     expect(texto()).toContain('O recurso já saiu da lista.');
   });
 
+  it.each(['banca_nao_apta', 'ja_encaminhado', 'incerta'])(
+    'indicação atualiza a lista (%s)',
+    async (caso) => {
+      const banca = { bancaId: 'b', numero: 1, nome: 'Banca', podeReceber: true };
+      const recurso = { ...RECURSO, acoes: ['INDICAR_BANCA'], bancas: [banca] };
+      await abrir();
+      await responderLista([recurso]);
+      botao(`button[aria-label="Indicar banca para o recurso: ${DESCRICAO}"]`).click();
+      await propagar();
+      http
+        .expectOne('/api/selecao/processos-seletivos/p/fases/f/analises-com-bancas')
+        .flush({ analises: [] });
+      await propagar();
+      host().querySelector<HTMLInputElement>('input[type=radio]')?.click();
+      await propagar();
+      Array.from(host().querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === 'Continuar')
+        ?.click();
+      await propagar();
+      Array.from(host().querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === 'Confirmar indicação')
+        ?.click();
+      await propagar();
+      const pedido = http.expectOne(
+        '/api/selecao/processos-seletivos/p/julgamentos-de-recurso/r1/indicacoes-de-banca',
+      );
+      if (caso === 'incerta') {
+        pedido.error(new ProgressEvent('error'));
+        await propagar();
+      } else {
+        await recusar(
+          pedido,
+          422,
+          `uniplus.selecao.recurso.${caso}`,
+          'A banca indicada não pode julgar este recurso.',
+        );
+      }
+      await responderLista([{ ...recurso, bancas: [{ ...banca, podeReceber: false }] }]);
+      expect(texto()).toContain('Nenhuma banca pode receber este recurso agora.');
+      expect(texto().includes('Nada foi gravado.')).toBe(caso !== 'incerta');
+      expect(texto().includes('Outra operação já encaminhou este recurso.')).toBe(
+        caso === 'ja_encaminhado',
+      );
+      if (caso === 'ja_encaminhado') {
+        expect(texto()).toContain('Nada foi gravado. Outra operação já encaminhou este recurso.');
+      }
+    },
+  );
+
   it('sem resposta, só se repete o mesmo envio, com a mesma chave', async () => {
     await abrirComRecurso();
     await encaminhar();

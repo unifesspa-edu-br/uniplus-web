@@ -33,6 +33,7 @@ import { descricaoDaBanca } from '../indicacao/descricao-da-banca';
 export class IndicacaoDaBancaDoRecursoComponent {
   readonly recurso = input.required<RecursoSemBancaDto>();
   readonly faseId = input.required<string>();
+  readonly descricao = input.required<string>();
   readonly confirmar = output<string>();
   readonly cancelar = output<void>();
   protected readonly escolhida = signal<string | null>(null);
@@ -49,6 +50,10 @@ export class IndicacaoDaBancaDoRecursoComponent {
   protected readonly bancaEscolhida = computed(() =>
     this.recurso().bancas.find((banca) => banca.bancaId === this.escolhida() && banca.podeReceber),
   );
+
+  constructor() {
+    afterNextRender(() => this.titulo().nativeElement.focus(), { injector: this.injector });
+  }
 
   protected integrantes(banca: BancaParaORecursoDto): string | null {
     if (!banca.podeReceber || banca.bancaId === this.recurso().bancaDoParecer?.bancaId) return null;
