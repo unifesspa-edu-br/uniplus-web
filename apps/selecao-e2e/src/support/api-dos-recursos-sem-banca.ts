@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test';
-import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
-import {
+import { mockPermissoesEfetivas, type JsonDaApi } from '@uniplus/shared-e2e';
+import type {
   QuemEscolheABancaDoRecursoCodigo,
   TipoMotivoDeDecisaoCodigo,
-  type RecursoSemBancaDto,
+  RecursoSemBancaDto,
 } from '@uniplus/shared-data/selecao';
 import {
   atenderPedido,
@@ -18,7 +18,7 @@ export const OUTRA_FASE = '0190a000-0000-7000-8000-000000000006';
 export const BANCA = '0190a000-0000-7000-8000-000000000007';
 export const URL_DOS_RECURSOS = `/acompanhamento/processos/${PROCESSO}/recursos-sem-banca`;
 
-export const RECURSO: RecursoSemBancaDto = {
+export const RECURSO: JsonDaApi<RecursoSemBancaDto> = {
   processoId: PROCESSO,
   julgamentoId: '0190a000-0000-7000-8000-000000000003',
   numeroInscricao: '2027000001',
@@ -27,9 +27,15 @@ export const RECURSO: RecursoSemBancaDto = {
   chamada: { id: '0190a000-0000-7000-8000-000000000004', numero: 1 },
   contestado: {
     etapa: { id: '0190a000-0000-7000-8000-000000000005', nome: 'Heteroidentificação' },
-    tipoDeDecisao: { codigo: TipoMotivoDeDecisaoCodigo.HETEROIDENTIFICACAO, rotulo: 'Resultado' },
+    tipoDeDecisao: {
+      codigo: 'HETEROIDENTIFICACAO' satisfies `${TipoMotivoDeDecisaoCodigo}`,
+      rotulo: 'Resultado',
+    },
   },
-  quemEscolheABanca: { codigo: QuemEscolheABancaDoRecursoCodigo.SISTEMA, rotulo: 'Sistema' },
+  quemEscolheABanca: {
+    codigo: 'SISTEMA' satisfies `${QuemEscolheABancaDoRecursoCodigo}`,
+    rotulo: 'Sistema',
+  },
   acoes: ['ENCAMINHAR'],
   bancas: [],
 };
@@ -49,7 +55,9 @@ const ANALISE_COM_INTEGRANTES = {
 
 export class ServidorDosRecursosSemBanca {
   readonly recebidos: PedidoRecebido[] = [];
-  readonly recursosPorFase: Record<string, readonly RecursoSemBancaDto[]> = { [FASE]: [RECURSO] };
+  readonly recursosPorFase: Record<string, readonly JsonDaApi<RecursoSemBancaDto>[]> = {
+    [FASE]: [RECURSO],
+  };
   readonly recusasPorFase: Record<string, Resposta> = {};
   recusaDoEnvio: Resposta | null = null;
   porPagina = 100;
