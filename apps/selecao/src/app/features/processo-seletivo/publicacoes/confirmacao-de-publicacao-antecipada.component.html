@@ -14,7 +14,12 @@
   (confirmed)="confirmar()"
 >
   @if (aviso(); as aviso) {
-    <ui-alert id="pub-aviso-antes-de-publicar" variant="warning" heading="Aviso" [dynamic]="false">
+    <ui-alert
+      id="pub-aviso-antes-de-publicar"
+      variant="warning"
+      heading="Aviso"
+      [dynamic]="exigeLeitura()"
+    >
       {{ aviso }}
     </ui-alert>
   }
