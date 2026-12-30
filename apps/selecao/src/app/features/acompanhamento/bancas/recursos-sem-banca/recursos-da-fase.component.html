@@ -1,5 +1,5 @@
 <section class="form-grid form-grid--1col" [attr.aria-labelledby]="'fase-' + faseId()">
-  <h2 [id]="'fase-' + faseId()">Fase {{ fase().nome }}</h2>
+  <h2 [id]="'fase-' + faseId()" tabindex="-1">Fase {{ fase().nome }}</h2>
   <ui-regiao-de-aviso [aviso]="anunciador.aviso()" />
   <div #resultado tabindex="-1">
     @if (concluido()) {
