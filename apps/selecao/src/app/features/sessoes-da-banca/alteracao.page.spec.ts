@@ -348,7 +348,7 @@ describe('agenda das sessões: passar de sessão', () => {
   it('não oferece marcar quem não pode sair, e diz o motivo da API', async () => {
     const passarParticipantes = { permitida: false, motivo: MOTIVO } as { permitida: boolean };
     const montagem = await comSessoes(
-      sessaoPresencial({ acoes: { ...ACOES, passarParticipantes } }),
+      sessaoPresencial({ acoes: acoesDaSessao({ passarParticipantes }) }),
     );
 
     const caixas = document.querySelectorAll<HTMLInputElement>('sel-participantes-da-sessao input');

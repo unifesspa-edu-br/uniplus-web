@@ -43,7 +43,7 @@ describe('por que as pessoas marcadas não entram na sessão', () => {
 
   it('o que a API não permite vem com o motivo dela', () => {
     const incluirParticipantes = { permitida: false, motivo: 'Texto do servidor.' };
-    const sessao = sessaoPresencial({ acoes: { ...ACOES, incluirParticipantes } });
+    const sessao = sessaoPresencial({ acoes: acoesDaSessao({ incluirParticipantes }) });
 
     expect(motivoParaIncluir([pessoa('a', 'c1')], sessao)).toBe('Texto do servidor.');
   });

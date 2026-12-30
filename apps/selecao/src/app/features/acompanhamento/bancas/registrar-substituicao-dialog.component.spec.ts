@@ -198,7 +198,7 @@ describe('RegistrarSubstituicaoDialogComponent', () => {
     await escrever(fixture, 'Motivo', 'Férias');
   }
 
-  it('registra quem só consta na portaria, sem a designação substituta', async () => {
+  it('registra quem só consta na portaria com designação substituta nula', async () => {
     await escolherNaPortaria();
 
     await clicar(fixture, 'Registrar substituição');
@@ -208,6 +208,7 @@ describe('RegistrarSubstituicaoDialogComponent', () => {
 
     expect(req.request.body).toEqual({
       designacaoSubstituidaId: 'renato',
+      designacaoSubstitutaId: null,
       pessoaDaPortariaId: PESSOA_ESCOLHIVEL.id,
       inicio: '2027-02-08T08:00:00-03:00',
       fim: '2027-02-10T18:00:00-03:00',

@@ -696,7 +696,7 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
-    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/bancas/{bancaId}/consulta-de-conta": {
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias/{portariaId}/consulta-de-conta": {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
@@ -705,23 +705,7 @@ export interface paths {
         };
         readonly get?: never;
         readonly put?: never;
-        readonly post: operations["ConsultarContaParaDesignacaoNaFase"];
-        readonly delete?: never;
-        readonly options?: never;
-        readonly head?: never;
-        readonly patch?: never;
-        readonly trace?: never;
-    };
-    readonly "/api/selecao/processos-seletivos/{processoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/consulta-de-conta": {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path?: never;
-            readonly cookie?: never;
-        };
-        readonly get?: never;
-        readonly put?: never;
-        readonly post: operations["ConsultarContaParaDesignacaoNaEtapa"];
+        readonly post: operations["ConsultarContaParaPortaria"];
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -2673,6 +2657,70 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias/{portariaId}/pessoas": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["IncluirPessoaNaPortaria"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias/{portariaId}/pessoas/{pessoaId}/termo": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterTermoDaPessoaDaPortaria"];
+        readonly put: operations["TrocarTermoDaPessoaDaPortaria"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias/{portariaId}/pessoas/{pessoaId}/contato": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put: operations["AlterarContatoDaPessoaDaPortaria"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias/{portariaId}/pessoas/{pessoaId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete: operations["RetirarPessoaDaPortaria"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/produtos-previstos/{produtoId}/calculos-da-classificacao/{calculoId}/cursos/{ofertaCursoOrigemId}/pessoas": {
         readonly parameters: {
             readonly query?: never;
@@ -2699,6 +2747,54 @@ export interface paths {
         readonly get: operations["ObterPessoaDoCalculoDaClassificacao"];
         readonly put?: never;
         readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarPortarias"];
+        readonly put?: never;
+        readonly post: operations["CadastrarPortaria"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias/{portariaId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterPortaria"];
+        readonly put: operations["AlterarPortaria"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias/{portariaId}/termos": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["IniciarEnvioDoTermoDaBanca"];
         readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
@@ -4668,6 +4764,15 @@ export interface components {
             /** @description Os motivos dos documentos não aceitos ou, sem nenhum, o do parecer. Vazia na análise pendente. */
             readonly motivos: readonly components["schemas"]["MotivoDaAnaliseDto"][];
         };
+        readonly AnaliseDaPortariaDto: {
+            /** Format: uuid */
+            readonly analiseId: string;
+            /** Format: uuid */
+            readonly faseId: string;
+            /** Format: uuid */
+            readonly etapaId: null | string;
+            readonly nome: string;
+        };
         readonly AnaliseDaRetificacaoResponse: {
             readonly partesAlteradas: readonly components["schemas"]["ParteAlterada"][];
             readonly errors: readonly components["schemas"]["ItemDeErroDeCampo"][];
@@ -5221,6 +5326,23 @@ export interface components {
             readonly bancaQueJulgaORecurso?: null | components["schemas"]["BancaQueJulgaORecursoCodigo"];
             /** @description Itens de conferência da banca, na ordem. Omitir retira os itens; cada item tem chave única na banca e texto de até 500 caracteres. */
             readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaInput"][];
+        };
+        readonly BancaDaPessoaDto: {
+            /** Format: uuid */
+            readonly bancaId: string;
+            readonly nome: string;
+            /** Format: uuid */
+            readonly portariaId: null | string;
+            /** Format: uuid */
+            readonly analiseId: string;
+            /** Format: uuid */
+            readonly faseId: string;
+            /** Format: uuid */
+            readonly etapaId: null | string;
+            readonly situacao: components["schemas"]["EstadoDaDesignacaoNaBanca"];
+            readonly titularidade: components["schemas"]["TitularidadeNaBanca"];
+            readonly funcao: components["schemas"]["FuncaoNaBanca"];
+            readonly periodosDeTrabalho: readonly components["schemas"]["PeriodoDeTrabalhoDaBancaDto"][];
         };
         readonly BancaDeAvaliacaoDto: {
             /** Format: uuid */
@@ -6261,11 +6383,16 @@ export interface components {
             readonly tipoDeDeficiencia?: null | string;
             readonly modalidade?: null | string;
         };
-        readonly ContaParaDesignacaoDto: {
-            readonly contaId: string;
-            readonly nomeParaExibicao: string;
+        readonly ContaParaPortariaDto: {
+            readonly nome: string;
             /** @description CPF (apenas dígitos, sem formatação). PII — sempre mascarar em logs ('***.999.999-**', ADR-0011). */
             readonly cpf: string;
+            readonly jaConstaNaPortaria: boolean;
+            readonly termoAproveitado: boolean;
+        };
+        readonly ContatoDaPessoaRequest: {
+            readonly telefone: null | string;
+            readonly email: null | string;
         };
         readonly ContestacaoDoRecursoDto: {
             readonly fase?: null | components["schemas"]["LugarContestadoDto"];
@@ -6966,6 +7093,10 @@ export interface components {
             readonly estado: components["schemas"]["EstadoDaDesignacaoNaBanca"];
             readonly vigente: boolean;
             readonly portaria: null | string;
+            /** Format: uuid */
+            readonly portariaId: null | string;
+            /** Format: uuid */
+            readonly pessoaDaPortariaId: null | string;
             /** Format: date-time */
             readonly designadaEm: null | string;
             /** Format: date-time */
@@ -10401,6 +10532,12 @@ export interface components {
             /** Format: int32 */
             readonly numeroDaVotacao: number;
         };
+        readonly EnderecoDoTermoDto: {
+            /** Format: uri */
+            readonly url: string;
+            /** Format: date-time */
+            readonly expiraEm: string;
+        };
         readonly EnvioDeFormulario: {
             readonly formularioCodigo: string;
             readonly faseChave: string;
@@ -10419,6 +10556,14 @@ export interface components {
         readonly EnvioDoItemDto: {
             /** Format: date-time */
             readonly enviadoEm: string;
+        };
+        readonly EnvioDoTermoDto: {
+            /** Format: uuid */
+            readonly termoId: string;
+            /** Format: uri */
+            readonly url: string;
+            /** Format: date-time */
+            readonly expiraEm: string;
         };
         readonly EscolhaDaValidade: {
             readonly codigo: components["schemas"]["EscolhaDaValidadeCodigo"];
@@ -11365,6 +11510,13 @@ export interface components {
             /** @description Informe o motivo da remarcação se houver pessoa com presença registrada e sem voto ou parecer vigente. A falta impede a remarcação. Não envie o motivo quando ele não se aplicar. Limite de 500 caracteres. */
             readonly motivoDaRemarcacao?: null | string;
         };
+        readonly IncluirPessoaNaPortariaRequest: {
+            /** @description CPF (apenas dígitos, sem formatação). PII — sempre mascarar em logs ('***.999.999-**', ADR-0011). */
+            readonly cpf: null | string;
+            readonly telefone: null | string;
+            readonly email: null | string;
+            readonly termo: null | components["schemas"]["TermoEnviadoRequest"];
+        };
         readonly IndeferimentoDoDocumentoDto: {
             readonly obrigatorio: boolean;
             readonly consequenciaDoDescumprimento: null | components["schemas"]["ConsequenciaDoDescumprimento"];
@@ -11493,6 +11645,10 @@ export interface components {
             readonly nomeArquivo: string;
             /** @description Obrigatório; ausente ou nulo é recusado (422). */
             readonly tipoDeMidia: string;
+        };
+        readonly IniciarEnvioDoTermoRequest: {
+            /** Format: int64 */
+            readonly tamanhoBytes: number;
         };
         readonly InscricaoAdministrativaDto: {
             /** Format: uuid */
@@ -12302,6 +12458,20 @@ export interface components {
          * @enum {string}
          */
         readonly MotivoDeOParecerNaoValerCodigo: MotivoDeOParecerNaoValerCodigo;
+        readonly MotivoDeRecusaDoArquivo: {
+            readonly codigo: components["schemas"]["MotivoDeRecusaDoArquivoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `TAMANHO_EXCEDIDO`: Tamanho excedido — O arquivo excede o tamanho permitido.
+         *     - `FORMATO_NAO_CORRESPONDE`: Formato incompatível — O conteúdo não corresponde ao formato informado.
+         *     - `PDF_COM_SENHA`: PDF com senha — O arquivo PDF está protegido por senha.
+         *     - `NAO_PASSOU_NA_VERIFICACAO_DE_SEGURANCA`: Não passou na verificação de segurança — O arquivo não passou na verificação de segurança.
+         *     - `NAO_E_O_ARQUIVO_GERADO`: Não é o arquivo gerado — O arquivo não começa com o que o sistema gerou.
+         *     - `SEM_ASSINATURA`: Sem assinatura — O arquivo é o que o sistema gerou, sem nada acrescentado.
+         * @enum {string}
+         */
+        readonly MotivoDeRecusaDoArquivoCodigo: MotivoDeRecusaDoArquivoCodigo;
         readonly MotivoDoParecerDto: {
             /** Format: uuid */
             readonly motivoId: string;
@@ -13008,9 +13178,6 @@ export interface components {
             /** Format: int32 */
             readonly tentativasRestantes: number;
         };
-        readonly PedidoDeConfirmacaoDaComposicao: {
-            readonly numeroDaPortaria: null | string;
-        };
         readonly PedidoDeConfirmacaoDto: {
             readonly codigo: string;
             readonly rotulo: string;
@@ -13019,9 +13186,8 @@ export interface components {
             readonly formaDeEncaminhamento: null | components["schemas"]["FormaDeEncaminhamentoCodigo"];
         };
         readonly PedidoDeIntegrante: {
-            readonly emissor: null | string;
-            readonly contaId: null | string;
-            readonly nome: null | string;
+            /** Format: uuid */
+            readonly pessoaDaPortariaId: null | string;
             readonly titularidade: null | components["schemas"]["TitularidadeNaBancaCodigo"];
             readonly funcao: null | components["schemas"]["FuncaoNaBancaCodigo"];
             /** Format: date-time */
@@ -13060,13 +13226,8 @@ export interface components {
             /** Format: date-time */
             readonly fim: string;
             readonly motivo: null | string;
-            readonly suplenteDaPortaria?: null | components["schemas"]["PedidoDeSuplenteDaPortaria"];
-        };
-        readonly PedidoDeSuplenteDaPortaria: {
-            readonly emissor: string;
-            readonly contaId: string;
-            readonly nome: null | string;
-            readonly numeroDaPortaria: null | string;
+            /** Format: uuid */
+            readonly pessoaDaPortariaId?: null | string;
         };
         readonly PedidoDoRascunhoDto: {
             /** Format: uuid */
@@ -13144,6 +13305,19 @@ export interface components {
             /** Format: date-time */
             readonly fim: string;
         };
+        readonly PessoaDaPortariaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly nome: string;
+            readonly telefone: null | string;
+            readonly email: null | string;
+            readonly situacaoDoTermo: null | components["schemas"]["SituacaoDoTermoDto"];
+            readonly motivoDaRecusaDoTermo: null | components["schemas"]["MotivoDeRecusaDoArquivo"];
+            readonly podeSerEscolhida: boolean;
+            /** Format: date-time */
+            readonly retiradaEm: null | string;
+            readonly bancas: readonly components["schemas"]["BancaDaPessoaDto"][];
+        };
         readonly PessoaDoCalculoDto: {
             /** Format: uuid */
             readonly inscricaoId: string;
@@ -13190,6 +13364,12 @@ export interface components {
             /** @description Uma por análise por que a pessoa passa; vazia para quem não concluiu o envio. */
             readonly analises?: null | readonly components["schemas"]["AnaliseDaPessoaDto"][];
         };
+        readonly PessoaIncluidaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly nome: string;
+            readonly situacaoDoTermo: null | components["schemas"]["SituacaoDoTermoDto"];
+        };
         readonly PessoaQuePodeReceberORecursoDto: {
             /**
              * Format: uuid
@@ -13222,6 +13402,37 @@ export interface components {
             readonly numeroDaVersao: number;
             readonly camposPublicos: readonly string[];
             readonly justificativa: null | string;
+        };
+        readonly PortariaCadastradaDto: {
+            /** Format: uuid */
+            readonly id: string;
+        };
+        readonly PortariaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly numero: string;
+            /** Format: date */
+            readonly data: null | string;
+            readonly analises: readonly components["schemas"]["AnaliseDaPortariaDto"][];
+            readonly numeroEDataPodemMudar: boolean;
+            readonly pessoas: readonly components["schemas"]["PessoaDaPortariaDto"][];
+        };
+        readonly PortariaNaListaDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly numero: string;
+            /** Format: date */
+            readonly data: null | string;
+            readonly analises: readonly components["schemas"]["AnaliseDaPortariaDto"][];
+            /** Format: int32 */
+            readonly quantidadeDePessoas: number;
+            readonly numeroEDataPodemMudar: boolean;
+        };
+        readonly PortariaRequest: {
+            readonly numero: null | string;
+            /** Format: date */
+            readonly data: null | string;
+            readonly analises: null | readonly string[];
         };
         readonly PosicaoNoArquivoNoFio: {
             /** Format: int32 */
@@ -15203,6 +15414,10 @@ export interface components {
             readonly gruposDeCausas: readonly components["schemas"]["GrupoDeCausasDto"][];
             readonly motivos: readonly components["schemas"]["MotivoDoParecerDto"][];
         };
+        readonly SituacaoDoTermoDto: {
+            readonly codigo: string;
+            readonly rotulo: string;
+        };
         readonly SituacaoDoVinculoAtivo: {
             readonly codigo: components["schemas"]["SituacaoDoVinculoAtivoCodigo"];
             readonly rotulo: string;
@@ -15381,6 +15596,11 @@ export interface components {
             /** Format: uuid */
             readonly versaoId: string;
             readonly conteudo: components["schemas"]["ConteudoDoTermoDto"];
+        };
+        readonly TermoEnviadoRequest: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly eTag: null | string;
         };
         readonly TermoExigidoDto: {
             readonly codigo: string;
@@ -20482,14 +20702,13 @@ export interface operations {
             };
         };
     };
-    readonly ConsultarContaParaDesignacaoNaFase: {
+    readonly ConsultarContaParaPortaria: {
         readonly parameters: {
             readonly query?: never;
             readonly header?: never;
             readonly path: {
-                readonly processoId: string;
-                readonly faseId: string;
-                readonly bancaId: string;
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
             };
             readonly cookie?: never;
         };
@@ -20510,124 +20729,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/vnd.uniplus.conta-para-designacao.v1+json": components["schemas"]["ContaParaDesignacaoDto"];
-                };
-            };
-            /** @description Bad Request */
-            readonly 400: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            readonly 401: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            readonly 403: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            readonly 404: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Acceptable */
-            readonly 406: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description O corpo passa de 1 KiB (uniplus.requisicao.corpo_acima_do_limite). */
-            readonly 413: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            readonly 422: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            readonly 429: {
-                headers: {
-                    /** @description Segundos que faltam para o período do limite terminar e a pessoa poder consultar de novo. */
-                    readonly "Retry-After"?: number;
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Service Unavailable */
-            readonly 503: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    readonly ConsultarContaParaDesignacaoNaEtapa: {
-        readonly parameters: {
-            readonly query?: never;
-            readonly header?: never;
-            readonly path: {
-                readonly processoId: string;
-                readonly faseId: string;
-                readonly etapaId: string;
-                readonly bancaId: string;
-            };
-            readonly cookie?: never;
-        };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": {
-                    /** @description CPF (apenas dígitos, sem formatação). PII — sempre mascarar em logs ('***.999.999-**', ADR-0011). */
-                    readonly cpf: null | string;
-                };
-            };
-        };
-        readonly responses: {
-            /** @description OK */
-            readonly 200: {
-                headers: {
-                    /** @description Sempre no-store: a resposta mostra o CPF informado e dado da conta. */
-                    readonly "Cache-Control"?: string;
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/vnd.uniplus.conta-para-designacao.v1+json": components["schemas"]["ContaParaDesignacaoDto"];
+                    readonly "application/vnd.uniplus.conta-para-portaria.v1+json": components["schemas"]["ContaParaPortariaDto"];
                 };
             };
             /** @description Bad Request */
@@ -23409,13 +23511,7 @@ export interface operations {
             };
             readonly cookie?: never;
         };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
-                readonly "text/json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
-                readonly "application/*+json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
-            };
-        };
+        readonly requestBody?: never;
         readonly responses: {
             /** @description No Content */
             readonly 204: {
@@ -23451,15 +23547,6 @@ export interface operations {
             };
             /** @description Conflict */
             readonly 409: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
-            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -23502,13 +23589,7 @@ export interface operations {
             };
             readonly cookie?: never;
         };
-        readonly requestBody: {
-            readonly content: {
-                readonly "application/json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
-                readonly "text/json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
-                readonly "application/*+json": components["schemas"]["PedidoDeConfirmacaoDaComposicao"];
-            };
-        };
+        readonly requestBody?: never;
         readonly responses: {
             /** @description No Content */
             readonly 204: {
@@ -23544,15 +23625,6 @@ export interface operations {
             };
             /** @description Conflict */
             readonly 409: {
-                headers: {
-                    readonly [name: string]: unknown;
-                };
-                content: {
-                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
-            readonly 413: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -32600,6 +32672,478 @@ export interface operations {
             };
         };
     };
+    readonly IncluirPessoaNaPortaria: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["IncluirPessoaNaPortariaRequest"];
+                readonly "application/*+json": components["schemas"]["IncluirPessoaNaPortariaRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.pessoa-da-portaria.v1+json": components["schemas"]["PessoaIncluidaDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            readonly 429: {
+                headers: {
+                    /** @description Segundos que faltam para o período do limite terminar e a pessoa poder consultar de novo. */
+                    readonly "Retry-After"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterTermoDaPessoaDaPortaria: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
+                readonly pessoaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.termo-da-banca.v1+json": components["schemas"]["EnderecoDoTermoDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly TrocarTermoDaPessoaDaPortaria: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
+                readonly pessoaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["TermoEnviadoRequest"];
+                readonly "application/*+json": components["schemas"]["TermoEnviadoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly AlterarContatoDaPessoaDaPortaria: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
+                readonly pessoaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ContatoDaPessoaRequest"];
+                readonly "application/*+json": components["schemas"]["ContatoDaPessoaRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly RetirarPessoaDaPortaria: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
+                readonly pessoaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado: releia o estado do processo e envie de novo. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarPessoasDoCalculoDaClassificacao: {
         readonly parameters: {
             readonly query?: {
@@ -32767,6 +33311,484 @@ export interface operations {
             };
             /** @description Not Acceptable */
             readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ListarPortarias: {
+        readonly parameters: {
+            readonly query?: {
+                readonly analiseId?: string;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.portarias-de-designacao.v1+json": readonly components["schemas"]["PortariaNaListaDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly CadastrarPortaria: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PortariaRequest"];
+                readonly "application/*+json": components["schemas"]["PortariaRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.portaria-de-designacao.v1+json": components["schemas"]["PortariaCadastradaDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterPortaria: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    /** @description A revisão da portaria, a enviar no If-Match da alteração. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.portaria-de-designacao.v1+json": components["schemas"]["PortariaDto"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly AlterarPortaria: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PortariaRequest"];
+                readonly "application/*+json": components["schemas"]["PortariaRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    /** @description A revisão da portaria depois da mudança, a enviar no If-Match da mudança seguinte. */
+                    readonly ETag?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.portaria-de-designacao.v1+json": unknown;
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            readonly 428: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada). Nada foi gravado, mas a recusa fica guardada pela Idempotency-Key: releia o estado do processo e envie com uma nova chave. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly IniciarEnvioDoTermoDaBanca: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["IniciarEnvioDoTermoRequest"];
+                readonly "application/*+json": components["schemas"]["IniciarEnvioDoTermoRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description Created */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.envio-do-termo-da-banca.v1+json": components["schemas"]["EnvioDoTermoDto"];
+                };
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
@@ -42315,6 +43337,14 @@ export enum MotivoDasInscricoesFechadasCodigo {
 }
 export enum MotivoDeOParecerNaoValerCodigo {
     CALCULO_REFEITO = "CALCULO_REFEITO"
+}
+export enum MotivoDeRecusaDoArquivoCodigo {
+    TAMANHO_EXCEDIDO = "TAMANHO_EXCEDIDO",
+    FORMATO_NAO_CORRESPONDE = "FORMATO_NAO_CORRESPONDE",
+    PDF_COM_SENHA = "PDF_COM_SENHA",
+    NAO_PASSOU_NA_VERIFICACAO_DE_SEGURANCA = "NAO_PASSOU_NA_VERIFICACAO_DE_SEGURANCA",
+    NAO_E_O_ARQUIVO_GERADO = "NAO_E_O_ARQUIVO_GERADO",
+    SEM_ASSINATURA = "SEM_ASSINATURA"
 }
 export enum NaturezaDaCorrecaoCodigo {
     RETIFICACAO = "RETIFICACAO",

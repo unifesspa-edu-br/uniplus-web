@@ -109,6 +109,8 @@ const DESIGNACAO_PADRAO: Omit<DesignacaoDaComposicaoDto, 'designacaoId'> = {
   estado: { codigo: EstadoDaDesignacaoNaBancaCodigo.DESIGNADA, rotulo: 'Designada' },
   vigente: true,
   portaria: 'Portaria 12/2027',
+  portariaId: null,
+  pessoaDaPortariaId: null,
   designadaEm: '2027-01-02T11:00:00Z',
   revogadaEm: null,
 };

@@ -1,8 +1,4 @@
-import type {
-  FuncaoNaBancaCodigo as Funcao,
-  TitularidadeNaBancaCodigo as Titularidade,
-  components,
-} from './schema';
+import type { components } from './schema';
 
 export {
   EstadoDaDesignacaoNaBancaCodigo,
@@ -23,32 +19,14 @@ export interface LocalDaBanca {
   readonly bancaId: string;
 }
 
-/** Quem entra na banca é uma pessoa da portaria: a conta e o nome vêm de lá. */
-export interface PedidoDeIntegrante {
-  readonly pessoaDaPortariaId: string;
-  readonly titularidade: Titularidade | null;
-  readonly funcao: Funcao | null;
-  readonly vigenteDe: string | null;
-  readonly vigenteAte: string | null;
-}
-
-/** A linha diz de qual pessoa da portaria veio; nula só na linha em montagem anterior à portaria. */
-export type DesignacaoDaComposicaoDto = components['schemas']['DesignacaoDaComposicaoDto'] & {
-  readonly portariaId?: string | null;
-  readonly pessoaDaPortariaId?: string | null;
+export type PedidoDeIntegrante = Omit<
+  components['schemas']['PedidoDeIntegrante'],
+  'pessoaDaPortariaId'
+> & {
+  readonly pessoaDaPortariaId: NonNullable<
+    components['schemas']['PedidoDeIntegrante']['pessoaDaPortariaId']
+  >;
 };
-
-export type ComposicaoDaBancaDto = Omit<
-  components['schemas']['ComposicaoDaBancaDto'],
-  'designacoes'
-> & { readonly designacoes: readonly DesignacaoDaComposicaoDto[] };
-
-/** Quem substitui vem de uma só forma: da composição ou, se ainda não está nela, da portaria. */
-export interface PedidoDeSubstituicao {
-  readonly designacaoSubstituidaId: string;
-  readonly designacaoSubstitutaId?: string;
-  readonly pessoaDaPortariaId?: string;
-  readonly inicio: string;
-  readonly fim: string;
-  readonly motivo: string;
-}
+export type DesignacaoDaComposicaoDto = components['schemas']['DesignacaoDaComposicaoDto'];
+export type ComposicaoDaBancaDto = components['schemas']['ComposicaoDaBancaDto'];
+export type PedidoDeSubstituicao = components['schemas']['PedidoDeSubstituicao'];

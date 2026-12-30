@@ -103,7 +103,12 @@ describe('PortariasApi', () => {
   });
 
   it('pede o endereço do termo e inclui a pessoa', () => {
-    const pessoa = { cpf: '12345678909', telefone: '94999990000', email: 'a@exemplo.test' };
+    const pessoa = {
+      cpf: '12345678909',
+      telefone: '94999990000',
+      email: 'a@exemplo.test',
+      termo: null,
+    };
 
     api.iniciarTermo(PORTARIA, 10, new HttpContext()).subscribe();
     api.incluirPessoa(PORTARIA, pessoa, new HttpContext()).subscribe();
