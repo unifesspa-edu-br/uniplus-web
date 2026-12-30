@@ -34,7 +34,7 @@ import {
 import { diaNoFuso } from '@uniplus/shared-utils';
 
 import { LeiturasEmOrdem } from '../../../processo-seletivo/leitura';
-import { TEXTO_DA_REVISAO_ANTIGA } from '../cadastro/textos-do-cadastro';
+import { complementoDaRecusa } from '../cadastro/textos-do-cadastro';
 
 import { EnviosDasBancas } from '../envios-das-bancas';
 import { TEXTO_DA_RESPOSTA_INCERTA, TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
@@ -130,12 +130,9 @@ export class PortariaDialogComponent {
   protected readonly recusa = computed(() =>
     recusaVista(this.envio().recusa(), CAMPO_DA_RECUSA, RECUSAS_DA_PORTARIA),
   );
-  protected readonly complemento = computed(() => {
-    const desatualizada = this.recusa().gerais.some(({ codigo }) =>
-      codigo.endsWith('.desatualizada'),
-    );
-    return desatualizada ? TEXTO_DA_REVISAO_ANTIGA : this.pedido().aviso();
-  });
+  protected readonly complemento = computed(() =>
+    complementoDaRecusa(this.recusa(), this.pedido().aviso()),
+  );
   protected readonly titulo = computed(() =>
     this.portaria() === null
       ? 'Cadastrar portaria'

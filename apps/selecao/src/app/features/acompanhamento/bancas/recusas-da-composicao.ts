@@ -4,6 +4,7 @@ import {
   recusaVista as distribuirRecusa,
   type RecusaVista,
 } from '@uniplus/shared-ui/components';
+import { TEXTO_DA_RESPOSTA_INCERTA as TEXTO_DA_OPERACAO_INCERTA } from './cadastro/textos-do-cadastro';
 import { LIMITE_DO_MOTIVO } from './situacao-da-composicao';
 export { erroDoCampo, type RecusaVista } from '@uniplus/shared-ui/components';
 
@@ -84,8 +85,7 @@ export const TEXTO_DO_ENVIO_SEM_RESPOSTA =
   'Não houve resposta ao envio anterior. Use «Repetir envio».';
 
 /** O que dizer quando o servidor pode ter executado o comando sem confirmar. */
-export const TEXTO_DA_RESPOSTA_INCERTA =
-  'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito. Para conferir, atualize a composição da banca.';
+export const TEXTO_DA_RESPOSTA_INCERTA = `${TEXTO_DA_OPERACAO_INCERTA} Para conferir, atualize a composição da banca.`;
 
 const TABELA = {
   prefixos: ['uniplus.selecao.portaria.', 'uniplus.selecao.banca.'],
