@@ -68,6 +68,8 @@ export const RECUSAS_DO_CADASTRO: TabelaDeRecusas = {
 
 /** O que a janela diz junto da recusa: a da revisão antiga pede para abrir de novo. */
 export function complementoDaRecusa(recusa: RecusaVista, aviso: string): string {
-  const antiga = recusa.gerais.some(({ codigo }) => codigo.endsWith('.desatualizado'));
+  const antiga = recusa.gerais.some(
+    ({ codigo }) => codigo.endsWith('.desatualizado') || codigo.endsWith('.desatualizada'),
+  );
   return antiga ? TEXTO_DA_REVISAO_ANTIGA : aviso;
 }
