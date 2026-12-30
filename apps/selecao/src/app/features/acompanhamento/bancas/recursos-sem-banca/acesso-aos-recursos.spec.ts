@@ -42,7 +42,7 @@ describe('acesso direto aos recursos que aguardam banca', () => {
   it.each([
     [[], '/acesso-negado'],
     [['selecao:bancas:consultar'], '/acesso-negado'],
-    [['selecao:bancas:indicar'], url],
+    [['selecao:bancas:indicar'], '/acesso-negado'],
     [['selecao:bancas:indicar', 'selecao:bancas:consultar'], url],
   ])('decide o endereço com as permissões %s', async (permissoes, destino) => {
     concedidas.set(permissoes);

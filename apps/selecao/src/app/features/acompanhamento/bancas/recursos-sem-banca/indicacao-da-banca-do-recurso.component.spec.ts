@@ -123,7 +123,7 @@ describe('Indicação da banca do recurso', () => {
     expect(emitir).toHaveBeenCalledWith('apta');
   });
 
-  it('não afirma impedimento das outras bancas no modo automático', async () => {
+  it('mostra banca inapta quando a escolha é do sistema', async () => {
     const { fixture, pedido, host } = await abrir({
       ...recurso,
       quemEscolheABanca: { codigo: QuemEscolheABancaDoRecursoCodigo.SISTEMA, rotulo: 'Sistema' },
@@ -132,6 +132,7 @@ describe('Indicação da banca do recurso', () => {
     await esperarUmTurno();
     fixture.detectChanges();
     expect(host.textContent).toContain('Outra banca');
-    expect(host.textContent).not.toContain('Não pode receber este recurso');
+    expect(host.textContent).toContain('Não pode receber este recurso');
+    expect(host.querySelectorAll('input[type=radio]')).toHaveLength(2);
   });
 });

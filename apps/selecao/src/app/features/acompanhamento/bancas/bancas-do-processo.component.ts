@@ -27,6 +27,7 @@ import {
 
 import { rotaDasSessoes } from '../../analise-documental/rota-da-analise-documental';
 import { recursoPorVotacao, rotaDosRecursos } from '../../../acesso/capacidades-na-banca';
+import { fasesComBancas } from './bancas-do-processo';
 import { CadastroDasBancasComponent } from './cadastro/cadastro-das-bancas.component';
 import { DistribuicaoEntreBancasComponent } from './distribuicao/distribuicao-entre-bancas.component';
 import { fasesComAnalises } from './distribuicao/fases-com-analises';

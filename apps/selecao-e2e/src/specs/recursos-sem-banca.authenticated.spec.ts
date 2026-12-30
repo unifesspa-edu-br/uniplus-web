@@ -292,12 +292,12 @@ test.describe('Recursos que aguardam banca', () => {
     expect(servidor.pedidos('GET')).toEqual([]);
   });
 
-  test('sem a permissão de consultar explica a recusa', async ({ page }) => {
+  test('sem a permissão de consultar não acessa a tela', async ({ page }) => {
     const servidor = await abrirRecursos(
       page,
       new ServidorDosRecursosSemBanca(['selecao:bancas:indicar']),
     );
-    await expect(page.getByText(/Você não tem permissão para consultar as análises/)).toBeVisible();
+    await expect(page).toHaveURL(/acesso-negado/);
     expect(servidor.pedidos('GET')).toEqual([]);
   });
 
