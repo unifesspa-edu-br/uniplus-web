@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -226,7 +227,9 @@ export class IncluirPessoaDialogComponent {
     this.envio().recomecar();
     this.limpar();
     this.atualizar.emit();
-    document.getElementById(`${this.idDoCorpo}-cpf`)?.focus();
+    afterNextRender(() => document.getElementById(`${this.idDoCorpo}-cpf`)?.focus(), {
+      injector: this.injector,
+    });
   }
 
   private focarARecusa(): void {
