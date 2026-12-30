@@ -138,7 +138,8 @@ describe('IncluirPessoaDialogComponent', () => {
     await clicar(fixture, 'Incluir');
 
     const pedido = http.expectOne(ROTA_DAS_PESSOAS);
-    expect(pedido.request.body).not.toHaveProperty('termo');
+    expect(pedido.request.body).toHaveProperty('termo', null);
+    expect(armazenamento.enviar).not.toHaveBeenCalled();
     pedido.flush({ id: 'pessoa-1', nome: 'Fernanda Teste' });
     await assentar(fixture);
   });

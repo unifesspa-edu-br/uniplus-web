@@ -245,10 +245,10 @@ export class IncluirPessoaDialogComponent {
     if (retido === null) return;
     const { cpf, telefone, email, termo } = retido.pedido;
     this.formulario.setValue({ cpf, telefone, email }, { emitEvent: false });
-    const termoAproveitado = termo === undefined;
+    const termoAproveitado = termo === null;
     const conta = { nome: retido.nome, cpf, jaConstaNaPortaria: false, termoAproveitado };
     this.consulta.restaurar(conta);
-    this.termo.restaurar(termo);
+    this.termo.restaurar(termo ?? undefined);
   }
 
   private limpar(): void {

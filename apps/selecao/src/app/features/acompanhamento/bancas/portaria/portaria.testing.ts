@@ -59,19 +59,23 @@ export const BANCA_DA_PESSOA: BancaDaPessoaDto = {
   },
 };
 
+const PESSOA_DA_PORTARIA: PessoaDaPortariaDto = {
+  id: 'pessoa-1',
+  nome: 'Fernanda Teste',
+  telefone: '94999990000',
+  email: 'fernanda@exemplo.test',
+  situacaoDoTermo: { codigo: 'RECUSADO', rotulo: 'Recusado' },
+  motivoDaRecusaDoTermo: {
+    codigo: 'SEM_ASSINATURA' as NonNullable<PessoaDaPortariaDto['motivoDaRecusaDoTermo']>['codigo'],
+    rotulo: 'Sem assinatura',
+  },
+  podeSerEscolhida: false,
+  retiradaEm: null,
+  bancas: [BANCA_DA_PESSOA],
+};
+
 export function pessoaDaPortaria(extra: Partial<PessoaDaPortariaDto> = {}): PessoaDaPortariaDto {
-  return {
-    id: 'pessoa-1',
-    nome: 'Fernanda Teste',
-    telefone: '94999990000',
-    email: 'fernanda@exemplo.test',
-    situacaoDoTermo: { codigo: 'RECUSADO', rotulo: 'Recusado' },
-    motivoDaRecusaDoTermo: { codigo: 'ILEGIVEL', rotulo: 'Arquivo ilegível' },
-    podeSerEscolhida: false,
-    retiradaEm: null,
-    bancas: [BANCA_DA_PESSOA],
-    ...extra,
-  };
+  return { ...PESSOA_DA_PORTARIA, ...extra };
 }
 
 export const ENVIO_DO_TERMO = {

@@ -60,7 +60,7 @@ describe('PortariasDoProcessoComponent', () => {
     await abrirPessoas();
 
     expect(textoDe(fixture)).toContain('Fernanda Teste');
-    expect(textoDe(fixture)).toContain('Recusado: Arquivo ilegível');
+    expect(textoDe(fixture)).toContain('Recusado: Sem assinatura');
     expect(textoDe(fixture)).toContain('Banca A');
     const resultado = await axe.run(fixture.nativeElement, {
       rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },

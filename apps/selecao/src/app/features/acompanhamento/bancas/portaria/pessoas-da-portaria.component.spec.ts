@@ -95,7 +95,7 @@ describe('PessoasDaPortariaComponent', () => {
   it('envia outro termo a quem teve o anterior recusado', async () => {
     await montar();
     await clicar(fixture, 'Enviar termo');
-    expect(textoDe(fixture)).toContain('foi recusado: Arquivo ilegível');
+    expect(textoDe(fixture)).toContain('foi recusado: Sem assinatura');
 
     fixture.debugElement
       .query(By.directive(FileUploadComponent))

@@ -50,9 +50,8 @@ export interface DadosDaSubstituicao {
 export function pedidoDeSubstituicao(dados: DadosDaSubstituicao): PedidoDeSubstituicao {
   return {
     designacaoSubstituidaId: dados.substituida,
-    ...(dados.portariaId
-      ? { pessoaDaPortariaId: dados.substituta }
-      : { designacaoSubstitutaId: dados.substituta }),
+    designacaoSubstitutaId: dados.portariaId ? null : dados.substituta,
+    ...(dados.portariaId ? { pessoaDaPortariaId: dados.substituta } : {}),
     inicio: instanteDoCampo(dados.inicio) ?? '',
     fim: instanteDoCampo(dados.fim) ?? '',
     motivo: dados.motivo.trim(),
