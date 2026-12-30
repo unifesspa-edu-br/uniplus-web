@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { QuemEscolheABancaDoRecursoCodigo } from '@uniplus/shared-data/selecao';
+import type { QuemEscolheABancaDoRecursoCodigo } from '@uniplus/shared-data/selecao';
 import { problema } from '../support/api-da-lista-da-banca';
 import {
   BANCA,
@@ -46,10 +46,7 @@ test.describe('Recursos que aguardam banca', () => {
     expect(envio.cabecalhos['idempotency-key']).toBeTruthy();
   });
 
-  for (const escolha of [
-    QuemEscolheABancaDoRecursoCodigo.SISTEMA,
-    QuemEscolheABancaDoRecursoCodigo.UNIDADE,
-  ]) {
+  for (const escolha of ['SISTEMA', 'UNIDADE'] satisfies `${QuemEscolheABancaDoRecursoCodigo}`[]) {
     test(`oferece só a indicação quando a escolha é ${escolha}`, async ({ page }) => {
       const servidor = new ServidorDosRecursosSemBanca();
       servidor.recursosPorFase[FASE] = [
@@ -109,7 +106,10 @@ test.describe('Recursos que aguardam banca', () => {
       {
         ...RECURSO,
         acoes: ['INDICAR_BANCA'],
-        quemEscolheABanca: { codigo: QuemEscolheABancaDoRecursoCodigo.UNIDADE, rotulo: 'Unidade' },
+        quemEscolheABanca: {
+          codigo: 'UNIDADE' satisfies `${QuemEscolheABancaDoRecursoCodigo}`,
+          rotulo: 'Unidade',
+        },
         bancas: [
           bancaApta,
           { bancaId: 'outra', numero: 2, nome: 'Outra banca', podeReceber: false },
