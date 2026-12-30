@@ -1,7 +1,7 @@
 <section class="panel" [attr.aria-labelledby]="'indicacao-do-recurso-titulo-' + faseId()">
   <div class="panel-body">
     <h2 #titulo [id]="'indicacao-do-recurso-titulo-' + faseId()" tabindex="-1">
-      Indicar banca para o recurso
+      Indicar banca para o recurso: {{ descricao() }}
     </h2>
     @if (analises.isLoading()) {
       <p role="status">Carregando integrantes das bancas.</p>

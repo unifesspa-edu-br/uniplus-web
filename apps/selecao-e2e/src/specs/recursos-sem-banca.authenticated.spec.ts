@@ -117,12 +117,24 @@ test.describe('Recursos que aguardam banca', () => {
       },
     ];
     await abrirRecursos(page, servidor);
-    await indicar(page).click();
+    await indicar(page).focus();
+    await expect(indicar(page)).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: /Indicar banca para o recurso: inscrição 2027000001/ }),
+    ).toBeFocused();
+    await expect(indicar(page)).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByText('Pessoa Integrante')).toBeVisible();
-    await expect(page.getByText(/01\/01\/2027/)).toBeVisible();
+    await expect(
+      page.getByText('01/01/2027 09:00 a 01/01/2027 11:00', { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText('Não pode receber este recurso.')).toBeVisible();
     await expect(page.getByRole('radio')).toHaveCount(1);
     await expect(page.getByText('Outra banca')).toBeVisible();
+    await page.getByRole('button', { name: 'Cancelar' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(indicar(page)).toBeFocused();
+    await expect(indicar(page)).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('não mostra integrantes da banca que deu o parecer', async ({ page }) => {
@@ -153,6 +165,7 @@ test.describe('Recursos que aguardam banca', () => {
     const servidor = await abrirRecursos(page);
     servidor.recusaDoEnvio = { semResposta: true };
     await encaminhar(page).click();
+    await expect(page.getByText('Nada foi gravado.')).toHaveCount(0);
     await page.getByRole('button', { name: 'Repetir envio' }).click();
     await expect(page.getByText('Nenhum recurso aguarda banca.').first()).toBeVisible();
     const envios = servidor.pedidos('POST');
@@ -174,6 +187,7 @@ test.describe('Recursos que aguardam banca', () => {
     await page.getByRole('radio', { name: 'Banca de teste' }).check();
     await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByRole('button', { name: 'Confirmar indicação' }).click();
+    await expect(page.getByText('Nada foi gravado.')).toHaveCount(0);
     await page.getByRole('button', { name: 'Repetir envio' }).click();
     await expect(page.getByText('Nenhum recurso aguarda banca.').first()).toBeVisible();
     const envios = servidor.pedidos('POST');
@@ -221,7 +235,9 @@ test.describe('Recursos que aguardam banca', () => {
     await abrirRecursos(page, servidor);
     await expect(page.getByRole('heading', { name: 'Fase Segunda' })).toBeVisible();
     await expect(
-      page.getByText('Você não tem permissão para ver os recursos que aguardam banca.'),
+      page.getByText('Você não tem permissão para ver os recursos que aguardam banca.', {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(page.getByText(/Total parcial/)).toBeVisible();
     await expect(encaminhar(page)).toBeVisible();
@@ -255,7 +271,7 @@ test.describe('Recursos que aguardam banca', () => {
     servidor.recusaDoEnvio = problema(
       422,
       'uniplus.selecao.recurso.banca_nao_apta',
-      'Nada foi gravado.',
+      'A banca indicada não pode julgar este recurso.',
       [
         { code: 'uniplus.teste.primeira', message: 'Primeira recusa.' },
         { code: 'uniplus.teste.segunda', message: 'Segunda recusa.' },
@@ -265,10 +281,38 @@ test.describe('Recursos que aguardam banca', () => {
     await indicar(page).click();
     await page.getByRole('radio', { name: 'Banca de teste' }).check();
     await page.getByRole('button', { name: 'Continuar' }).click();
+    servidor.recursosPorFase[FASE] = [
+      { ...RECURSO, acoes: ['INDICAR_BANCA'], bancas: [{ ...bancaApta, podeReceber: false }] },
+    ];
     await page.getByRole('button', { name: 'Confirmar indicação' }).click();
     await expect(page.getByText('Nada foi gravado.')).toBeVisible();
+    await expect(page.getByText('Nenhuma banca pode receber este recurso agora.')).toBeVisible();
     await expect(page.getByText('Primeira recusa.')).toBeVisible();
     await expect(page.getByText('Segunda recusa.')).toBeVisible();
+    await expect(indicar(page)).toBeVisible();
+  });
+
+  test('indicação recusada mostra a mensagem da API e atualiza a banca', async ({ page }) => {
+    const servidor = new ServidorDosRecursosSemBanca();
+    servidor.recursosPorFase[FASE] = [
+      { ...RECURSO, acoes: ['INDICAR_BANCA'], bancas: [bancaApta] },
+    ];
+    servidor.recusaDoEnvio = problema(
+      422,
+      'uniplus.selecao.recurso.banca_nao_apta',
+      'A banca indicada não pode julgar este recurso.',
+    );
+    await abrirRecursos(page, servidor);
+    await indicar(page).click();
+    await page.getByRole('radio', { name: 'Banca de teste' }).check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    servidor.recursosPorFase[FASE] = [
+      { ...RECURSO, acoes: ['INDICAR_BANCA'], bancas: [{ ...bancaApta, podeReceber: false }] },
+    ];
+    await page.getByRole('button', { name: 'Confirmar indicação' }).click();
+    await expect(page.getByText('A banca indicada não pode julgar este recurso.')).toBeVisible();
+    await expect(page.getByText('Nada foi gravado.')).toBeVisible();
+    await expect(page.getByText('Nenhuma banca pode receber este recurso agora.')).toBeVisible();
     await expect(indicar(page)).toBeVisible();
   });
 

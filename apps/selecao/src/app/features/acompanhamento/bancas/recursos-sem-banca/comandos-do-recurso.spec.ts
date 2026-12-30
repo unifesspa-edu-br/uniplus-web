@@ -75,6 +75,7 @@ describe('Comandos do recurso', () => {
   it.each([
     'ja_encaminhado',
     'sem_banca_apta',
+    'banca_nao_apta',
     'destino_nao_definido',
     'analise_manual',
     'analise_automatica',

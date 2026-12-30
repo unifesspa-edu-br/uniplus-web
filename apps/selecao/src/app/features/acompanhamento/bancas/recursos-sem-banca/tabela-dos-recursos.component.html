@@ -43,6 +43,7 @@
                 type="button"
                 class="btn btn--secondary btn--sm"
                 [attr.aria-label]="'Indicar banca para o recurso: ' + linha.descricao"
+                [attr.aria-expanded]="escolhendo()?.id === linha.id"
                 [uiIndisponivelPeloMotivo]="idDoImpedimento()"
                 (click)="abrirIndicacao(linha, botaoIndicacao)"
               >
@@ -64,6 +65,7 @@
 @for (linha of escolhendo() ? [escolhendo()!] : []; track linha.id) {
   <sel-indicacao-da-banca-do-recurso
     [recurso]="linha.recurso"
+    [descricao]="linha.descricao"
     [faseId]="faseId()"
     (confirmar)="confirmarIndicacao(linha, $event)"
     (cancelar)="cancelarIndicacao()"

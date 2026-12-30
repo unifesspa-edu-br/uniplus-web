@@ -126,9 +126,13 @@ export class RecursosDaFaseComponent {
     if (this.envioAtual().semConfirmacao()) return `encaminhar-sem-confirmacao-${this.faseId()}`;
     return this.lista.carregando() ? `encaminhar-carregando-${this.faseId()}` : null;
   });
-  protected readonly complemento = computed(() =>
-    complementoDaRecusa(this.envioAtual().recusa()?.problema),
-  );
+  protected readonly complemento = computed(() => {
+    if (this.envioAtual().semConfirmacao()) return '';
+    const detalhe = complementoDaRecusa(this.envioAtual().recusa()?.problema);
+    return [this.ultimoAto() === 'indicar' ? 'Nada foi gravado.' : '', detalhe]
+      .filter(Boolean)
+      .join(' ');
+  });
   protected readonly textoIncerto = computed(() => this.envioAtual().aviso());
   protected readonly leitura = acompanharLeitura({
     assunto: 'recursos que aguardam banca',
