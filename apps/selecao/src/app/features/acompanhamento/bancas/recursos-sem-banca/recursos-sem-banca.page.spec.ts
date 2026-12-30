@@ -75,6 +75,13 @@ describe('RecursosSemBancaPage', () => {
   const encaminhamento = () =>
     http.expectOne('/api/selecao/processos-seletivos/p/julgamentos-de-recurso/r1/encaminhamentos');
   const botao = (seletor = BOTAO) => host().querySelector(seletor) as HTMLButtonElement;
+  const botaoComTexto = (rotulo: string): HTMLButtonElement => {
+    const encontrado = Array.from(host().querySelectorAll('button')).find(
+      (item) => item.textContent?.trim() === rotulo,
+    );
+    if (!encontrado) throw new Error(`Botão não encontrado: ${rotulo}`);
+    return encontrado;
+  };
 
   async function propagar(): Promise<void> {
     await esperarUmTurno();
@@ -213,7 +220,7 @@ describe('RecursosSemBancaPage', () => {
     expect(texto()).toContain('O recurso já saiu da lista.');
   });
 
-  it.each(['banca_nao_apta', 'ja_encaminhado', 'incerta'])(
+  it.each(['banca_nao_apta', 'ja_encaminhado', 'incerta', 'incerta-403', 'incerta-ja'])(
     'indicação atualiza a lista (%s)',
     async (caso) => {
       const banca = { bancaId: 'b', numero: 1, nome: 'Banca', podeReceber: true };
@@ -228,20 +235,32 @@ describe('RecursosSemBancaPage', () => {
       await propagar();
       host().querySelector<HTMLInputElement>('input[type=radio]')?.click();
       await propagar();
-      Array.from(host().querySelectorAll('button'))
-        .find((b) => b.textContent?.trim() === 'Continuar')
-        ?.click();
+      botaoComTexto('Continuar').click();
       await propagar();
-      Array.from(host().querySelectorAll('button'))
-        .find((b) => b.textContent?.trim() === 'Confirmar indicação')
-        ?.click();
+      botaoComTexto('Confirmar indicação').click();
       await propagar();
       const pedido = http.expectOne(
         '/api/selecao/processos-seletivos/p/julgamentos-de-recurso/r1/indicacoes-de-banca',
       );
-      if (caso === 'incerta') {
+      if (caso.startsWith('incerta')) {
         pedido.error(new ProgressEvent('error'));
         await propagar();
+        if (caso !== 'incerta') {
+          await responderLista([recurso]);
+          botaoComTexto('Repetir envio').click();
+          await propagar();
+          const repetido = http.expectOne(
+            '/api/selecao/processos-seletivos/p/julgamentos-de-recurso/r1/indicacoes-de-banca',
+          );
+          await recusar(
+            repetido,
+            caso === 'incerta-403' ? 403 : 409,
+            caso === 'incerta-403'
+              ? 'uniplus.auth.sem_permissao'
+              : 'uniplus.selecao.recurso.ja_encaminhado',
+            'Recusa da repetição.',
+          );
+        }
       } else {
         await recusar(
           pedido,
@@ -252,10 +271,13 @@ describe('RecursosSemBancaPage', () => {
       }
       await responderLista([{ ...recurso, bancas: [{ ...banca, podeReceber: false }] }]);
       expect(texto()).toContain('Nenhuma banca pode receber este recurso agora.');
-      expect(texto().includes('Nada foi gravado.')).toBe(caso !== 'incerta');
+      expect(texto().includes('Nada foi gravado.')).toBe(!caso.startsWith('incerta'));
       expect(texto().includes('Outra operação já encaminhou este recurso.')).toBe(
-        caso === 'ja_encaminhado',
+        caso === 'ja_encaminhado' || caso === 'incerta-ja',
       );
+      if (caso === 'incerta-403' || caso === 'incerta-ja') {
+        expect(texto()).toContain('Recusa da repetição.');
+      }
       if (caso === 'ja_encaminhado') {
         expect(texto()).toContain('Nada foi gravado. Outra operação já encaminhou este recurso.');
       }

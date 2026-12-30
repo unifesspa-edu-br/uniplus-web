@@ -129,7 +129,10 @@ export class RecursosDaFaseComponent {
   protected readonly complemento = computed(() => {
     if (this.envioAtual().semConfirmacao()) return '';
     const detalhe = complementoDaRecusa(this.envioAtual().recusa()?.problema);
-    return [this.ultimoAto() === 'indicar' ? 'Nada foi gravado.' : '', detalhe]
+    return [
+      this.ultimoAto() === 'indicar' && !this.envioAtual().semDesfecho() ? 'Nada foi gravado.' : '',
+      detalhe,
+    ]
       .filter(Boolean)
       .join(' ');
   });
