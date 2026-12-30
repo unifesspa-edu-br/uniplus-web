@@ -74,7 +74,10 @@ export const appRoutes: Routes = [
       {
         // Os recursos que nenhuma banca recebeu, para a unidade que cuida das bancas.
         path: 'acompanhamento/processos/:id/recursos-sem-banca',
-        canActivate: [permissaoGuard(PERMISSAO.selecao.bancasIndicar)],
+        canActivate: [
+          permissaoGuard(PERMISSAO.selecao.bancasIndicar),
+          permissaoGuard(PERMISSAO.selecao.bancasConsultar),
+        ],
         loadComponent: () =>
           import(
             './features/acompanhamento/bancas/recursos-sem-banca/recursos-sem-banca.page'

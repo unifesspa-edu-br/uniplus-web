@@ -36,9 +36,7 @@
               }
             } @else {
               <p>{{ banca.nome || 'Banca ' + banca.numero }}</p>
-              @if (recurso().quemEscolheABanca?.codigo !== 'SISTEMA') {
-                <p>Não pode receber este recurso.</p>
-              }
+              <p>Não pode receber este recurso.</p>
             }
           </div>
         }
