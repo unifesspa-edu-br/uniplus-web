@@ -182,4 +182,30 @@ describe('desfechos da gravação do rascunho', () => {
     expect(tela.gravacao().versaoDasMarcacoes()).toBe('v1');
     expect(tela.grupo(0).textContent).toContain('Gravada.');
   });
+
+  it('sem resposta na marcação da pessoa, o item não afirma que não gravou', async () => {
+    const pedido = await enviarOPrimeiro();
+    await tela.semResposta(pedido);
+
+    expect(tela.grupo(0).textContent).toContain('Sem resposta do servidor.');
+    expect(tela.grupo(0).textContent).toContain('Antes desta mudança: sem marcação.');
+    expect(tela.grupo(0).textContent).not.toContain('Não foi gravada');
+
+    await tela.responder(comItens());
+    await tela.aguardarOEnvio();
+    tela.semEnvio();
+  });
+
+  it('5xx sem resposta legível na marcação, o item não afirma que não gravou', async () => {
+    const pedido = await enviarOPrimeiro();
+    pedido.flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await tela.assentar();
+
+    expect(tela.grupo(0).textContent).toContain('Sem resposta do servidor.');
+    expect(tela.grupo(0).textContent).not.toContain('Não foi gravada');
+
+    await tela.responder(comItens());
+    await tela.aguardarOEnvio();
+    tela.semEnvio();
+  });
 });

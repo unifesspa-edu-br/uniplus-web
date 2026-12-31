@@ -1,3 +1,4 @@
+import { TITULO_SEM_RESPOSTA, ehTextoDeFaltaDeResposta } from '@uniplus/shared-core/http';
 import {
   RespostaDaConferenciaCodigo,
   type ItemDeConferenciaDto,
@@ -81,7 +82,21 @@ export function textoDaGravacao(
 ): string {
   const igual = gravada === escolhida;
   if (!emAndamento(estado) && igual) return gravada ? 'Gravada.' : '';
+  if (estado?.situacao === 'falha') return textoDaFalha(estado.motivo, igual, gravada);
   const antes = igual ? '' : ` O que está gravado: ${rotuloGravado(gravada)}.`;
-  if (estado?.situacao === 'falha') return `Não foi gravada: ${estado.motivo}${antes}`;
   return `${estado?.situacao === 'gravando' ? 'Gravando.' : 'Ainda não gravada.'}${antes}`;
+}
+
+/** Sem resposta não se sabe se gravou: o item não afirma que não gravou nem o que está gravado. */
+function textoDaFalha(
+  motivo: string,
+  igual: boolean,
+  gravada: RespostaDaConferencia | undefined,
+): string {
+  if (ehTextoDeFaltaDeResposta(motivo)) {
+    const antes = igual ? '' : ` Antes desta mudança: ${rotuloGravado(gravada)}.`;
+    return `${TITULO_SEM_RESPOSTA}. ${motivo}${antes}`;
+  }
+  const antes = igual ? '' : ` O que está gravado: ${rotuloGravado(gravada)}.`;
+  return `Não foi gravada: ${motivo}${antes}`;
 }
