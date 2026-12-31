@@ -36,6 +36,10 @@ import {
   focarZonaDeArquivo,
 } from './modelo-documento-formulario';
 import { itemEmProgresso } from './modelo-documento-progresso';
+import {
+  comAvisoDoEnvioPendente,
+  travarEnquantoAguardaReenvio,
+} from '../../shared/escrita/envio-pendente';
 import { validarParaEnvio } from '../../shared/formulario';
 import { TiposParaModelosService } from './tipos-para-modelos.service';
 import { ModeloDocumentoLeituraDosTiposComponent } from './modelo-documento-leitura-dos-tipos.component';
@@ -78,9 +82,16 @@ export class ModeloDocumentoDetalhePage {
   protected readonly falhaDoFormulario = signal<string | null>(null);
   private readonly erroNoFormulario = signal(false);
   protected readonly erroVisivel = computed(() =>
-    this.erroNoFormulario()
-      ? erroVisivelDoModelo(this.store.erro(), this.store.tituloDoErro(), this.falhaDoFormulario())
-      : this.store.tituloDoErro(),
+    comAvisoDoEnvioPendente(
+      this.erroNoFormulario()
+        ? erroVisivelDoModelo(
+            this.store.erro(),
+            this.store.tituloDoErro(),
+            this.falhaDoFormulario(),
+          )
+        : this.store.tituloDoErro(),
+      this.store.envioDaAtualizacao,
+    ),
   );
   protected readonly mensagem = signal('');
   protected readonly falha = signal('');
@@ -133,6 +144,7 @@ export class ModeloDocumentoDetalhePage {
     if (!validarParaEnvio(this.form)) return focarErroDoModelo(this.elemento.nativeElement);
     await this.executar(async () => {
       const salvo = await this.store.atualizar(modelo.id, dadosDoModelo(this.form));
+      travarEnquantoAguardaReenvio(this.form, this.store.envioDaAtualizacao);
       if (salvo) this.confirmarSalvamento();
       else this.tratarFalha();
     });
@@ -269,6 +281,8 @@ export class ModeloDocumentoDetalhePage {
   private sincronizarFormulario(): void {
     const modelo = this.store.modeloAberto();
     if (!modelo || modelo === this.modeloNoFormulario) return;
+    // Os dados travados aguardam reenvio: uma releitura não pode trocá-los na tela.
+    if (this.store.envioDaAtualizacao.aguardandoReenvio()) return;
     if (this.form.pristine) return this.preencher(modelo);
     this.avisoDeAlteracao.set(this.camposEditadosDiferem(modelo));
     this.atualizarCamposNaoEditados(modelo);

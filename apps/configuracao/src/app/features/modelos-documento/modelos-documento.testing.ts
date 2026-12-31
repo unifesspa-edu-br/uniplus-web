@@ -64,6 +64,7 @@ function storeDeDetalhe() {
     modeloAberto: signal<ModeloDeDocumentoDto | null>(MODELO_COM_ARQUIVO),
     acessoNegado: signal(false),
     erro: signal(null),
+    envioDaAtualizacao: new EnvioPendente(),
     limparErro: vi.fn(),
     abrir: vi.fn(),
     atualizar: vi.fn(),

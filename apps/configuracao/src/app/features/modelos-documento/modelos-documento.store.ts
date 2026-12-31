@@ -25,7 +25,7 @@ import {
   type DesfechoDoEnvioDoModelo,
 } from './envio-de-arquivo-do-modelo.service';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
+import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { podeAtivar, podeRetirarArquivo } from './regras-do-modelo-de-documento';
 import { EnvioPendente } from '../../shared/escrita/envio-pendente';
 
@@ -37,6 +37,10 @@ export interface FalhaDeArquivo {
 @Injectable()
 export class ModelosDocumentoStore {
   readonly envioDoCadastro = new EnvioPendente<DadosDoModeloDeDocumento>();
+  readonly envioDaAtualizacao = new EnvioPendente<DadosDoModeloDeDocumento>();
+  /** Uma instância por ação e modelo; o desfecho de uma encerra a pendência da contrária, salvo recusa definitiva. */
+  private readonly ativacoes = new Map<string, EnvioPendente<ModeloDeDocumentoDto>>();
+  private readonly inativacoes = new Map<string, EnvioPendente<string>>();
   private readonly api = inject(ModelosDocumentoApi);
   private readonly permissoes = inject(PermissoesService);
   private readonly problemas = inject(ProblemI18nService);
@@ -209,7 +213,12 @@ export class ModelosDocumentoStore {
 
   async atualizar(id: string, dados: DadosDoModeloDeDocumento): Promise<boolean> {
     if (!(await this.autorizado())) return false;
-    const resultado = await firstValueFrom(this.api.atualizar(id, dados, withIdempotencyKey()));
+    this.envioDaAtualizacao.abrir(id);
+    const valores = this.envioDaAtualizacao.valoresDoReenvio() ?? dados;
+    const resultado = await firstValueFrom(
+      this.api.atualizar(id, valores, this.envioDaAtualizacao.contexto(valores)),
+    );
+    this.envioDaAtualizacao.concluir(resultado);
     return this.finalizarEscrita(id, resultado);
   }
 
@@ -234,14 +243,35 @@ export class ModelosDocumentoStore {
   async ativar(modelo: ModeloDeDocumentoDto): Promise<boolean> {
     if (!(await this.autorizado())) return false;
     if (!podeAtivar(modelo)) return false;
-    const resultado = await firstValueFrom(this.api.ativar(modelo.id, withIdempotencyKey()));
+    const envio = this.ativacaoDe(modelo.id);
+    envio.abrir(modelo.id);
+    const resultado = await firstValueFrom(this.api.ativar(modelo.id, envio.contexto(modelo)));
+    envio.concluir(resultado);
+    if (resultado.ok || !deveRotacionarIdempotencyKey(resultado.problem))
+      this.inativacoes.delete(modelo.id);
     return this.finalizarEscrita(modelo.id, resultado);
   }
 
   async inativar(id: string): Promise<boolean> {
     if (!(await this.autorizado())) return false;
-    const resultado = await firstValueFrom(this.api.inativar(id, withIdempotencyKey()));
+    const envio = this.inativacaoDe(id);
+    envio.abrir(id);
+    const resultado = await firstValueFrom(this.api.inativar(id, envio.contexto(id)));
+    envio.concluir(resultado);
+    if (resultado.ok || !deveRotacionarIdempotencyKey(resultado.problem)) this.ativacoes.delete(id);
     return this.finalizarEscrita(id, resultado);
+  }
+
+  private ativacaoDe(id: string): EnvioPendente<ModeloDeDocumentoDto> {
+    const envio = this.ativacoes.get(id) ?? new EnvioPendente<ModeloDeDocumentoDto>();
+    this.ativacoes.set(id, envio);
+    return envio;
+  }
+
+  private inativacaoDe(id: string): EnvioPendente<string> {
+    const envio = this.inativacoes.get(id) ?? new EnvioPendente<string>();
+    this.inativacoes.set(id, envio);
+    return envio;
   }
 
   async retirarArquivo(modelo: ModeloDeDocumentoDto, arquivoId: string): Promise<boolean> {
