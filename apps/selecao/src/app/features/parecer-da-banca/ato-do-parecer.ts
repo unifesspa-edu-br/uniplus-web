@@ -1,5 +1,5 @@
 import type { HttpContext } from '@angular/common/http';
-import type { ApiResult, Cursor } from '@uniplus/shared-core/http';
+import type { ApiResult, Cursor, ProblemDetails } from '@uniplus/shared-core/http';
 import type { IdentificadorDaInscricaoDto, LocalDaDecisao } from '@uniplus/shared-data/selecao';
 import type { TabelaDeRecusas } from '@uniplus/shared-ui/components';
 import type { Observable } from 'rxjs';
@@ -50,7 +50,6 @@ export interface TextosDoAto {
 export abstract class AtoDoParecer<Filtro = unknown, Pedido extends object = object> {
   abstract readonly recusas: RecusasDoAto;
   abstract readonly textos: TextosDoAto;
-  readonly encaminhaRecusaDeAcessoNaLeitura?: boolean;
 
   abstract bancasDoAto(capacidades: CapacidadesNaBanca): readonly BancaDoAto[];
   abstract podeDarParecer(capacidades: CapacidadesNaBanca): boolean;
@@ -69,4 +68,6 @@ export abstract class AtoDoParecer<Filtro = unknown, Pedido extends object = obj
     filtro: Filtro,
     cursor?: Cursor,
   ): Observable<ApiResult<readonly IdentificadorDaInscricaoDto[]>>;
+  /** A recusa da leitura do filtro que o ato explica no diálogo e trata na tela, além das comuns. */
+  trataRecusaDaLeitura?(problema: ProblemDetails): boolean;
 }
