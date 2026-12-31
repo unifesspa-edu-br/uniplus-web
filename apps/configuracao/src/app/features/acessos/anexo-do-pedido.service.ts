@@ -14,7 +14,6 @@ import {
   type ProblemDetails,
   type ResultadoEnvio,
 } from '@uniplus/shared-core/http';
-import { idempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PedidosDeConcessaoApi, type AnexoParaEnvioDto } from '@uniplus/shared-data/autorizacao';
 import { EnvioPendente } from '../../shared/escrita/envio-pendente';
@@ -39,9 +38,7 @@ type PendenciaDoAnexo = RegistroDoAnexo | ConfirmacaoDoAnexo;
 /** Uma nova tentativa depende do mesmo objeto File para reconhecer a escolha anterior. */
 @Injectable({ providedIn: 'root' })
 export class AnexoDoPedidoService {
-  private readonly pendencias = new EnvioPendente<PendenciaDoAnexo>();
-  /** O objeto File guarda a escolha do anexo; um objeto novo é um pedido de anexo novo. */
-  private readonly escolhas = new WeakMap<File, string>();
+  private readonly pendencias = new WeakMap<File, Map<string, EnvioPendente<PendenciaDoAnexo>>>();
   private readonly api = inject(PedidosDeConcessaoApi);
   private readonly armazenamento = inject(SignedUploadClient);
   private readonly problemas = inject(ProblemI18nService);
@@ -52,15 +49,15 @@ export class AnexoDoPedidoService {
     arquivo: File,
     aoAndar: ProgressoDoEnvio,
   ): Promise<DesfechoDoAnexo> {
-    const pendente = this.pendencias.abrir(this.alvoDe(pedidoId, arquivo));
-    if (pendente !== null && pendente.fase === 'confirmacao') {
-      aoAndar('confirmando', 100);
-      return this.confirmar(pedidoId, pendente);
-    }
-    const registro = await this.registrar(pedidoId, arquivo, aoAndar);
-    this.pendencias.concluir(registro);
+    const envioPendente = this.pendenciaDe(pedidoId, arquivo);
+    const pendente = envioPendente.abrir(pedidoId);
+    if (pendente?.fase === 'confirmacao')
+      return this.confirmar(pedidoId, pendente, envioPendente, aoAndar);
+    const registro = await this.registrar(pedidoId, arquivo, aoAndar, envioPendente);
     if (!isApiOk(registro)) return this.recusa(registro.problem);
-    return this.enviarEConfirmar(pedidoId, registro.data, arquivo, aoAndar);
+    return this.enviarEConfirmar(registro.data, arquivo, aoAndar, (confirmacao) =>
+      this.confirmar(pedidoId, confirmacao, envioPendente, aoAndar),
+    );
   }
 
   /**
@@ -71,23 +68,25 @@ export class AnexoDoPedidoService {
     pedidoId: string,
     arquivo: File,
     aoAndar: ProgressoDoEnvio,
+    envioPendente: EnvioPendente<PendenciaDoAnexo>,
   ): Promise<ApiResult<AnexoParaEnvioDto>> {
     aoAndar('registrando', 0);
-    return firstValueFrom(
-      this.api.iniciarAnexo(pedidoId, arquivo.size, this.pendencias.contexto({ fase: 'registro' })),
+    const registro = await firstValueFrom(
+      this.api.iniciarAnexo(pedidoId, arquivo.size, envioPendente.contexto({ fase: 'registro' })),
     );
+    envioPendente.concluir(registro);
+    return registro;
   }
 
   private async enviarEConfirmar(
-    pedidoId: string,
     registro: AnexoParaEnvioDto,
     arquivo: File,
     aoAndar: ProgressoDoEnvio,
+    confirmar: (pendente: ConfirmacaoDoAnexo) => Promise<DesfechoDoAnexo>,
   ): Promise<DesfechoDoAnexo> {
     const envio = exigirEtagDoEnvio(await this.enviar(registro, arquivo, aoAndar));
     if (!envio.ok) return falhaDoArmazenamento(envio, this.problemas);
-    aoAndar('confirmando', 100);
-    return this.confirmar(pedidoId, {
+    return confirmar({
       fase: 'confirmacao',
       anexoId: registro.id,
       etag: envio.etag,
@@ -125,24 +124,25 @@ export class AnexoDoPedidoService {
   private async confirmar(
     pedidoId: string,
     pendente: ConfirmacaoDoAnexo,
+    envioPendente: EnvioPendente<PendenciaDoAnexo>,
+    aoAndar: ProgressoDoEnvio,
   ): Promise<DesfechoDoAnexo> {
+    aoAndar('confirmando', 100);
+    const contexto = envioPendente.contexto(pendente);
     const confirmacao = await firstValueFrom(
-      this.api.confirmarAnexo(
-        pedidoId,
-        pendente.anexoId,
-        pendente.etag,
-        this.pendencias.contexto(pendente),
-      ),
+      this.api.confirmarAnexo(pedidoId, pendente.anexoId, pendente.etag, contexto),
     );
-    this.pendencias.concluir(confirmacao);
+    envioPendente.concluir(confirmacao);
     return isApiOk(confirmacao) ? { ok: true } : this.recusa(confirmacao.problem);
   }
 
-  /** O pedido e a escolha do arquivo formam o alvo; o mesmo objeto File repete o alvo e a chave. */
-  private alvoDe(pedidoId: string, arquivo: File): string {
-    const escolha = this.escolhas.get(arquivo) ?? idempotencyKey.create();
-    this.escolhas.set(arquivo, escolha);
-    return `${pedidoId}/${escolha}`;
+  /** Cada pedido e arquivo conservam o próprio envio entre as tentativas. */
+  private pendenciaDe(pedidoId: string, arquivo: File): EnvioPendente<PendenciaDoAnexo> {
+    const pedidos = this.pendencias.get(arquivo) ?? new Map();
+    const envio = pedidos.get(pedidoId) ?? new EnvioPendente<PendenciaDoAnexo>();
+    pedidos.set(pedidoId, envio);
+    this.pendencias.set(arquivo, pedidos);
+    return envio;
   }
 
   private recusa(problema: ProblemDetails): DesfechoDoAnexo {
