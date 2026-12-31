@@ -23,8 +23,6 @@ export const TABELA_DE_RECUSAS_DA_CLASSIFICACAO: TabelaDeRecusas = {
       'O cálculo não chegou ao fim e não aceita parecer. Peça um novo cálculo à unidade responsável.',
     item_do_edital_repetido: 'O mesmo item do edital aparece mais de uma vez.',
     itens_do_edital_nao_admitidos: 'O parecer favorável não aceita itens do edital.',
-    itens_descumpridos_invalidos:
-      'Cada item do edital tem de 1 a 20 caracteres e não pode se repetir.',
     causas_diferentes:
       'No parecer desfavorável em conjunto, as inscrições precisam ter as mesmas causas. Filtre por uma causa.',
     texto_nao_admitido_no_deferimento: 'O parecer favorável não aceita texto complementar.',
@@ -42,6 +40,13 @@ export const TABELA_DE_RECUSAS_DA_CLASSIFICACAO: TabelaDeRecusas = {
   },
 };
 
+/** Neste pedido, a API só usa os códigos gerais de validação para os itens; o texto é o dela. */
+const CAMPO_DAS_VALIDACOES_DOS_ITENS: Readonly<Record<string, string>> = {
+  'uniplus.validacao.obrigatorio': 'itensDescumpridos',
+  'uniplus.validacao.tamanho': 'itensDescumpridos',
+  'uniplus.validacao.formato': 'itensDescumpridos',
+};
+
 export const RECUSAS_DA_CLASSIFICACAO: RecusasDoAto = {
   tabela: TABELA_DE_RECUSAS_DA_CLASSIFICACAO,
   campoDoCodigo: {
@@ -49,7 +54,7 @@ export const RECUSAS_DA_CLASSIFICACAO: RecusasDoAto = {
     texto_nao_admitido_no_deferimento: 'textoComplementar',
     item_do_edital_repetido: 'itensDescumpridos',
     itens_do_edital_nao_admitidos: 'itensDescumpridos',
-    itens_descumpridos_invalidos: 'itensDescumpridos',
+    ...CAMPO_DAS_VALIDACOES_DOS_ITENS,
   },
 };
 

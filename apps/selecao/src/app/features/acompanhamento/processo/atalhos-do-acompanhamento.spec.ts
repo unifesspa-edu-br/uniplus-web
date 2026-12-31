@@ -96,6 +96,16 @@ describe('atalhosDoAcompanhamento', () => {
     ]);
     expect(rotulos('RASCUNHO', pode)).toEqual([]);
   });
+  it('com mais de uma banca da classificação, o atalho traz o nome de cada uma', () => {
+    const bancas = [
+      { faseId: 'f1', bancaId: 'b1', nome: 'Banca 1' },
+      { faseId: 'f1', bancaId: 'b2', nome: 'Banca 2' },
+    ];
+    expect(rotulos('PUBLICADO', { ...NADA, pareceresDaClassificacao: bancas })).toEqual([
+      'Parecer da classificação — Banca 1',
+      'Parecer da classificação — Banca 2',
+    ]);
+  });
   it('oferece conflitos somente quando não age nas notas', () => {
     const pode = { ...NADA, conflitosDoInep: true };
     expect(atalhosDoAcompanhamento(com('PUBLICADO'), pode)).toEqual([
