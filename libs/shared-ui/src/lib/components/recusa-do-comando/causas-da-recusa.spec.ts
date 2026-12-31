@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MENSAGEM_SEM_RESPOSTA, type ProblemDetails } from '@uniplus/shared-core/http';
-import { erroDoCampo, mensagensDasRecusas, recusaVista } from './causas-da-recusa';
+import { ehRecusaDoCampo, erroDoCampo, mensagensDasRecusas, recusaVista } from './causas-da-recusa';
 
 const tabela = { prefixos: ['a.', 'b.'], textos: { x: 'Orientação', y: 'Outra' } };
 function problema(parcial: Partial<ProblemDetails> = {}): ProblemDetails {
@@ -38,5 +38,35 @@ describe('causas da recusa', () => {
     expect(vista.gerais).toHaveLength(2);
     expect(vista.campos['campo']).toBe('Orientação');
     expect(erroDoCampo(vista, 'campo', 'Preenchimento')).toBe('Orientação');
+  });
+  it('libera o campo só quando todas as causas apontam para ele', () => {
+    const campoDoCodigo = { x: 'campo', y: 'outro' };
+    const soDele = problema({ errors: [{ code: 'a.x', message: 'a' }] });
+    expect(
+      ehRecusaDoCampo({ problema: soDele, incerta: false }, campoDoCodigo, tabela, 'campo'),
+    ).toBe(true);
+    const mista = problema({
+      errors: [
+        { code: 'a.x', message: 'a' },
+        { code: 'b.y', message: 'b' },
+      ],
+    });
+    expect(
+      ehRecusaDoCampo({ problema: mista, incerta: false }, campoDoCodigo, tabela, 'campo'),
+    ).toBe(false);
+  });
+  it('não libera sem recusa, com resposta incerta ou código sem campo', () => {
+    expect(ehRecusaDoCampo(null, { x: 'campo' }, tabela, 'campo')).toBe(false);
+    expect(
+      ehRecusaDoCampo({ problema: problema(), incerta: true }, { x: 'campo' }, tabela, 'campo'),
+    ).toBe(false);
+    expect(
+      ehRecusaDoCampo(
+        { problema: problema({ code: 'c.z' }), incerta: false },
+        { x: 'campo' },
+        tabela,
+        'campo',
+      ),
+    ).toBe(false);
   });
 });

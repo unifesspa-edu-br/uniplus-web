@@ -97,6 +97,24 @@ export function recusaVista(
   return { campos, gerais, incerta: recusa?.incerta ?? false };
 }
 
+/**
+ * A recusa se corrige no campo quando a resposta é definitiva e todas as causas apontam para o
+ * campo, pelo mesmo mapa de código que marca o texto do campo em `recusaVista`.
+ */
+export function ehRecusaDoCampo(
+  recusa: RecusaDoComando | null,
+  campoDoCodigo: Readonly<Record<string, string>>,
+  tabela: TabelaDeRecusas,
+  campo: string,
+): boolean {
+  const vista = recusaVista(recusa, campoDoCodigo, tabela);
+  return (
+    !vista.incerta &&
+    vista.gerais.length > 0 &&
+    vista.gerais.every((causa) => campoDoCodigo[sufixoDoCodigo(causa.codigo, tabela)] === campo)
+  );
+}
+
 /** A primeira causa do problema, só com as mensagens da API, para mostrar junto de um item. */
 export function recusaDoProblema(problema: ProblemDetails): RecusaDoCampo {
   return recusaVista({ problema, incerta: false }, {}, SOMENTE_AS_MENSAGENS_DA_API).gerais[0];
