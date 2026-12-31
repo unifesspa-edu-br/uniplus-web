@@ -3,9 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENDERECO_DE_ENVIO_VENCIDO, SignedUploadClient } from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PedidosDeConcessaoApi } from '@uniplus/shared-data/autorizacao';
-import { AnexoDoPedidoService } from './anexo-do-pedido.service';
+import { AnexoDoPedidoService, type DesfechoDoAnexo } from './anexo-do-pedido.service';
 import { SITUACAO_DO_ANEXO, ok, recusa } from './testes';
 
 const PARA_ENVIO = {
@@ -183,4 +184,165 @@ describe('AnexoDoPedidoService', () => {
     );
     expect(await servico.abrir('p1', 'a1', () => true)).toEqual({ recusa: 'Recusado' });
   });
+
+  describe('repetição depois de resposta sem desfecho', () => {
+    it('registro sem resposta repete a mesma identificação ao tentar de novo', async () => {
+      caminhoComSucesso();
+      api.iniciarAnexo.mockReturnValueOnce(of(semRespostaDeRede()));
+
+      expect((await anexarDoPedido('p1', arquivo)).ok).toBe(false);
+      expect(await anexarDoPedido('p1', arquivo)).toEqual({ ok: true });
+
+      expect(api.iniciarAnexo).toHaveBeenCalledTimes(2);
+      expect(api.iniciarAnexo.mock.calls.map((chamada) => chamada.slice(0, 2))).toEqual([
+        ['p1', arquivo.size],
+        ['p1', arquivo.size],
+      ]);
+      expect(chaveDoRegistro(0)).toBe(chaveDoRegistro(1));
+      expect(api.confirmarAnexo).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['falha de rede', semRespostaDeRede()],
+      ['falha do servidor', semRespostaDoServidor()],
+    ])('confirmação sem resposta (%s) repete só a confirmação', async (_, semResposta) => {
+      caminhoComSucesso();
+      api.confirmarAnexo.mockReturnValueOnce(of(semResposta));
+
+      expect((await anexarDoPedido('p1', arquivo)).ok).toBe(false);
+      expect(await anexarDoPedido('p1', arquivo)).toEqual({ ok: true });
+
+      expect(api.iniciarAnexo).toHaveBeenCalledTimes(1);
+      expect(armazenamento.enviar).toHaveBeenCalledTimes(1);
+      expect(api.confirmarAnexo).toHaveBeenCalledTimes(2);
+      expect(api.confirmarAnexo.mock.calls.map((chamada) => chamada.slice(0, 3))).toEqual([
+        ['p1', 'anexo-1', '"abc"'],
+        ['p1', 'anexo-1', '"abc"'],
+      ]);
+      expect(chaveDaConfirmacao(0)).toBe(chaveDaConfirmacao(1));
+    });
+
+    it('recusa 4xx do registro faz a tentativa seguinte usar chave nova', async () => {
+      caminhoComSucesso();
+      api.iniciarAnexo.mockReturnValueOnce(of(recusa('uniplus.autorizacao.pedido.anexo_invalido')));
+
+      expect((await anexarDoPedido('p1', arquivo)).ok).toBe(false);
+      expect(await anexarDoPedido('p1', arquivo)).toEqual({ ok: true });
+
+      expect(chaveDoRegistro(0)).not.toBe(chaveDoRegistro(1));
+    });
+
+    it('recusa 4xx da confirmação recomeça o anexo com chave nova', async () => {
+      caminhoComSucesso();
+      api.confirmarAnexo.mockReturnValueOnce(of(recusa('uniplus.x', 409, 'Conflito')));
+
+      expect((await anexarDoPedido('p1', arquivo)).ok).toBe(false);
+      expect(await anexarDoPedido('p1', arquivo)).toEqual({ ok: true });
+
+      expect(api.iniciarAnexo).toHaveBeenCalledTimes(2);
+      expect(armazenamento.enviar).toHaveBeenCalledTimes(2);
+      expect(chaveDaConfirmacao(0)).not.toBe(chaveDaConfirmacao(1));
+    });
+
+    it('depois do sucesso, a tentativa seguinte é um pedido novo com chave nova', async () => {
+      caminhoComSucesso();
+
+      expect(await anexarDoPedido('p1', arquivo)).toEqual({ ok: true });
+      expect(await anexarDoPedido('p1', arquivo)).toEqual({ ok: true });
+
+      expect(api.iniciarAnexo).toHaveBeenCalledTimes(2);
+      expect(chaveDoRegistro(0)).not.toBe(chaveDoRegistro(1));
+      expect(chaveDaConfirmacao(0)).not.toBe(chaveDaConfirmacao(1));
+    });
+
+    it('outro arquivo do mesmo pedido usa identificação nova, sem aproveitar a pendência', async () => {
+      const outro = new File(['%PDF-2'], 'certificado.pdf', { type: 'application/pdf' });
+      caminhoComSucesso();
+      api.confirmarAnexo.mockReturnValueOnce(of(semRespostaDeRede()));
+
+      expect((await anexarDoPedido('p1', arquivo)).ok).toBe(false);
+      expect(await anexarDoPedido('p1', outro)).toEqual({ ok: true });
+
+      expect(api.iniciarAnexo).toHaveBeenCalledTimes(2);
+      expect(armazenamento.enviar).toHaveBeenCalledTimes(2);
+      expect(chaveDoRegistro(0)).not.toBe(chaveDoRegistro(1));
+      expect(chaveDaConfirmacao(0)).not.toBe(chaveDaConfirmacao(1));
+    });
+
+    it('pendência em um pedido, envio em outro e volta ao primeiro', async () => {
+      const outro = new File(['%PDF-2'], 'certificado.pdf', { type: 'application/pdf' });
+      caminhoComSucesso();
+      api.confirmarAnexo.mockReturnValueOnce(of(semRespostaDeRede()));
+
+      expect((await anexarDoPedido('p1', arquivo)).ok).toBe(false);
+      expect(await anexarDoPedido('p2', outro)).toEqual({ ok: true });
+      expect(await anexarDoPedido('p1', arquivo)).toEqual({ ok: true });
+
+      expect(api.iniciarAnexo).toHaveBeenCalledTimes(2);
+      expect(api.confirmarAnexo).toHaveBeenCalledTimes(3);
+      expect(api.confirmarAnexo.mock.calls[2]?.slice(0, 3)).toEqual(['p1', 'anexo-1', '"abc"']);
+      expect(chaveDaConfirmacao(0)).toBe(chaveDaConfirmacao(2));
+      expect(chaveDaConfirmacao(1)).not.toBe(chaveDaConfirmacao(0));
+    });
+
+    it('falha no armazenamento com registro respondido recomeça com registro novo', async () => {
+      caminhoComSucesso();
+      armazenamento.enviar.mockReturnValueOnce(throwError(() => ({ status: 0 })));
+
+      expect((await anexarDoPedido('p1', arquivo)).ok).toBe(false);
+      expect(await anexarDoPedido('p1', arquivo)).toEqual({ ok: true });
+
+      expect(api.iniciarAnexo).toHaveBeenCalledTimes(2);
+      expect(chaveDoRegistro(0)).not.toBe(chaveDoRegistro(1));
+      expect(api.confirmarAnexo).toHaveBeenCalledTimes(1);
+    });
+
+    it('registro sem resposta, repetição com sucesso e confirmação sem resposta seguem com a mesma chave', async () => {
+      caminhoComSucesso();
+      api.iniciarAnexo.mockReturnValueOnce(of(semRespostaDeRede()));
+      api.confirmarAnexo.mockReturnValueOnce(of(semRespostaDeRede()));
+
+      expect((await anexarDoPedido('p1', arquivo)).ok).toBe(false);
+      expect((await anexarDoPedido('p1', arquivo)).ok).toBe(false);
+      expect(await anexarDoPedido('p1', arquivo)).toEqual({ ok: true });
+
+      expect(api.iniciarAnexo).toHaveBeenCalledTimes(2);
+      expect(chaveDoRegistro(0)).toBe(chaveDoRegistro(1));
+      expect(armazenamento.enviar).toHaveBeenCalledTimes(1);
+      expect(api.confirmarAnexo).toHaveBeenCalledTimes(2);
+      expect(api.confirmarAnexo.mock.calls.map((chamada) => chamada.slice(0, 3))).toEqual([
+        ['p1', 'anexo-1', '"abc"'],
+        ['p1', 'anexo-1', '"abc"'],
+      ]);
+      expect(chaveDaConfirmacao(0)).toBe(chaveDaConfirmacao(1));
+    });
+  });
+
+  function semRespostaDeRede() {
+    return recusa('uniplus.client.network_error', 0);
+  }
+
+  function semRespostaDoServidor() {
+    return recusa('uniplus.indisponivel', 503);
+  }
+
+  function caminhoComSucesso() {
+    api.iniciarAnexo.mockReturnValue(of(ok(PARA_ENVIO)));
+    armazenamento.enviar.mockReturnValue(
+      of(new HttpResponse({ status: 200, headers: new HttpHeaders({ ETag: '"abc"' }) })),
+    );
+    api.confirmarAnexo.mockReturnValue(of(ok({ id: 'anexo-1' })));
+  }
+
+  function anexarDoPedido(pedidoId: string, arquivoDoPedido: File): Promise<DesfechoDoAnexo> {
+    return TestBed.inject(AnexoDoPedidoService).anexar(pedidoId, arquivoDoPedido, () => undefined);
+  }
+
+  function chaveDoRegistro(indice: number): string {
+    return api.iniciarAnexo.mock.calls[indice].at(-1).get(IDEMPOTENCY_KEY_TOKEN);
+  }
+
+  function chaveDaConfirmacao(indice: number): string {
+    return api.confirmarAnexo.mock.calls[indice].at(-1).get(IDEMPOTENCY_KEY_TOKEN);
+  }
 });
