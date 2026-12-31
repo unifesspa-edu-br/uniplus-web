@@ -26,9 +26,48 @@ import type { SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 export class LocalDaSessaoComponent {
   readonly sessao = input.required<SessaoAgendadaDto>();
   protected readonly links = computed(() =>
-    [
-      this.sessao().linkDaEntrevistaInformado ? 'Link da entrevista: informado' : null,
-      this.sessao().linkDaDiscussaoInformado ? 'Link da discussão: informado' : null,
-    ].filter((informado) => informado !== null),
+    this.salas().length > 0
+      ? this.salas()
+      : [
+          this.sessao().linkDaEntrevistaInformado ? 'Link da entrevista: informado' : null,
+          this.sessao().linkDaDiscussaoInformado ? 'Link da discussão: informado' : null,
+        ].filter((informado) => informado !== null),
   );
+  protected readonly salas = computed(() => {
+    const sessao = this.sessao();
+    return [
+      linhaDaSala('entrevista', sessao.salaDaEntrevista, sessao.convitesDaEntrevista),
+      linhaDaSala('discussão', sessao.salaDaDiscussao, sessao.convitesDaDiscussao),
+    ].filter((linha) => linha !== null);
+  });
+}
+
+const SITUACOES: Record<string, string> = {
+  POR_CRIAR: 'criando',
+  AGUARDANDO_CONFERENCIA: 'criando',
+  CONFIGURANDO: 'criando',
+  PRONTA: 'pronta',
+  NAO_CRIADA: 'não criada',
+  POR_CANCELAR: 'cancelamento pendente',
+  CANCELADA: 'cancelada',
+  LINK_INFORMADO: 'link informado à mão',
+};
+const CONVITES: Record<string, string> = {
+  POR_ENVIAR: 'convites por enviar',
+  ENVIADOS: 'convites enviados',
+  ENVIADOS_SEM_TODA_A_BANCA:
+    'convites enviados, mas falta o e-mail da Unifesspa de alguém da banca',
+  NAO_ENVIADOS: 'convites não enviados',
+};
+
+function linhaDaSala(
+  nome: string,
+  sala: SessaoAgendadaDto['salaDaEntrevista'],
+  convites: SessaoAgendadaDto['convitesDaEntrevista'],
+): string | null {
+  if (!sala) return null;
+  const situacao = SITUACOES[sala.codigo] ?? sala.rotulo;
+  const envio =
+    sala.codigo === 'PRONTA' && convites ? `, ${CONVITES[convites.codigo] ?? convites.rotulo}` : '';
+  return `Sala da ${nome}: ${situacao}${envio}`;
 }
