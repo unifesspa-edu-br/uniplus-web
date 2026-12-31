@@ -6,6 +6,7 @@ import { EstadoDaAgenda } from './estado-da-agenda';
 import {
   MarcacaoDePessoas,
   PARTICIPANTES_POR_PEDIDO,
+  mesmasPessoas,
   participanteDoPedido,
   type PessoaMarcada,
 } from './marcacao-de-pessoas';
@@ -15,6 +16,17 @@ const escopo = signal('banca-1');
 function pessoa(indice: number): PessoaMarcada {
   return { convocacaoId: `v${indice}`, chamadaId: 'c1', numeroInscricao: `${indice}` };
 }
+
+describe('comparação das pessoas marcadas', () => {
+  it('compara as convocações sem depender da ordem ou dos demais dados', () => {
+    expect(
+      mesmasPessoas([pessoa(1), pessoa(2)], [pessoa(2), { ...pessoa(1), chamadaId: 'c2' }]),
+    ).toBe(true);
+    expect(mesmasPessoas([pessoa(1)], [pessoa(1), pessoa(2)])).toBe(false);
+    expect(mesmasPessoas([pessoa(1)], [pessoa(2)])).toBe(false);
+    expect(mesmasPessoas([], [])).toBe(true);
+  });
+});
 
 describe('marcação de pessoas', () => {
   let marcacao: MarcacaoDePessoas;

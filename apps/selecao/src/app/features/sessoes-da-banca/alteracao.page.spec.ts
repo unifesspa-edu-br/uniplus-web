@@ -14,6 +14,7 @@ import {
   preencher,
   recusar,
   responder,
+  responderReleitura,
   sessaoPorVideo,
   sessaoPresencial,
   texto,
@@ -74,6 +75,31 @@ function indisponivel(caixa: HTMLInputElement): boolean {
 }
 
 describe('agenda das sessões: alterar', () => {
+  it('reabre com os dados e a versão atuais após recusa 412', async () => {
+    const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES_COM_MOTIVO }));
+    await mudarHorario(montagem);
+    informarMotivo('Alteração necessária.');
+    await salvar(montagem);
+    recusar(pedidoDe(montagem, 'sessoes/s1/alteracoes'), 412);
+    await assentar(montagem.tela);
+    await responderReleitura(montagem, {
+      sessoes: [
+        sessaoPresencial({ versaoDaSessao: 2, local: 'Sala atual', acoes: ACOES_COM_MOTIVO }),
+      ],
+    });
+    await clicar(montagem.tela, 'Alterar');
+    expect(document.querySelector(`${DIALOGO} ui-recusa-no-dialogo`)?.textContent).not.toContain(
+      'Recusa do teste',
+    );
+    await mudarHorario(montagem);
+    expect(campoDoMotivo().value).toBe('');
+    informarMotivo('Novo motivo.');
+    await salvar(montagem);
+    const pedido = pedidoDe(montagem, 'sessoes/s1/alteracoes').request;
+    expect(pedido.headers.get('If-Match')).toBe('"2"');
+    expect(pedido.body).toMatchObject({ local: 'Sala atual', motivoDaRemarcacao: 'Novo motivo.' });
+  });
+
   it('exige o motivo e envia o texto informado', async () => {
     const montagem = await abrirAlteracao(sessaoPresencial({ acoes: ACOES_COM_MOTIVO }));
     await mudarHorario(montagem);

@@ -23,7 +23,7 @@ import { formatarPeriodoBr } from '@uniplus/shared-utils';
 import { ComandosDaAgenda } from './comandos-da-agenda';
 import { EnviosDaAgenda, type AlvoDaInclusao, type InclusaoEnviada } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
-import { MarcacaoDePessoas, participanteDoPedido } from './marcacao-de-pessoas';
+import { MarcacaoDePessoas, mesmasPessoas, participanteDoPedido } from './marcacao-de-pessoas';
 import { PessoasDoEnvioComponent } from './pessoas-do-envio.component';
 import { recusaDaAgenda, recusasPorPessoa } from './recusas-da-agenda';
 import { erroDoMotivo } from './motivo-da-remarcacao';
@@ -130,8 +130,23 @@ export class IncluirDialogComponent {
         this.alvo.set(alvo);
         this.motivo.reset(pedido.motivoDaRemarcacao ?? '');
       },
-      () => this.alvo.set(this.alvoDasMarcadas()),
+      () => this.atualizarAlvo(),
     );
+  }
+
+  private atualizarAlvo(): void {
+    const anterior = this.alvo();
+    const atual = this.alvoDasMarcadas();
+    if (
+      !anterior ||
+      !atual ||
+      anterior.sessao.id !== atual.sessao.id ||
+      !mesmasPessoas(anterior.pessoas, atual.pessoas)
+    ) {
+      this.conferido.set(false);
+      this.motivo.reset('');
+    }
+    this.alvo.set(atual);
   }
 
   private alvoDasMarcadas(): AlvoDaInclusao | null {
