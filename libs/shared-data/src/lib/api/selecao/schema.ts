@@ -5804,7 +5804,6 @@ export interface components {
          *     - `NOTA_AUSENTE`: Nota ausente — A inscrição não tem nota em um curso escolhido, e nenhuma regra do edital a elimina por isso.
          *     - `NOTA_DIVERGENTE`: Nota diferente dos pesos atuais — A nota gravada não corresponde aos pesos que a versão vigente do edital dá ao curso.
          *     - `DADO_DE_DESEMPATE_AUSENTE`: Dado de desempate ausente — Há empate, e falta o dado que o critério de desempate compara.
-         *     - `LINHAS_DO_INEP_ELIMINADAS`: Linhas do INEP todas eliminadas — O INEP devolveu linhas diferentes para a mesma pessoa, e todas são eliminadas neste curso pelas regras do edital. O sistema ainda não calcula este caso.
          *     - `SEM_CURSO_DA_LISTA_DE_ESPERA`: Sem curso da lista de espera — A pessoa ficou sem vaga, e a inscrição não indica em qual curso ela fica na lista de espera.
          * @enum {string}
          */
@@ -42848,7 +42847,6 @@ export enum CausaDaPendenciaDoCalculoCodigo {
     NOTA_AUSENTE = "NOTA_AUSENTE",
     NOTA_DIVERGENTE = "NOTA_DIVERGENTE",
     DADO_DE_DESEMPATE_AUSENTE = "DADO_DE_DESEMPATE_AUSENTE",
-    LINHAS_DO_INEP_ELIMINADAS = "LINHAS_DO_INEP_ELIMINADAS",
     SEM_CURSO_DA_LISTA_DE_ESPERA = "SEM_CURSO_DA_LISTA_DE_ESPERA"
 }
 export enum CausaDaRecusaDaApuracaoCodigo {
