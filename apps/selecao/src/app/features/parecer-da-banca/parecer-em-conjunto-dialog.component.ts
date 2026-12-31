@@ -23,6 +23,7 @@ import {
   IndisponivelPeloMotivoDirective,
   FalhaDeLeituraComponent,
   SelectComponent,
+  ehRecusaDoCampo,
   erroDoCampo,
   levarOFocoARecusa,
   RecusaNoDialogoComponent,
@@ -41,6 +42,7 @@ import {
   TEXTO_DO_RESULTADO_JA_PUBLICADO,
 } from './recusas-do-ato';
 
+const CAMPO_DO_MOTIVO = 'motivoId';
 let semente = 0;
 
 @Component({
@@ -106,15 +108,30 @@ export class ParecerEmConjuntoDialogComponent {
   );
   protected readonly ocupado = computed(() => ['lendo', 'enviando'].includes(this.servico.etapa()));
   private readonly confirmacaoBloqueada = computed(
-    () => this.ocupado() || this.servico.etapa() === 'interrompido' || this.contagem() === 0,
+    () =>
+      this.ocupado() ||
+      (this.servico.etapa() === 'interrompido' && !this.recusaDoCampo()) ||
+      this.contagem() === 0,
   );
   protected readonly recusa = computed(() =>
     recusaVista(this.servico.recusa(), this.ato.recusas.campoDoCodigo, this.ato.recusas.tabela),
   );
+  protected readonly recusaDoCampo = computed(() =>
+    ehRecusaDoCampo(
+      this.servico.recusa(),
+      this.ato.recusas.campoDoCodigo,
+      this.ato.recusas.tabela,
+      CAMPO_DO_MOTIVO,
+    ),
+  );
   protected readonly opcoes = computed(() =>
     this.catalogo.favoraveis().map((m) => ({ value: m.id, label: m.descricao })),
   );
-  protected readonly confirmacao = computed(() => this.textos.confirmacao(this.contagemExibida()));
+  protected readonly confirmacao = computed(() =>
+    this.textos.confirmacao(
+      this.recusaDoCampo() ? this.servico.total() - this.servico.feitas() : this.contagemExibida(),
+    ),
+  );
   protected readonly identificadores = {
     ...identificadoresDasRazoes(this.idDoCorpo),
     progresso: `${this.idDoCorpo}-progresso`,
@@ -133,12 +150,12 @@ export class ParecerEmConjuntoDialogComponent {
     ocupado: this.ocupado,
     incerta: this.servico.incerta,
     interrompidoSemIncerteza: () =>
-      this.servico.etapa() === 'interrompido' && !this.servico.incerta(),
+      this.servico.etapa() === 'interrompido' && !this.servico.incerta() && !this.recusaDoCampo(),
     carregando: this.catalogo.carregando,
     falhaNaLeitura: () => !!this.catalogo.erro() && this.opcoes().length === 0,
     semMotivo: this.semMotivoCadastrado,
     motivoVazio: () =>
-      this.servico.etapa() !== 'interrompido' &&
+      (this.servico.etapa() !== 'interrompido' || this.recusaDoCampo()) &&
       !this.servico.incerta() &&
       this.contagem() > 0 &&
       !this.valorDoMotivo(),
@@ -160,11 +177,25 @@ export class ParecerEmConjuntoDialogComponent {
   }
 
   protected erroDeMotivo(): string {
-    return erroDoCampo(this.recusa(), 'motivoId', '');
+    return erroDoCampo(this.recusa(), CAMPO_DO_MOTIVO, '');
   }
 
   protected async confirmar(): Promise<void> {
     if (this.confirmacaoBloqueada() || this.bloqueioDoBotao.bloqueado()) return;
+    if (this.recusaDoCampo()) {
+      // O envio corrigido leva só as que faltam; o diálogo passa a descrevê-lo.
+      this.envioAtual.set({
+        descricao: this.descricaoDoEscopo(),
+        quantidade: this.servico.total() - this.servico.feitas(),
+      });
+      await this.servico.continuar(this.motivo.value);
+    } else {
+      await this.enviar();
+    }
+    this.terminar();
+  }
+
+  private async enviar(): Promise<void> {
     const escopo = this.escopo();
     const quantidade = this.quantidadeAtual();
     this.servico.recomecar();
@@ -174,7 +205,6 @@ export class ParecerEmConjuntoDialogComponent {
       this.motivo.value,
       escopo.tipo === 'filtro' && quantidade !== null ? { ...escopo, quantidade } : escopo,
     );
-    this.terminar();
   }
 
   protected async repetir(): Promise<void> {

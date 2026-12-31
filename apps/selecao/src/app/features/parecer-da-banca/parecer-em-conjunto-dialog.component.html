@@ -84,7 +84,11 @@
     <fieldset
       [attr.aria-describedby]="bloqueioDoCampo.motivo()"
       [attr.aria-busy]="ocupado() ? 'true' : null"
-      [disabled]="ocupado() || servico.etapa() === 'interrompido' || catalogo.carregando()"
+      [disabled]="
+        ocupado() ||
+        (servico.etapa() === 'interrompido' && !recusaDoCampo()) ||
+        catalogo.carregando()
+      "
       style="border: 0; margin: 0; padding: 0; min-width: 0"
     >
       <legend class="sr-only">{{ textos.legendaDoMotivo }}</legend>
@@ -134,7 +138,7 @@
       >
         Repetir
       </button>
-    } @else if (servico.etapa() !== 'interrompido' && contagem() > 0) {
+    } @else if ((servico.etapa() !== 'interrompido' || recusaDoCampo()) && contagem() > 0) {
       <button
         type="button"
         class="btn btn--primary"

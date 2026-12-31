@@ -85,6 +85,14 @@ export class ParecerEmConjunto {
     await this.enviarRestantes();
   }
 
+  /** Depois de uma recusa que se corrige no diálogo, continua com o motivo novo: só as que faltam, sem reler o escopo. */
+  async continuar(motivoId: string): Promise<void> {
+    if (this.etapa() !== 'interrompido' || this.incerta() || this.blocos.length === 0) return;
+    this.deveParar.set(false);
+    this.motivoId = motivoId;
+    await this.enviarRestantes();
+  }
+
   parar(): void {
     if (this.etapa() === 'enviando') this.deveParar.set(true);
   }
