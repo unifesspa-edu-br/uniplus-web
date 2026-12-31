@@ -166,7 +166,8 @@ export class NotasDoEnemApi {
    * 201 quando é nova, 200 quando o arquivo já foi importado antes.
    *
    * O `Content-Type` multipart é definido pelo navegador, com o boundary. Sem `Idempotency-Key`:
-   * reenviar o mesmo arquivo já é idempotente pelo hash dele.
+   * reenviar o mesmo arquivo já é idempotente pelo hash dele. O avanço do arquivo é informado para
+   * a conexão lenta não passar do prazo sem sinal do servidor.
    */
   importarNotas(
     processoSeletivoId: string,
@@ -177,7 +178,7 @@ export class NotasDoEnemApi {
     return this.http.post<ApiResult<ImportacaoDeNotasDto>>(
       `${rota(this.basePath, processoSeletivoId, etapaId, edicao)}/lotes-de-notas`,
       formularioDoRetorno(retorno),
-      { context: withVendorMime('lote-de-notas-do-enem', 1) },
+      { context: withVendorMime('lote-de-notas-do-enem', 1), reportProgress: true },
     );
   }
 

@@ -10,6 +10,7 @@ import { catchError, map, Observable, of } from 'rxjs';
 import { ApiResult, apiFailure, apiOk } from './api-result';
 import { IDEMPOTENCY_KEY_TOKEN } from './idempotency-token';
 import { synthesizeOrParseProblem } from './leitura-do-problema';
+import { comPrazoSemResposta } from './prazo-sem-resposta';
 import { VENDOR_MIME_TOKEN, buildVendorMimeAccept } from './vendor-mime';
 
 /**
@@ -24,7 +25,8 @@ import { VENDOR_MIME_TOKEN, buildVendorMimeAccept } from './vendor-mime';
  * 3. Em respostas 2xx, envelopa o body em `ApiResult.ok`.
  * 4. Em respostas 4xx/5xx com `application/problem+json`, parseia o
  *    `ProblemDetails` e emite `ApiResult.fail` — sem propagar erro.
- * 5. Em falhas de conexão (status 0), sintetiza `ProblemDetails` com
+ * 5. Em falhas de conexão (status 0) e no envio que passa do prazo sem sinal do
+ *    servidor (`comPrazoSemResposta`), sintetiza `ProblemDetails` com
  *    `code: uniplus.client.network_error`.
  * 6. Em respostas de erro com body fora do contrato, sintetiza
  *    `code: uniplus.client.unexpected_response`.
@@ -36,7 +38,11 @@ import { VENDOR_MIME_TOKEN, buildVendorMimeAccept } from './vendor-mime';
 export const apiResultInterceptor: HttpInterceptorFn = (req, next) => {
   const requestWithHeaders = appendContextHeaders(req);
 
-  return next(requestWithHeaders).pipe(map(envelopeSuccess), catchError(envelopeFailure));
+  return next(requestWithHeaders).pipe(
+    comPrazoSemResposta(req),
+    map(envelopeSuccess),
+    catchError(envelopeFailure),
+  );
 };
 
 /**
