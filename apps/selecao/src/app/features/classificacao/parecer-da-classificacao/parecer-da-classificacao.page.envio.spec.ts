@@ -138,7 +138,7 @@ describe('parecer da classificação: envio', () => {
   });
 
   it.each([
-    ['uniplus.selecao.classificacao.itens_descumpridos_invalidos', 'de 1 a 20 caracteres'],
+    ['uniplus.validacao.tamanho', 'Recusado pela API'],
     ['uniplus.selecao.parecer_da_inscricao.texto_invalido', 'passou do tamanho permitido'],
     ['uniplus.selecao.parecer_da_inscricao.motivo_nao_aceito', 'não aceita o motivo escolhido'],
   ])('diz junto do campo a recusa %s', async (code, orientacao) => {
@@ -165,15 +165,16 @@ describe('parecer da classificação: envio', () => {
   it('liga ao campo dos itens a recusa que veio da API', async () => {
     const tela = await abrirDesfavoravel();
     await confirmar(tela);
-    const code = 'uniplus.selecao.classificacao.itens_descumpridos_invalidos';
-    recusar(pedidoDeParecer(tela), 422, code, [{ code, message: 'Recusado pela API' }]);
+    const code = 'uniplus.validacao.tamanho';
+    const message = 'O item do edital na posição 1 deve ter no máximo 20 caracteres.';
+    recusar(pedidoDeParecer(tela), 422, code, [{ code, field: 'itensDescumpridos[0]', message }]);
     await atualizar(tela);
 
     const campo = dialogo(tela).querySelector('ui-campo-de-etiquetas input') as HTMLInputElement;
     expect(campo.getAttribute('aria-invalid')).toBe('true');
     const ids = (campo.getAttribute('aria-describedby') ?? '').split(' ');
     const descricao = ids.map((id) => dialogo(tela).querySelector(`#${id}`)?.textContent);
-    expect(descricao.join(' ')).toContain('de 1 a 20 caracteres');
+    expect(descricao.join(' ')).toContain(message);
   });
 
   it('mantém o digitado quando a releitura pedida pela recusa falha', async () => {

@@ -33,6 +33,7 @@ import {
 import { bloqueioComMotivo } from '../processo-seletivo/wizard/shared/bloqueio-com-motivo';
 import { MotivoDaIndisponibilidadeComponent } from '../processo-seletivo/wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { AtoDoParecer } from './ato-do-parecer';
+import { identificacaoSemNumero } from './identificacao-sem-numero';
 import { motivosDoDialogo } from './motivos-do-dialogo';
 import { MotivosDoParecer } from './motivos-do-parecer';
 import { ParecerEmConjunto, type EscopoDoParecer } from './parecer-em-conjunto';
@@ -92,6 +93,7 @@ export class ParecerEmConjuntoDialogComponent {
   });
   protected readonly servico = inject(ParecerEmConjunto);
   protected readonly idDoCorpo = `sel-deferir-conjunto-${++semente}`;
+  protected readonly identificacaoSemNumero = identificacaoSemNumero;
   protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA_DO_PARECER;
   protected readonly motivo = new FormControl('', {
     nonNullable: true,

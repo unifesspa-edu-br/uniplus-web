@@ -53,10 +53,8 @@
       <ul>
         @for (inscricao of servico.inscricoesRecusadas(); track inscricao.inscricaoId) {
           <li>
-            {{
-              inscricao.numero ||
-                'inscrição sem número, código ' + inscricao.inscricaoId.slice(-6).toUpperCase()
-            }}: {{ inscricao.mensagens.join(' ') }}
+            {{ inscricao.numero || 'inscrição ' + identificacaoSemNumero(inscricao.inscricaoId) }}:
+            {{ inscricao.mensagens.join(' ') }}
           </li>
         }
       </ul>

@@ -16,7 +16,7 @@ import {
   type SituacaoDosPareceresDto,
 } from '@uniplus/shared-data/selecao';
 import { BehaviorSubject } from 'rxjs';
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { SEM_CAPACIDADES, type CapacidadesNaBanca } from '../../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
 import { ParecerDaClassificacaoPage } from './parecer-da-classificacao.page';
@@ -99,6 +99,38 @@ export function inscricaoDesfavoravel(id: string, grupo = 'falta'): InscricaoCom
   };
 }
 
+const CALCULO_REFEITO = {
+  codigo: 'CALCULO_REFEITO',
+  rotulo: 'A classificação foi calculada de novo depois do parecer',
+} as const;
+const VALIDADE_DO_PARECER = {
+  VALE: {
+    situacao: { codigo: 'VALE', rotulo: 'Vale para este cálculo' },
+    motivoDeNaoValer: null,
+  },
+  DEIXOU_DE_VALER: {
+    situacao: { codigo: 'DEIXOU_DE_VALER', rotulo: 'Deixou de valer' },
+    motivoDeNaoValer: CALCULO_REFEITO,
+  },
+} as const;
+
+/** A mesma inscrição com um parecer já dado, que ainda vale ou deixou de valer com o cálculo refeito. */
+export function comParecer(
+  inscricao: InscricaoComParecerDto,
+  validade: keyof typeof VALIDADE_DO_PARECER,
+): InscricaoComParecerDto {
+  const parecer = {
+    ...VALIDADE_DO_PARECER[validade],
+    id: `parecer-${inscricao.inscricaoId}`,
+    motivo: motivo('favoravel', 'FAVORAVEL'),
+    itensDescumpridos: [],
+    temTextoComplementar: false,
+    decididoEm: '2026-12-23T12:00:00Z',
+    decididoPorNome: null,
+  };
+  return { ...inscricao, parecer };
+}
+
 export interface TelaDeTeste {
   readonly fixture: ComponentFixture<ParecerDaClassificacaoPage>;
   readonly http: HttpTestingController;
@@ -154,7 +186,10 @@ export async function responderSituacao(
   tela: TelaDeTeste,
   resultados: readonly SituacaoDosPareceresDto[] = [situacaoDe()],
 ): Promise<void> {
-  tela.http.expectOne(URL_DA_SITUACAO).flush([...resultados]);
+  // A releitura cancela a leitura em curso, e o controlador de testes guarda também a cancelada.
+  const vivos = tela.http.match(URL_DA_SITUACAO).filter((pedido) => !pedido.cancelled);
+  expect(vivos).toHaveLength(1);
+  vivos[0].flush([...resultados]);
   await atualizar(tela);
 }
 

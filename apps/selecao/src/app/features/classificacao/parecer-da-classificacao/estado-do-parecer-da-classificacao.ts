@@ -192,7 +192,7 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
   }
 
   reler(): void {
-    this.lista.tentarNovamente();
+    this.lista.reler();
     this.situacao.reler();
   }
 
