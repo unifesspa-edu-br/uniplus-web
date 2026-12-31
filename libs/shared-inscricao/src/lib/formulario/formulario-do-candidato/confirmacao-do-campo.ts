@@ -1,4 +1,4 @@
-import { FORMATO_EMAIL, FORMATO_TELEFONE } from '../codigos-do-contrato';
+import { FORMATO_CEP, FORMATO_CPF, FORMATO_EMAIL, FORMATO_TELEFONE } from '../codigos-do-contrato';
 import { digitosDoTelefone } from '@uniplus/shared-utils';
 
 import {
@@ -186,11 +186,20 @@ function confirmacaoDoSubitem(
   return conferir({ caminho, campo, fixa: false, resposta, gravada }, entrada);
 }
 
-/** O endereço de e-mail não distingue maiúsculas de minúsculas; a resposta vai à API como foi digitada. */
+/**
+ * O que se compara para dizer que duas respostas são a mesma: o e-mail não distingue maiúsculas;
+ * o CPF e o CEP comparam só os dígitos, com ou sem pontuação — texto sem dígito não se compara
+ * por dígitos, senão «abc» e «def» confeririam. A resposta vai à API como foi digitada; isto só
+ * afeta a comparação.
+ */
 function comparavel(campo: CampoApresentado, valor: ValorJson | undefined): ValorJson | undefined {
-  return campo.formato?.codigo === FORMATO_EMAIL && typeof valor === 'string'
-    ? valor.toLocaleLowerCase('pt-BR')
-    : valor;
+  if (typeof valor !== 'string') return valor;
+  const codigo = campo.formato?.codigo;
+  if (codigo === FORMATO_EMAIL) return valor.toLocaleLowerCase('pt-BR');
+  if ((codigo === FORMATO_CPF || codigo === FORMATO_CEP) && /\d/.test(valor)) {
+    return valor.replace(/\D/g, '');
+  }
+  return valor;
 }
 
 function mesmaResposta(
