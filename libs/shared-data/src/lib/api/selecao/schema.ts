@@ -4918,6 +4918,8 @@ export interface components {
             readonly tamanhoEmBytes: number;
             readonly assinado: null | components["schemas"]["AssinadoDoResultadoDto"];
             readonly assinadoConfirmado: null | components["schemas"]["AssinadoConfirmadoDoResultadoDto"];
+            /** @description As colunas do arquivo gerado, na ordem. Nulo quando o documento precisa ser gerado de novo porque o modelo mudou. O PDF assinado enviado segue o arquivo gerado de origem. */
+            readonly colunas: null | readonly components["schemas"]["ColunaDoDocumentoDoResultadoDto"][];
         };
         readonly ArquivoDoItemDto: {
             /** Format: uuid */
@@ -5844,6 +5846,10 @@ export interface components {
             readonly modalidade: components["schemas"]["ModalidadeDaPessoaNoCalculoDto"];
             /** Format: int32 */
             readonly colocacao: number;
+        };
+        readonly ColunaDoDocumentoDoResultadoDto: {
+            readonly cabecalho: string;
+            readonly identificaPessoa: boolean;
         };
         readonly ComposicaoDaBancaDto: {
             /** Format: date-time */

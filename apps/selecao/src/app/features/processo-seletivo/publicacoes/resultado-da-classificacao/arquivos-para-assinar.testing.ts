@@ -34,6 +34,7 @@ export function arquivo(parte: number): ArquivoDoDocumentoDoResultadoDto {
     formato: { codigo: FormatoDeDocumentoCodigo.PDF, rotulo: 'PDF' },
     assinado: null,
     assinadoConfirmado: null,
+    colunas: [],
   };
 }
 

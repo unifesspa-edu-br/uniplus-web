@@ -266,6 +266,7 @@
     @if (politica(); as politicaDoCertame) {
       <sel-politica-de-divulgacao
         [politica]="politicaDoCertame"
+        [documento]="leitura.documento()"
         [confirmacao]="form.controls.politicaDeDivulgacaoConfirmada"
         [erro]="erroDoCampo('politicaDeDivulgacaoConfirmada')"
         [descritoPor]="descritoPelaEspera"

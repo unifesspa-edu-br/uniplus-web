@@ -149,6 +149,7 @@ function arquivo(nome: string, parte: number): Arquivo {
     formato: { codigo: 'PDF' as Arquivo['formato']['codigo'], rotulo: 'PDF' },
     assinado: null,
     assinadoConfirmado: null,
+    colunas: [],
   };
 }
 

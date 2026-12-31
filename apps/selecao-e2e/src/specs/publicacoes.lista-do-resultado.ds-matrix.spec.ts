@@ -224,6 +224,44 @@ test('publicação confirmada envia o último assinado confirmado de cada PDF', 
   await conferirPedido(api);
 });
 
+test('mostra as colunas dos arquivos na política a 320 px', async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await prepararPublicacoes(page, info, true);
+  const documento = documentoParaPublicar(true);
+  const arquivos = documento.arquivos.map((arquivo, indice) => ({
+    ...arquivo,
+    formato:
+      indice === 0 ? arquivo.formato : { codigo: 'ODS' as FormatoDeDocumentoCodigo, rotulo: 'ODS' },
+    colunas:
+      indice === 0
+        ? [
+            { cabecalho: 'Inscrição', identificaPessoa: true },
+            { cabecalho: 'Nota', identificaPessoa: false },
+          ]
+        : [
+            { cabecalho: 'Inscrição', identificaPessoa: true },
+            { cabecalho: 'Situação', identificaPessoa: false },
+          ],
+  }));
+  await rotear(page, `${CAMINHO}/documentos-do-resultado/${DOCUMENTO}`, (rota) =>
+    responder(rota, { ...documento, arquivos }),
+  );
+  await abrirFormulario(page);
+  const politica = page.getByRole('region', { name: 'Política de divulgação do certame' });
+  await expect(
+    politica.getByRole('heading', { name: 'Dados que identificam a pessoa na lista gerada' }),
+  ).toBeVisible();
+  await expect(
+    politica.getByRole('heading', { name: 'Colunas do resultado na lista gerada' }),
+  ).toBeVisible();
+  await expect(politica.getByRole('list').nth(1).getByRole('listitem')).toHaveText(['Inscrição']);
+  await expect(politica.getByRole('list').nth(2).getByRole('listitem')).toHaveText([
+    'Nota',
+    'Situação',
+  ]);
+  await conferirAcessibilidade(page);
+});
+
 test('resultado publicado mantém a planilha e explica a indisponibilidade do PDF', async ({
   page,
 }, info) => {

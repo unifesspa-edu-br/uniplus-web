@@ -36,6 +36,7 @@ const documento: DocumentoDoResultadoDto = {
       parte: 1,
       totalDePartes: 1,
       tamanhoEmBytes: 10,
+      colunas: [{ cabecalho: 'Nota final', identificaPessoa: false }],
       assinado: null,
       assinadoConfirmado: { id: 'assinado-1', confirmadoEm: '2027-01-01T00:02:00Z' },
     },

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ReactiveFormsModule, type FormControl } from '@angular/forms';
+import type { DocumentoDoResultadoDto } from '@uniplus/shared-data/selecao';
 
 import type { PoliticaParaConfirmar } from './previstos-do-edital';
 
@@ -22,6 +23,26 @@ import type { PoliticaParaConfirmar } from './previstos-do-edital';
 export class PoliticaDeDivulgacaoComponent {
   readonly politica = input.required<PoliticaParaConfirmar>();
   readonly confirmacao = input.required<FormControl<boolean>>();
+  readonly documento = input<DocumentoDoResultadoDto | null>(null);
+  private readonly colunas = computed(() => {
+    const arquivos = this.documento()?.arquivos ?? [];
+    if (arquivos.some((arquivo) => arquivo.colunas === null)) return [];
+    return arquivos.flatMap((arquivo) => arquivo.colunas ?? []);
+  });
+  readonly dadosDaLista = computed(() => [
+    ...new Set(
+      this.colunas()
+        .filter((coluna) => coluna.identificaPessoa)
+        .map((c) => c.cabecalho),
+    ),
+  ]);
+  readonly colunasDoResultado = computed(() => [
+    ...new Set(
+      this.colunas()
+        .filter((coluna) => !coluna.identificaPessoa)
+        .map((c) => c.cabecalho),
+    ),
+  ]);
   /** A mensagem de erro da confirmação; `null` quando ela não tem erro a mostrar. */
   readonly erro = input<string | null>(null);
   /** O identificador do texto que descreve a seção enquanto a publicação corre. */
