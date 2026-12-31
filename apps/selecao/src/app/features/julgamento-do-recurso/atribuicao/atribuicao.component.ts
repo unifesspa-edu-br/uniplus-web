@@ -289,7 +289,7 @@ export class AtribuicaoDoRecursoComponent implements OnChanges {
     const mensagem = erro ? erro.message : texto;
     this.erroDestino.set(mensagem);
     this.mensagem.set(mensagem);
-    this.pessoas.reload();
+    this.pessoas.reler();
     afterNextRender(() => document.getElementById('aviso-da-atribuicao-dialogo')?.focus(), {
       injector: this.injector,
     });
