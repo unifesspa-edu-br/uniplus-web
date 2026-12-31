@@ -176,7 +176,7 @@ describe('gravação das marcações', () => {
     expect(tela.gravacao().pendente()).toBe(false);
   });
 
-  it('sem resposta do servidor, mantém a escolha como não gravada e permite repetir', async () => {
+  it('sem resposta do servidor, não afirma que não gravou, mantém a escolha e permite repetir', async () => {
     await tela.abrir();
     await tela.marcar(0);
     await tela.aguardarOEnvio();
@@ -184,7 +184,8 @@ describe('gravação das marcações', () => {
     await tela.semResposta(tela.envio());
     await tela.responder(comItens());
 
-    expect(tela.grupo(0).textContent).toContain('Não foi gravada');
+    expect(tela.grupo(0).textContent).toContain('Sem resposta do servidor.');
+    expect(tela.grupo(0).textContent).not.toContain('Não foi gravada');
     expect(tela.gravacao().pendente()).toBe(true);
     await tela.clicar('Gravar o que falta');
     await tela.gravado(tela.envio());

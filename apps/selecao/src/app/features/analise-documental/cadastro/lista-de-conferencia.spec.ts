@@ -1,4 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import type { ItemDeConferenciaDto } from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -231,5 +232,67 @@ describe('lista de conferência', () => {
 
     expect(radios(0)[1].checked).toBe(true);
     expect(descricao(0)).toBe('Ainda não gravada. O que está gravado: Atendido.');
+  });
+
+  it('sem resposta, o item não afirma que não gravou e usa «Antes desta mudança»', () => {
+    definir('respostas', { c1: 'ATENDIDO' });
+    definir('gravacao', {});
+    marcar(0, 1);
+    definir('gravacao', { c1: { situacao: 'falha', motivo: MENSAGEM_SEM_RESPOSTA } });
+
+    expect(descricao(0)).toBe(
+      `Sem resposta do servidor. ${MENSAGEM_SEM_RESPOSTA} Antes desta mudança: Atendido.`,
+    );
+  });
+
+  it('sem resposta sem nada gravado antes, o item diz «Antes desta mudança: sem marcação»', () => {
+    definir('gravacao', {});
+    marcar(0);
+    definir('gravacao', { c1: { situacao: 'falha', motivo: MENSAGEM_SEM_RESPOSTA } });
+
+    expect(descricao(0)).toBe(
+      `Sem resposta do servidor. ${MENSAGEM_SEM_RESPOSTA} Antes desta mudança: sem marcação.`,
+    );
+  });
+
+  it('recusa de verdade mantém «Não foi gravada» e «O que está gravado»', () => {
+    definir('respostas', { c1: 'ATENDIDO' });
+    definir('gravacao', {});
+    marcar(0, 1);
+    definir('gravacao', { c1: { situacao: 'falha', motivo: 'A resposta foi recusada.' } });
+
+    expect(descricao(0)).toBe(
+      'Não foi gravada: A resposta foi recusada. O que está gravado: Atendido.',
+    );
+  });
+
+  it('aviso geral com só falta de resposta não afirma que não gravou', () => {
+    definir('gravacao', {});
+    marcar(0);
+    definir('gravacao', { c1: { situacao: 'falha', motivo: MENSAGEM_SEM_RESPOSTA } });
+
+    expect(anuncio()).toBe('Há marcações sem resposta do servidor. Veja cada item.');
+  });
+
+  it('aviso geral com só recusas mantém o texto de hoje', () => {
+    definir('gravacao', {});
+    marcar(0);
+    definir('gravacao', { c1: { situacao: 'falha', motivo: 'A resposta foi recusada.' } });
+
+    expect(anuncio()).toBe('Há marcações que não foram gravadas. Veja o motivo em cada item.');
+  });
+
+  it('aviso geral com recusa e falta de resposta não afirma nem uma nem outra para todas', () => {
+    definir('gravacao', {});
+    marcar(0);
+    marcar(1);
+    definir('gravacao', {
+      c1: { situacao: 'falha', motivo: 'A resposta foi recusada.' },
+      c2: { situacao: 'falha', motivo: MENSAGEM_SEM_RESPOSTA },
+    });
+
+    expect(anuncio()).toBe(
+      'Há marcações recusadas ou sem resposta do servidor. Veja o motivo em cada item.',
+    );
   });
 });
