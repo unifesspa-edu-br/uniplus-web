@@ -9,7 +9,7 @@ import {
   campoColetado,
   comFormulario,
 } from './inscricao-do-candidato.testing';
-import { respostasFixasDaConta } from './respostas-da-conta';
+import { avisosDoNomeSocialDaConta, respostasFixasDaConta } from './respostas-da-conta';
 
 /** Fernanda Drumond, persona fictícia do portal de documentação. */
 const CPF_DA_PERSONA = '69959836371';
@@ -96,5 +96,74 @@ describe('respostasFixasDaConta: o que a conta fixa e o que o formulário coleta
       'NOME',
     ]);
     expect(respostasFixasDaConta(conta, formularioQueColeta('DATA_NASCIMENTO'))).toEqual({});
+  });
+});
+
+/** Os motivos que a API recusa do nome social, com os mesmos textos dela (UNI-REQ-0153). */
+const MOTIVO_UMA_SO_PALAVRA =
+  'O nome social tem de ter pelo menos duas palavras separadas por espaço. Corrija o nome social em Meu perfil ou responda «Não» à pergunta sobre usar nome social.';
+const MOTIVO_IGUAL_AO_CIVIL =
+  'O nome social não pode ser igual ao nome civil. Corrija o nome social em Meu perfil ou responda «Não» à pergunta sobre usar nome social.';
+
+describe('avisosDoNomeSocialDaConta: o motivo que a conta dá ao nome social escolhido', () => {
+  /** A conta como o portal a lê: o nome social e o civil, com o que importa ao cenário. */
+  const contaCom = (nomeSocial: string, nomeCivil?: string) => ({
+    cpf: CPF_DA_PERSONA,
+    nomeCivil,
+    nomeSocial,
+  });
+
+  it('o nome social de uma só palavra dá o motivo, com as duas saídas', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom('Dandara'), true)).toEqual([MOTIVO_UMA_SO_PALAVRA]);
+  });
+
+  it('o hífen não separa palavras: «Ana-Clara» é uma palavra só', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom('Ana-Clara'), true)).toEqual([MOTIVO_UMA_SO_PALAVRA]);
+  });
+
+  it('espaços repetidos contam como um: dois espaços não enganam a contagem de palavras', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom('Dandara  Plans'), true)).toEqual([]);
+  });
+
+  it('espaços repetidos não enganam a comparação com o nome civil', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom('Ana  Silva', 'Ana Silva'), true)).toEqual([
+      MOTIVO_IGUAL_AO_CIVIL,
+    ]);
+  });
+
+  it('maiúsculas e minúsculas não diferenciam o nome social do civil', () => {
+    expect(
+      avisosDoNomeSocialDaConta(contaCom('FERNANDA DRUMOND', 'fernanda drumond'), true),
+    ).toEqual([MOTIVO_IGUAL_AO_CIVIL]);
+  });
+
+  it('a diferença só de acento vale: o nome social não é igual ao civil', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom('João Silva', 'Joao Silva'), true)).toEqual([]);
+  });
+
+  it('os dois motivos valem ao mesmo tempo, na ordem da API', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom('Ana-Clara', 'Ana-Clara'), true)).toEqual([
+      MOTIVO_UMA_SO_PALAVRA,
+      MOTIVO_IGUAL_AO_CIVIL,
+    ]);
+  });
+
+  it('com a resposta «Não», nenhum motivo', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom('Dandara'), false)).toEqual([]);
+  });
+
+  it('sem resposta à pergunta, nenhum motivo', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom('Dandara'), undefined)).toEqual([]);
+  });
+
+  it('sem nome social na conta, nenhum motivo: a orientação já está no campo', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom(''), true)).toEqual([]);
+    expect(avisosDoNomeSocialDaConta(null, true)).toEqual([]);
+  });
+
+  it('o nome social de duas palavras que não é o civil não tem motivo', () => {
+    expect(avisosDoNomeSocialDaConta(contaCom('Ariel Drumond', 'Fernanda Drumond'), true)).toEqual(
+      [],
+    );
   });
 });

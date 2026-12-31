@@ -127,6 +127,46 @@ describe('descrições do campo do candidato', () => {
     );
   });
 
+  it('liga ao campo o motivo que a conta dá ao nome social fixo', () => {
+    const { tela } = montarCampo(undefined, {
+      respostasFixas: { NOME_SOCIAL: { valor: 'Dandara', exibicao: 'Dandara' } },
+      avisosDoNomeSocial: ['O nome social tem de ter pelo menos duas palavras.'],
+    });
+    const campo = tela.querySelector('insc-campo-do-candidato');
+    const erro = campo?.querySelector('[id$="-erro"]');
+    expect(campo).not.toBeNull();
+    expect(erro).not.toBeNull();
+    expect(erro?.textContent).toContain('O nome social tem de ter pelo menos duas palavras.');
+    expect(campo?.getAttribute('aria-describedby')?.split(' ')).toContain(erro?.id ?? '');
+  });
+
+  it('não repete o motivo que o servidor também recusa', () => {
+    const motivo = 'O nome social tem de ter pelo menos duas palavras.';
+    const { tela } = montarCampo(undefined, {
+      respostasFixas: { NOME_SOCIAL: { valor: 'Dandara', exibicao: 'Dandara' } },
+      avisosDoNomeSocial: [motivo],
+      errosDoServidor: [{ campo: 'NOME_SOCIAL', mensagem: motivo }],
+    });
+    const erro = tela.querySelector('insc-campo-do-candidato .field__error');
+    expect((erro?.textContent?.match(/duas palavras/g) ?? []).length).toBe(1);
+  });
+
+  it('não repete os dois motivos quando a conta dá os dois e a API recusa os dois', () => {
+    const umaPalavra = 'O nome social tem de ter pelo menos duas palavras.';
+    const igualAoCivil = 'O nome social não pode ser igual ao nome civil.';
+    const { tela } = montarCampo(undefined, {
+      respostasFixas: { NOME_SOCIAL: { valor: 'Dandara', exibicao: 'Dandara' } },
+      avisosDoNomeSocial: [umaPalavra, igualAoCivil],
+      errosDoServidor: [
+        { campo: 'NOME_SOCIAL', mensagem: umaPalavra },
+        { campo: 'NOME_SOCIAL', mensagem: igualAoCivil },
+      ],
+    });
+    const texto = tela.querySelector('insc-campo-do-candidato .field__error')?.textContent ?? '';
+    expect((texto.match(/duas palavras/g) ?? []).length).toBe(1);
+    expect((texto.match(/igual ao nome civil/g) ?? []).length).toBe(1);
+  });
+
   it('não associa descrição ao elemento do componente quando o nome social não é fixo', () => {
     const { tela } = montarCampo('Ajuda');
     const campo = tela.querySelector('insc-campo-do-candidato');

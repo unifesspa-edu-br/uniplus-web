@@ -19,6 +19,31 @@ function nomeSocialDaConta(conta: ContaDoCandidato | null): string {
   return conta?.nomeSocial?.trim() ?? '';
 }
 
+/**
+ * A regra do nome social que a API confere (UNI-REQ-0153). O nome é normalizado — acento preservado pelo
+ * NFC, separado por qualquer espaço e remontado com um só espaço —; dois nomes que só diferem de caixa
+ * são o mesmo nome, e o acento, que o NFC preserva, continua diferenciando. Os textos abaixo são os que
+ * a API devolve na recusa e o campo mostra.
+ */
+const MOTIVO_UMA_SO_PALAVRA =
+  'O nome social tem de ter pelo menos duas palavras separadas por espaço. Corrija o nome social em Meu perfil ou responda «Não» à pergunta sobre usar nome social.';
+const MOTIVO_IGUAL_AO_CIVIL =
+  'O nome social não pode ser igual ao nome civil. Corrija o nome social em Meu perfil ou responda «Não» à pergunta sobre usar nome social.';
+
+/** O nome no formato que a API confere: um espaço entre palavras, sem espaço repetido. */
+function nomeNormalizado(nome: string): string {
+  return nome
+    .normalize('NFC')
+    .split(/\s+/)
+    .filter((palavra) => palavra !== '')
+    .join(' ');
+}
+
+/** Dois nomes que só diferem de caixa são iguais; o acento preservado pelo NFC continua diferenciando. */
+function nomesIguaisSemDiferenciarCaixa(primeiro: string, segundo: string): boolean {
+  return nomeNormalizado(primeiro).toLowerCase() === nomeNormalizado(segundo).toLowerCase();
+}
+
 function nomeCivilFixo(conta: ContaDoCandidato | null): RespostaFixa | null {
   const nome = conta?.nomeCivil?.trim() ?? '';
   return nome === '' ? null : { valor: nome, exibicao: nome };
@@ -82,4 +107,24 @@ export function respostasIniciaisDoNomeSocial(
     return {};
   }
   return { DESEJA_NOME_SOCIAL: true };
+}
+
+/**
+ * Os motivos que a conta dá ao nome social que o candidato escolheu usar. Quem hospeda decide; o
+ * formulário só mostra o que recebe e não conhece a regra do nome social. Sem a escolha «Sim» ou sem
+ * nome social na conta, não há motivo a mostrar.
+ */
+export function avisosDoNomeSocialDaConta(
+  conta: ContaDoCandidato | null,
+  respostaDesejaNomeSocial: ValorJson | undefined,
+): readonly string[] {
+  if (respostaDesejaNomeSocial !== true) return [];
+  const social = nomeSocialDaConta(conta);
+  if (social === '') return [];
+  const motivos: string[] = [];
+  if (!nomeNormalizado(social).includes(' ')) motivos.push(MOTIVO_UMA_SO_PALAVRA);
+  const civil = conta?.nomeCivil?.trim() ?? '';
+  if (civil !== '' && nomesIguaisSemDiferenciarCaixa(social, civil))
+    motivos.push(MOTIVO_IGUAL_AO_CIVIL);
+  return motivos;
 }

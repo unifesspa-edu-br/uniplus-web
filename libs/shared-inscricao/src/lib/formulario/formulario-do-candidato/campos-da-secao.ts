@@ -40,6 +40,8 @@ export class CamposDaSecaoComponent {
   readonly idBase = input.required<string>();
   readonly mostrarPendencia = input.required<boolean>();
   readonly respostasFixas = input.required<Readonly<Partial<Record<string, RespostaFixa>>>>();
+  /** Os motivos que a conta dá ao nome social; quem hospeda decide, o campo só mostra. */
+  readonly avisosDoNomeSocial = input<readonly string[] | null>(null);
   readonly permissao = input.required<PermissaoDeEdicao | null>();
   readonly municipiosGravados = input.required<MunicipiosGravados>();
   readonly envio = input.required<EnvioDasRespostas | null>();

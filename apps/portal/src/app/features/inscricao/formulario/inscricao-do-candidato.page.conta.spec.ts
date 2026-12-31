@@ -142,6 +142,20 @@ describe('InscricaoDoCandidatoPage', () => {
     expect(textos.at(-1)?.trim()).toBe('Nenhum nome social cadastrado no seu perfil.');
   };
 
+  /** O motivo que a API recusa do nome social de uma só palavra, com o texto dela (UNI-REQ-0153). */
+  const MOTIVO_UMA_SO_PALAVRA =
+    'O nome social tem de ter pelo menos duas palavras separadas por espaço. Corrija o nome social em Meu perfil ou responda «Não» à pergunta sobre usar nome social.';
+
+  /** A região de erro do campo do nome social; o campo sempre a monta, vazia sem problema nenhum. */
+  const regiaoDeErroDoNomeSocial = (tela: HTMLElement): HTMLElement | null =>
+    (tela.querySelector('[data-campo="NOME_SOCIAL"]') as HTMLElement)?.querySelector(
+      '[id$="-erro"]',
+    );
+
+  /** O texto da região de erro do campo do nome social; vazio quando não há problema nenhum. */
+  const erroDoNomeSocial = (tela: HTMLElement): string =>
+    (regiaoDeErroDoNomeSocial(tela)?.textContent ?? '').trim();
+
   it('o nome social da conta entra na resposta e não se edita', async () => {
     cenario.conta.update((c) => ({ ...c, nomeSocial: 'Ariel Drumond' }));
     cenario.servico.formularios = [COM_NOME_SOCIAL];
@@ -159,6 +173,7 @@ describe('InscricaoDoCandidatoPage', () => {
     const tela = await cenario.abrir();
 
     conferirNomeSocial(tela, 'Nenhum nome social cadastrado no seu perfil.');
+    expect(erroDoNomeSocial(tela)).toBe('');
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos[0].respostas?.['NOME_SOCIAL']).toBeNull();
   });
@@ -205,6 +220,83 @@ describe('InscricaoDoCandidatoPage', () => {
     await cenario.clicar(botao(tela, 'Salvar rascunho'));
     expect(cenario.servico.salvos[0].respostas?.['DESEJA_NOME_SOCIAL']).toBe(false);
     expect(cenario.servico.salvos[0].respostas?.['NOME_SOCIAL']).toBeNull();
+  });
+
+  it('o nome social de uma só palavra mostra o motivo no campo antes de salvar', async () => {
+    cenario.conta.update((c) => ({ ...c, nomeSocial: 'Dandara' }));
+    cenario.servico.formularios = [COM_NOME_SOCIAL];
+    cenario.servico.inscricao = inscricao({ respostas: { DESEJA_NOME_SOCIAL: true } });
+    const tela = await cenario.abrir();
+
+    const social = tela.querySelector('[data-campo="NOME_SOCIAL"]') as HTMLElement;
+    const erro = regiaoDeErroDoNomeSocial(tela);
+    expect(erro).not.toBeNull();
+    expect(erroDoNomeSocial(tela)).toBe(MOTIVO_UMA_SO_PALAVRA);
+    expect(social.querySelector('p')?.textContent?.trim()).toBe('Dandara');
+    expect(social.getAttribute('aria-describedby')?.split(' ')).toContain(erro?.id ?? '');
+    expect(erro?.getAttribute('aria-live')).toBe('polite');
+
+    await cenario.clicar(botao(tela, 'Salvar rascunho'));
+    expect(cenario.servico.salvos[0].respostas?.['NOME_SOCIAL']).toBe('Dandara');
+  });
+
+  it('com a resposta «Não», nenhum aviso aparece no campo', async () => {
+    cenario.conta.update((c) => ({ ...c, nomeSocial: 'Dandara' }));
+    cenario.servico.formularios = [COM_NOME_SOCIAL];
+    cenario.servico.inscricao = inscricao({ respostas: { DESEJA_NOME_SOCIAL: false } });
+    const tela = await cenario.abrir();
+
+    const social = tela.querySelector('[data-campo="NOME_SOCIAL"]') as HTMLElement;
+    expect(erroDoNomeSocial(tela)).toBe('');
+    expect(social.querySelector('p')?.textContent?.trim()).toBe('Dandara');
+  });
+
+  it('ao trocar de «Não» para «Sim», o aviso aparece no campo', async () => {
+    cenario.conta.update((c) => ({ ...c, nomeSocial: 'Dandara' }));
+    cenario.servico.formularios = [COM_NOME_SOCIAL];
+    cenario.servico.inscricao = inscricao({ respostas: { DESEJA_NOME_SOCIAL: false } });
+    const tela = await cenario.abrir();
+
+    expect(erroDoNomeSocial(tela)).toBe('');
+
+    // O radio «Sim» é o primeiro da pergunta.
+    await cenario.clicar(desejaDe(tela)[0]);
+    expect(erroDoNomeSocial(tela)).toBe(MOTIVO_UMA_SO_PALAVRA);
+  });
+
+  it('a recusa da API pelo mesmo motivo não repete o texto no campo', async () => {
+    cenario.conta.update((c) => ({ ...c, nomeSocial: 'Dandara' }));
+    cenario.servico.formularios = [COM_NOME_SOCIAL];
+    cenario.servico.recusaDoEnvio = apiFailure(
+      {
+        type: 'about:blank',
+        title: 'Recusada',
+        status: 422,
+        code: 'uniplus.selecao.inscricao.nome_social_com_uma_so_palavra',
+        traceId: '',
+        errors: [
+          {
+            field: 'NOME_SOCIAL',
+            code: 'uniplus.selecao.inscricao.nome_social_com_uma_so_palavra',
+            message: MOTIVO_UMA_SO_PALAVRA,
+          },
+        ],
+      },
+      422,
+      new HttpHeaders(),
+    );
+    cenario.servico.inscricao = inscricao({
+      ...RESPONDIDA,
+      respostas: { ...RESPONDIDA.respostas, DESEJA_NOME_SOCIAL: true },
+    });
+    const tela = await cenario.abrir();
+
+    await cenario.irAoUltimoPasso(tela);
+    await cenario.clicar(botao(tela, 'Enviar inscrição'));
+
+    const texto = erroDoNomeSocial(tela);
+    expect(texto).toContain(MOTIVO_UMA_SO_PALAVRA);
+    expect((texto.match(/pelo menos duas palavras/g) ?? []).length).toBe(1);
   });
 
   it('a recusa do envio sem nome social na conta aparece no campo, com a orientação', async () => {

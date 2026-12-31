@@ -140,6 +140,7 @@ indice = $index) {
       [municipiosGravados]="tela.carregado.municipiosGravados"
       [termosAceitosIniciais]="tela.carregado.termosAceitos"
       [respostasFixas]="respostasFixas().get(tela.codigo) ?? {}"
+      [avisosDoNomeSocial]="avisosDoNomeSocial()"
       [pressupostos]="pressupostos().get(tela.codigo) ?? {}"
       [semDocumentos]="semDocumentos"
       [errosDoServidor]="preenchimento.recusasDe(tela.codigo)"
