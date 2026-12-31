@@ -17,6 +17,7 @@ const PARAMETROS = {
   toleranciaDeAtrasoDaPessoaCandidataEmMinutos: 10,
   toleranciaDeAtrasoDaBancaEmMinutos: 0,
   antecedenciaMinimaDeAvisoEmHoras: null,
+  discussaoGravada: false,
 };
 
 describe('CadastroDasBancasApi', () => {

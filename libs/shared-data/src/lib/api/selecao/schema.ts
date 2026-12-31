@@ -2705,6 +2705,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias/{portariaId}/pessoas/{pessoaId}/email-institucional": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put: operations["AtualizarEmailInstitucionalDaPessoaDaPortaria"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/portarias/{portariaId}/pessoas/{pessoaId}": {
         readonly parameters: {
             readonly query?: never;
@@ -3930,6 +3946,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/sessoes/{sessaoId}/salas/tentativas": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["TentarDeNovoAsSalasDaSessaoDaBanca"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/etapas/{etapaId}/bancas/{bancaId}/sessoes/{sessaoId}/presencas": {
         readonly parameters: {
             readonly query?: never;
@@ -4603,6 +4635,7 @@ export interface components {
             readonly alterarHorario: components["schemas"]["AcaoDeRemarcarDto"];
             readonly incluirParticipantes: components["schemas"]["AcaoDaSessaoDto"];
             readonly passarParticipantes: components["schemas"]["AcaoDaSessaoDto"];
+            readonly tentarSalasDeNovo?: null | components["schemas"]["AcaoDaSessaoDto"];
             readonly informarLinkDaEntrevista?: null | components["schemas"]["AcaoDaSessaoDto"];
             readonly informarLinkDaDiscussao?: null | components["schemas"]["AcaoDaSessaoDto"];
         };
@@ -4747,6 +4780,7 @@ export interface components {
             readonly toleranciaDeAtrasoDaBancaEmMinutos: null | number;
             /** Format: int32 */
             readonly antecedenciaMinimaDeAvisoEmHoras: null | number;
+            readonly discussaoGravada: null | boolean;
             readonly etagDosParametrosDaEntrevista: string;
             readonly listaDeConferencia: null | components["schemas"]["ListaDeConferenciaDaAnaliseDto"];
             readonly etagDaListaDeConferencia: string;
@@ -5145,6 +5179,10 @@ export interface components {
             /** Format: uuid */
             readonly atribuicaoVistaId: null | string;
             readonly justificativa: string;
+        };
+        readonly AtualizarEmailInstitucionalRequest: {
+            /** @description CPF (apenas dígitos, sem formatação). PII — sempre mascarar em logs ('***.999.999-**', ADR-0011). */
+            readonly cpf: null | string;
         };
         readonly AtualizarMotivoDeDecisaoCommand: {
             /** Format: uuid */
@@ -7009,6 +7047,7 @@ export interface components {
             readonly toleranciaDeAtrasoDaBancaEmMinutos: null | number;
             /** Format: int32 */
             readonly antecedenciaMinimaDeAvisoEmHoras: null | number;
+            readonly discussaoGravada: null | boolean;
         };
         readonly DefinirPrazoDaManifestacaoRequest: {
             /**
@@ -14952,6 +14991,10 @@ export interface components {
             readonly local?: null | string;
             readonly linkDaEntrevistaInformado?: null | boolean;
             readonly linkDaDiscussaoInformado?: null | boolean;
+            readonly salaDaEntrevista?: null | components["schemas"]["SituacaoDaSala"];
+            readonly salaDaDiscussao?: null | components["schemas"]["SituacaoDaSala"];
+            readonly convitesDaEntrevista?: null | components["schemas"]["SituacaoDosConvites"];
+            readonly convitesDaDiscussao?: null | components["schemas"]["SituacaoDosConvites"];
             readonly precisaRemarcar: boolean;
             readonly participantes: readonly components["schemas"]["ParticipanteDaSessaoDto"][];
             readonly acoes?: null | components["schemas"]["AcoesDaSessaoDto"];
@@ -15138,6 +15181,22 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDaProvaNoEnemCodigo: SituacaoDaProvaNoEnemCodigo;
+        readonly SituacaoDaSala: {
+            readonly codigo: components["schemas"]["SituacaoDaSalaCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `POR_CRIAR`: Sala por criar
+         *     - `AGUARDANDO_CONFERENCIA`: Aguardando o link da sala
+         *     - `CONFIGURANDO`: Sala em configuração
+         *     - `PRONTA`: Sala pronta
+         *     - `NAO_CRIADA`: Sala não criada
+         *     - `POR_CANCELAR`: Sala por cancelar
+         *     - `CANCELADA`: Sala cancelada
+         *     - `LINK_INFORMADO`: Link informado à mão
+         * @enum {string}
+         */
+        readonly SituacaoDaSalaCodigo: SituacaoDaSalaCodigo;
         readonly SituacaoDasModalidades: {
             readonly codigo: components["schemas"]["SituacaoDasModalidadesCodigo"];
             readonly rotulo: string;
@@ -15398,6 +15457,18 @@ export interface components {
          * @enum {string}
          */
         readonly SituacaoDoResultadoPreliminarCodigo: SituacaoDoResultadoPreliminarCodigo;
+        readonly SituacaoDosConvites: {
+            readonly codigo: components["schemas"]["SituacaoDosConvitesCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `POR_ENVIAR`: Convites por enviar
+         *     - `ENVIADOS`: Convites enviados
+         *     - `ENVIADOS_SEM_TODA_A_BANCA`: Convites enviados; falta o e-mail institucional de integrante da banca
+         *     - `NAO_ENVIADOS`: Convites não enviados
+         * @enum {string}
+         */
+        readonly SituacaoDosConvitesCodigo: SituacaoDosConvitesCodigo;
         readonly SituacaoDosPareceresDto: {
             /** Format: uuid */
             readonly produtoId: string;
@@ -33067,6 +33138,125 @@ export interface operations {
             };
         };
     };
+    readonly AtualizarEmailInstitucionalDaPessoaDaPortaria: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly portariaId: string;
+                readonly pessoaId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["AtualizarEmailInstitucionalRequest"];
+                readonly "application/*+json": components["schemas"]["AtualizarEmailInstitucionalRequest"];
+            };
+        };
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            readonly 429: {
+                headers: {
+                    /** @description Segundos que faltam para o período do limite terminar e a pessoa poder consultar de novo. */
+                    readonly "Retry-After"?: number;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly RetirarPessoaDaPortaria: {
         readonly parameters: {
             readonly query?: never;
@@ -40823,6 +41013,116 @@ export interface operations {
             };
         };
     };
+    readonly TentarDeNovoAsSalasDaSessaoDaBanca: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Precondição de concorrência (RFC 9110 §13.1.1) — o ETag da revisão lida. OBRIGATÓRIO nesta rota: sem a precondição ela responde 428. Comparação FORTE: uma weak tag (W/"...") nunca casa, e produz 412. */
+                readonly "If-Match": string;
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly etapaId: string;
+                readonly bancaId: string;
+                readonly sessaoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description No Content */
+            readonly 204: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Failed */
+            readonly 412: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Precondition Required */
+            readonly 428: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly RegistrarPresencasNaSessaoDaBanca: {
         readonly parameters: {
             readonly query?: never;
@@ -43558,6 +43858,16 @@ export enum SituacaoDaProvaNoEnemCodigo {
     PRESENTE = "PRESENTE",
     AUSENTE = "AUSENTE"
 }
+export enum SituacaoDaSalaCodigo {
+    POR_CRIAR = "POR_CRIAR",
+    AGUARDANDO_CONFERENCIA = "AGUARDANDO_CONFERENCIA",
+    CONFIGURANDO = "CONFIGURANDO",
+    PRONTA = "PRONTA",
+    NAO_CRIADA = "NAO_CRIADA",
+    POR_CANCELAR = "POR_CANCELAR",
+    CANCELADA = "CANCELADA",
+    LINK_INFORMADO = "LINK_INFORMADO"
+}
 export enum SituacaoDasModalidadesCodigo {
     CONCORRE = "CONCORRE",
     NAO_CONCORRE = "NAO_CONCORRE",
@@ -43676,6 +43986,12 @@ export enum SituacaoDoResultadoPreliminarCodigo {
     EM_ENVIO = "EM_ENVIO",
     EM_AVALIACAO = "EM_AVALIACAO",
     PUBLICADO = "PUBLICADO"
+}
+export enum SituacaoDosConvitesCodigo {
+    POR_ENVIAR = "POR_ENVIAR",
+    ENVIADOS = "ENVIADOS",
+    ENVIADOS_SEM_TODA_A_BANCA = "ENVIADOS_SEM_TODA_A_BANCA",
+    NAO_ENVIADOS = "NAO_ENVIADOS"
 }
 export enum SituacaoDoVinculoAtivoCodigo {
     NAO_SE_APLICA = "NAO_SE_APLICA",
