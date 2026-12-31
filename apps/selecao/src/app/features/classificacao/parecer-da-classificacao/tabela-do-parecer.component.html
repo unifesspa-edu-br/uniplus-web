@@ -40,27 +40,45 @@
               <td data-label="Cursos">
                 <ul>
                   @for (curso of linha.cursos; track $index) {
-                    <li>{{ curso }}</li>
+                    <li>
+                      {{ curso.titulo }}
+                      <ul>
+                        @for (dado of curso.conferencia; track $index) {
+                          <li>{{ dado }}</li>
+                        }
+                      </ul>
+                    </li>
                   }
                 </ul>
               </td>
               <td data-label="Parecer">
-                @if (linha.parecer; as parecer) {
-                  @if (parecer.deixouDeValer) {
-                    <p>Deixou de valer: {{ parecer.motivoDeNaoValer }}.</p>
-                    <p>Parecer anterior:</p>
+                <!-- Um bloco só: no cartão da tela estreita, a célula dispõe os filhos lado a lado. -->
+                <div>
+                  @if (linha.parecer; as parecer) {
+                    @if (parecer.deixouDeValer) {
+                      <p>Deixou de valer: {{ parecer.motivoDeNaoValer }}.</p>
+                      <p>Parecer anterior:</p>
+                    }
+                    <p>{{ parecer.motivo }}</p>
+                    @if (parecer.itens) {
+                      <p>Itens do edital: {{ parecer.itens }}</p>
+                    }
+                    @if (parecer.temTexto) {
+                      <p>Há texto complementar.</p>
+                    }
+                    <p>Registrado em {{ parecer.decididoEm | dateBr: 'datetime' }}</p>
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm"
+                      [attr.aria-label]="'Ler o parecer da inscrição ' + linha.identificacao"
+                      (click)="lerParecer.emit(linha)"
+                    >
+                      Ler o parecer
+                    </button>
+                  } @else {
+                    Sem parecer
                   }
-                  <p>{{ parecer.motivo }}</p>
-                  @if (parecer.itens) {
-                    <p>Itens do edital: {{ parecer.itens }}</p>
-                  }
-                  @if (parecer.temTexto) {
-                    <p>Há texto complementar.</p>
-                  }
-                  <p>Registrado em {{ parecer.decididoEm | dateBr: 'datetime' }}</p>
-                } @else {
-                  Sem parecer
-                }
+                </div>
               </td>
               @if (mostraAcoes()) {
                 <td data-label="Ações">

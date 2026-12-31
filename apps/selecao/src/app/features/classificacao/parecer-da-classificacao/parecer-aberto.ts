@@ -34,6 +34,7 @@ export class ParecerAberto extends MotivosDoDialogo {
   private readonly abertura = signal<AberturaDoParecer | null>(null);
   readonly sentido = computed(() => this.abertura()?.alvo.sentido ?? 'FAVORAVEL');
   readonly causas = computed(() => this.abertura()?.alvo.causas ?? []);
+  readonly cursos = computed(() => this.abertura()?.alvo.cursos ?? []);
   readonly disponiveis = computed(() => motivosDoSentido(this.abertura()));
   readonly carregando = signal(false).asReadonly();
   readonly erro = signal<string | null>(null).asReadonly();

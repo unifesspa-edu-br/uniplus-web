@@ -5,7 +5,7 @@ import type {
   SentidoDoParecerCodigo,
 } from '@uniplus/shared-data/selecao';
 import type { EscopoDoParecer } from '../../parecer-da-banca/parecer-em-conjunto';
-import type { LinhaDoParecer } from './linha-do-parecer';
+import type { CursoNaLinha, LinhaDoParecer } from './linha-do-parecer';
 
 /** As inscrições que recebem o mesmo parecer, fixadas quando o diálogo abre. */
 export interface AlvoDoParecer {
@@ -14,6 +14,8 @@ export interface AlvoDoParecer {
   readonly escopo: EscopoDoParecer<ConsultaDosPareceres>;
   readonly quantidade: number;
   readonly descricao: string;
+  /** Os dados de conferência, só quando o parecer é de uma pessoa. */
+  readonly cursos: readonly CursoNaLinha[];
 }
 
 function escopoDas(linhas: readonly LinhaDoParecer[]) {
@@ -24,6 +26,7 @@ function escopoDas(linhas: readonly LinhaDoParecer[]) {
       numeroPorId: Object.fromEntries(linhas.map((linha) => [linha.id, linha.numero])),
     },
     quantidade: linhas.length,
+    cursos: linhas.length === 1 ? linhas[0].cursos : [],
   };
 }
 
@@ -89,5 +92,6 @@ export function alvoDoFiltro({ consulta, quantidade, grupos }: FiltroEmTela): Al
     escopo: { tipo: 'filtro', filtro: consulta, quantidade },
     quantidade,
     descricao: 'do filtro sem parecer que valha',
+    cursos: [],
   };
 }
