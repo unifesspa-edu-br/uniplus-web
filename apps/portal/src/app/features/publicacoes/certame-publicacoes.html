@@ -44,7 +44,11 @@
           <span class="publicacao-timeline__data">{{ publicacao.data | dateBr: 'short' }}</span>
           <ui-tag variant="primary">{{ publicacao.tipo }}</ui-tag>
         </div>
-        <h4 class="publicacao-timeline__evento-titulo">{{ publicacao.titulo }}</h4>
+        <h4 class="publicacao-timeline__evento-titulo">
+          {{ publicacao.titulo }}<span class="sr-only"
+            >, {{ publicacao.data | dateBr: 'short' }}</span
+          >
+        </h4>
         @for (aviso of avisosDaPublicacao(publicacao); track $index) {
         <p class="publicacao-timeline__aviso">
           <i class="pi pi-info-circle" aria-hidden="true"></i>
@@ -80,7 +84,7 @@
             >
               <li>
                 <ng-container
-                  *ngTemplateOutlet="documentoLink; context: { $implicit: principal }"
+                  *ngTemplateOutlet="documentoLink; context: { $implicit: principal, titulo: publicacao.titulo }"
                 />
               </li>
             </ul>
@@ -100,7 +104,9 @@
             >
               @for (anexo of publicacao.documentos.anexos; track $index) {
               <li>
-                <ng-container *ngTemplateOutlet="documentoLink; context: { $implicit: anexo }" />
+                <ng-container
+                  *ngTemplateOutlet="documentoLink; context: { $implicit: anexo, titulo: publicacao.titulo }"
+                />
               </li>
               }
             </ul>
@@ -129,7 +135,7 @@
   } }
 </div>
 
-<ng-template #documentoLink let-documento>
+<ng-template #documentoLink let-documento let-titulo="titulo">
   <a
     class="publicacao-timeline__link"
     [href]="documento.url"
@@ -146,6 +152,6 @@
     <span class="publicacao-timeline__link-meta"
       >{{ ' (' + documento.formato + ', ' + documento.tamanho + ')' }}</span
     >
-    <span class="sr-only">, abre em nova aba</span>
+    <span class="sr-only"> — {{ titulo }}, abre em nova aba</span>
   </a>
 </ng-template>

@@ -141,6 +141,26 @@ describe('PublicacoesRepository', () => {
     ]);
   });
 
+  it('usa o papel da API para resultados com títulos iguais e correção', async () => {
+    const base = pagina(medicina);
+    const original = base.linhaDoTempo[0];
+    const eventos: EventoDaLinhaDoTempoResponse[] = [
+      { ...original, titulo: 'Resultado', papel: { codigo: 'DEFINITIVO', rotulo: 'Definitivo' } },
+      { ...original, titulo: 'Resultado', papel: { codigo: 'PRELIMINAR', rotulo: 'Preliminar' } },
+      { ...original, titulo: 'Retificação', papel: { codigo: 'PRELIMINAR', rotulo: 'Preliminar' } },
+      { ...original, titulo: 'Convocação', papel: null },
+    ];
+    const resultado = await buscar([medicina], () =>
+      controller.expectOne(url(medicina)).flush({ ...base, linhaDoTempo: eventos }),
+    );
+    expect(resultado.get(medicina.processoSeletivoId)?.publicacoes.map((p) => p.titulo)).toEqual([
+      'Resultado — Definitivo',
+      'Resultado — Preliminar',
+      'Retificação — Preliminar',
+      'Convocação',
+    ]);
+  });
+
   it('separa o principal dos anexos, qualquer que seja a ordem da lista, com formato e tamanho legíveis', async () => {
     const porCertame = await buscar([medicina], () =>
       controller.expectOne(url(medicina)).flush(pagina(medicina)),
