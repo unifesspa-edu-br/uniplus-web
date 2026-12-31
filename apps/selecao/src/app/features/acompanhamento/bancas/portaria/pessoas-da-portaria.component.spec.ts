@@ -139,11 +139,19 @@ describe('PessoasDaPortariaComponent', () => {
     await clicar(fixture, 'Retirar');
     await agir('Retirar da portaria', 'sel-retirar-pessoa-dialog');
     recusar(http.expectOne(ROTA_DA_PESSOA), 422, [
-      'uniplus.selecao.portaria.pessoa_em_banca_nao_encerrada',
+      {
+        codigo: 'uniplus.selecao.portaria.pessoa_em_banca_nao_encerrada',
+        mensagem: 'A pessoa integra a Banca de Documentos.',
+      },
+      {
+        codigo: 'uniplus.selecao.portaria.pessoa_em_banca_nao_encerrada',
+        mensagem: 'A pessoa integra a Banca de Entrevistas.',
+      },
     ]);
     await assentar(fixture);
 
-    expect(textoDe(fixture)).toContain('Mensagem da API');
+    expect(textoDe(fixture)).toContain('Banca de Documentos');
+    expect(textoDe(fixture)).toContain('Banca de Entrevistas');
   });
 
   it('relê a portaria quando a pessoa mudou durante a retirada', async () => {

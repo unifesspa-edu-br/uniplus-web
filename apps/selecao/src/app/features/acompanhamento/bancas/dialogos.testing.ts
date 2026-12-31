@@ -119,14 +119,30 @@ export async function clicar(fixture: ComponentFixture<unknown>, texto: string):
   await assentar(fixture);
 }
 
-function corpoDaRecusa(status: number, codigos: readonly string[], field?: string) {
+function errosDaRecusa(
+  codigos: readonly (string | { codigo: string; mensagem: string })[],
+  field?: string,
+) {
+  return codigos.map((item) =>
+    typeof item === 'string'
+      ? { code: item, field, message: 'Mensagem da API' }
+      : { code: item.codigo, field, message: item.mensagem },
+  );
+}
+
+function corpoDaRecusa(
+  status: number,
+  codigos: readonly (string | { codigo: string; mensagem: string })[],
+  field?: string,
+) {
+  const errors = errosDaRecusa(codigos, field);
   return {
     type: 'about:blank',
     title: 'Recusa',
     status,
-    code: codigos[0] ?? 'uniplus.erro',
+    code: errors[0]?.code ?? 'uniplus.erro',
     traceId: '',
-    errors: codigos.map((code) => ({ code, field, message: 'Mensagem da API' })),
+    errors,
   };
 }
 
@@ -134,7 +150,7 @@ function corpoDaRecusa(status: number, codigos: readonly string[], field?: strin
 export function recusar(
   req: TestRequest,
   status: number,
-  codigos: readonly string[] = [],
+  codigos: readonly (string | { codigo: string; mensagem: string })[] = [],
   { campo, ...cabecalhos }: Readonly<Record<string, string>> & { readonly campo?: string } = {},
 ): void {
   const headers = { 'content-type': 'application/problem+json', ...cabecalhos };
