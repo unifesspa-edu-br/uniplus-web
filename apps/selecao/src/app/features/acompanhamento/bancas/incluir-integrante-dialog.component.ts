@@ -13,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -49,6 +50,7 @@ const CAMPO_DA_RECUSA: Readonly<Record<string, string>> = {
   nao_se_aplica_a_analise: 'portaria',
   pessoa_nao_encontrada: 'pessoa',
   pessoa_retirada: 'pessoa',
+  titular_em_banca_paralela: 'pessoa',
   termo_em_verificacao: 'pessoa',
   termo_recusado: 'pessoa',
   termo_ausente: 'pessoa',
@@ -140,6 +142,7 @@ export class IncluirIntegranteDialogComponent {
   });
 
   constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.esquecerARecusa());
     effect(() => {
       this.pedidoIncerto();
       const aberto = this.aberto();
@@ -149,6 +152,12 @@ export class IncluirIntegranteDialogComponent {
       if (this.aberto() && this.pedidoIncerto().aceitaSemDono())
         untracked(() => this.concluirRetomado());
     });
+  }
+
+  private esquecerARecusa(): void {
+    if (this.envio().recusa() && !this.envio().enviando() && !this.pedidoIncerto().retido()) {
+      this.envio().recomecar();
+    }
   }
 
   /** O texto da recusa do campo: a da API, ou a de preenchimento quando a pessoa já tentou enviar. */

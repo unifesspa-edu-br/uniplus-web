@@ -120,10 +120,13 @@ export const PESSOA_ESCOLHIVEL = pessoaDaPortaria({
 
 const lida = (body: unknown) => of(new HttpResponse({ status: 200, body }));
 
-/** Responde na hora as leituras da escolha de quem entra na banca, com uma portaria e uma pessoa. */
+/** Responde na hora as leituras da escolha de quem entra na banca. */
 export const portariasDaAnaliseDeTeste: HttpInterceptorFn = (pedido, seguir) => {
   if (pedido.method !== 'GET') return seguir(pedido);
   if (pedido.url.endsWith('/portarias') && pedido.params.has('analiseId')) return lida([PORTARIA]);
   if (!pedido.url.endsWith(`/portarias/${PORTARIA_ID}`)) return seguir(pedido);
-  return lida({ ...PORTARIA, pessoas: [PESSOA_ESCOLHIVEL] });
+  return lida({
+    ...PORTARIA,
+    pessoas: [PESSOA_ESCOLHIVEL, { ...PESSOA_ESCOLHIVEL, id: 'pessoa-2' }],
+  });
 };

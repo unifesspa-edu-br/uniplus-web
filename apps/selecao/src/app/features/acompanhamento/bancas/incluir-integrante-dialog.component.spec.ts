@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA } from '@uniplus/shared-core/http';
 
 import { ROTA_DA_BANCA_DA_FASE } from './bancas.testing';
-import { assentar, clicar, recusar, textoDe } from './dialogos.testing';
+import { assentar, clicar, escolher, recusar, textoDe } from './dialogos.testing';
 import {
   abrirDialogoDeInclusao,
   preencherInclusao,
@@ -103,6 +103,65 @@ describe('IncluirIntegranteDialogComponent: inclusão da pessoa', () => {
     await assentar(fixture);
 
     expect(campoDaPessoa().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('mostra a banca paralela junto da pessoa e no aviso', async () => {
+    await montar();
+    await preencher();
+    await clicar(fixture, 'Incluir pessoa');
+    const mensagem = 'A pessoa já atua na banca «Banca de Documentos», que faz a mesma análise.';
+    recusar(http.expectOne(ROTA), 422, [
+      { codigo: 'uniplus.selecao.banca.titular_em_banca_paralela', mensagem },
+    ]);
+    await assentar(fixture);
+
+    const campo = campoDaPessoa();
+    const descricao = campo.getAttribute('aria-describedby') ?? '';
+    expect(
+      descricao
+        .split(' ')
+        .some((id) => document.getElementById(id)?.textContent?.includes(mensagem)),
+    ).toBe(true);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-recusa-geral]')?.textContent,
+    ).toContain(mensagem);
+    expect(campo.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-recusa-geral]'),
+    );
+  });
+
+  it.each([
+    ['Pessoa', 'pessoa-2'],
+    ['Titularidade', 'SUPLENTE'],
+  ])('retira toda a recusa da banca paralela ao mudar %s', async (rotulo, valor) => {
+    await montar();
+    await preencher();
+    await clicar(fixture, 'Incluir pessoa');
+    const mensagem = 'A pessoa já atua em outra banca que faz a mesma análise.';
+    recusar(http.expectOne(ROTA), 422, [
+      { codigo: 'uniplus.selecao.banca.titular_em_banca_paralela', mensagem },
+    ]);
+    await assentar(fixture);
+    expect(textoDe(fixture)).toContain(mensagem);
+
+    await escolher(fixture, rotulo, valor);
+
+    expect(textoDe(fixture)).not.toContain(mensagem);
+    expect(campoDaPessoa().getAttribute('aria-invalid')).not.toBe('true');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-recusa-geral]')).toBeNull();
+  });
+
+  it('mantém o aviso de resposta incerta quando o formulário muda', async () => {
+    await montar();
+    await preencher();
+    recusar(await incluir(), 503);
+    await assentar(fixture);
+
+    await escolher(fixture, 'Titularidade', 'SUPLENTE');
+
+    expect(textoDe(fixture)).toContain('não sabemos se a operação foi feita');
+    expect(textoDe(fixture)).toContain('Este é o envio anterior');
   });
 
   it('pede a tentativa com a mesma chave quando não houve resposta, e diz que não sabe se foi feito', async () => {

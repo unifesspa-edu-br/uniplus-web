@@ -77,8 +77,6 @@ export const TEXTOS_DAS_RECUSAS_DA_COMPOSICAO: Readonly<Record<string, string>> 
     'A composição precisa de uma presidência titular, e de uma só. Ajuste as funções e confirme de novo.',
   vice_fora_do_declarado:
     'A banca só pode ter vice-presidência titular quando a declara, e uma só. Ajuste as funções e confirme de novo.',
-  titular_em_banca_paralela:
-    'Uma das pessoas já é titular de outra banca que faz a mesma análise. Ela só pode atuar nas duas se ambas tiverem períodos de trabalho que não coincidam. Escolha outra pessoa como titular, retire a designação dela na outra banca ou ajuste os períodos de trabalho, antes de confirmar.',
 };
 
 export const TEXTO_DO_ENVIO_SEM_RESPOSTA =
