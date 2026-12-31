@@ -10,6 +10,7 @@ entrada.campo;
   [respostaDaUf]="respostaDaUf(campo)"
   [mostrarPendencia]="mostrarPendencia()"
   [fixa]="respostasFixas()[campo.campo.dadoCodigo] ?? null"
+  [avisosDoNomeSocial]="avisosDoNomeSocial()"
   [permissao]="permissao()"
   [erroDoServidor]="mensagemDosErros(recusas().erros(), campo.campo.dadoCodigo)"
   [erroBairro]="mensagemDosErros(recusas().erros(), campo.campo.dadoCodigo + '.bairro')"

@@ -62,7 +62,7 @@ import { codigoDoCampoDoAviso, orientacaoDoAviso } from './orientacao-do-aviso-d
 import { PreenchimentoDosFormularios, type RecusaDoResumo } from './preenchimento-dos-formularios';
 import { ReavaliacaoDaInscricao } from './reavaliacao-da-inscricao';
 import type { AvisoDeEdicao } from './tipos-das-edicoes-nao-salvas';
-import { respostasFixasDaConta } from './respostas-da-conta';
+import { avisosDoNomeSocialDaConta, respostasFixasDaConta } from './respostas-da-conta';
 
 /**
  * A inscrição do candidato num processo: os formulários da versão em que está a inscrição, preenchidos
@@ -178,6 +178,14 @@ export class InscricaoDoCandidatoPage implements OnInit {
       ),
   );
 
+  /** O motivo que a conta dá ao nome social que o candidato quer usar; o formulário só o mostra. */
+  protected readonly avisosDoNomeSocial = computed(() =>
+    avisosDoNomeSocialDaConta(
+      this.usuario.user(),
+      this.preenchimento.simulacao().respostas?.['DESEJA_NOME_SOCIAL'],
+    ),
+  );
+
   private readonly derivadosPorFormulario = computed(
     () => {
       const respostas = this.preenchimento.simulacao().respostas ?? {};
@@ -270,15 +278,11 @@ export class InscricaoDoCandidatoPage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.carregar();
+    this.leitura.carregar(this.processoId());
   }
 
   confirmarSaida(): boolean | Promise<boolean> {
     return this.confirmacaoDeSaida()?.confirmar() ?? true;
-  }
-
-  protected carregar(): void {
-    this.leitura.carregar(this.processoId());
   }
 
   protected escolherOferta(valor: string | null): void {

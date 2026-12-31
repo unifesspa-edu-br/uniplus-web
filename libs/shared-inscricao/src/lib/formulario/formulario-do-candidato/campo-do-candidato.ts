@@ -91,6 +91,8 @@ export class CampoDoCandidatoComponent {
   readonly caminho = input<string | null>(null);
   /** A recusa do servidor a esta resposta, até o candidato mudá-la. */
   readonly erroDoServidor = input<string | null>(null);
+  /** Os motivos que a conta dá ao nome social fixo; o campo só os mostra, sem conhecer a regra. */
+  readonly avisosDoNomeSocial = input<readonly string[] | null>(null);
   readonly erroBairro = input<string | null>(null);
   readonly erroLogradouro = input<string | null>(null);
   /** O dia do envio, `AAAA-MM-DD`, contra o qual contam os limites de data; nulo quando não se sabe. */
@@ -144,14 +146,6 @@ export class CampoDoCandidatoComponent {
     entradaDoCampo(this.campo().formato?.codigo, this.controle()),
   );
 
-  /**
-   * A escolha que não tem valores no campo nem opções limitadas pelas regras: só resta escrever o
-   * código. A que as regras limitam continua escolha, mesmo quando nenhuma opção vale no momento.
-   */
-  private readonly semValoresConhecidos = computed(() =>
-    semValoresConhecidos(this.campo(), this.noPasso().avaliado),
-  );
-
   protected readonly dicaDasEscolhas = computed(() => {
     const minimo = this.campo().quantidadeMinimaDeEscolhas;
     const maximo = this.campo().quantidadeMaximaDeEscolhas;
@@ -165,7 +159,7 @@ export class CampoDoCandidatoComponent {
     if (this.fixa()) return 'fixa';
     if (this.emLeitura()) return 'leitura';
     const controle = controleDoTipo(this.apresentacao().tipoDeCampo.codigo, {
-      semValoresConhecidos: this.semValoresConhecidos(),
+      semValoresConhecidos: semValoresConhecidos(this.campo(), this.noPasso().avaliado),
       opcoes: this.opcoes().length,
     });
     return controle === 'texto' &&
@@ -273,6 +267,7 @@ export class CampoDoCandidatoComponent {
       numeroInvalido: this.numeroInvalido(),
       dataConferida: this.saiu() || this.mostrarPendencia(),
       erroDoServidor: this.erroDoServidor(),
+      avisosDoNomeSocial: this.nomeSocialFixo() ? (this.avisosDoNomeSocial() ?? []) : null,
     }),
     ...this.problemasDasEscolhas(),
     ...this.recusasDasPartesEmLeitura(),

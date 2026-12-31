@@ -63,7 +63,6 @@ import { RevisaoDoFormulario } from './revisao-do-formulario';
 import { DecisoesDaAvaliacao } from './decisoes-da-avaliacao';
 import { IndicadorDosPassos } from './indicador-dos-passos';
 import { NavegacaoDosPassos } from './navegacao-dos-passos';
-import { type PassoDoFormulario } from './passos-do-formulario';
 import type { PermissaoDeEdicao } from './permissao-de-edicao';
 import type { RespostasGravadas } from './confirmacao-do-campo';
 import { contemOCampo, tituloDasRecusas } from './recusas-do-servidor';
@@ -140,6 +139,8 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   readonly termosAceitosIniciais = input<readonly string[]>([]);
   /** As respostas que o candidato não altera, pelo dado. Entram na simulação e o campo só as mostra. */
   readonly respostasFixas = input<Readonly<Partial<Record<string, RespostaFixa>>>>({});
+  /** Os motivos que a conta dá ao nome social; quem hospeda decide, o campo só mostra. */
+  readonly avisosDoNomeSocial = input<readonly string[] | null>(null);
   /**
    * As recusas do servidor. Cada uma aparece ao lado do que recusou e some quando o candidato o muda;
    * uma nova resposta leva à seção da primeira e põe o foco nela.
@@ -277,7 +278,7 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
     comPendencia: () => this.conferencia.chavesComPendencia(),
     semConclusao: () => this.conferencia.chavesSemConclusao(),
     comPerguntaSemResposta: () => this.conferencia.chavesComPerguntaSemResposta(),
-    comRecusa: (passo) => this.comErro(passo),
+    comRecusa: (passo) => this.recusas.daSecao(passo) > 0,
   });
 
   protected readonly revisao = new RevisaoDoFormulario({
@@ -381,10 +382,6 @@ export class FormularioDoCandidatoComponent implements AvisosDaTela {
   protected irAoCampoDaAvaliacao(campo: string): void {
     if (this.passos().some((passo) => contemOCampo(passo, campo))) this.navegacao.irAoCampo(campo);
     else this.campoDeOutroFormulario.emit(campo);
-  }
-
-  protected comErro(passo: PassoDoFormulario): boolean {
-    return this.recusas.daSecao(passo) > 0;
   }
 
   protected alternarAceite(termo: TermoApresentado, evento: Event): void {

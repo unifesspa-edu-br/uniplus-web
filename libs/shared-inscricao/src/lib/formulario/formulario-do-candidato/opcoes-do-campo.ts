@@ -7,6 +7,10 @@ export interface OpcaoDoCampo extends ValorSelecionavel {
   readonly foraDasOpcoes?: boolean;
 }
 
+/**
+ * A escolha que não tem valores no campo nem opções limitadas pelas regras: só resta escrever o
+ * código. A que as regras limitam continua escolha, mesmo quando nenhuma opção vale no momento.
+ */
 export function semValoresConhecidos(campo: CampoApresentado, avaliado: CampoAvaliado): boolean {
   return (
     campo.dadoCodigo !== 'EDICOES_DO_ENEM' &&

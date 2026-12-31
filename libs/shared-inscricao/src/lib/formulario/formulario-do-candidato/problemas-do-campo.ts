@@ -12,6 +12,8 @@ export interface SituacaoDoCampo {
   /** A data fora dos limites já é erro: o candidato saiu do campo ou a seção foi dada como concluída. */
   readonly dataConferida: boolean;
   readonly erroDoServidor: string | null;
+  /** Os motivos que a conta dá ao nome social; o campo só os mostra, sem conhecer a regra. */
+  readonly avisosDoNomeSocial: readonly string[] | null;
 }
 
 /** As mensagens ao lado do campo: pendência, número não reconhecido, regras violadas e impedimento. */
@@ -27,7 +29,18 @@ export function problemasDoCampo(situacao: SituacaoDoCampo): string[] {
       ? [regra?.regras.impedimento?.mensagem?.trim() || 'Esta resposta impede a inscrição.']
       : []),
     ...(situacao.erroDoServidor ? [situacao.erroDoServidor] : []),
+    ...avisosDoNomeSocialSemRecusa(situacao),
   ];
+}
+
+/**
+ * Os avisos que a conta dá ao nome social e que a recusa do servidor ainda não trouxe. A recusa junta os
+ * motivos numa só string, então cada aviso é conferido com ela inteira, e não com um motivo isolado.
+ */
+function avisosDoNomeSocialSemRecusa(situacao: SituacaoDoCampo): readonly string[] {
+  return (situacao.avisosDoNomeSocial ?? []).filter(
+    (aviso) => !(situacao.erroDoServidor ?? '').includes(aviso),
+  );
 }
 
 /** As restrições violadas; a faixa de data só aparece depois de conferida. */
