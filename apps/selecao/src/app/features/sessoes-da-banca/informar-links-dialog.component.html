@@ -1,0 +1,106 @@
+<ui-dialog
+  #dialogo
+  heading="Informar link"
+  [visible]="sessao() !== null"
+  (visibleChange)="$event || cancelar()"
+  [restoreFocus]="comandos.devolverOFoco()"
+  [operacaoEmCurso]="envio.enviando() ? 'Aguarde o envio terminar.' : null"
+>
+  <div [id]="idDoCorpo">
+    <p>
+      Use só quando a sala não pôde ser criada pelo Uni+. As duas salas precisam ter links
+      diferentes.
+    </p>
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [complemento]="pedidoIncerto.aviso()"
+      textoIncerto="Não sabemos se o pedido foi feito. Repita para saber o resultado."
+    />
+    @if (nadaInformado()) {
+      <p class="field__error" [id]="idDoCorpo + '-vazio'">Informe pelo menos um link.</p>
+    }
+    <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="envio.enviando() || envio.incerta()">
+      <legend class="sr-only">Links das salas</legend>
+      @if (sessao()?.acoes?.informarLinkDaEntrevista?.permitida) {
+        <div class="field">
+          <label [for]="idDoCorpo + '-entrevista'">Link da entrevista</label>
+          <input
+            [id]="idDoCorpo + '-entrevista'"
+            class="input"
+            type="text"
+            autocomplete="off"
+            [formControl]="formulario.controls.linkDaEntrevista"
+            [attr.aria-invalid]="
+              nadaInformado() || recusasDoCampo('linkDaEntrevista').length > 0 ? 'true' : null
+            "
+            [attr.aria-describedby]="
+              (nadaInformado() ? idDoCorpo + '-vazio ' : '') +
+              idDoCorpo +
+              '-ajuda-entrevista ' +
+              idDoCorpo +
+              '-recusa-entrevista'
+            "
+          />
+          <p class="field__hint" [id]="idDoCorpo + '-ajuda-entrevista'">
+            Cole o endereço da sala, que começa com https://.
+          </p>
+          <ui-recusa-do-campo
+            [id]="idDoCorpo + '-recusa-entrevista'"
+            [recusas]="recusasDoCampo('linkDaEntrevista')"
+          />
+        </div>
+      }
+      @if (sessao()?.acoes?.informarLinkDaDiscussao?.permitida) {
+        <div class="field">
+          <label [for]="idDoCorpo + '-discussao'">Link da discussão</label>
+          <input
+            [id]="idDoCorpo + '-discussao'"
+            class="input"
+            type="text"
+            autocomplete="off"
+            [formControl]="formulario.controls.linkDaDiscussao"
+            [attr.aria-invalid]="
+              nadaInformado() || recusasDoCampo('linkDaDiscussao').length > 0 ? 'true' : null
+            "
+            [attr.aria-describedby]="
+              (nadaInformado() ? idDoCorpo + '-vazio ' : '') +
+              idDoCorpo +
+              '-ajuda-discussao ' +
+              idDoCorpo +
+              '-recusa-discussao'
+            "
+          />
+          <p class="field__hint" [id]="idDoCorpo + '-ajuda-discussao'">
+            Cole o endereço da sala, que começa com https://.
+          </p>
+          <ui-recusa-do-campo
+            [id]="idDoCorpo + '-recusa-discussao'"
+            [recusas]="recusasDoCampo('linkDaDiscussao')"
+          />
+        </div>
+      }
+    </fieldset>
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [uiIndisponivelPeloMotivo]="envio.enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="envio.enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="envio.enviando() ? 'true' : null"
+      (click)="informar()"
+    >
+      @if (envio.enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ pedidoIncerto.retido() ? 'Repetir envio' : 'Informar link' }}
+    </button>
+  </ng-container>
+</ui-dialog>

@@ -26,7 +26,15 @@ export class TabelaDasSessoesComponent {
   readonly podeAbrirLinks = input(false);
   readonly podeAgendar = input(false);
   protected readonly temAcoes = computed(
-    () => this.podeAgendar() || this.linhas().some(({ sessao }) => !!sessao.registrarPresenca),
+    () =>
+      this.podeAgendar() ||
+      this.linhas().some(
+        ({ sessao }) =>
+          !!sessao.registrarPresenca ||
+          !!sessao.acoes?.tentarSalasDeNovo?.permitida ||
+          !!sessao.acoes?.informarLinkDaEntrevista?.permitida ||
+          !!sessao.acoes?.informarLinkDaDiscussao?.permitida,
+      ),
   );
   /** A sala de uma sessão da lista não foi encontrada. */
   readonly sessaoNaoEncontrada = output<void>();

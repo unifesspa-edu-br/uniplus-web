@@ -94,7 +94,9 @@
   (previous)="estado.lista.paginaAnterior()"
   (next)="estado.lista.proximaPagina()"
 />
-@if (estado.banca()?.podeAgendar) {
+@if (haLinksParaInformar()) {
+<sel-informar-links-dialog />
+} @if (estado.banca()?.podeAgendar) {
 <sel-agendar-dialog />
 <sel-incluir-dialog />
 <sel-alterar-dialog />

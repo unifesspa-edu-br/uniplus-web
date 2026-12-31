@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NotificationService } from '@uniplus/shared-core/notifications';
+import { SessoesDaBancaApi } from '@uniplus/shared-data/selecao';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ComandosDaAgenda } from './comandos-da-agenda';
@@ -16,6 +17,7 @@ describe('conclusão do registro de frequência', () => {
     TestBed.configureTestingModule({
       providers: [
         ComandosDaAgenda,
+        { provide: SessoesDaBancaApi, useValue: {} },
         { provide: EstadoDaAgenda, useValue: { local: signal({}), reler } },
         { provide: MarcacaoDePessoas, useValue: { desmarcarConvocacoes: vi.fn() } },
         { provide: EnviosDaAgenda, useValue: { descartar: vi.fn() } },

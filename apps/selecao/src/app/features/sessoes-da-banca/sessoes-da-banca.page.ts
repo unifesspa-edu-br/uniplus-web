@@ -31,6 +31,7 @@ import { EnviosDaAgenda } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { FiltroDeChamadaComponent } from './filtro-de-chamada.component';
 import { IncluirDialogComponent } from './incluir-dialog.component';
+import { InformarLinksDialogComponent } from './informar-links-dialog.component';
 import { MarcacaoDePessoas } from './marcacao-de-pessoas';
 import { PessoasSemSessaoComponent } from './pessoas-sem-sessao.component';
 import { RegistrarPresencaDialogComponent } from './registrar-presenca-dialog.component';
@@ -64,6 +65,7 @@ const SEM_SESSAO_NA_CHAMADA = {
     ChamadasDaAgendaComponent,
     FiltroDeChamadaComponent,
     IncluirDialogComponent,
+    InformarLinksDialogComponent,
     PessoasSemSessaoComponent,
     RegistrarPresencaDialogComponent,
     TabelaDasSessoesComponent,
@@ -79,6 +81,18 @@ export class SessoesDaBancaPage {
   private readonly rota = inject(ActivatedRoute);
   protected readonly estado = inject(EstadoDaAgenda);
   protected readonly comandos = inject(ComandosDaAgenda);
+  protected readonly haLinksParaInformar = computed(
+    () =>
+      this.comandos.aberto()?.tipo === 'informar-links' ||
+      (!this.estado.banca()?.encerrada &&
+        this.estado
+          .linhas()
+          .some(
+            ({ sessao }) =>
+              !!sessao.acoes?.informarLinkDaEntrevista?.permitida ||
+              !!sessao.acoes?.informarLinkDaDiscussao?.permitida,
+          )),
+  );
   protected readonly haRegistro = computed(
     () =>
       this.comandos.aberto()?.tipo === 'registrar' ||
@@ -110,6 +124,10 @@ export class SessoesDaBancaPage {
   });
 
   constructor() {
+    effect(() => {
+      if (this.comandos.focoAposSalas() > 0)
+        untracked(() => this.focarDepoisDeMostrar(() => this.cabecalho()));
+    });
     effect(() => {
       if (this.comandos.avisoDeMudanca()) untracked(() => this.focarOAvisoDeMudanca());
     });

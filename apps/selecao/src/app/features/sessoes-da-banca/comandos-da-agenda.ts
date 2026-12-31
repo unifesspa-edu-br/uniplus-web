@@ -9,7 +9,11 @@ import {
 } from '@angular/core';
 import type { RecusaDoComando } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import type { LocalDaBancaDeAvaliacao, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
+import {
+  SessoesDaBancaApi,
+  type LocalDaBancaDeAvaliacao,
+  type SessaoAgendadaDto,
+} from '@uniplus/shared-data/selecao';
 
 import type { ValoresDaSessao } from './campos-da-sessao';
 import { EnviosDaAgenda, type RegistroEnviado } from './envios-da-agenda';
@@ -25,6 +29,7 @@ export type ComandoDaAgenda =
   | { readonly tipo: 'agendar' }
   | { readonly tipo: 'incluir'; readonly sessao: SessaoAgendadaDto }
   | { readonly tipo: 'alterar'; readonly sessao: SessaoAgendadaDto }
+  | { readonly tipo: 'informar-links'; readonly sessao: SessaoAgendadaDto }
   | { readonly tipo: 'registrar'; readonly sessao: SessaoAgendadaDto };
 
 /** O que a página diz quando a tela por trás já não era a que a pessoa via. */
@@ -50,6 +55,11 @@ export class ComandosDaAgenda {
   private readonly marcacao = inject(MarcacaoDePessoas);
   private readonly envios = inject(EnviosDaAgenda);
   private readonly notificacoes = inject(NotificationService);
+  private readonly api = inject(SessoesDaBancaApi);
+  readonly envioDasSalas = this.envios.salas;
+  readonly envioDosLinks = this.envios.links;
+  readonly sessaoDasSalas = signal<string | null>(null);
+  readonly focoAposSalas = signal(0);
   private readonly banca = computed(() => JSON.stringify(this.estado.local()));
   readonly aberto = linkedSignal<string, ComandoDaAgenda | null>({
     source: this.banca,
@@ -110,6 +120,34 @@ export class ComandosDaAgenda {
     this.fechar();
     this.estado.reler();
     this.notificacoes.success('Sessão alterada');
+  }
+
+  concluirLinks(): void {
+    this.fechar();
+    this.estado.reler();
+    this.notificacoes.success('Link informado');
+  }
+
+  async tentarSalas(sessao: SessaoAgendadaDto, periodo: string): Promise<void> {
+    if (this.envioDasSalas.envio.enviando()) return;
+    const retido = this.envioDasSalas.retido();
+    if (retido && retido.sessao.id !== sessao.id) return;
+    const pedido = retido ?? { local: this.estado.local(), sessao, periodo };
+    this.sessaoDasSalas.set(pedido.sessao.id);
+    const aceito = await this.envioDasSalas.enviar(pedido, pedido.sessao, (contexto) =>
+      this.api.tentarSalasDeNovo(pedido.local, pedido.sessao, contexto),
+    );
+    if (!this.daBancaEmVista(pedido.local)) return;
+    if (!aceito) return this.acompanharRecusa(this.envioDasSalas.envio.recusa());
+    this.concluirTentativaDasSalas();
+  }
+
+  private concluirTentativaDasSalas(): void {
+    this.estado.reler();
+    this.focoAposSalas.update((valor) => valor + 1);
+    this.notificacoes.success(
+      'Novo pedido feito. As salas e os convites são atualizados em alguns instantes.',
+    );
   }
 
   concluirRegistro({ alvo, pedido }: RegistroEnviado): void {

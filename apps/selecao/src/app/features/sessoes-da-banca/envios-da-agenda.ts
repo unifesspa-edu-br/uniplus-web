@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { PedidoIncerto } from '@uniplus/shared-core/http';
 import type {
   FormaDaSessaoDto,
+  InformarLinksDaSessaoRequest,
   LocalDaBancaDeAvaliacao,
   PedidoDeAgendamentoDto,
   PedidoDeAlteracaoDto,
@@ -61,6 +62,12 @@ export interface RegistroEnviado {
   readonly pedido: PedidoDePresencasDto;
 }
 
+export interface LinksEnviados {
+  readonly local: LocalDaBancaDeAvaliacao;
+  readonly alvo: AlvoDaAlteracao;
+  readonly pedido: InformarLinksDaSessaoRequest;
+}
+
 function pessoasDoEnvio(pessoas: readonly PessoaMarcada[]): string {
   return pessoas.map(descricaoDaPessoa).join('; ');
 }
@@ -79,11 +86,19 @@ export class EnviosDaAgenda {
     ({ alvo }) => `sessão de ${alvo.periodo}`,
   );
   readonly registro = new PedidoIncerto<RegistroEnviado>(({ alvo }) => `sessão de ${alvo.periodo}`);
+  readonly links = new PedidoIncerto<LinksEnviados>(({ alvo }) => `sessão de ${alvo.periodo}`);
+  readonly salas = new PedidoIncerto<{
+    local: LocalDaBancaDeAvaliacao;
+    sessao: SessaoAgendadaDto;
+    periodo: string;
+  }>(({ periodo }) => `sessão de ${periodo}`);
 
   descartar(): void {
     this.agendamento.descartar();
     this.inclusao.descartar();
     this.alteracao.descartar();
     this.registro.descartar();
+    this.links.descartar();
+    this.salas.descartar();
   }
 }
