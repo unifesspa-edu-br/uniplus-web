@@ -26,7 +26,11 @@
   <a routerLink="/">Ir para o início</a>.
 </cfg-recusa-da-leitura>
 @if (escrita.erroDaAcao()) {
-<ui-alert variant="danger" heading="Não foi possível concluir">{{ escrita.erroDaAcao() }}</ui-alert>
+<ui-alert
+  variant="danger"
+  [heading]="escrita.erroDaAcao() | tituloDoAviso: 'Não foi possível concluir'"
+  >{{ escrita.erroDaAcao() }}</ui-alert
+>
 }
 
 <cfg-perfis-lista

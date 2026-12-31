@@ -12,7 +12,11 @@
   </p>
 
   @if (erro(); as texto) {
-    <ui-alert variant="danger" heading="Não foi possível enviar o pedido">{{ texto }}</ui-alert>
+    <ui-alert
+      variant="danger"
+      [heading]="texto | tituloDoAviso: 'Não foi possível enviar o pedido'"
+      >{{ texto }}</ui-alert
+    >
   }
 
   <div class="form-drawer__footer">

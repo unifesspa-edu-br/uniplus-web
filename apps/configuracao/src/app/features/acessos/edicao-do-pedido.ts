@@ -50,6 +50,8 @@ export class EdicaoDoPedido {
   readonly decisaoConcluida = signal(false);
   readonly anexando = signal(false);
   readonly erro = signal<string | null>(null);
+  /** A falha de abrir um documento: é consulta, e não leva o título de um envio sem resposta. */
+  readonly erroDaAbertura = signal<string | null>(null);
   readonly erroDaRecusa = signal<string | null>(null);
   readonly erroDoAnexo = signal<string | null>(null);
   readonly arquivoDoAnexo = signal<File | null>(null);
@@ -69,6 +71,7 @@ export class EdicaoDoPedido {
   constructor() {
     effect(() => {
       this.store.id();
+      this.erroDaAbertura.set(null);
       this.esquecerAnexo();
     });
     inject(DestroyRef).onDestroy(() => this.esquecerAnexo());
@@ -88,6 +91,7 @@ export class EdicaoDoPedido {
   pedirConfirmacao(acao: Acao, informaPrazo: boolean, campoPrazo?: HTMLInputElement): void {
     if (this.indisponivel()) return;
     this.erro.set(null);
+    this.erroDaAbertura.set(null);
     if (acao === 'aprovar' && informaPrazo) {
       this.prazo.updateValueAndValidity();
       if (this.prazo.invalid) {
@@ -103,6 +107,7 @@ export class EdicaoDoPedido {
   abrirRecusa(): void {
     if (this.indisponivel()) return;
     this.erroDaRecusa.set(null);
+    this.erroDaAbertura.set(null);
     this.motivo.reset('');
     this.tentouRecusar.set(false);
     this.recusando.set(true);

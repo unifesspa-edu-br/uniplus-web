@@ -20,6 +20,7 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 
 let proximoSufixo = 0;
@@ -35,6 +36,7 @@ export const LIMITE_DO_MOTIVO = 500;
   selector: 'cfg-motivo-dialog',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,
@@ -51,7 +53,11 @@ export const LIMITE_DO_MOTIVO = 500;
       [operacaoEmCurso]="enviando() ? 'Aguarde o envio da decisão terminar.' : null"
     >
       @if (erro()) {
-        <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro() }}</ui-alert>
+        <ui-alert
+          variant="danger"
+          [heading]="erro() | tituloDoAviso: 'Não foi possível concluir'"
+          >{{ erro() }}</ui-alert
+        >
       }
       <fieldset
         role="none"

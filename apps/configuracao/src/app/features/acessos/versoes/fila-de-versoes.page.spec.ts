@@ -1,3 +1,4 @@
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { EtapaDaVersao } from '@uniplus/shared-data/autorizacao';
 import { Subject, of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -337,6 +338,29 @@ describe('FilaDeVersoesPage', () => {
     expect(secao(host, OPERADOR).textContent).toContain(
       'O navegador bloqueou a abertura do documento.',
     );
+  });
+
+  it('abrir o documento sem resposta é uma leitura: o título do aviso não muda', async () => {
+    const { fixture, host } = await abrir(EtapaDaVersao.GESTAO_DE_ACESSOS);
+    documento.abrir.mockResolvedValue({ recusa: MENSAGEM_SEM_RESPOSTA });
+
+    await clicar(fixture, host, OPERADOR, 'Abrir documento');
+
+    expect(secao(host, OPERADOR).querySelector('.alert__title')?.textContent?.trim()).toBe(
+      'Não foi possível concluir',
+    );
+  });
+
+  it.each([
+    ['sem resposta', 'uniplus.client.network_error', 0, 'Sem resposta do servidor'],
+    ['com recusa da API', 'x', 422, 'Não foi possível concluir'],
+  ])('%s ao aprovar, o título diz o que se sabe', async (_caso, code, status, titulo) => {
+    const { fixture, host } = await abrir(EtapaDaVersao.GESTAO_DE_ACESSOS);
+    versoes.aprovar.mockReturnValue(of(recusa(code, status)));
+
+    await clicar(fixture, host, OPERADOR, 'Aprovar');
+
+    expect(secao(host, OPERADOR).querySelector('.alert__title')?.textContent?.trim()).toBe(titulo);
   });
 
   it('com a leitura falha, oferece tentar novamente', async () => {

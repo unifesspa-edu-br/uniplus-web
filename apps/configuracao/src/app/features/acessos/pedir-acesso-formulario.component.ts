@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import type { FormDoPedido } from './pedir-acesso-campo';
 
@@ -12,7 +13,7 @@ import type { FormDoPedido } from './pedir-acesso-campo';
 @Component({
   selector: 'cfg-pedir-acesso-formulario',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AlertComponent, SpinnerComponent],
+  imports: [TituloDoAvisoPipe, ReactiveFormsModule, RouterLink, AlertComponent, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pedir-acesso-formulario.component.html',
 })

@@ -9,7 +9,9 @@
 >
   <div class="cfg-dialog-form">
     @if (solicitacao.erro(); as erro) {
-      <ui-alert variant="danger" heading="Não foi possível solicitar">{{ erro }}</ui-alert>
+      <ui-alert variant="danger" [heading]="erro | tituloDoAviso: 'Não foi possível solicitar'">{{
+        erro
+      }}</ui-alert>
     }
     <fieldset
       [formGroup]="solicitacao.form"

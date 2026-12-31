@@ -252,6 +252,25 @@ describe('Solicitar providência a partir da concessão', () => {
     for (const causa of CAUSAS_SEM_LUGAR_NA_TELA) expect(alerta).toContain(causa.message);
   });
 
+  const tituloDoAviso = () => dialogo().querySelector('.alert__title')?.textContent?.trim();
+
+  it.each([
+    ['sem resposta', 'Sem resposta do servidor'],
+    ['com recusa da API', 'Não foi possível solicitar'],
+  ])('%s, o título do aviso diz o que se sabe', async (_caso, titulo) => {
+    await abrir([CONSULTAR, SOLICITAR]);
+    await preencher('Revisão do acesso', FUNDAMENTO);
+    confirmar();
+    await assentar();
+
+    const envio = tela.http.expectOne(ROTA);
+    if (titulo === 'Sem resposta do servidor') envio.error(new ProgressEvent('error'));
+    else envio.flush(...problema(422, 'uniplus.validacao'));
+    await assentar();
+
+    expect(tituloDoAviso()).toBe(titulo);
+  });
+
   it('escolher o tipo depois do erro tira o erro e o aria-invalid', async () => {
     await abrir([CONSULTAR, SOLICITAR]);
     await preencher(null, FUNDAMENTO);

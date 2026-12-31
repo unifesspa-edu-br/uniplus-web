@@ -364,4 +364,18 @@ describe('PublicacaoDoTermoPage', () => {
 
     expect(avisoDaPublicacao(host)).toContain('Confira a versão vigente');
   });
+
+  it.each([
+    ['sem resposta', 'uniplus.client.network_error', 0, 'Sem resposta do servidor'],
+    ['com recusa da API', 'x', 422, 'Não foi possível publicar'],
+  ])('%s ao publicar, o título do aviso diz o que se sabe', async (_caso, code, status, titulo) => {
+    responderLeituras(ok(V2));
+    api.publicar.mockReturnValue(of(recusa(code, status)));
+    const host = await abrir();
+
+    preencher(host, TEXTO_NOVO, 'Portaria 20/2026');
+    await publicar(host);
+
+    expect(host.querySelector('.alert__title')?.textContent?.trim()).toBe(titulo);
+  });
 });

@@ -10,6 +10,7 @@ import {
 import { ReactiveFormsModule } from '@angular/forms';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { focarPrimeiroCampoInvalido } from '../../../shared/foco';
 import { mensagemDeErroDoControle } from '../../../shared/formulario';
 import { LIMITE_DO_MOTIVO } from '../motivo-dialog.component';
@@ -23,7 +24,7 @@ const ID_DO_ERRO = 'cfg-encerramento-erro';
 @Component({
   selector: 'cfg-encerramento-da-janela',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, SpinnerComponent],
+  imports: [TituloDoAvisoPipe, ReactiveFormsModule, AlertComponent, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './encerramento-da-janela.component.html',
 })

@@ -147,6 +147,9 @@ describe('etapa da proteção de dados da revisão', () => {
     const erro = presente(host.querySelector<HTMLElement>('#cfg-protecao-erro'));
     expect(erro.textContent).toContain('A mesma pessoa não decide as duas etapas.');
     expect(document.activeElement).toBe(erro);
+    expect(host.querySelector('#cfg-protecao-erro .alert__title')?.textContent?.trim()).toBe(
+      'Não foi possível enviar as decisões',
+    );
   });
 
   it('falha que não veio da API explica junto ao envio', async () => {
@@ -160,6 +163,9 @@ describe('etapa da proteção de dados da revisão', () => {
 
     expect(host.querySelector('#cfg-protecao-erro')?.textContent).toContain(
       'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
+    expect(host.querySelector('#cfg-protecao-erro .alert__title')?.textContent?.trim()).toBe(
+      'Sem resposta do servidor',
     );
   });
 

@@ -161,6 +161,20 @@ describe('PerfilDetalhePage: remoção de permissões', () => {
       expect(document.activeElement?.tagName).toBe('TEXTAREA');
     });
 
+    it.each([
+      ['sem resposta', 'uniplus.client.network_error', 0, 'Sem resposta do servidor'],
+      ['com recusa da API', 'x', 422, 'Não foi possível concluir'],
+    ])('%s ao remover, o título diz o que se sabe', async (_caso, code, status, titulo) => {
+      const { fixture, host } = await abrir();
+      await prepararARemocao(fixture, host);
+      perfis.remover.mockReturnValue(of(recusa(code, status)));
+
+      await confirmarARemocao(fixture, host);
+
+      const aviso = document.querySelector('#cfg-remocao-aviso');
+      expect(aviso?.querySelector('.alert__title')?.textContent?.trim()).toBe(titulo);
+    });
+
     it('leva o foco ao aviso quando a recusa não é de campo', async () => {
       const { fixture, host } = await abrir();
       await prepararARemocao(fixture, host);

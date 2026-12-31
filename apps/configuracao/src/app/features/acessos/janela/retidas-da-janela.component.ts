@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ItemDaJanelaDto, JanelaDeMigracaoDto } from '@uniplus/shared-data/autorizacao';
 import { AlertComponent } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { EscritaDoPerfil } from '../versoes/escrita-do-perfil';
 import { DecisaoDaRetida } from './decisao-da-retida';
 import { ExclusaoDialogComponent } from './exclusao-dialog.component';
@@ -10,7 +11,7 @@ import { TabelaDaJanelaComponent } from './tabela-da-janela.component';
 @Component({
   selector: 'cfg-retidas-da-janela',
   standalone: true,
-  imports: [AlertComponent, ExclusaoDialogComponent, TabelaDaJanelaComponent],
+  imports: [TituloDoAvisoPipe, AlertComponent, ExclusaoDialogComponent, TabelaDaJanelaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './retidas-da-janela.component.html',
 })

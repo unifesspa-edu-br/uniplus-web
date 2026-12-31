@@ -8,6 +8,7 @@ import {
   IndisponivelPeloMotivoDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { mensagemDeErroDoControle } from '../../../shared/formulario';
 import { TIPOS_DA_PROVIDENCIA } from './rotulos-da-providencia';
 import {
@@ -22,6 +23,7 @@ import {
   selector: 'cfg-solicitar-providencia-dialog',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,

@@ -11,7 +11,7 @@ import {
   SpinnerComponent,
   TagDoCodigoComponent,
 } from '@uniplus/shared-ui/components';
-import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import { DateBrPipe, TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { RecusaDaLeituraComponent } from '../../../shared/recusa-da-leitura';
 import { AberturaDaRevisao } from './abertura-da-revisao';
 import { RevisoesStore } from './revisoes.store';
@@ -24,6 +24,7 @@ const ID_DO_TITULO = 'cfg-revisoes-titulo';
   selector: 'cfg-revisoes-page',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     FormsModule,
     RouterLink,
     DateBrPipe,

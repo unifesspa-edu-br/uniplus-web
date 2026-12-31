@@ -77,4 +77,36 @@ describe('DecisaoDoItem', () => {
     });
     expect(notificacoes.errorFromProblem).toHaveBeenCalledTimes(1);
   });
+
+  it('sem resposta, o título não afirma que a decisão falhou', async () => {
+    const semResposta = {
+      ...PROBLEMA,
+      status: 0,
+      code: 'uniplus.client.network_error',
+      errors: [],
+    };
+    api.confirmar.mockReturnValue(of(apiFailure(semResposta, 0, new HttpHeaders())));
+
+    await decisao.confirmar('r1', ITEM);
+
+    expect(decisao.falha()).toEqual({
+      titulo: 'Sem resposta do servidor',
+      texto: 'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    });
+  });
+
+  it.each(['confirmar', 'revogar'] as const)(
+    'quando %s estoura uma exceção, o título não afirma que a decisão falhou',
+    async (acao) => {
+      api[acao].mockImplementation(() => {
+        throw new Error('falha inesperada');
+      });
+      decisao.abrirRevogacao(ITEM);
+      decisao.motivo.setValue('Motivo da revogação');
+
+      await (acao === 'confirmar' ? decisao.confirmar('r1', ITEM) : decisao.revogar('r1'));
+
+      expect(decisao.falha()?.titulo).toBe('Sem resposta do servidor');
+    },
+  );
 });

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RevisaoResumoDto } from '@uniplus/shared-data/autorizacao';
-import { ok, recusaPeloInterceptor } from '../testes';
+import { ok, recusaPeloInterceptor, recusa } from '../testes';
 import {
   CONDUZIR,
   CONSULTAR,
@@ -161,5 +161,17 @@ describe('RevisoesPage', () => {
 
     expect(host.textContent).toContain('Não foi possível abrir a revisão');
     expect(host.textContent).toContain('Já existe revisão de acessos em andamento.');
+  });
+
+  it('sem resposta ao abrir a revisão, não afirma que ela não foi aberta', async () => {
+    api.abrir.mockReturnValue(of(recusa('uniplus.client.network_error', 0)));
+    const { host } = await abrirLista([CONDUZIR]);
+
+    botao(host, 'Abrir revisão').click();
+    await assentar();
+
+    expect(host.querySelector('.alert__title')?.textContent?.trim()).toBe(
+      'Sem resposta do servidor',
+    );
   });
 });

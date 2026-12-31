@@ -83,7 +83,13 @@
   <a routerLink="/acessos/perfis">Voltar aos perfis</a>.
 </cfg-recusa-da-leitura>
 @if (escrita.erroDaAcao()) {
-<ui-alert variant="danger" heading="Não foi possível concluir">{{ escrita.erroDaAcao() }}</ui-alert>
+<ui-alert
+  variant="danger"
+  [heading]="
+    (erroDeAbertura() ? '' : escrita.erroDaAcao()) | tituloDoAviso: 'Não foi possível concluir'
+  "
+  >{{ escrita.erroDaAcao() }}</ui-alert
+>
 } @if (store.carregando()) {
 <p [uiIndicadorDaLeitura]="leitura"><ui-spinner spinnerSize="sm" /> Carregando o perfil…</p>
 } @if (perfil(); as p) { @if (p.suspensao; as suspensao) {

@@ -8,9 +8,11 @@
   <div [id]="idDoCorpo">
     @if (remocao.erro()) {
       <div [id]="idDoAviso" tabindex="-1">
-        <ui-alert variant="danger" heading="Não foi possível concluir">{{
-          remocao.erro()
-        }}</ui-alert>
+        <ui-alert
+          variant="danger"
+          [heading]="remocao.erro() | tituloDoAviso: 'Não foi possível concluir'"
+          >{{ remocao.erro() }}</ui-alert
+        >
       </div>
     }
     <p class="field__hint">

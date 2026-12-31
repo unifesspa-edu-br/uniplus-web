@@ -1,12 +1,17 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { ProblemI18nService, type ApiResult, type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  ProblemI18nService,
+  type ApiResult,
+  type ProblemDetails,
+  tituloDoAvisoDoEnvio,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { RevisoesApi, type ItemDaRevisaoDto } from '@uniplus/shared-data/autorizacao';
 import { textoDasDemaisCausas } from '../../../shared/formulario';
 import { CampoDoMotivo } from '../versoes/campo-do-motivo';
 import { ChavesPorComando } from '../versoes/chaves-por-comando';
 import { EscritaDoPerfil } from '../versoes/escrita-do-perfil';
-import { ReleituraDepoisDaFalha, type FalhaDaDecisao } from './releitura-depois-da-falha';
+import { ReleituraDepoisDaFalha } from './releitura-depois-da-falha';
 
 /** O que se decide sobre o item: manter a concessão ou revogá-la. */
 type DecisaoSobreOItem = 'confirmar' | 'revogar';
@@ -61,7 +66,7 @@ export class DecisaoDoItem {
     return this.escrita.executar(
       'decisao',
       () => this.enviar('confirmar', item, null, (c) => this.api.confirmar(revisaoId, item.id, c)),
-      (mensagem) => this.falhar({ titulo: TITULO_DA_FALHA, texto: mensagem }),
+      (mensagem) => this.falhar(mensagem),
     );
   }
 
@@ -83,7 +88,7 @@ export class DecisaoDoItem {
         this.enviar('revogar', item, { motivo }, (c) =>
           this.api.revogar(revisaoId, item.id, { motivo }, c),
         ),
-      (mensagem) => this.falhar({ titulo: TITULO_DA_FALHA, texto: mensagem }),
+      (mensagem) => this.falhar(mensagem),
     );
   }
 
@@ -101,7 +106,7 @@ export class DecisaoDoItem {
 
   private desfecho(decisao: DecisaoSobreOItem, resultado: ApiResult<unknown>): void {
     if (resultado.ok) this.concluir(SUCESSO[decisao]);
-    else if (this.incerta(resultado.problem)) this.falharPelo(resultado.problem);
+    else if (this.incerta(resultado.problem)) this.falhar(this.texto(resultado.problem));
     else if (this.mudouDesdeALeitura(resultado.problem)) this.reler(resultado.problem);
     else this.recusar(resultado.problem);
   }
@@ -111,14 +116,10 @@ export class DecisaoDoItem {
     return problema.status >= PRIMEIRO_STATUS_DE_SERVIDOR || problema.code === SEM_RESPOSTA;
   }
 
-  private falharPelo(problema: ProblemDetails): void {
-    this.falhar({ titulo: TITULO_DA_FALHA, texto: this.texto(problema) });
-  }
-
-  private falhar(falha: FalhaDaDecisao): void {
+  private falhar(texto: string): void {
     this.aviso.set(null);
     this.aberto.set(false);
-    this.releitura.iniciar(falha);
+    this.releitura.iniciar({ titulo: tituloDoAvisoDoEnvio(texto, TITULO_DA_FALHA), texto });
   }
 
   private mudouDesdeALeitura(problema: ProblemDetails): boolean {
@@ -146,7 +147,9 @@ export class DecisaoDoItem {
    */
   private recusar(problema: ProblemDetails): void {
     if (!this.aberto()) {
-      this.aviso.set({ titulo: 'Não foi possível decidir o item', texto: this.texto(problema) });
+      const texto = this.texto(problema);
+      const titulo = tituloDoAvisoDoEnvio(texto, 'Não foi possível decidir o item');
+      this.aviso.set({ titulo, texto });
       return;
     }
     const demais = this.campo.recusar(problema);

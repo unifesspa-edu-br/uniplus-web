@@ -18,6 +18,7 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { mensagemDeErroDoControle } from '../../../shared/formulario';
 import { focarPrimeiroCampoInvalido } from '../../../shared/foco';
 import { LIMITE_DO_MOTIVO } from '../motivo-dialog.component';
@@ -33,6 +34,7 @@ const ID_DO_AVISO = 'cfg-remocao-aviso';
   selector: 'cfg-remocao-dialog',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,

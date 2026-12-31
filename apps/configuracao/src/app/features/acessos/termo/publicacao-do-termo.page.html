@@ -102,7 +102,10 @@
     (ngSubmit)="publicacao.publicar()"
   >
     @if (publicacao.erro(); as erro) {
-    <ui-alert class="form-grid__full" variant="danger" heading="Não foi possível publicar"
+    <ui-alert
+      class="form-grid__full"
+      variant="danger"
+      [heading]="erro | tituloDoAviso: 'Não foi possível publicar'"
       >{{ erro }}</ui-alert
     >
     }

@@ -23,9 +23,11 @@
   } @else {
     @if (decisao.erro() && !decisao.pedindoMotivo()) {
       <div #erroDaAcao class="panel-body" tabindex="-1">
-        <ui-alert variant="danger" heading="Não foi possível registrar a decisão">{{
-          decisao.erro()
-        }}</ui-alert>
+        <ui-alert
+          variant="danger"
+          [heading]="decisao.erro() | tituloDoAviso: 'Não foi possível registrar a decisão'"
+          >{{ decisao.erro() }}</ui-alert
+        >
       </div>
     }
     <div class="panel-body">

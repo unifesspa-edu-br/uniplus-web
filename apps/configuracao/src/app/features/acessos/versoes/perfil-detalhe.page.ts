@@ -7,6 +7,7 @@ import {
   inject,
   input,
   untracked,
+  linkedSignal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
@@ -18,6 +19,7 @@ import {
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
 import { EtapaDaVersao } from '@uniplus/shared-data/autorizacao';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { RecusaDaLeituraComponent } from '../../../shared/recusa-da-leitura';
 import { EdicaoDosPerfis } from '../edicao-dos-perfis';
 import { MotivoDialogComponent } from '../motivo-dialog.component';
@@ -64,6 +66,7 @@ const ACAO_DE_RETOMADA: Readonly<Record<EtapaDaVersao, AcaoDaContencao>> = {
   selector: 'cfg-perfil-detalhe-page',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     RouterLink,
     AlertComponent,
     FalhaDeLeituraComponent,
@@ -119,6 +122,11 @@ export class PerfilDetalhePage {
     return resumo === null ? [] : etiquetasDoDetalhe(resumo);
   });
   protected readonly tituloDoAvisoDaVersao = TITULO_DO_AVISO_DA_VERSAO;
+  /** O erro à vista é o de abrir o documento, uma leitura; volta a falso quando o erro muda. */
+  protected readonly erroDeAbertura = linkedSignal({
+    source: () => this.escrita.erroDaAcao(),
+    computation: () => false,
+  });
   protected readonly avisoDaVersao = computed(() => {
     const perfil = this.perfil();
     return perfil === null ? null : avisoDaVersaoDoLink(perfil, this.versaoId());
@@ -192,6 +200,7 @@ export class PerfilDetalhePage {
       );
     } else if (typeof desfecho === 'object') {
       this.escrita.erroDaAcao.set(desfecho.recusa);
+      this.erroDeAbertura.set(true);
     }
   }
 

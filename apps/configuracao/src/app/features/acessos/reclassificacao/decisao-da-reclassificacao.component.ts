@@ -13,6 +13,7 @@ import {
 import { RouterLink } from '@angular/router';
 import type { ConcessaoSuspensaDto, ReclassificacaoDto } from '@uniplus/shared-data/autorizacao';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { MotivoDialogComponent } from '../motivo-dialog.component';
 import { EscritaDoPerfil } from '../versoes/escrita-do-perfil';
 import { LeituraDosPerfis } from '../versoes/leitura-dos-perfis';
@@ -25,7 +26,7 @@ import { FILA_DA_ETAPA } from './rotulos-da-reclassificacao';
 @Component({
   selector: 'cfg-decisao-da-reclassificacao',
   standalone: true,
-  imports: [AlertComponent, MotivoDialogComponent, RouterLink, SpinnerComponent],
+  imports: [TituloDoAvisoPipe, AlertComponent, MotivoDialogComponent, RouterLink, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './decisao-da-reclassificacao.component.html',
 })

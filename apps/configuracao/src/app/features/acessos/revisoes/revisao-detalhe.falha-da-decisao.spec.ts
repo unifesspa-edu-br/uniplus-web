@@ -114,7 +114,7 @@ describe('RevisaoDetalhePage: decisão de desfecho incerto', () => {
     await assentar();
 
     expect(itens(host)).toHaveLength(0);
-    expect(host.textContent).toContain('Não foi possível concluir a decisão');
+    expect(host.textContent).toContain('Sem resposta do servidor');
 
     await responder(ok(revisao()));
     expect(itens(host)).toHaveLength(4);

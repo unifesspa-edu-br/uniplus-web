@@ -17,9 +17,14 @@
     </ui-alert>
     @if (encerramento.erro()) {
       <div [id]="idDoErro" tabindex="-1">
-        <ui-alert variant="danger" heading="Não foi possível encerrar a revisão das concessões">{{
-          encerramento.erro()
-        }}</ui-alert>
+        <ui-alert
+          variant="danger"
+          [heading]="
+            encerramento.erro()
+              | tituloDoAviso: 'Não foi possível encerrar a revisão das concessões'
+          "
+          >{{ encerramento.erro() }}</ui-alert
+        >
       </div>
     }
     <fieldset

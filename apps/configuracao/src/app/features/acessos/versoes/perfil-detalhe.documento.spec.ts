@@ -1,3 +1,5 @@
+import { EscritaDoPerfil } from './escrita-do-perfil';
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { SituacaoDoAnexoCodigo } from '@uniplus/shared-data/autorizacao';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -174,6 +176,32 @@ describe('PerfilDetalhePage: documento da versão pendente', () => {
 
       expect(documento.abrir).toHaveBeenCalledWith('p1', 'v1', expect.any(Function));
       expect(host.textContent).toContain('O navegador bloqueou a abertura do documento.');
+    });
+
+    it.each([
+      [MENSAGEM_SEM_RESPOSTA, 'Sem resposta do servidor'],
+      ['O perfil foi alterado.', 'Não foi possível concluir'],
+    ])('erro de um envio, "%s": o título diz o que se sabe', async (erro, titulo) => {
+      const { fixture, host } = await abrir(ok(perfilDoDetalhe({})));
+
+      fixture.debugElement.injector.get(EscritaDoPerfil).erroDaAcao.set(erro);
+      await assentar(fixture);
+
+      expect(host.querySelector('.alert--danger .alert__title')?.textContent?.trim()).toBe(titulo);
+    });
+
+    it('abrir sem resposta é uma leitura: o título do aviso não muda', async () => {
+      const { fixture, host } = await abrir(
+        ok(perfilDoDetalhe({ versaoPendente: versaoPendente() })),
+      );
+      documento.abrir.mockResolvedValue({ recusa: MENSAGEM_SEM_RESPOSTA });
+
+      presente(botao(host, 'Abrir documento')).click();
+      await assentar(fixture);
+
+      expect(host.querySelector('.alert--danger .alert__title')?.textContent?.trim()).toBe(
+        'Não foi possível concluir',
+      );
     });
   });
 });
