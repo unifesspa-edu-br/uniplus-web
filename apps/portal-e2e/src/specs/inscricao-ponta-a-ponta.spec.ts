@@ -89,7 +89,7 @@ test.describe('Inscrição do candidato de ponta a ponta', () => {
         painel.getByRole('heading', { level: 4, name: /^Edital de abertura/ }),
       ).toBeVisible();
       const verDocumento = painel.getByRole('link', {
-        name: /^.+\.pdf \(PDF, [^)]+\) , abre em nova aba$/,
+        name: /^.+\.pdf \(PDF, [^)]+\) — Edital de abertura .+, abre em nova aba$/,
       });
       await expect(verDocumento).toHaveAttribute('href', /\/editais\/.+\.pdf$/);
       const pdf = await page.request.get((await verDocumento.getAttribute('href')) ?? '');
