@@ -15,11 +15,30 @@
     />
     @if (alvo(); as alvo) {
       <p>Sessão de {{ alvo.periodo }}.</p>
-      @if (motivosDaChamada()?.length === 0) {
+      @if (estado.carregandoResumo()) {
+        <p role="status" [id]="idDoCorpo + '-lendo-motivos'">Lendo os motivos de falta.</p>
+      } @else if (!motivosDaChamada()) {
+        <p role="status">
+          Não foi possível ler os motivos de falta. Por enquanto, só é possível registrar a
+          presença.
+        </p>
+      } @else if (motivosDaChamada()?.length === 0) {
         <p>
           O edital desta chamada não declara motivos de falta. Por isso, só é possível registrar a
           presença.
         </p>
+      }
+      @if ((!motivosDaChamada() && !estado.carregandoResumo()) || tentouLerMotivos()) {
+        <button
+          type="button"
+          class="btn btn--tertiary"
+          (click)="tentarLerMotivos()"
+          [uiIndisponivelPeloMotivo]="
+            estado.carregandoResumo() ? idDoCorpo + '-lendo-motivos' : null
+          "
+        >
+          Tentar de novo
+        </button>
       }
       @if (conferido() && pendencias().nadaAEnviar) {
         <p role="alert">Escolha pelo menos uma alteração para enviar.</p>
@@ -28,6 +47,7 @@
         @let recusasDaPessoa = recusas().get(pessoa.participacaoId + ':') ?? [];
         @let recusasDaSituacao = recusas().get(pessoa.participacaoId + ':situacao') ?? [];
         @let recusasDoMotivo = recusas().get(pessoa.participacaoId + ':motivoId') ?? [];
+        @let faltaGravada = pessoa.presenca?.situacao?.codigo === 'FALTA';
         <fieldset
           class="m-0 min-w-0"
           [formGroup]="escolhas.controls[indice]"
@@ -39,6 +59,7 @@
           }
           <div class="field">
             <input
+              #primeiroCampo
               type="radio"
               [id]="idDoCorpo + '-presente-' + indice"
               [formControl]="escolhas.controls[indice].controls.situacao"
@@ -52,7 +73,7 @@
             />
             <label [for]="idDoCorpo + '-presente-' + indice">Presente</label>
           </div>
-          @if (motivos().length > 0) {
+          @if (motivos().length > 0 || faltaGravada) {
             <div class="field">
               <input
                 type="radio"
@@ -61,7 +82,7 @@
                 [name]="idDoCorpo + '-situacao-' + indice"
                 value="FALTA"
                 [attr.aria-describedby]="
-                  (!alvo.sessao.registrarFalta?.permitida
+                  (!alvo.sessao.registrarFalta?.permitida && !faltaGravada
                     ? idDoCorpo + '-impedida-' + indice
                     : '') +
                     (recusasDaSituacao.length
@@ -69,11 +90,13 @@
                       : '') || null
                 "
                 [attr.aria-invalid]="recusasDaSituacao.length ? 'true' : null"
-                [attr.disabled]="!alvo.sessao.registrarFalta?.permitida ? '' : null"
+                [attr.disabled]="
+                  !alvo.sessao.registrarFalta?.permitida && !faltaGravada ? '' : null
+                "
                 (change)="alterarEscolha()"
               />
               <label [for]="idDoCorpo + '-falta-' + indice">Falta</label>
-              @if (!alvo.sessao.registrarFalta?.permitida) {
+              @if (!alvo.sessao.registrarFalta?.permitida && !faltaGravada) {
                 <p class="field__hint" [id]="idDoCorpo + '-impedida-' + indice">
                   {{ alvo.sessao.registrarFalta?.motivo }}
                 </p>
@@ -101,6 +124,9 @@
                   "
                 >
                   <option [ngValue]="null">Selecione um motivo</option>
+                  @if (!motivos().length && pessoa.presenca?.motivo; as motivo) {
+                    <option [value]="motivo.id">{{ motivo.descricao }}</option>
+                  }
                   @for (motivo of motivos(); track motivo.id) {
                     <option [value]="motivo.id">{{ motivo.descricao }}</option>
                   }
@@ -128,6 +154,28 @@
             </div>
           }
         </fieldset>
+        @if (!pessoa.presenca && escolhas.controls[indice].controls.situacao.value) {
+          <button
+            type="button"
+            class="btn btn--tertiary"
+            [attr.aria-label]="'Limpar escolha de ' + descricaoDaPessoa(pessoa)"
+            [uiIndisponivelPeloMotivo]="
+              envio.enviando()
+                ? dialogo.idDaOperacao
+                : envio.incerta()
+                  ? idDoCorpo + '-envio-incerto'
+                  : null
+            "
+            (click)="limparEscolha(indice, primeiroCampo)"
+          >
+            Limpar escolha
+          </button>
+        }
+      }
+      @if (envio.incerta()) {
+        <p [id]="idDoCorpo + '-envio-incerto'">
+          Aguarde a confirmação do registro antes de alterar as escolhas.
+        </p>
       }
       @if (exigeJustificativa()) {
         @let recusaDaJustificativa = recusa().campos['justificativaDaCorrecao'];
@@ -151,7 +199,11 @@
           ></textarea>
           @if (recusaDaJustificativa || (conferido() && pendencias().justificativaVazia)) {
             <p class="field__error" role="alert" [id]="idDoCorpo + '-justificativa-erro'">
-              {{ recusaDaJustificativa || 'Informe a justificativa da correção.' }}
+              {{
+                conferido() && pendencias().justificativaVazia
+                  ? 'Informe a justificativa da correção.'
+                  : recusaDaJustificativa
+              }}
             </p>
           }
         </div>

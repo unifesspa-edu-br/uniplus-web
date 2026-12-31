@@ -1,11 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import type { PresencaNaSessaoDto, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
+import type { PresencaNaSessaoDto } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  RESUMO,
-  URL_DA_BANCA,
+  DIALOGO,
+  PERMITIDA,
+  abrir,
+  escolher,
+  enviar,
+  pedido,
+} from './registro-de-presenca.testing';
+import {
   assentar,
   clicar,
   montar,
@@ -14,54 +20,12 @@ import {
   responderReleitura,
   sessaoPresencial,
   texto,
-  type Montagem,
 } from './sessoes-da-banca.testing';
-
-const DIALOGO = 'dialog[open]';
-const RESUMO_COM_MOTIVO = {
-  chamadas: RESUMO.chamadas.map((chamada) => ({
-    ...chamada,
-    motivosDaFalta: [{ id: 'm1', codigo: 'M1', descricao: 'Motivo de exemplo' }],
-  })),
-};
-const PERMITIDA = { permitida: true };
 
 afterEach(() => {
   TestBed.inject(Router).dispose();
   document.body.replaceChildren();
 });
-
-async function abrir(
-  sessao: SessaoAgendadaDto = sessaoPresencial({
-    registrarPresenca: PERMITIDA,
-    registrarFalta: PERMITIDA,
-  }),
-): Promise<Montagem> {
-  const montagem = await montar();
-  await responder(montagem, { sessoes: [sessao], resumo: RESUMO_COM_MOTIVO });
-  await clicar(montagem.tela, 'Registrar presença');
-  return montagem;
-}
-
-async function escolher(
-  montagem: Montagem,
-  indice: number,
-  situacao: 'PRESENTE' | 'FALTA',
-): Promise<void> {
-  const campos = document.querySelectorAll<HTMLInputElement>(
-    `${DIALOGO} input[value="${situacao}"]`,
-  );
-  campos[indice].click();
-  await assentar(montagem.tela);
-}
-
-async function enviar(montagem: Montagem, nome = 'Registrar presença'): Promise<void> {
-  await clicar(montagem.tela, nome, DIALOGO);
-}
-
-function pedido(montagem: Montagem) {
-  return montagem.http.expectOne((req) => req.url === `${URL_DA_BANCA}/sessoes/s1/presencas`);
-}
 
 describe('registro de presença', () => {
   it('mostra o botão apenas quando a sessão traz a ação', async () => {
