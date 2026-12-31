@@ -2,6 +2,7 @@ import type { Page, Route } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import type {
   InscricaoComParecerDto,
+  ParecerRelidoDto,
   PedidoDoParecerDaClassificacao,
   SituacaoDosPareceresDto,
 } from '@uniplus/shared-data/selecao';
@@ -28,7 +29,14 @@ export interface SimulacaoDoParecer {
   recusa: Resposta | null;
   calculoRefeito: boolean;
   leiturasDaSituacao: number;
+  /** A primeira inscrição eliminada já tem parecer; ligar antes de abrir a tela. */
+  comParecer: boolean;
+  /** Quantas vezes o texto de um parecer foi pedido. */
+  leiturasDoParecer: number;
 }
+
+/** Curtas de propósito: sem a quebra, as duas caberiam na mesma linha do diálogo. */
+export const LINHAS_DO_PARECER = ['Redação abaixo do mínimo.', 'Edição de 2025.'] as const;
 
 const CABECALHOS = { ...CORS, 'access-control-expose-headers': 'X-Total-Count, Link' };
 
@@ -62,6 +70,17 @@ const SITUACAO: SituacaoDosPareceresDto = {
   ],
 };
 
+const PARECER_DADO: NonNullable<InscricaoComParecerDto['parecer']> = {
+  id: '00000000-0000-4000-8000-0000000000a9',
+  situacao: { codigo: 'VALE', rotulo: 'Vale para este cálculo' },
+  motivoDeNaoValer: null,
+  motivo: SITUACAO.motivos[1],
+  itensDescumpridos: ['3.8', '9.2.1'],
+  temTextoComplementar: true,
+  decididoEm: '2026-12-23T12:00:00Z',
+  decididoPorNome: 'Pessoa Fictícia',
+};
+
 function cursoDeFisica(eliminada: boolean): InscricaoComParecerDto['cursos'][number] {
   return {
     ofertaCursoOrigemId: '00000000-0000-4000-8000-0000000000f1',
@@ -75,6 +94,34 @@ function cursoDeFisica(eliminada: boolean): InscricaoComParecerDto['cursos'][num
     empateSemCriterio: null,
     causas: [],
   };
+}
+
+/** O que o cálculo dá a quem classificou no curso. */
+const CLASSIFICACAO_NO_CURSO = {
+  posicao: 12,
+  notaFinal: 740.5,
+  notaSemAcrescimo: 700.25,
+  acrescimoAplicado: true,
+  desempate: {
+    codigo: 'DESEMPATE_MAIOR_NOTA_AREA_ENEM',
+    rotulo: 'Maior nota em área',
+    area: { codigo: 'REDACAO', rotulo: 'Redação' },
+  },
+  empateSemCriterio: 3,
+} as const;
+
+function cursosDe(eliminada: boolean): InscricaoComParecerDto['cursos'] {
+  if (eliminada) return [cursoDeFisica(true)];
+  const primeiro = { ...cursoDeFisica(false), ...CLASSIFICACAO_NO_CURSO };
+  const segundo = {
+    ...cursoDeFisica(false),
+    ofertaCursoOrigemId: '00000000-0000-4000-8000-0000000000f2',
+    opcao: 2,
+    nome: 'Química',
+    posicao: 4,
+    notaFinal: 650,
+  };
+  return [primeiro, segundo];
 }
 
 function sentidoDe(eliminada: boolean): InscricaoComParecerDto['sentido'] {
@@ -94,7 +141,7 @@ function inscricao(
     sentido: sentidoDe(eliminada),
     grupoDeCausas: eliminada ? '1-0' : null,
     causas: eliminada ? SITUACAO.gruposDeCausas[0].causas : [],
-    cursos: [cursoDeFisica(eliminada)],
+    cursos: cursosDe(eliminada),
     parecer: null,
   };
 }
@@ -141,15 +188,36 @@ async function responderRecusa(route: Route, recusa: Resposta): Promise<void> {
   });
 }
 
+function comOParecerDado(simulacao: SimulacaoDoParecer): readonly InscricaoComParecerDto[] {
+  if (!simulacao.comParecer) return INSCRICOES;
+  return INSCRICOES.map((item) =>
+    item.inscricaoId === INSCRICOES_ELIMINADAS[0] ? { ...item, parecer: PARECER_DADO } : item,
+  );
+}
+
+async function lerUmParecer(route: Route, simulacao: SimulacaoDoParecer): Promise<void> {
+  if (route.request().method() === 'OPTIONS') return route.fulfill(SEM_CONTEUDO);
+  simulacao.leiturasDoParecer += 1;
+  const lido: ParecerRelidoDto = {
+    ...INSCRICOES[1],
+    parecer: PARECER_DADO,
+    textoComplementar: LINHAS_DO_PARECER.join('\n'),
+  };
+  await responderCom(route, lido, CABECALHOS);
+}
+
 /** O que a API faz com quem não pode ver: omite o número ou recusa a lista inteira. */
 export type AcessoAosDados = 'completo' | 'sem-numero' | 'recusado';
 
-function listar(route: Route, acesso: AcessoAosDados): Promise<void> {
+function listar(
+  route: Route,
+  simulacao: SimulacaoDoParecer,
+  acesso: AcessoAosDados,
+): Promise<void> {
   if (acesso === 'recusado') return route.fulfill({ status: 404, headers: CORS });
+  const todas = comOParecerDado(simulacao);
   const inscricoes =
-    acesso === 'completo'
-      ? INSCRICOES
-      : INSCRICOES.map((item) => ({ ...item, numeroInscricao: undefined }));
+    acesso === 'completo' ? todas : todas.map((item) => ({ ...item, numeroInscricao: undefined }));
   return responderCom(route, inscricoes, {
     ...CABECALHOS,
     'X-Total-Count': String(inscricoes.length),
@@ -164,7 +232,7 @@ function listarOuRegistrar(
   const metodo = route.request().method();
   if (metodo === 'OPTIONS') return route.fulfill(SEM_CONTEUDO);
   if (metodo === 'POST') return registrarParecer(route, simulacao);
-  return listar(route, acesso);
+  return listar(route, simulacao, acesso);
 }
 
 function situacaoAtual(simulacao: SimulacaoDoParecer): SituacaoDosPareceresDto[] {
@@ -197,18 +265,27 @@ async function responderPareceres(
   await page.route(/\/pareceres-da-classificacao(?:\?.*)?$/, (route) =>
     listarOuRegistrar(route, simulacao, acesso),
   );
+  await page.route(/\/pareceres-da-classificacao\/[0-9a-f-]{36}\?.*$/, (route) =>
+    lerUmParecer(route, simulacao),
+  );
+}
+
+function simulacaoInicial(): SimulacaoDoParecer {
+  return {
+    envios: [],
+    recusa: null,
+    calculoRefeito: false,
+    leiturasDaSituacao: 0,
+    comParecer: false,
+    leiturasDoParecer: 0,
+  };
 }
 
 export async function mockarParecerDaClassificacao(
   page: Page,
   acesso: AcessoAosDados = 'completo',
 ): Promise<SimulacaoDoParecer> {
-  const simulacao: SimulacaoDoParecer = {
-    envios: [],
-    recusa: null,
-    calculoRefeito: false,
-    leiturasDaSituacao: 0,
-  };
+  const simulacao = simulacaoInicial();
   await isolarApi(page);
   await responder(page, /\/capacidades-na-banca(?:\?.*)?$/, capacidades(), CABECALHOS);
   await responderPareceres(page, simulacao, acesso);
