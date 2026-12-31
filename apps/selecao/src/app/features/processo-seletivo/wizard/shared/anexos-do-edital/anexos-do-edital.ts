@@ -1,4 +1,7 @@
-import { LIMITE_DE_ANEXOS, recusaDoNomeDoAnexo } from '@uniplus/shared-data/envio-de-documentos';
+import {
+  LIMITE_DE_ANEXOS_DO_EDITAL,
+  recusaDoNomeDoAnexo,
+} from '@uniplus/shared-data/envio-de-documentos';
 import type { ArquivoEmEnvio } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
 
@@ -20,8 +23,8 @@ export function faseDoItem(anexo: AnexoDoEdital): ArquivoEmEnvio['fase'] {
 }
 
 export function excessoDeAnexos(quantidade: number): string | null {
-  return quantidade > LIMITE_DE_ANEXOS
-    ? `O edital aceita no máximo ${LIMITE_DE_ANEXOS} anexos.`
+  return quantidade > LIMITE_DE_ANEXOS_DO_EDITAL
+    ? `O edital aceita no máximo ${LIMITE_DE_ANEXOS_DO_EDITAL} anexos.`
     : null;
 }
 

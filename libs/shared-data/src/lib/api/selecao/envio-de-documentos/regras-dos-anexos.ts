@@ -1,5 +1,8 @@
-/** Quantos anexos um ato aceita. */
-export const LIMITE_DE_ANEXOS = 20;
+/** Quantos anexos um ato aceita, avulso ou de um item do edital. */
+export const LIMITE_DE_ANEXOS_DO_ATO = 22;
+
+/** Quantos anexos o edital aceita, na publicação e na retificação. */
+export const LIMITE_DE_ANEXOS_DO_EDITAL = 20;
 
 /** O teto de cada anexo no domínio: 20 MB. */
 export const TAMANHO_MAXIMO_DO_ANEXO_MB = 20;

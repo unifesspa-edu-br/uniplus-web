@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import type { RecusaDoProblema } from '@uniplus/shared-core/http';
 import {
   EXTENSOES_DO_ANEXO,
-  LIMITE_DE_ANEXOS,
+  LIMITE_DE_ANEXOS_DO_ATO,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
   nomeNoDownload,
   recusaDoNomeDoAnexo,
@@ -45,7 +45,7 @@ export class AnexosDaPublicacaoComponent {
   /** Onde o arquivo confirmado pode ser aberto antes de publicar. */
   readonly permitirBaixar = input(false);
   readonly itemBaixado = output<string>();
-  readonly limite = input(LIMITE_DE_ANEXOS);
+  readonly limite = input(LIMITE_DE_ANEXOS_DO_ATO);
   readonly recusasPorDocumento = input<ReadonlyMap<string, readonly RecusaDoProblema[]>>(new Map());
 
   protected readonly extensoesDoAnexo = EXTENSOES_DO_ANEXO;
