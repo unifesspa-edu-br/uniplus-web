@@ -14,6 +14,7 @@ export const SEM_PERMISSAO_PARA_OS_MOTIVOS = {
 export function responderALeituraDosMotivos(controller: HttpTestingController): void {
   controller
     .match((pedido) => pedido.method === 'GET' && pedido.url.includes('/motivos-de-decisao'))
+    .filter((requisicao) => !requisicao.cancelled)
     .forEach((requisicao) => requisicao.flush([]));
 }
 

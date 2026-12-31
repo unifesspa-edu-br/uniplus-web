@@ -8,6 +8,7 @@ import {
   input,
 } from '@angular/core';
 import {
+  ConferenciaDaGravacaoComponent,
   FalhaDeLeituraComponent,
   RecusaDoCampoComponent,
   acompanharLeitura,
@@ -39,6 +40,7 @@ import { MotivosEscolhidosPeloProcesso } from '../../cronograma/servicos/motivos
 @Component({
   selector: 'sel-motivos-da-fase',
   imports: [
+    ConferenciaDaGravacaoComponent,
     FalhaDeLeituraComponent,
     MotivosDaFaseOuEtapaComponent,
     RecusaDoCampoComponent,
@@ -85,11 +87,14 @@ export class MotivosDaFaseComponent {
     return this.espelho.formulario()?.controls.tiposDeDecisao.value ?? [];
   });
 
+  protected readonly titulo = () =>
+    this.elemento.nativeElement.querySelector<HTMLElement>('[tabindex="-1"]');
+
   protected readonly leitura = acompanharLeitura({
     falha: this.motivos.falhaDeLeitura,
     pendente: this.motivos.lendo,
     recarregar: () => void this.motivos.recarregar(),
-    destino: () => this.elemento.nativeElement.querySelector<HTMLElement>('[tabindex="-1"]'),
+    destino: this.titulo,
   });
 
   protected async escolher(motivo: MotivoNoDocumento): Promise<void> {

@@ -137,6 +137,25 @@ describe('MotivosDaFaseStore: leitura', () => {
     expect(montagem.store.escolhidos()).toHaveLength(1);
   });
 
+  it('na abertura, a que não responde pode ser pedida de novo quando a outra falha', async () => {
+    montagem = montarOStoreDosMotivos();
+    montagem.store.carregar();
+    const cadastro = () => montagem.controller.expectOne((req) => req.url === ROTA_DO_CADASTRO);
+    const escolhaSemResposta = montagem.controller.expectOne(ROTA_DA_ESCOLHA_DO_PROCESSO);
+    expect(montagem.store.conferindo()).toBe(false);
+    cadastro().flush(null, { status: 500, statusText: 'Erro' });
+    await esperar();
+    expect(montagem.store.conferindo()).toBe(true);
+
+    montagem.store.conferirDeNovo();
+    expect(escolhaSemResposta.cancelled).toBe(true);
+    cadastro().flush(CADASTRO);
+    responderAReleitura([]);
+    await esperar();
+    expect(montagem.store.conferindo()).toBe(false);
+    expect(montagem.store.cadastro()).toEqual(CADASTRO);
+  });
+
   it('mostra o título da API quando a releitura é recusada', async () => {
     montagem = montarOStoreDosMotivos();
     await carregarComOServidor(montagem, CADASTRO, [SEM_RESULTADO_ESCOLHIDO]);
@@ -165,18 +184,18 @@ describe('MotivosDaFaseStore: leitura', () => {
     expect(montagem.store.modo()).toBe('bloqueado');
   });
 
-  it('descarta a resposta de uma leitura superada por outra mais nova', async () => {
+  it('cancela a leitura superada por outra mais nova e fica com a lista da nova', async () => {
     montagem = montarOStoreDosMotivos();
     await carregarComOServidor(montagem, CADASTRO, []);
 
     void montagem.doProcesso.reler();
     void montagem.doProcesso.reler();
     const [antiga, nova] = montagem.controller.match(ROTA_DA_ESCOLHA_DO_PROCESSO);
-    nova.flush([]);
-    antiga.flush([SEM_RESULTADO_ESCOLHIDO]);
+    expect(antiga.cancelled).toBe(true);
+    nova.flush([SEM_RESULTADO_ESCOLHIDO]);
     await esperar();
 
-    expect(montagem.store.escolhidos()).toEqual([]);
+    expect(montagem.store.escolhidos()).toHaveLength(1);
   });
 });
 
