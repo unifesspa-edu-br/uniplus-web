@@ -81,11 +81,12 @@ export class RegistrarPresencaDialogComponent {
   protected readonly recusas = computed(() =>
     recusasDoRegistro(this.envio.recusa(), this.registrosEnviados()),
   );
-  protected readonly motivos = computed(
+  protected readonly motivosDaChamada = computed(
     () =>
       this.estado.resumo()?.chamadas.find(({ id }) => id === this.alvo()?.sessao.chamadaId)
-        ?.motivosDaFalta ?? [],
+        ?.motivosDaFalta,
   );
+  protected readonly motivos = computed(() => this.motivosDaChamada() ?? []);
   protected readonly escolhas = new FormArray<
     FormGroup<{
       participacaoId: FormControl<string>;

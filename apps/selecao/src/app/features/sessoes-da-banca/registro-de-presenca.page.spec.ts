@@ -135,6 +135,37 @@ describe('registro de presença', () => {
     ).toBe(false);
   });
 
+  it('explica uma vez quando a chamada não declara motivos de falta', async () => {
+    const montagem = await montar();
+    await responder(montagem, {
+      sessoes: [sessaoPresencial({ registrarPresenca: PERMITIDA, registrarFalta: PERMITIDA })],
+    });
+    await clicar(montagem.tela, 'Registrar presença');
+    const aviso =
+      'O edital desta chamada não declara motivos de falta. Por isso, só é possível registrar a presença.';
+    const dialogo = document.querySelector(DIALOGO);
+    expect(dialogo?.textContent?.replace(/\s+/g, ' ').split(aviso)).toHaveLength(2);
+  });
+
+  it('não mostra o aviso quando a chamada declara motivos de falta', async () => {
+    await abrir();
+    expect(document.querySelector(DIALOGO)?.textContent).not.toContain(
+      'O edital desta chamada não declara motivos de falta.',
+    );
+  });
+
+  it('não mostra o aviso quando a chamada não foi encontrada no resumo', async () => {
+    const montagem = await montar();
+    await responder(montagem, {
+      sessoes: [sessaoPresencial({ registrarPresenca: PERMITIDA, registrarFalta: PERMITIDA })],
+      resumo: { chamadas: [] },
+    });
+    await clicar(montagem.tela, 'Registrar presença');
+    expect(document.querySelector(DIALOGO)?.textContent).not.toContain(
+      'O edital desta chamada não declara motivos de falta.',
+    );
+  });
+
   it('exige justificativa ao corrigir um registro', async () => {
     const sessao = sessaoPresencial({ registrarPresenca: PERMITIDA, registrarFalta: PERMITIDA });
     const participantes = sessao.participantes.map((pessoa, indice) =>
@@ -171,6 +202,45 @@ describe('registro de presença', () => {
       registros: [{ participacaoId: 'x1', situacao: 'PRESENTE' }],
       justificativaDaCorrecao: 'Correção da presença informada.',
     });
+  });
+
+  it('associa a recusa da API à justificativa da correção', async () => {
+    const sessao = sessaoPresencial({ registrarPresenca: PERMITIDA, registrarFalta: PERMITIDA });
+    const participantes = sessao.participantes.map((pessoa, indice) =>
+      indice
+        ? pessoa
+        : {
+            ...pessoa,
+            presenca: {
+              situacao: {
+                codigo: 'FALTA' as PresencaNaSessaoDto['situacao']['codigo'],
+                rotulo: 'Falta',
+              },
+              motivo: { id: 'm1', descricao: 'Motivo de exemplo' },
+              registradaEm: '2027-02-03T12:00:00Z',
+              corrigida: false,
+            },
+          },
+    );
+    const montagem = await abrir({ ...sessao, participantes });
+    await escolher(montagem, 0, 'PRESENTE');
+    const justificativa = document.querySelector<HTMLTextAreaElement>(`${DIALOGO} textarea`);
+    if (!justificativa) throw new Error('Campo de justificativa não encontrado.');
+    justificativa.value = 'Justificativa informada.';
+    justificativa.dispatchEvent(new Event('input'));
+    await assentar(montagem.tela);
+    await enviar(montagem);
+    recusar(pedido(montagem), 422, {
+      errors: [
+        { field: 'justificativaDaCorrecao', code: 'teste', message: 'Justificativa recusada.' },
+      ],
+    });
+    await assentar(montagem.tela);
+    expect(justificativa.value).toBe('Justificativa informada.');
+    expect(justificativa.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      document.getElementById(justificativa.getAttribute('aria-describedby') ?? '')?.textContent,
+    ).toContain('Justificativa recusada.');
   });
 
   it('pede confirmação quando há duas faltas', async () => {
