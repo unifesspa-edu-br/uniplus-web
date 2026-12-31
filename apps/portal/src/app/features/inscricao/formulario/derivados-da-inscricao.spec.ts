@@ -23,15 +23,23 @@ describe('derivadosDoFormulario', () => {
     expect(idade('1966-12-11', '2026-12-11')).toEqual([59, 60]);
   });
 
-  it('usa a idade guardada na correção mesmo depois do aniversário', () => {
-    const derivados = derivadosDoFormulario(
+  it('usa o dia do envio na correção, e sem o dia gravado fica sem idade', () => {
+    // o dia gravado é 2026-12-10, antes do aniversário de 11/12: a idade é a do dia gravado,
+    // e não se move com o dia de hoje — o que a tela confere no teste da correção
+    const comDia = derivadosDoFormulario(
       formularioComIdade,
       { DATA_NASCIMENTO: '1966-12-11' },
-      '2026-12-15',
-      59,
+      '2026-12-10',
     );
-    expect(derivados.find((d) => d.dadoCodigo === 'IDADE_NA_DATA_DO_ENVIO')?.valor).toBe(59);
-    expect(derivadosDoFormulario(formularioComIdade, {}, '2026-12-15', null)).toEqual([]);
+    expect(comDia.find((d) => d.dadoCodigo === 'IDADE_NA_DATA_DO_ENVIO')?.valor).toBe(59);
+    // enviada sem o dia gravado fica sem idade, como a API; a faixa etária continua
+    const semDia = derivadosDoFormulario(
+      formularioComIdade,
+      { DATA_NASCIMENTO: '1966-12-11' },
+      null,
+    );
+    expect(semDia.find((d) => d.dadoCodigo === 'IDADE_NA_DATA_DO_ENVIO')).toBeUndefined();
+    expect(semDia.find((d) => d.dadoCodigo === 'FAIXA_ETARIA')?.valor).toBe(59);
   });
 
   it('só calcula a idade no envio quando ela é citada', () => {

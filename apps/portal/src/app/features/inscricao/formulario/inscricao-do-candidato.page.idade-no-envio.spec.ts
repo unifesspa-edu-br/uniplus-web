@@ -23,13 +23,20 @@ describe('Inscrição: idade no dia do envio', () => {
   });
   afterEach(() => c.encerrar());
 
-  async function abrir(nascimento?: string, enviada = false): Promise<HTMLElement> {
+  /** Abre a tela com a inscrição do cenário. Na enviada, o dia gravado no envio é o que vale para a idade. */
+  async function abrir(
+    nascimento?: string,
+    enviada = false,
+    diaGravado = '2026-12-10',
+  ): Promise<HTMLElement> {
     c.servico.inscricao = inscricao({
       respostas: { DOCUMENTO: 'CIN', ...(nascimento ? { DATA_NASCIMENTO: nascimento } : {}) },
       ...(enviada
         ? {
             situacao: { codigo: SituacaoInscricaoCodigo.ENVIADA, rotulo: 'Enviada' },
+            // a idade gravada não vale: a tela só lê o dia do envio
             derivados: { IDADE_NA_DATA_DO_ENVIO: 59 },
+            datasDeReferenciaDosDerivados: { IDADE_NA_DATA_DO_ENVIO: diaGravado },
           }
         : {}),
     });
@@ -188,7 +195,8 @@ describe('Inscrição: idade no dia do envio', () => {
     c.fixture.detectChanges();
     expect(pergunta(t)).not.toBeNull();
   });
-  it('na correção mantém a idade guardada mesmo após o aniversário e a virada', async () => {
+  it('na correção, a idade fica no dia do envio original mesmo após o aniversário e a virada', async () => {
+    // o dia gravado é 2026-12-10, antes do aniversário de 11/12: a idade é a do dia gravado, não a de hoje
     c.agora = new Date('2026-12-15T15:00:00Z');
     const t = await abrir('1966-12-11', true);
     expect(pergunta(t)).toBeNull();
@@ -198,6 +206,44 @@ describe('Inscrição: idade no dia do envio', () => {
     await c.atenderOFormulario();
     expect(pergunta(t)).toBeNull();
     obrigatoria(t);
+  });
+  it('na correção, a idade sobe de 59 para 60 no dia do envio original', async () => {
+    const t = await abrir('1966-12-11', true); // gravado em 2026-12-10: 59 anos
+    obrigatoria(t);
+    const nascimento = campoDe(t, 'DATA_NASCIMENTO');
+    nascimento.value = '1966-12-10';
+    nascimento.dispatchEvent(new Event('input'));
+    await c.atenderOFormulario();
+    expect(pergunta(t)).not.toBeNull(); // 60 no dia gravado: a pergunta aparece
+    expect(validade(t)).toBeNull(); // sem a resposta «sim», a validade sai da tela
+    expect(campoDe(t, 'DOCUMENTO').value).toBe('CIN'); // as outras respostas ficam
+  });
+  it('na correção, a idade cai de 60 para 59 e a validade volta a ser exigida', async () => {
+    const t = await abrir('1966-12-11', true, '2026-12-11'); // aniversário no próprio dia do envio: 60
+    expect(pergunta(t)).not.toBeNull();
+    const nascimento = campoDe(t, 'DATA_NASCIMENTO');
+    nascimento.value = '1966-12-12';
+    nascimento.dispatchEvent(new Event('input'));
+    await c.atenderOFormulario();
+    expect(pergunta(t)).toBeNull(); // 59 no dia gravado: a pergunta sai
+    obrigatoria(t); // a validade volta a ser exigida
+    expect(campoDe(t, 'DOCUMENTO').value).toBe('CIN');
+  });
+  it('conta o aniversário no próprio dia do envio', async () => {
+    const t = await abrir('1966-12-11', true, '2026-12-11');
+    expect(pergunta(t)).not.toBeNull();
+    expect(validade(t)).toBeNull();
+  });
+  it('a correção de uma enviada sem o dia gravado fica sem idade', async () => {
+    c.servico.inscricao = inscricao({
+      situacao: { codigo: SituacaoInscricaoCodigo.ENVIADA, rotulo: 'Enviada' },
+      // a idade gravada não vale sem o dia: a tela fica sem idade, como a API
+      derivados: { IDADE_NA_DATA_DO_ENVIO: 59 },
+      respostas: { DOCUMENTO: 'CIN', DATA_NASCIMENTO: '1966-12-11' },
+    });
+    const t = await c.abrir();
+    expect(pergunta(t)).toBeNull();
+    expect(validade(t)).toBeNull();
   });
   it('sem nascimento mantém as duas perguntas ocultas', async () => {
     const t = await abrir('1966-12-11');
