@@ -129,7 +129,13 @@ export {
 export * from './releitura-enquanto-processa';
 
 export { textoDoServidorPodeSerExibido, tituloDaFalhaParaExibir } from './erro-do-uniplus';
-export { MENSAGEM_SEM_RESPOSTA } from './mensagem-sem-resposta';
+export {
+  MENSAGEM_SEM_RESPOSTA,
+  TITULO_SEM_RESPOSTA,
+  ehTextoDeFaltaDeResposta,
+  fraseDaFalhaDoEnvio,
+  tituloDoAvisoDoEnvio,
+} from './mensagem-sem-resposta';
 export { problemaInesperado } from './leitura-do-problema';
 
 export { EnvioDoComando, type RecusaDoComando } from './envio-do-comando';
