@@ -14,6 +14,7 @@ const arquivo: ArquivoDoDocumentoDoResultadoDto = {
   tamanhoEmBytes: 10,
   assinado: null,
   assinadoConfirmado: null,
+  colunas: [],
   formato: { codigo: FormatoDeDocumentoCodigo.PDF, rotulo: 'PDF' },
   anexo: {
     codigo: 'CLASSIFICACAO' as ArquivoDoDocumentoDoResultadoDto['anexo']['codigo'],

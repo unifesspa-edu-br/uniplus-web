@@ -1,13 +1,32 @@
 <h3 id="pub-politica-titulo" class="form-section__title">Política de divulgação do certame</h3>
 <p class="field__hint" id="pub-politica-dica">
-  Este documento é um resultado. O edital vigente permite que ele mostre apenas os dados dos
-  candidatos listados abaixo. O sistema não lê o conteúdo do PDF: a conferência é de quem publica.
+  O edital vigente permite que o resultado mostre os dados dos candidatos listados abaixo. O sistema
+  não lê o conteúdo do PDF enviado: a conferência é de quem publica.
 </p>
 <ul class="pub__campos u-list" aria-label="Dados dos candidatos que o documento pode mostrar">
   @for (campo of politica().campos; track campo) {
     <li>{{ campo }}</li>
   }
 </ul>
+@if (dadosDaLista().length) {
+  <h4>Dados que identificam a pessoa na lista gerada</h4>
+  <ul class="pub__campos u-list">
+    @for (campo of dadosDaLista(); track campo) {
+      <li>{{ campo }}</li>
+    }
+  </ul>
+}
+@if (colunasDoResultado().length) {
+  <h4>Colunas do resultado na lista gerada</h4>
+  <p class="field__hint">
+    Reúne as colunas de todos os arquivos que serão publicados. Um arquivo pode não trazer todas.
+  </p>
+  <ul class="pub__campos u-list">
+    @for (campo of colunasDoResultado(); track campo) {
+      <li>{{ campo }}</li>
+    }
+  </ul>
+}
 @if (politica().justificativa; as justificativa) {
   <p class="field__hint">Justificativa registrada no edital: {{ justificativa }}</p>
 }
