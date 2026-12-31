@@ -125,7 +125,7 @@ export class SessoesDaBancaPage {
 
   constructor() {
     effect(() => {
-      if (this.comandos.focoAposSalas() > 0)
+      if (this.comandos.focoAposReleitura() > 0)
         untracked(() => this.focarDepoisDeMostrar(() => this.cabecalho()));
     });
     effect(() => {
