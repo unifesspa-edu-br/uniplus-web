@@ -92,6 +92,14 @@ describe('Publicação sem resposta', () => {
     await tick();
   });
 
+  it('o resumo não afirma que o documento deixou de ser publicado', async () => {
+    await semResposta();
+
+    expect(tela.host.querySelector('.pub__resumo .alert__title')?.textContent?.trim()).toBe(
+      'Sem resposta do servidor',
+    );
+  });
+
   it('mantém campos e arquivos visíveis e não editáveis e associa o aviso ao botão', async () => {
     await semResposta();
     expect((tela.host.querySelector('#pub-numero') as HTMLInputElement).disabled).toBe(true);

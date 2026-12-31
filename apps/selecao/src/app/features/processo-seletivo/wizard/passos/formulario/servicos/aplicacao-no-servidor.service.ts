@@ -1,6 +1,11 @@
 import { prazoDeEnvio } from '../prazo-de-envio';
 import { inject, Injectable } from '@angular/core';
-import { isApiOk, ProblemI18nService, type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  ehTextoDeFaltaDeResposta,
+  isApiOk,
+  ProblemI18nService,
+  type ProblemDetails,
+} from '@uniplus/shared-core/http';
 import type {
   AplicacaoDeModeloDto,
   FormularioDto,
@@ -202,8 +207,13 @@ function cabecalhoDesejado(
   };
 }
 
-const avisoDoCabecalho = (recusa: string): string =>
-  `O cabeçalho do formulário não foi gravado: ${recusa} Grave o passo para declará-lo.`;
+/** Sem resposta, o cabeçalho pode ter sido gravado: o aviso não afirma que não foi. */
+function avisoDoCabecalho(recusa: string): string {
+  const desfecho = ehTextoDeFaltaDeResposta(recusa)
+    ? `Não foi possível confirmar a gravação do cabeçalho do formulário. ${recusa}`
+    : `O cabeçalho do formulário não foi gravado: ${recusa}`;
+  return `${desfecho} Grave o passo para declará-lo.`;
+}
 
 function textoDaFaseForaDoCronograma(codigo: string): string {
   return `O formulário ${codigo} precisa de uma fase do cronograma gravado antes de partir de um modelo. Escolha a fase nesta aba; se ela é nova, grave antes o passo Cronograma.`;

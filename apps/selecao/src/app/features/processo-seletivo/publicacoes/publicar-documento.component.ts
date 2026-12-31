@@ -43,9 +43,8 @@ import {
   SpinnerComponent,
   recusaDoProblema,
 } from '@uniplus/shared-ui/components';
-import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import { DateBrPipe, TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { idsDeDescricao } from '@uniplus/shared-utils';
-
 import { AberturaDeDocumento } from '../wizard/shared/abertura-de-documento';
 import { MotivoDaIndisponibilidadeComponent } from '../wizard/shared/motivo-da-indisponibilidade/motivo-da-indisponibilidade.component';
 import { AnexosDaPublicacaoComponent } from './anexos-da-publicacao.component';
@@ -86,6 +85,7 @@ const TIPO_DE_MIDIA_DO_PRINCIPAL = 'application/pdf';
   selector: 'sel-publicar-documento',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DateBrPipe,

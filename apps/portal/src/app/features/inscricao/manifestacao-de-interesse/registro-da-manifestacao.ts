@@ -6,6 +6,7 @@ import {
   ehFalhaDoCliente,
   motivoDaRecusa,
   textoDaRecusaOuTitulo,
+  TITULO_SEM_RESPOSTA,
 } from '@uniplus/shared-core/http';
 import {
   type ChamadaDaManifestacaoDoCandidatoDto,
@@ -15,7 +16,7 @@ import {
 
 export type ResultadoDoRegistro =
   | { readonly tipo: 'registrada'; readonly comprovante: ComprovanteDaManifestacaoDto }
-  | { readonly tipo: 'recusada'; readonly orientacao: string };
+  | { readonly tipo: 'recusada'; readonly titulo: string; readonly orientacao: string };
 
 const SEM_RESPOSTA =
   'Não recebemos a resposta do servidor. Confira a situação abaixo: se a manifestação não aparecer como registrada, tente de novo.';
@@ -27,10 +28,20 @@ function orientacaoDaRecusa(problema: ProblemDetails): string {
     : motivoDaRecusa(problema);
 }
 
+function tituloDaRecusa(problema: ProblemDetails): string {
+  return ehFalhaDoCliente(problema)
+    ? TITULO_SEM_RESPOSTA
+    : 'Não foi possível registrar a manifestação';
+}
+
 function resultadoDe(resposta: ApiResult<ComprovanteDaManifestacaoDto>): ResultadoDoRegistro {
   return resposta.ok
     ? { tipo: 'registrada', comprovante: resposta.data }
-    : { tipo: 'recusada', orientacao: orientacaoDaRecusa(resposta.problem) };
+    : {
+        tipo: 'recusada',
+        titulo: tituloDaRecusa(resposta.problem),
+        orientacao: orientacaoDaRecusa(resposta.problem),
+      };
 }
 
 /** A confirmação de interesse, do pedido da pessoa até a resposta da API. */

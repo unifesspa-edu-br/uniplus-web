@@ -1,6 +1,11 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, inject, signal } from '@angular/core';
-import { STATUS_HTTP, type ApiResult } from '@uniplus/shared-core/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import {
+  STATUS_HTTP,
+  type ApiResult,
+  ehFalhaDoCliente,
+  TITULO_SEM_RESPOSTA,
+} from '@uniplus/shared-core/http';
 import {
   ConvitesDeAssinanteApi,
   type ConviteDeAssinanteDto,
@@ -32,6 +37,7 @@ export class AceiteDoConvite {
   private readonly navegador = inject(DOCUMENT).defaultView as Window;
   private readonly atual = signal<SituacaoDoAceite>({ tipo: 'carregando' });
   private readonly mensagem = signal<string | null>(null);
+  private readonly envioSemResposta = signal(false);
   private readonly emLeitura = signal(false);
   private readonly emEnvio = signal(false);
   private referencia: string | null = null;
@@ -41,6 +47,9 @@ export class AceiteDoConvite {
 
   readonly situacao = this.atual.asReadonly();
   readonly falha = this.mensagem.asReadonly();
+  readonly tituloDaFalha = computed(() =>
+    this.envioSemResposta() ? TITULO_SEM_RESPOSTA : 'Não foi possível concluir',
+  );
   readonly lendo = this.emLeitura.asReadonly();
   readonly enviando = this.emEnvio.asReadonly();
 
@@ -110,17 +119,18 @@ export class AceiteDoConvite {
       this.dadosMudaram = true;
       this.ler();
     } else {
-      this.recusar(referencia, resposta.status);
+      this.recusar(referencia, resposta.status, ehFalhaDoCliente(resposta.problem));
     }
   }
 
-  private recusar(referencia: string, status: number): void {
+  private recusar(referencia: string, status: number, envioSemResposta = false): void {
     this.emEnvio.set(false);
     if (status === STATUS_HTTP.NAO_ENCONTRADO) {
       esquecerReferencia(this.navegador, referencia);
       this.mensagem.set(null);
       this.atual.set({ tipo: 'indisponivel' });
     } else {
+      this.envioSemResposta.set(envioSemResposta);
       this.mensagem.set(MENSAGEM_DE_FALHA);
       this.atual.set({ tipo: 'falha' });
     }

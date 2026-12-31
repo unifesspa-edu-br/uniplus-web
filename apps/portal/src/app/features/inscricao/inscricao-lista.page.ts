@@ -40,6 +40,7 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { map, type Observable } from 'rxjs';
 import { SituacaoInscricaoCodigo } from '@uniplus/shared-data/selecao';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import {
   caminhoDoComprovante,
   type ItemDaLista,
@@ -147,6 +148,7 @@ function caminhoDaAcao(
   selector: 'ptl-inscricao-lista',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     AlertComponent,
     AtalhoDaManifestacaoComponent,
     ButtonComponent,

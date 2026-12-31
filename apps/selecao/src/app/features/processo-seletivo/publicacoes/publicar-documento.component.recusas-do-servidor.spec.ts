@@ -149,6 +149,7 @@ describe('PublicarDocumentoComponent — recusas do servidor ao publicar', () =>
     await tela.enviar(PRINCIPAL, 'aviso.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
     await tela.publicarERecusar(recusaDoNumero());
     expect(tela.textoDoResumo()).toContain('O processo não aceita novos atos.');
+    expect(tela.textoDoResumo()).toContain('Não foi possível publicar o documento');
 
     tela.preencher({ assinante: 'Reitoria' });
 

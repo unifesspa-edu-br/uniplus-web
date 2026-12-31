@@ -8,6 +8,7 @@ import {
   motivoDaRecusa,
   type ProblemDetails,
   ProblemI18nService,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { type RecusasDoConteudo } from '@uniplus/shared-inscricao/formulario';
 
@@ -232,7 +233,10 @@ export class GravacaoDosFormularios {
     if (resultado) return resultado.mensagens;
     const motivo =
       problem.status >= 500 ? this.problemI18n.resolve(problem).title : motivoDaRecusa(problem);
-    return [`O formulário ${formulario.nome} não foi gravado. ${motivo}`];
+    const { nome } = formulario;
+    return [
+      fraseDaFalhaDoEnvio(motivo, `O formulário ${nome} não foi gravado`, `formulário ${nome}`),
+    ];
   }
 
   private marcarComoGravados(desfecho: DesfechoComRecusa): void {

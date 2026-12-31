@@ -102,6 +102,32 @@ describe('InscricaoListaPage', () => {
     expect(cenario.dialogo()?.querySelector('.alert')?.textContent).toContain(
       'Não foi possível cancelar a inscrição.',
     );
+    expect(cenario.dialogo()?.querySelector('.alert__title')?.textContent?.trim()).toBe(
+      'Não foi possível concluir',
+    );
     expect(cenario.tela().querySelector('[role="status"] .alert')).toBeNull();
+  });
+
+  it('o cancelamento sem resposta não afirma que falhou', async () => {
+    cenario.listagem.cancelar = () =>
+      of(
+        apiFailure(
+          { type: '', title: '', status: 0, code: 'uniplus.client.network_error', traceId: '' },
+          0,
+          new HttpHeaders(),
+        ),
+      );
+    await cenario.carregar(INSCRICOES);
+
+    cenario.abrirDialogoDoItem(1, 'Cancelar inscrição');
+    cenario.clicarNoDialogo('Cancelar inscrição');
+    await cenario.assentar();
+
+    expect(cenario.dialogo()?.querySelector('.alert__title')?.textContent?.trim()).toBe(
+      'Sem resposta do servidor',
+    );
+    expect(cenario.dialogo()?.querySelector('.alert')?.textContent).toContain(
+      'O servidor não está respondendo no momento.',
+    );
   });
 });

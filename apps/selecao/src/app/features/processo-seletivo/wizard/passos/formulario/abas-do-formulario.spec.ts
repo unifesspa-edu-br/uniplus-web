@@ -1,4 +1,5 @@
 import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 
 import { abasDoFormulario } from './abas-do-formulario';
@@ -95,6 +96,19 @@ describe('as abas do passo Formulários', () => {
     expect(aba.recusaDaRemocao).toBe(`O formulário ${aba.nome} não foi removido. Não pode.`);
     expect(aba.modelos.map((modelo) => modelo.id)).toEqual(['b']);
     expect(aba.modeloEscolhido).toBe('');
+  });
+
+  it('a remoção sem resposta não afirma que o formulário ficou', () => {
+    const textos = {
+      ...textosVazios(),
+      recusasDaRemocao: new Map([['LAUDO', MENSAGEM_SEM_RESPOSTA]]),
+    };
+
+    const [aba] = abasDoFormulario(entrada([laudo()], { textos }));
+
+    expect(aba.recusaDaRemocao).toBe(
+      `Sem resposta do servidor (formulário ${aba.nome}). ${MENSAGEM_SEM_RESPOSTA}`,
+    );
   });
 
   it('sem fase escolhida, o formulário não tem fase e os documentos esperam por ela', () => {

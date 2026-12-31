@@ -163,15 +163,19 @@ describe('AceiteDoConvitePage', () => {
     expect(api.aceitar).toHaveBeenLastCalledWith(REFERENCIA, '"2"');
   });
 
-  it.each([0, 409, 500])(
+  it.each([
+    [0, 'Sem resposta do servidor'],
+    [409, 'Não foi possível concluir'],
+    [500, 'Não foi possível concluir'],
+  ])(
     'no aceite com falha %s, conserva a referência e lê de novo antes de outro envio',
-    async (status) => {
+    async (status, titulo) => {
       api.aceitar.mockReturnValueOnce(of(recusa(status)));
       await abrir();
 
       await clicar();
 
-      expect(texto()).toContain('Não foi possível concluir');
+      expect(texto()).toContain(titulo);
       expect(botao(BOTAO)).toBeUndefined();
       expect(referenciaDoConvite(window)).toBe(REFERENCIA);
       expect(document.activeElement).toBe(tela.querySelector('h1'));

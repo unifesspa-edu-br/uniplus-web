@@ -1,7 +1,7 @@
 @let situacao = aceite.situacao();
 <ui-page-header heading="Aceite do papel de assinante" [level]="1" [descritoPor]="idDaMensagem()" />
 <p class="sr-only" role="status" aria-atomic="true">{{ anuncio() }}</p>
-<ui-falha-de-leitura titulo="Não foi possível concluir" [leitura]="leitura" />
+<ui-falha-de-leitura [titulo]="aceite.tituloDaFalha()" [leitura]="leitura" />
 
 @if (situacao.tipo === 'carregando') {
 <p><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando o convite…</p>

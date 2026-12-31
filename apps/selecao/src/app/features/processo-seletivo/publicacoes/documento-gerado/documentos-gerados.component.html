@@ -19,7 +19,10 @@
     />
   }
   @if (mensagensDaRecusa().length > 0) {
-    <ui-alert variant="danger" heading="Não foi possível gerar o documento">
+    <ui-alert
+      variant="danger"
+      [heading]="mensagensDaRecusa() | tituloDoAviso: 'Não foi possível gerar o documento'"
+    >
       <ul>
         @for (mensagem of mensagensDaRecusa(); track mensagem) {
           <li>{{ mensagem }}</li>

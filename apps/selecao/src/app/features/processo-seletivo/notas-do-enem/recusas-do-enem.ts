@@ -4,6 +4,8 @@ import {
   referenciaDaRecusa,
   type ProblemDetails,
   type ReferenciaAoSuporte,
+  ehFalhaDoCliente,
+  TITULO_SEM_RESPOSTA,
 } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_PROBLEM_CODES } from '@uniplus/shared-core/idempotency';
 
@@ -169,6 +171,13 @@ const SEM_PERMISSAO: Texto = {
 const ARQUIVO_GRANDE: Texto = POR_CODIGO[`${PREFIXO}arquivo_grande_demais`];
 const TIPO_NAO_ACEITO: Texto = POR_CODIGO[`${PREFIXO}tipo_de_arquivo_nao_aceito`];
 
+/** Os contextos em que o pedido sem resposta é um envio; `parte` e `lote` são consultas. */
+const CONTEXTOS_DE_ENVIO: ReadonlySet<ContextoDaRecusa> = new Set([
+  'importacao',
+  'envio',
+  'decisao',
+]);
+
 const ORIENTACAO_DA_INCERTEZA: Readonly<Record<ContextoDaRecusa, string>> = {
   importacao:
     'Não é possível afirmar se o arquivo foi importado. Confira o histórico de lotes antes de enviar de novo; reenviar o mesmo arquivo não duplica nada.',
@@ -233,12 +242,17 @@ function detalhesDaRecusa(problem: ProblemDetails) {
   };
 }
 
+function tituloDaIncerta(problem: ProblemDetails, contexto: ContextoDaRecusa): string {
+  const semRespostaDoEnvio = CONTEXTOS_DE_ENVIO.has(contexto) && ehFalhaDoCliente(problem);
+  return semRespostaDoEnvio ? TITULO_SEM_RESPOSTA : 'Não foi possível concluir a operação.';
+}
+
 function recusaDeFalhaIncerta(
   problem: ProblemDetails,
   contexto: ContextoDaRecusa,
 ): RecusaExplicada {
   return {
-    titulo: 'Não foi possível concluir a operação.',
+    titulo: tituloDaIncerta(problem, contexto),
     explicacao: new ProblemI18nService().resolve(problem).title,
     causa: null,
     orientacao: ORIENTACAO_DA_INCERTEZA[contexto],
