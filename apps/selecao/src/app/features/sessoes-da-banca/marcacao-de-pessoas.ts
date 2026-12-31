@@ -61,4 +61,10 @@ export class MarcacaoDePessoas {
   limpar(): void {
     this.marcadas.set(new Map());
   }
+
+  desmarcarConvocacoes(convocacoes: readonly string[]): void {
+    const restantes = new Map(this.marcadas());
+    for (const convocacao of convocacoes) restantes.delete(convocacao);
+    this.marcadas.set(restantes);
+  }
 }
