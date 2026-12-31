@@ -60,6 +60,7 @@ export {
 } from './file-upload/file-upload';
 export { FilterBarComponent, type UiFiltroAtivo } from './filter-bar/filter-bar';
 export { FilterChipsComponent, type UiFilterChipOption } from './filter-chips/filter-chips';
+export { ConferenciaDaGravacaoComponent } from './conferencia-da-gravacao/conferencia-da-gravacao';
 export { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog';
 export { AvisoDeSessaoEncerradaComponent } from './aviso-de-sessao-encerrada/aviso-de-sessao-encerrada';
 export { AvisoDeSessaoPertoDeVencerComponent } from './aviso-de-sessao-perto-de-vencer/aviso-de-sessao-perto-de-vencer';
