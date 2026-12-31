@@ -83,6 +83,41 @@ describe('PublicarDocumentoComponent — documento avulso', () => {
     expect(tela.aberto()).toBe(false);
   });
 
+  it('recusa só espaços em Quem assina com a mesma mensagem do campo vazio', async () => {
+    tela.preencher({ tipoAtoCodigo: 'AVISO', assinante: '   ' });
+    await tela.enviar(PRINCIPAL, 'aviso.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
+    tela.clicar('button[type="submit"]');
+    await tick();
+    tela.fixture.detectChanges();
+
+    expect(tela.confirmando()).toBe(false);
+    tela.controller.expectNone(ROTA_ATOS);
+    const mensagemComEspacos = tela.host.querySelector('#pub-assinante-erro')?.textContent?.trim();
+    expect(mensagemComEspacos).toContain('Campo obrigatório.');
+
+    tela.preencher({ assinante: '' });
+    tela.clicar('button[type="submit"]');
+    await tick();
+    tela.fixture.detectChanges();
+    const mensagemVazio = tela.host.querySelector('#pub-assinante-erro')?.textContent?.trim();
+    expect(mensagemVazio).toBeTruthy();
+    expect(mensagemVazio).toBe(mensagemComEspacos);
+  });
+
+  it('aceita quem assina com espaços nas pontas e envia o nome sem eles', async () => {
+    tela.preencher({ tipoAtoCodigo: 'AVISO', numero: '02/2026', assinante: '  Maria Teste  ' });
+    await tela.enviar(PRINCIPAL, 'aviso.pdf', DOCUMENTO_PRINCIPAL, 'application/pdf');
+    tela.clicar('button[type="submit"]');
+    tela.clicar('[data-testid="confirm-dialog-confirm"]');
+
+    const requisicao = tela.controller.expectOne(ROTA_ATOS);
+    expect(requisicao.request.body).toMatchObject({ assinante: 'Maria Teste' });
+    requisicao.flush({ atoId: ATO_AVISO }, { status: 201, statusText: 'Created' });
+    await tick();
+    expect(tela.publicados).toBe(1);
+    expect(tela.aberto()).toBe(false);
+  });
+
   it('não envia sem o documento principal, diz o que falta e leva o foco ao aviso', async () => {
     tela.preencher({ tipoAtoCodigo: 'AVISO', assinante: 'Pró-reitoria de Ensino' });
 
