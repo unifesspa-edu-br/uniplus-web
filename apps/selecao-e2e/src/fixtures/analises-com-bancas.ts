@@ -48,6 +48,7 @@ const ANALISE_PADRAO: AnaliseSimulada = {
   toleranciaDeAtrasoDaPessoaCandidataEmMinutos: null,
   toleranciaDeAtrasoDaBancaEmMinutos: null,
   antecedenciaMinimaDeAvisoEmHoras: null,
+  discussaoGravada: null,
   etagDosParametrosDaEntrevista: '"0"',
   etagDaListaDeConferencia: '"0"',
   rotulo: 'Banca de análise documental',

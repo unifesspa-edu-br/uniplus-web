@@ -69,6 +69,7 @@ test.describe('Cadastro das bancas pela unidade — matriz DS @ds', () => {
       toleranciaDeAtrasoDaPessoaCandidataEmMinutos: 10,
       toleranciaDeAtrasoDaBancaEmMinutos: 15,
       antecedenciaMinimaDeAvisoEmHoras: 24,
+      discussaoGravada: true,
     });
   });
 
