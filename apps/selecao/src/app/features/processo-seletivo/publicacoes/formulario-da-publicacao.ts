@@ -1,5 +1,12 @@
 import { computed, effect, ElementRef, inject, untracked, type Signal } from '@angular/core';
-import { FormControl, FormGroup, Validators, type ValidatorFn } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  Validators,
+  type AbstractControl,
+  type ValidationErrors,
+  type ValidatorFn,
+} from '@angular/forms';
 
 import {
   TAMANHO_MAXIMO_DO_ASSINANTE_DO_ATO,
@@ -12,6 +19,10 @@ import type { TipoAtoPublicadoDto } from '@uniplus/shared-data/publicacoes';
 import { LeituraParaPublicar } from './resultado-da-classificacao/leitura-para-publicar.service';
 
 const MOTIVO_TAMANHO_MAXIMO = 1000;
+
+function obrigatorioSemEspacos(controle: AbstractControl<string>): ValidationErrors | null {
+  return controle.value.trim() === '' ? { required: true } : null;
+}
 
 /** O que o modo e o tipo escolhido tornam obrigatório no formulário. */
 export interface ExigenciasDoFormulario {
@@ -35,7 +46,7 @@ export function criarFormularioDaPublicacao() {
     dataDoAto: textoDoFormulario(hojeNoFusoInstitucional(), Validators.required),
     assinante: textoDoFormulario(
       '',
-      Validators.required,
+      obrigatorioSemEspacos,
       Validators.maxLength(TAMANHO_MAXIMO_DO_ASSINANTE_DO_ATO),
     ),
     atoCorrigidoId: textoDoFormulario(''),
