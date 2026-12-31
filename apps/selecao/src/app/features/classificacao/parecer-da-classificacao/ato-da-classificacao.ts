@@ -22,6 +22,9 @@ import {
   textoDaConfirmacaoDoParecer,
 } from './textos-da-classificacao';
 
+/** Só o parecer desfavorável leva itens do edital e texto complementar. */
+const CAMPOS_DO_DESFAVORAVEL = ['itensDescumpridos', 'textoComplementar'] as const;
+
 @Injectable()
 export class AtoDaClassificacao extends AtoDoParecer<
   ConsultaDosPareceres,
@@ -48,6 +51,10 @@ export class AtoDaClassificacao extends AtoDoParecer<
 
   pedidoEmConjunto(motivoId: string, inscricaoIds: string[]): PedidoDoParecerDaClassificacao {
     return this.aberto.pedido(motivoId, inscricaoIds);
+  }
+
+  override camposDoDialogo(): readonly string[] {
+    return this.aberto.sentido() === 'DESFAVORAVEL' ? CAMPOS_DO_DESFAVORAVEL : [];
   }
 
   enviar(local: LocalDaDecisao, pedido: PedidoDoParecerDaClassificacao, contexto: HttpContext) {

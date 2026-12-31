@@ -54,6 +54,8 @@ export abstract class AtoDoParecer<Filtro = unknown, Pedido extends object = obj
   abstract bancasDoAto(capacidades: CapacidadesNaBanca): readonly BancaDoAto[];
   abstract podeDarParecer(capacidades: CapacidadesNaBanca): boolean;
   abstract pedidoEmConjunto(motivoId: string, inscricaoIds: string[]): Pedido;
+  /** Os campos, além do motivo, que o diálogo mostra agora e em que se corrige a recusa da API. */
+  camposDoDialogo?(): readonly string[];
   abstract enviar(
     local: LocalDaDecisao,
     pedido: Pedido,

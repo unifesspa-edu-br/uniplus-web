@@ -129,7 +129,7 @@ export class ParecerEmConjuntoDialogComponent {
       this.servico.recusa(),
       this.ato.recusas.campoDoCodigo,
       this.ato.recusas.tabela,
-      CAMPO_DO_MOTIVO,
+      [CAMPO_DO_MOTIVO, ...(this.ato.camposDoDialogo?.() ?? [])],
     ),
   );
   protected readonly opcoes = computed(() =>

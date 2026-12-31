@@ -49,7 +49,7 @@ describe('causas da recusa', () => {
     const campoDoCodigo = { x: 'campo', y: 'outro' };
     const soDele = problema({ errors: [{ code: 'a.x', message: 'a' }] });
     expect(
-      ehRecusaDoCampo({ problema: soDele, incerta: false }, campoDoCodigo, tabela, 'campo'),
+      ehRecusaDoCampo({ problema: soDele, incerta: false }, campoDoCodigo, tabela, ['campo']),
     ).toBe(true);
     const mista = problema({
       errors: [
@@ -58,20 +58,30 @@ describe('causas da recusa', () => {
       ],
     });
     expect(
-      ehRecusaDoCampo({ problema: mista, incerta: false }, campoDoCodigo, tabela, 'campo'),
+      ehRecusaDoCampo({ problema: mista, incerta: false }, campoDoCodigo, tabela, ['campo']),
     ).toBe(false);
   });
+  it('libera quando cada causa aponta para um dos campos que a tela corrige', () => {
+    const errors = [
+      { code: 'a.x', message: 'a' },
+      { code: 'b.y', message: 'b' },
+    ];
+    const recusa = { problema: problema({ errors }), incerta: false };
+    const campoDoCodigo = { x: 'campo', y: 'outro' };
+    expect(ehRecusaDoCampo(recusa, campoDoCodigo, tabela, ['campo', 'outro'])).toBe(true);
+    expect(ehRecusaDoCampo(recusa, campoDoCodigo, tabela, [])).toBe(false);
+  });
   it('não libera sem recusa, com resposta incerta ou código sem campo', () => {
-    expect(ehRecusaDoCampo(null, { x: 'campo' }, tabela, 'campo')).toBe(false);
+    expect(ehRecusaDoCampo(null, { x: 'campo' }, tabela, ['campo'])).toBe(false);
     expect(
-      ehRecusaDoCampo({ problema: problema(), incerta: true }, { x: 'campo' }, tabela, 'campo'),
+      ehRecusaDoCampo({ problema: problema(), incerta: true }, { x: 'campo' }, tabela, ['campo']),
     ).toBe(false);
     expect(
       ehRecusaDoCampo(
         { problema: problema({ code: 'c.z' }), incerta: false },
         { x: 'campo' },
         tabela,
-        'campo',
+        ['campo'],
       ),
     ).toBe(false);
   });

@@ -8,6 +8,7 @@ import {
   atualizar,
   botao,
   carregar,
+  chaveDe,
   clicar,
   configurarTela,
   confirmar,
@@ -17,6 +18,7 @@ import {
   inscricaoFavoravel,
   pedidoDaLista,
   pedidoDeParecer,
+  preencherComplemento,
   recusar,
   responderLista,
   responderSituacao,
@@ -53,6 +55,24 @@ async function abrirComOFiltroDeFavoraveis(): Promise<TelaDeTeste> {
   await responderLista(tela, [inscricaoFavoravel('001'), inscricaoFavoravel('002')]);
   await clicar(tela, 'Parecer favorável em todas do filtro (2)');
   await escolherMotivo(tela, 'favoravel');
+  return tela;
+}
+
+/** O desfavorável em todas as 1.002 inscrições do filtro, que vão em dois pedidos. */
+async function enviarOPrimeiroPedido(): Promise<TelaDeTeste> {
+  configurarTela();
+  const tela = await carregar([], situacaoDe({ gruposDeCausas: [GRUPO] }));
+  await filtrar(tela, 'Causas da eliminação', 'falta');
+  const headers = { 'X-Total-Count': '1002' };
+  pedidoDaLista(tela).flush([inscricaoDesfavoravel('001')], { headers });
+  await atualizar(tela);
+  await clicar(tela, 'Parecer desfavorável em todas do filtro');
+  await escolherMotivo(tela, 'desfavoravel');
+  await preencherComplemento(tela, '3.8', 'Não compareceu.');
+  await confirmar(tela);
+  const inscricoes = Array.from({ length: 1002 }, (_, i) => ({ inscricaoId: `id-${i}` }));
+  pedidoDosIdentificadores(tela).flush(inscricoes);
+  await atualizar(tela);
   return tela;
 }
 
@@ -140,6 +160,57 @@ describe('parecer da classificação: todas as inscrições do filtro', () => {
     });
     pedido.flush(RECIBO);
   });
+
+  it.each([
+    {
+      campo: 'dos itens',
+      causa: { code: 'uniplus.validacao.tamanho', field: 'itensDescumpridos[0]' },
+      textoComplementar: 'Não compareceu.',
+    },
+    {
+      campo: 'do texto',
+      causa: {
+        code: 'uniplus.selecao.parecer_da_inscricao.texto_invalido',
+        field: 'textoComplementar',
+      },
+      textoComplementar: 'Ausente.',
+    },
+  ])(
+    'depois de registrar parte, a recusa $campo se corrige e só as que faltam são enviadas',
+    async ({ causa, textoComplementar }) => {
+      const tela = await enviarOPrimeiroPedido();
+      const gravado = pedidoDeParecer(tela);
+      expect(gravado.request.body.inscricaoIds).toHaveLength(1000);
+      gravado.flush(RECIBO);
+      await atualizar(tela);
+      const recusado = pedidoDeParecer(tela);
+      recusar(recusado, 422, causa.code, [{ ...causa, message: 'Recusado pela API' }]);
+      await atualizar(tela);
+
+      const aviso = dialogo(tela).textContent;
+      expect(aviso).toContain('Registrados antes dele: 1.000.');
+      expect(aviso).toContain('Pareceres registrados antes da interrupção: 1.000 de 1.002.');
+      expect(botao(tela, 'Registrar parecer desfavorável em 2 inscrições')).toBeTruthy();
+      await preencherComplemento(tela, '4.1', textoComplementar);
+      await confirmar(tela);
+
+      const corrigido = pedidoDeParecer(tela);
+      expect(corrigido.request.body).toEqual({
+        calculoId: 'calculo-1',
+        motivoId: 'desfavoravel',
+        inscricaoIds: ['id-1000', 'id-1001'],
+        itensDescumpridos: ['3.8', '4.1'],
+        textoComplementar,
+      });
+      const chaves = [gravado, recusado, corrigido].map(({ request }) => chaveDe(request));
+      expect(new Set(chaves).size).toBe(3);
+      corrigido.flush(RECIBO);
+      await atualizar(tela);
+      expect(dialogo(tela).querySelector('dialog')?.open).toBe(false);
+      await responderLista(tela, []);
+      expect(texto(tela)).toContain('1.002 pareceres registrados.');
+    },
+  );
 
   it('com o cálculo substituído na leitura, explica e lê a lista de novo', async () => {
     const tela = await abrirComOFiltroDeFavoraveis();

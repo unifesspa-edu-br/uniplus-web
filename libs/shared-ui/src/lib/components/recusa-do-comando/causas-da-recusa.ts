@@ -100,20 +100,22 @@ export function recusaVista(
 }
 
 /**
- * A recusa se corrige no campo quando a resposta é definitiva e todas as causas apontam para o
- * campo, pelo mesmo mapa de código que marca o texto do campo em `recusaVista`.
+ * A recusa se corrige nos campos quando a resposta é definitiva e todas as causas apontam para um
+ * deles, pelo mesmo mapa de código que marca o texto do campo em `recusaVista`.
  */
 export function ehRecusaDoCampo(
   recusa: RecusaDoComando | null,
   campoDoCodigo: Readonly<Record<string, string>>,
   tabela: TabelaDeRecusas,
-  campo: string,
+  campos: readonly string[],
 ): boolean {
   const vista = recusaVista(recusa, campoDoCodigo, tabela);
   return (
     !vista.incerta &&
     vista.gerais.length > 0 &&
-    vista.gerais.every((causa) => campoDoCodigo[sufixoDoCodigo(causa.codigo, tabela)] === campo)
+    vista.gerais.every((causa) =>
+      campos.includes(campoDoCodigo[sufixoDoCodigo(causa.codigo, tabela)]),
+    )
   );
 }
 
