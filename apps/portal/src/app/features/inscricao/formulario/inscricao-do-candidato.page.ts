@@ -28,10 +28,8 @@ import {
   acompanharLeitura,
   AlertComponent,
   FalhaDeLeituraComponent,
-  IndicadorDaLeituraDirective,
   PageHeaderComponent,
   RegiaoDeAvisoComponent,
-  SpinnerComponent,
   StepsComponent,
 } from '@uniplus/shared-ui/components';
 
@@ -51,6 +49,7 @@ import { DiaDoEnvio } from './dia-do-envio';
 import { EscolhaDoCurso, PASSO_DO_CURSO } from './escolha-do-curso';
 import { edicoesDaTela, haEdicoes } from './edicoes-nao-salvas';
 import { EscolhaDoCursoComponent } from './escolha-do-curso.component';
+import { EsperaDaInscricaoComponent } from './espera-da-inscricao.component';
 import { ConferenciaDaGravacao } from './conferencia-da-gravacao';
 import { ConfirmacaoDeSaidaComponent } from './confirmacao-de-saida.component';
 import { GravacaoDaInscricao } from './gravacao-da-inscricao';
@@ -81,13 +80,12 @@ import { avisosDoNomeSocialDaConta, respostasFixasDaConta } from './respostas-da
     AvisoDaSituacaoDaInscricaoComponent,
     AlertComponent,
     EscolhaDoCursoComponent,
+    EsperaDaInscricaoComponent,
     FalhaDeLeituraComponent,
     FormularioDoCandidatoComponent,
     RegiaoDeAvisoComponent,
-    IndicadorDaLeituraDirective,
     PageHeaderComponent,
     RespostaExibidaComponent,
-    SpinnerComponent,
     StepsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

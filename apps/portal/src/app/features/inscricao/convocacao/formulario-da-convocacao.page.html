@@ -131,7 +131,7 @@
   Suas respostas foram salvas, mas o formulário ainda não foi enviado.
 </ui-alert>
 }
-<ui-falha-de-leitura titulo="Não foi possível atualizar o formulário" [leitura]="atualizacao" />
+<ptl-atualizacao-do-formulario />
 @if (carga.aceitaEnvio && !restricao.envioNaoAceito()) {
 <ptl-acoes-da-inscricao
   [titulo]="carga.aceitaRascunho ? 'Salvar ou enviar o formulário' : 'Enviar o formulário'"
@@ -143,6 +143,8 @@
   [bloqueada]="bloqueada()"
   [motivoDoBloqueio]="motivoDoBloqueio()"
   [operacao]="gravacao.operacao()"
+  [conferindo]="gravacao.consulta.conferindo()"
+  (conferirDeNovo)="gravacao.consulta.conferirDeNovo()"
   (salvar)="salvar()"
   (salvarESair)="salvarESair()"
   (enviar)="enviar()"

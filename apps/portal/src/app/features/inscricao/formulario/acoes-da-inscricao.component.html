@@ -1,3 +1,10 @@
+<ui-conferencia-da-gravacao
+  [conferindo]="conferindo()"
+  [destino]="tituloDaPagina"
+  [idDaMensagem]="idDaConferencia"
+  [preenchimentoMantido]="preenchimentoMantido()"
+  (conferirDeNovo)="conferirDeNovo.emit()"
+/>
 <section
   class="inscricao-fechamento"
   aria-labelledby="inscricao-fechamento-titulo"
@@ -21,7 +28,7 @@
         type="button"
         class="btn btn--secondary"
         [attr.aria-disabled]="bloqueada() ? 'true' : null"
-        [attr.aria-describedby]="motivoDoBloqueio() ? idDoMotivo : null"
+        [attr.aria-describedby]="idDoMotivoAtual()"
         [attr.aria-busy]="salvandoORascunho() ? 'true' : null"
         (click)="pedirParaSalvar()"
       >
@@ -31,7 +38,7 @@
         type="button"
         class="btn btn--tertiary"
         [attr.aria-disabled]="bloqueada() ? 'true' : null"
-        [attr.aria-describedby]="motivoDoBloqueio() ? idDoMotivo : null"
+        [attr.aria-describedby]="idDoMotivoAtual()"
         [attr.aria-busy]="salvandoESaindo() ? 'true' : null"
         (click)="pedirParaSalvarESair()"
       >
@@ -44,7 +51,7 @@
         [id]="ancoraDeEnvio"
         class="btn btn--primary"
         [attr.aria-disabled]="bloqueada() ? 'true' : null"
-        [attr.aria-describedby]="motivoDoBloqueio() ? idDoMotivo : null"
+        [attr.aria-describedby]="idDoMotivoAtual()"
         [attr.aria-busy]="operacao() === 'enviando' ? 'true' : null"
         (click)="pedirParaEnviar()"
       >

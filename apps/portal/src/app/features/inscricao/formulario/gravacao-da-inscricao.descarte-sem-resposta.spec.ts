@@ -41,7 +41,7 @@ describe('releitura depois do descarte de arquivos', () => {
         { provide: LeituraDaInscricao, useValue: leitura },
         { provide: EnvioDeDocumentosDaInscricao, useValue: { paraOProcesso: () => envio } },
         { provide: EscolhaDoCurso, useValue: {} },
-        { provide: ConferenciaDaGravacao, useValue: {} },
+        ConferenciaDaGravacao,
         { provide: AvaliacaoDaInscricaoEstado, useValue: {} },
       ],
     });
