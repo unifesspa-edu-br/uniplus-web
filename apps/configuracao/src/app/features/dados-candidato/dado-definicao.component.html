@@ -23,7 +23,9 @@
   }
   @if (recusa(); as texto) {
     <div id="cfg-dado-def-recusa" role="alert" tabindex="-1">
-      <ui-alert variant="danger" heading="A definição não foi salva">{{ texto }}</ui-alert>
+      <ui-alert variant="danger" [heading]="texto | tituloDoAviso: 'A definição não foi salva'">{{
+        texto
+      }}</ui-alert>
     </div>
   }
 </ng-template>

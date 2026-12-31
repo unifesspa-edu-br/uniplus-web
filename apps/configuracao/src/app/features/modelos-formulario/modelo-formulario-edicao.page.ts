@@ -15,6 +15,7 @@ import {
   IndicadorDaLeituraDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { EdicaoDoConteudoDoModelo } from './edicao-do-conteudo-do-modelo';
 import { ModeloFormularioEdicaoStore } from './modelo-formulario-edicao.store';
@@ -28,6 +29,7 @@ const FORA_DA_INSCRICAO = 'FORA_DA_INSCRICAO';
 @Component({
   selector: 'cfg-modelo-formulario-edicao-page',
   imports: [
+    TituloDoAvisoPipe,
     AlertComponent,
     FalhaDeLeituraComponent,
     IndicadorDaLeituraDirective,

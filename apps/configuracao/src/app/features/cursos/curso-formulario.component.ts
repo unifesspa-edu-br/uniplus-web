@@ -10,6 +10,7 @@ import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { CursoForm } from './curso-form';
 import { idsDeDescricao, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { mensagemDeErroDoCampoComFormato } from '../../shared/formulario';
 import type { GruposDoFormulario } from './grupos-do-curso';
 
@@ -18,6 +19,7 @@ import type { GruposDoFormulario } from './grupos-do-curso';
   selector: 'cfg-curso-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DrawerComponent,

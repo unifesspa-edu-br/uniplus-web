@@ -7,6 +7,7 @@ import {
   ProblemDetails,
   ProblemI18nService,
   lookupCompleto,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -80,7 +81,11 @@ export class EdicaoDosTiposBanca {
     if (!banca) return '';
     const motivo = this.erroRemocao();
     return motivo
-      ? `Não foi possível remover o tipo de banca ${banca.codigo.codigo}. ${motivo}`
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover o tipo de banca ${banca.codigo.codigo}`,
+          `tipo de banca ${banca.codigo.codigo}`,
+        )
       : '';
   });
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */

@@ -11,7 +11,9 @@
   @if (erro()) {
     <ui-alert
       variant="danger"
-      [heading]="editando() ? 'Confira a alteração' : 'Não foi possível cadastrar'"
+      [heading]="
+        editando() ? 'Confira a alteração' : (erro() | tituloDoAviso: 'Não foi possível cadastrar')
+      "
       >{{ erro() }}</ui-alert
     >
   }

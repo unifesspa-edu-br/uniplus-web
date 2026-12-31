@@ -124,6 +124,25 @@ describe('ProtecaoDoCatalogoPage — manifestação técnica do Gestor de prote�
     );
   });
 
+  it.each([
+    ['sem resposta', 'Sem resposta do servidor'],
+    ['com recusa da API', 'A manifestação não foi registrada'],
+  ])('%s, o título do aviso diz o que se sabe', async (_caso, titulo) => {
+    await escolher(RegistrarManifestacaoDaProtecaoRequestParecer.RECOMENDA_APROVACAO);
+    await enviar();
+
+    if (titulo === 'Sem resposta do servidor') {
+      manifestacoes()[0]?.error(new ProgressEvent('error'));
+      await new Promise((resolver) => setTimeout(resolver));
+      await pagina.assentar();
+    } else {
+      await responder(problema(422, `${RAIZ}recusada`, 'Recusado'));
+    }
+
+    const aviso = pagina.tela.querySelector('cfg-manifestacao-do-item .alert--danger');
+    expect(aviso?.querySelector('.alert__title')?.textContent?.trim()).toBe(titulo);
+  });
+
   it('a recusa por campo (422) fica no campo do texto', async () => {
     await escolher(
       RegistrarManifestacaoDaProtecaoRequestParecer.RECOMENDA_AJUSTE,

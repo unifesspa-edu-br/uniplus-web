@@ -9,7 +9,7 @@
 >
   <span class="sr-only" role="status">{{ anuncio() }}</span>
   @if (erro(); as mensagem) {
-    <ui-alert variant="danger" heading="Não foi possível salvar">
+    <ui-alert variant="danger" [heading]="mensagem | tituloDoAviso: 'Não foi possível salvar'">
       {{ mensagem }}
       @for (
         grupo of form().controls.grupos.controls;

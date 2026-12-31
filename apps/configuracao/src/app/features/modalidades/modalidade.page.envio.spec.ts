@@ -119,7 +119,8 @@ describe('Envio na página da modalidade', () => {
     primeira.error(new ProgressEvent('error'));
     TestBed.tick();
     fixture.detectChanges();
-    expect(raiz.textContent).toContain('Não foi possível salvar');
+    expect(raiz.textContent).toContain('Sem resposta do servidor');
+    expect(raiz.textContent).not.toContain('Não foi possível salvar');
     const segunda = enviar(raiz);
     expect(primeira.request.headers.get('Idempotency-Key')).toBeTruthy();
     expect(segunda.request.headers.get('Idempotency-Key')).toBe(

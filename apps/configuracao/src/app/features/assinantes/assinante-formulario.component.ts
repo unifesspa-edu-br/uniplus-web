@@ -23,6 +23,7 @@ import {
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { recusasDoControle } from '../../shared/formulario';
 import { idsDeDescricao } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { AssinanteForm, CampoDoAssinante, erroDoCampoDoAssinante } from './assinante-form';
 
 /** O painel lateral do cadastro e da alteração de um assinante. */
@@ -30,6 +31,7 @@ import { AssinanteForm, CampoDoAssinante, erroDoCampoDoAssinante } from './assin
   selector: 'cfg-assinante-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     CpfInputComponent,

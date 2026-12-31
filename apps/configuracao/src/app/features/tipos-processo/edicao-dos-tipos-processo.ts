@@ -2,7 +2,12 @@ import { LIMITE_DO_CODIGO_DO_TIPO_DE_PROCESSO } from './tipo-processo-form';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+} from '@uniplus/shared-core/http';
 import {
   deveRotacionarIdempotencyKey,
   idempotencyKey,
@@ -58,7 +63,13 @@ function anuncioDaConfirmacao(
   verbo: Verbo,
 ): string {
   if (tipo === null) return '';
-  return motivo ? `Não foi possível ${verbo} o tipo de processo ${tipo.codigo}. ${motivo}` : '';
+  return motivo
+    ? fraseDaFalhaDoEnvio(
+        motivo,
+        `Não foi possível ${verbo} o tipo de processo ${tipo.codigo}`,
+        `tipo de processo ${tipo.codigo}`,
+      )
+    : '';
 }
 
 /**

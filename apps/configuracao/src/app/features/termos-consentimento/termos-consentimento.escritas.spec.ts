@@ -18,6 +18,7 @@ import {
   recusar,
   recusarCampos,
   termo,
+  responderComProblema,
 } from './termos-consentimento.testing';
 import { marcarRecusaDoServidor } from '../../shared/formulario';
 
@@ -343,6 +344,23 @@ describe('criação — escritas pela interface', () => {
     envios[0].flush(ID, { status: 201, statusText: 'Created' });
     await cena.propagar();
     expect(cena.avisos()).toEqual(['Termo criado']);
+  });
+
+  it.each([
+    ['sem resposta', 'Sem resposta do servidor'],
+    ['com recusa da API', 'Não foi possível criar o termo'],
+  ])('%s ao criar, o título do aviso diz o que se sabe', async (_caso, titulo) => {
+    cena = await montarDetalhe(null);
+    cena.edicao.criarForm.controls.nome.setValue('Termo novo');
+    cena.botao('Criar termo').click();
+    await cena.propagar();
+
+    const envio = cena.controller.expectOne(ADMIN);
+    if (titulo === 'Sem resposta do servidor') envio.error(new ProgressEvent('error'));
+    else responderComProblema(envio, { type: 'x', status: 422, code: 'x', title: 'Recusado' });
+    await cena.propagar();
+
+    expect(cena.elemento('.alert--danger .alert__title').textContent?.trim()).toBe(titulo);
   });
 
   it('envio barrado localmente leva o foco ao nome', async () => {

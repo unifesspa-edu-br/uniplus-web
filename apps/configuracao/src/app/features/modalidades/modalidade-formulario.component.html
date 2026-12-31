@@ -1,6 +1,8 @@
 <form class="form-grid form-grid--1col" [formGroup]="form()" (ngSubmit)="aoEnviar()" novalidate>
   @if (erro()) {
-    <ui-alert variant="danger" heading="Não foi possível salvar">{{ erro() }}</ui-alert>
+    <ui-alert variant="danger" [heading]="erro() | tituloDoAviso: 'Não foi possível salvar'">{{
+      erro()
+    }}</ui-alert>
   }
   <fieldset class="form-grid form-grid--1col" [disabled]="salvando()" role="none">
     <div class="field">

@@ -49,7 +49,9 @@
   </div>
 </ui-alert>
 } @if (!modoEdicao()) { @if (edicao.formError()) {
-<ui-alert variant="danger" heading="Não foi possível criar o termo"
+<ui-alert
+  variant="danger"
+  [heading]="edicao.formError() | tituloDoAviso: 'Não foi possível criar o termo'"
   >{{ edicao.formError() }}</ui-alert
 >
 }

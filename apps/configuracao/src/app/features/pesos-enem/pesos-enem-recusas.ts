@@ -4,6 +4,8 @@ import {
   ProblemDetails,
   separarCausas,
   STATUS_HTTP,
+  ehFalhaDoCliente,
+  MENSAGEM_SEM_RESPOSTA,
 } from '@uniplus/shared-core/http';
 import { controlNameFromBackendField, marcarRecusaDoServidor } from '../../shared/formulario';
 import type { AreaForm, PesoGrupoForm } from './pesos-enem-form';
@@ -194,4 +196,32 @@ export function recusarGrupos(
       .flatMap((falha) => recusarGrupo(falha, resolucao, titulo)),
     ultimoProblema: falhas.at(-1)?.problem ?? null,
   };
+}
+
+/**
+ * O aviso quando nenhum dos grupos que falharam teve resposta, sem afirmar que não foram gravados;
+ * nulo quando algum foi recusado.
+ */
+export function textoDosGruposSemResposta(
+  falhas: readonly ProblemDetails[],
+  total: number,
+): string | null {
+  return falhas.every(ehFalhaDoCliente)
+    ? `${falhas.length} de ${total} grupo(s) ficaram sem resposta. ${MENSAGEM_SEM_RESPOSTA}`
+    : null;
+}
+
+/**
+ * A contagem quando há grupo recusado, contando à parte os que ficaram sem resposta: deles não se
+ * sabe se foram gravados.
+ */
+export function contagemDosGruposRecusados(
+  falhas: readonly ProblemDetails[],
+  total: number,
+  feitos: 'salvos' | 'criados',
+): string {
+  const semResposta = falhas.filter(ehFalhaDoCliente).length;
+  const recusa = `${falhas.length - semResposta} de ${total} grupo(s) não foram ${feitos}.`;
+  const incerto = semResposta === 0 ? '' : ` ${semResposta} de ${total} ficaram sem resposta.`;
+  return `${recusa}${incerto} Corrija e tente novamente.`;
 }

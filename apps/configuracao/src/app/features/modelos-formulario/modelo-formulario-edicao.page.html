@@ -15,7 +15,10 @@
 } @else if (store.modelo(); as m) {
 <div id="cfg-modelo-resumo" class="cfg-modelo-resumo" tabindex="-1">
   @if (edicao.recusasGerais().length > 0) {
-  <ui-alert variant="danger" heading="A API recusou a gravação">
+  <ui-alert
+    variant="danger"
+    [heading]="edicao.recusasGerais()[0] | tituloDoAviso: 'A API recusou a gravação'"
+  >
     <ul class="u-list">
       @for (recusa of edicao.recusasGerais(); track $index) {
       <li>{{ recusa }}</li>

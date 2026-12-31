@@ -6,6 +6,7 @@ import {
   EnderecoGeoComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { CampusForm } from './campus-form';
@@ -15,6 +16,7 @@ import { CampusForm } from './campus-form';
   selector: 'cfg-campus-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DrawerComponent,

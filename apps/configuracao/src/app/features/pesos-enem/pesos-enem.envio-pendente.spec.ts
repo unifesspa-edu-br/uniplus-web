@@ -196,4 +196,65 @@ describe('PesosEnemPage — envio sem resposta final', () => {
     envios.forEach(confirmarSemCorpo);
     await t.atualizarAplicacao();
   });
+
+  const tituloDoAviso = (seletor: string): string =>
+    t.elemento(`${seletor} .alert__title`).textContent?.trim() ?? '';
+
+  it('na criação, sem resposta em nenhum grupo, não afirma que não foram criados', async () => {
+    await t.carregarUmaPagina([]);
+    await t.abrirCadastroPreenchido();
+    const envios = await t.enviarCriacaoPeloModelo();
+    envios.forEach((envio) => envio.error(new ProgressEvent('error')));
+    await t.atualizarAplicacao();
+
+    expect(tituloDoAviso('cfg-pesos-enem-formulario')).toBe('Sem resposta do servidor');
+    expect(t.criacao.erro()).toContain('4 de 4 grupo(s) ficaram sem resposta.');
+    expect(t.criacao.erro()).not.toContain('não foram criados');
+  });
+
+  it('na edição, sem resposta em nenhum grupo, não afirma que não foram salvos', async () => {
+    await t.carregarUmaPagina([...linhas966]);
+    await abrirEdicaoComPeso(3);
+    t.controller
+      .match((r) => r.method === 'PUT')
+      .forEach((envio) => envio.error(new ProgressEvent('error')));
+    await t.atualizarAplicacao();
+
+    expect(tituloDoAviso('#grid-pe-bar')).toBe('Sem resposta do servidor');
+    expect(t.edicao.erro()).toContain('ficaram sem resposta.');
+    expect(t.edicao.erro()).not.toContain('não foram salvos');
+  });
+
+  it('com duas respostas de recusa da API, mantém o título e a contagem', async () => {
+    await criarComPendenciaERecusa();
+
+    expect(tituloDoAviso('cfg-pesos-enem-formulario')).toBe('Não foi possível salvar');
+    expect(t.criacao.erro()).toContain('2 de 4 grupo(s) não foram criados.');
+  });
+
+  it('na criação, o grupo sem resposta não é contado entre os não criados', async () => {
+    await t.carregarUmaPagina([]);
+    await t.abrirCadastroPreenchido();
+    const [semResposta, recusado, ...demais] = await t.enviarCriacaoPeloModelo();
+    semResposta?.error(new ProgressEvent('error'));
+    flushProblema(recusado as TestRequest, NAO_PROCESSAVEL, PROBLEMA_PESO_EXCEDE_MAXIMO);
+    responderCriacoes(demais);
+    await t.atualizarAplicacao();
+
+    expect(t.criacao.erro()).toContain('1 de 4 grupo(s) não foram criados.');
+    expect(t.criacao.erro()).toContain('1 de 4 ficaram sem resposta.');
+  });
+
+  it('na edição, o grupo sem resposta não é contado entre os não salvos', async () => {
+    await t.carregarUmaPagina([...linhas966]);
+    await abrirEdicaoComPeso(3);
+    const [semResposta, recusado, ...demais] = t.controller.match((r) => r.method === 'PUT');
+    semResposta?.error(new ProgressEvent('error'));
+    flushProblema(recusado as TestRequest, NAO_PROCESSAVEL, PROBLEMA_PESO_EXCEDE_MAXIMO);
+    demais.forEach(confirmarSemCorpo);
+    await t.atualizarAplicacao();
+
+    expect(t.edicao.erro()).toContain('1 de 4 grupo(s) não foram salvos.');
+    expect(t.edicao.erro()).toContain('1 de 4 ficaram sem resposta.');
+  });
 });

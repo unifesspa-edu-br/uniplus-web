@@ -158,6 +158,25 @@ describe('PesosEnemPage — remoção pela interface', () => {
     await t.recarregarCom([...linhas966.slice(0, 1), ...linhas750]);
   });
 
+  it.each([
+    [1, 'Os demais ficaram sem resposta; confira a lista.'],
+    [2, 'Os demais não puderam ser removidos ou ficaram sem resposta; confira a lista.'],
+  ])(
+    'na falha parcial com %i envio(s) que não saíram, não afirma o desconhecido',
+    async (n, fim) => {
+      const envios = await confirmarRemocao(RES_966);
+      envios[0]?.error(new ProgressEvent('error'));
+      if (n === 2) {
+        envios[1]?.flush(...recusa(404, 'uniplus.configuracao.peso_area_enem.nao_encontrado'));
+      }
+      envios.slice(n).forEach((envio) => envio.flush(null, SEM_CORPO));
+      await t.propagar();
+
+      expect(avisos.mock.calls[0]?.[1]).toBe(`${4 - n} de 4 grupos foram removidos. ${fim}`);
+      await t.recarregarCom([...linhas966.slice(0, n), ...linhas750]);
+    },
+  );
+
   it('a falha parcial devolve o foco ao botão de remover da resolução, que segue na lista', async () => {
     const envios = await confirmarRemocao(RES_966);
     envios[0]?.flush(...recusa(404, 'uniplus.configuracao.peso_area_enem.nao_encontrado'));

@@ -5,6 +5,7 @@ import { map } from 'rxjs';
 import type { DetalheDaProtecaoDoCatalogoDto } from '@uniplus/shared-data/configuracao';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
 import { contarCaracteres } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { ManifestacaoDoItem } from './manifestacao-do-item';
 import { PARECERES } from '../../shared/protecao-do-catalogo/manifestacoes';
@@ -13,7 +14,7 @@ import { PARECERES } from '../../shared/protecao-do-catalogo/manifestacoes';
 @Component({
   selector: 'cfg-manifestacao-do-item',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, SpinnerComponent],
+  imports: [TituloDoAvisoPipe, ReactiveFormsModule, AlertComponent, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './manifestacao-do-item.component.html',
 })

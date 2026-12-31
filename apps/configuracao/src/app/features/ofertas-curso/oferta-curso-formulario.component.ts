@@ -10,6 +10,7 @@ import {
   FalhaDeLeituraComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { adiarEnvioEnquantoPendente } from '../../shared/envio-adiado/envio-adiado';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { carregarVocabulario } from '../../shared/vocabulario-de-configuracao';
@@ -57,6 +58,7 @@ const SELECOES_DE_VINCULO: readonly SelecaoDeVinculo[] = [
   selector: 'cfg-oferta-curso-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DrawerComponent,

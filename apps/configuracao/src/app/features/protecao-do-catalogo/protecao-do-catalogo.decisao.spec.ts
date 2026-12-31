@@ -187,6 +187,9 @@ describe('ProtecaoDoCatalogoPage — decisão, recusas e foco', () => {
     expect(avisoDeErro).not.toHaveBeenCalled();
     expect(drawer().hasAttribute('open')).toBe(false);
     expect(pagina.tela.textContent).toContain('A proteção do item mudou');
+    expect(pagina.tela.querySelector('.alert--danger .alert__title')?.textContent?.trim()).toBe(
+      'A decisão não foi registrada',
+    );
 
     await pagina.abrirDetalhe();
     clicar(botaoPorTexto(drawer(), 'Aprovar'));

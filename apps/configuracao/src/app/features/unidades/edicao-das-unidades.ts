@@ -1,7 +1,12 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { UnidadeDto, UnidadesApi } from '@uniplus/shared-data/organizacao';
 import type { CidadeRef } from '@uniplus/shared-ui/components';
@@ -116,7 +121,13 @@ export class EdicaoDasUnidades {
     const unidade = this.unidadeParaRemover();
     if (unidade === null) return '';
     const motivo = this.erroDaRemocao();
-    return motivo ? `Não foi possível remover a unidade ${unidade.sigla}. ${motivo}` : '';
+    return motivo
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover a unidade ${unidade.sigla}`,
+          `unidade ${unidade.sigla}`,
+        )
+      : '';
   });
   /** Dentro do drawer: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>

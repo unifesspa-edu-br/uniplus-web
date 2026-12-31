@@ -16,6 +16,7 @@ import {
   RecusaDoCampoComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { recusasDoControle } from '../../shared/formulario';
 
 import { focarPrimeiroCampoInvalido } from '../../shared/foco';
@@ -28,7 +29,13 @@ import type { ModalidadeForm } from './modalidade-form';
 @Component({
   selector: 'cfg-modalidade-formulario',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, RecusaDoCampoComponent, SpinnerComponent],
+  imports: [
+    TituloDoAvisoPipe,
+    ReactiveFormsModule,
+    AlertComponent,
+    RecusaDoCampoComponent,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './modalidade-formulario.component.html',
   styles: [':host { display: block; }'],

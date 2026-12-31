@@ -7,6 +7,7 @@ import {
   ProblemDetails,
   ProblemI18nService,
   STATUS_HTTP,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PrecedenciaFaseDto, PrecedenciasFaseApi } from '@uniplus/shared-data/configuracao';
@@ -103,7 +104,11 @@ export class EdicaoDasPrecedencias {
     if (!precedencia) return '';
     const motivo = this.erroRemocao();
     return motivo
-      ? `Não foi possível remover a precedência ${descreverPrecedencia(precedencia)}. ${motivo}`
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover a precedência ${descreverPrecedencia(precedencia)}`,
+          `precedência ${descreverPrecedencia(precedencia)}`,
+        )
       : '';
   });
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */

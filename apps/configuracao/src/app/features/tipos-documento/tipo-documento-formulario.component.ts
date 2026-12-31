@@ -13,6 +13,7 @@ import {
   FalhaDeLeituraDoCampoComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import {
   CLASSIFICACOES_DE_PROTECAO,
@@ -32,6 +33,7 @@ import {
 @Component({
   selector: 'cfg-tipo-documento-formulario',
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DrawerComponent,

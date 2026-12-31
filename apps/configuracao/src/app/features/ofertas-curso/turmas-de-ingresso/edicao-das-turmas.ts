@@ -6,6 +6,7 @@ import {
   ProblemDetails,
   ProblemI18nService,
   textoDaRecusaOuTitulo,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -112,7 +113,13 @@ export class EdicaoDasTurmas {
   readonly anuncioDaRemocao = computed(() => {
     const turma = this.turmaParaRemover();
     const motivo = this.erroDaRemocao();
-    return turma && motivo ? `Não foi possível remover a ${nomeDaTurma(turma)}. ${motivo}` : '';
+    return turma && motivo
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover a ${nomeDaTurma(turma)}`,
+          nomeDaTurma(turma),
+        )
+      : '';
   });
   readonly mensagemDaConfirmacao = computed(() => {
     const turma = this.turmaParaRemover();

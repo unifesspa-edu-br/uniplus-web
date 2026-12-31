@@ -16,6 +16,7 @@ import { mensagemDoCampoNumerico } from './pesos-enem-campo-numerico';
 import { AreaForm, PesoLoteForm } from './pesos-enem-form';
 import { CORTE_MAXIMO, PESO_MAXIMO, type CampoDaArea } from './pesos-enem-limites';
 import { idsDeDescricao } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { idDrawer, rotuloDaArea, rotuloDoCampo, rotuloDoGrupo } from './pesos-enem-rotulos';
 
 /** O drawer de cadastro de uma nova resolução: um bloco de pesos e base legal por grupo de curso. */
@@ -23,6 +24,7 @@ import { idDrawer, rotuloDaArea, rotuloDoCampo, rotuloDoGrupo } from './pesos-en
   selector: 'cfg-pesos-enem-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     AlertComponent,
     PesosEnemAvisoGrupoPendenteComponent,
     DrawerComponent,

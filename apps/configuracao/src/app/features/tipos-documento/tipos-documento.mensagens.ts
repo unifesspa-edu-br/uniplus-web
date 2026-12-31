@@ -1,4 +1,5 @@
 import type { TipoDocumentoDto } from '@uniplus/shared-data/configuracao';
+import { fraseDaFalhaDoEnvio } from '@uniplus/shared-core/http';
 
 const nomeDoTipo = (tipo: TipoDocumentoDto): string => `o tipo de documento ${tipo.codigo}`;
 
@@ -9,7 +10,13 @@ export function anuncioDaConfirmacao(
   recusa: string,
 ): string {
   if (tipo === null) return '';
-  return motivo ? `Não foi possível ${recusa} ${nomeDoTipo(tipo)}. ${motivo}` : '';
+  return motivo
+    ? fraseDaFalhaDoEnvio(
+        motivo,
+        `Não foi possível ${recusa} ${nomeDoTipo(tipo)}`,
+        nomeDoTipo(tipo),
+      )
+    : '';
 }
 
 export function mensagemDaRemocao(tipo: TipoDocumentoDto | null): string {

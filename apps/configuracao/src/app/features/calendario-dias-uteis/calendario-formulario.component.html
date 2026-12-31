@@ -1,5 +1,9 @@
 @if (erro()) {
-  <ui-alert variant="danger" heading="Não foi possível criar o calendário">{{ erro() }}</ui-alert>
+  <ui-alert
+    variant="danger"
+    [heading]="erro() | tituloDoAviso: 'Não foi possível criar o calendário'"
+    >{{ erro() }}</ui-alert
+  >
 }
 <span class="sr-only" role="status">{{ anuncio() }}</span>
 

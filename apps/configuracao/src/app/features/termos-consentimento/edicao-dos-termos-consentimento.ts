@@ -8,6 +8,7 @@ import {
   ProblemDetails,
   ProblemI18nService,
   textoDaRecusaOuTitulo,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { TermosConsentimentoApi } from '@uniplus/shared-data/configuracao';
@@ -115,7 +116,7 @@ export class EdicaoDosTermosConsentimento {
     const nome = this.termo()?.nome ?? '';
     const motivo = this.acaoErro();
     return motivo && this.confirmRemoverAberto()
-      ? `Não foi possível remover o termo ${nome}. ${motivo}`
+      ? fraseDaFalhaDoEnvio(motivo, `Não foi possível remover o termo ${nome}`, `termo ${nome}`)
       : '';
   });
 

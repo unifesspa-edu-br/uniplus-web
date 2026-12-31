@@ -8,6 +8,7 @@ import {
   paginaDoProblema,
   ProblemDetails,
   ProblemI18nService,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { TipoEtapaDto, TiposConceitoApi, TiposEtapaApi } from '@uniplus/shared-data/configuracao';
@@ -97,7 +98,13 @@ export class EdicaoDosTiposEtapa {
     const tipo = this.tipoParaRemover();
     if (!tipo) return '';
     const motivo = this.erroRemocao();
-    return motivo ? `Não foi possível remover o tipo de etapa ${tipo.codigo}. ${motivo}` : '';
+    return motivo
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover o tipo de etapa ${tipo.codigo}`,
+          `tipo de etapa ${tipo.codigo}`,
+        )
+      : '';
   });
   /** Dentro do drawer: a recusa, que só faz sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>

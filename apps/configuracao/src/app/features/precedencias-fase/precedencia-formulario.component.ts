@@ -7,6 +7,7 @@ import {
   SpinnerComponent,
   type LeituraAcompanhada,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import type { OpcaoDeFase } from './fases-das-precedencias.store';
@@ -16,6 +17,7 @@ import { PrecedenciaForm, mensagemDaSucessora } from './precedencia-form';
   selector: 'cfg-precedencia-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DrawerComponent,

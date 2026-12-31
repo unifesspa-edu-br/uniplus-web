@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AlertComponent, DrawerComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { OPCOES_DE_TIPO } from './tipos-de-unidade';
 import { UnidadeForm, mensagemDoCampo } from './unidade-form';
@@ -21,7 +22,13 @@ const TIPO_NAO_RECONHECIDO = 'Tipo atual não reconhecido — selecione um tipo 
  */
 @Component({
   selector: 'cfg-unidade-formulario',
-  imports: [ReactiveFormsModule, AlertComponent, DrawerComponent, SpinnerComponent],
+  imports: [
+    TituloDoAvisoPipe,
+    ReactiveFormsModule,
+    AlertComponent,
+    DrawerComponent,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './unidade-formulario.component.html',
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',

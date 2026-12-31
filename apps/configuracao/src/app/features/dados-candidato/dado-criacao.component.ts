@@ -11,6 +11,7 @@ import {
   IndicadorDaLeituraDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { bloquearEnvio } from './bloquear-envio';
 import { DadoProtecaoDaDefinicaoComponent } from './dado-protecao-da-definicao.component';
@@ -33,6 +34,7 @@ import { lerCatalogoDeDados, lerTiposDeFase } from './leituras-do-dado';
 @Component({
   selector: 'cfg-dado-criacao',
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     FalhaDeLeituraComponent,

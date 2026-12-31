@@ -9,6 +9,7 @@ import {
   distribuirCausas,
   textoDasCausas,
   textoDaRecusaOuTitulo,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
@@ -102,7 +103,13 @@ export class EdicaoDasBasesLegais {
     const base = this.baseParaRemover();
     if (base === null) return '';
     const motivo = this.erroRemocao();
-    return motivo ? `Não foi possível remover a base legal ${base.identificacao}. ${motivo}` : '';
+    return motivo
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover a base legal ${base.identificacao}`,
+          `base legal ${base.identificacao}`,
+        )
+      : '';
   });
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>

@@ -17,6 +17,7 @@ import {
   FalhaDeLeituraDoCampoComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { InstituicaoForm } from './instituicao-form';
@@ -28,6 +29,7 @@ import { InstituicaoRegulatorioComponent } from './instituicao-regulatorio.compo
   selector: 'cfg-instituicao-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DrawerComponent,

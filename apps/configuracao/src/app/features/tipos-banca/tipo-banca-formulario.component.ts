@@ -27,11 +27,13 @@ import {
   type TipoMotivoDeDecisaoCodigo,
 } from '@uniplus/shared-data/configuracao';
 import { opcoesDoVocabulario } from '@uniplus/shared-data/utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { BancaForm } from './tipo-banca-form';
 @Component({
   selector: 'cfg-tipo-banca-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DrawerComponent,

@@ -231,6 +231,9 @@ describe('TiposDocumentoPage — solicitação da proteção de dados', () => {
       expect(dialogo().querySelector('ui-alert')?.textContent).toContain(
         'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
       );
+      expect(dialogo().querySelector('ui-alert .alert__title')?.textContent?.trim()).toBe(
+        'Sem resposta do servidor',
+      );
     });
 
     it('a falha 503 com causa de item não sinaliza a linha e mostra o texto geral', async () => {
@@ -295,6 +298,9 @@ describe('TiposDocumentoPage — solicitação da proteção de dados', () => {
 
       expect(texto()).toContain(
         'Ninguém tem a permissão de aprovar a proteção de dados do catálogo',
+      );
+      expect(dialogo().querySelector('ui-alert .alert__title')?.textContent?.trim()).toBe(
+        'Não foi possível enviar a solicitação',
       );
       expect(botao('Enviar solicitação')).toBeDefined();
     });

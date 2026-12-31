@@ -9,6 +9,7 @@ import {
   type RecusaDoCampo,
 } from '@uniplus/shared-ui/components';
 import { idsDeDescricao } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../../shared/foco';
 import { recusasDoControle } from '../../../shared/formulario';
 import {
@@ -23,6 +24,7 @@ import {
   selector: 'cfg-turma-de-ingresso-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DrawerComponent,

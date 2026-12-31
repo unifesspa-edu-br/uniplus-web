@@ -5,6 +5,7 @@ import {
   ProblemDetails,
   ProblemI18nService,
   textoDaRecusaOuTitulo,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { LocaisOfertaApi, LocalOfertaDto } from '@uniplus/shared-data/configuracao';
@@ -58,7 +59,9 @@ export class EdicaoDosLocaisOferta {
     const local = this.localParaRemover();
     if (local === null) return '';
     const motivo = this.erroDaRemocao();
-    return motivo ? `Não foi possível remover o local de oferta. ${motivo}` : '';
+    return motivo
+      ? fraseDaFalhaDoEnvio(motivo, 'Não foi possível remover o local de oferta', 'local de oferta')
+      : '';
   });
   /** Na página: a remoção concluída, anunciada quando o diálogo já não está aberto para dizê-lo. */
   readonly anuncioDaPagina = computed(() => (this.confirmOpen() ? '' : this.resultadoDaRemocao()));

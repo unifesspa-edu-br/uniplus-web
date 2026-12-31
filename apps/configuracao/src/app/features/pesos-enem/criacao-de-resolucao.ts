@@ -17,6 +17,8 @@ import {
 import {
   type DesfechoDasRecusasDosGrupos,
   type FalhaDoGrupo,
+  contagemDosGruposRecusados,
+  textoDosGruposSemResposta,
   PAR_JA_EXISTE_CODE,
   recusarGrupos,
 } from './pesos-enem-recusas';
@@ -250,8 +252,8 @@ export class CriacaoDeResolucao {
     if (!this.aberto() && situacao.algumSucesso) {
       this.gravacao.recarregar();
     }
-    const contagem = { falhas: falhas.length, total: envios.length };
-    this.mostrarNoBanner(mensagemDoBanner(contagem, desfecho, situacao), pendencia);
+    const contagem = { falhas, total: envios.length };
+    this.mostrarNoBanner(textoDoBanner(contagem, desfecho, situacao), pendencia);
     this.avisarRecusa(desfecho.ultimoProblema);
   }
 
@@ -319,10 +321,23 @@ function falhasDosEnvios(envios: readonly Envio[]): FalhaDoGrupo[] {
   );
 }
 
+/** Sem resposta em nenhum dos grupos, não se afirma que não foram criados. */
+function textoDoBanner(
+  { falhas, total }: { readonly falhas: readonly FalhaDoGrupo[]; readonly total: number },
+  desfecho: DesfechoDasRecusasDosGrupos,
+  situacao: SituacaoDaResolucao,
+): string | null {
+  const problemas = falhas.map(({ problem }) => problem);
+  const semResposta = textoDosGruposSemResposta(problemas, total);
+  if (semResposta !== null) return semResposta;
+  const contagem = contagemDosGruposRecusados(problemas, total, 'criados');
+  return mensagemDoBanner(contagem, desfecho, situacao);
+}
+
 /** Com resolução duplicada e nada criado, o aviso fica no campo da resolução e o banner leva só
  *  as mensagens dos outros grupos, que não têm campo. */
 function mensagemDoBanner(
-  { falhas, total }: { readonly falhas: number; readonly total: number },
+  contagem: string,
   { duplicidade, semCampo }: DesfechoDasRecusasDosGrupos,
   { algumSucesso, travada }: SituacaoDaResolucao,
 ): string | null {
@@ -330,7 +345,7 @@ function mensagemDoBanner(
   if (duplicidade && algumSucesso) {
     partes.push(MENSAGEM_DE_DUPLICIDADE_PARCIAL);
   } else if (!duplicidade || travada) {
-    partes.push(`${falhas} de ${total} grupo(s) não foram criados. Corrija e tente novamente.`);
+    partes.push(contagem);
   }
   partes.push(...semCampo);
   return partes.length > 0 ? partes.join(' ') : null;
