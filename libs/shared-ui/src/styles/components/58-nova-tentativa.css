@@ -66,8 +66,9 @@
   border-style: dashed;
 }
 
-/* Os avisos de falha de leitura decidem a visibilidade por dentro: sem falha, o host não ocupa
+/* Os avisos de leitura decidem a visibilidade por dentro: sem o que avisar, o host não ocupa
  * caixa, e o elemento vizinho (grade, `gap`) não enxerga um filho vazio. */
+ui-conferencia-da-gravacao,
 ui-falha-de-leitura,
 ui-falha-de-leitura-do-campo {
   display: contents;
