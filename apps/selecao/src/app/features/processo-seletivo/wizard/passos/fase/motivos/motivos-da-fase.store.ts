@@ -1,12 +1,14 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import type { HttpContext } from '@angular/common/http';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 import {
+  ChaveDeSubstituicao,
   ProblemI18nService,
   coletarPaginas,
+  comChave,
   isApiOk,
   type ApiResult,
 } from '@uniplus/shared-core/http';
-import { withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import {
   MotivosDeDecisaoApi,
@@ -39,9 +41,13 @@ import {
 } from './motivos-escolhidos-da-fase';
 import { desfechoDaRecusa, recusaDaEscolha } from './recusa-da-escolha-do-motivo';
 
-/** A escolha que a pessoa pediu: incluir o motivo na fase ou retirá-lo dela. */
+type AcaoSobreOMotivo = 'incluir' | 'retirar';
+
+/** A escolha que a pessoa pediu, no processo e na fase que estavam abertos quando ela a pediu. */
 interface PedidoDeEscolha {
-  readonly acao: 'incluir' | 'retirar';
+  readonly processoId: string;
+  readonly tipoFaseId: string;
+  readonly acao: AcaoSobreOMotivo;
   readonly motivoDeDecisaoId: string;
 }
 
@@ -63,21 +69,49 @@ export class MotivosDaFaseStore {
   private readonly parada = paradaDaEdicaoDoPasso();
   private readonly doProcesso = inject(MotivosEscolhidosPeloProcesso);
 
-  private readonly pedidoSemResposta = signal<PedidoDeEscolha | null>(null);
+  private readonly processoEFase = computed(() =>
+    [this.processo.geracao(), this.faseEmEdicao.faseAberta()].join(' '),
+  );
+  /** Trocar de processo ou de fase descarta o pedido. */
+  private readonly pedidoSemResposta = linkedSignal<string, PedidoDeEscolha | null>({
+    source: this.processoEFase,
+    computation: () => null,
+  });
+  /** Uma por processo aberto: a resposta atrasada do anterior não mexe na chave do atual. */
+  private readonly chave = computed(() => {
+    this.processo.geracao();
+    return new ChaveDeSubstituicao();
+  });
   private readonly cadastroFalhou = signal<string | null>(null);
   private iniciada = false;
+  /** Só a leitura mais recente vale: a resposta atrasada de outra não entra na tela. */
+  private leituraMaisRecente = 0;
 
   /** Os motivos de homologação das inscrições do cadastro, desativados inclusive. */
   readonly cadastro = signal<readonly MotivoDeDecisaoDto[]>([]);
   readonly cadastroCarregado = signal(false);
   /** O cadastro e a escolha do processo estão sendo lidos. */
   readonly lendo = signal(false);
+  /** A leitura em curso repete uma que falhou, e segue assim até as duas consultas dela terminarem. */
+  private readonly repetindoALeitura = signal(false);
   /** Uma gravação, ou a leitura que a segue, está em curso: as caixas ficam desabilitadas. */
-  readonly gravando = signal(false);
+  readonly gravando = linkedSignal({ source: this.processo.geracao, computation: () => false });
+  /** A gravação terminou e a leitura que a segue ainda não. */
+  private readonly conferindoAGravacao = linkedSignal({
+    source: this.processo.geracao,
+    computation: () => false,
+  });
   /** A recusa da última gravação, com a mensagem, o código e a página dele. */
-  readonly recusa = signal<RecusaDoCampo | null>(null);
+  readonly recusa = linkedSignal<string, RecusaDoCampo | null>({
+    source: this.processoEFase,
+    computation: () => null,
+  });
 
   readonly falhaDeLeitura = computed(() => this.cadastroFalhou() ?? this.doProcesso.falha());
+  /** As opções esperam uma leitura, a da gravação ou a repetida depois de falhar, que a pessoa pode pedir de novo. */
+  readonly conferindo = computed(
+    () => this.conferindoAGravacao() || (this.lendo() && this.leituraJaFalhou()),
+  );
 
   /** A fase aberta já existe no servidor: só então a escolha de motivo tem onde gravar. */
   readonly faseGravada = computed(() => {
@@ -98,7 +132,7 @@ export class MotivosDaFaseStore {
   );
 
   /** O servidor estava ocupado e não atendeu o último pedido: a pessoa pode pedir de novo. */
-  readonly podeTentarDeNovo = computed(() => this.pedidoSemResposta() !== null);
+  readonly podeTentarDeNovo = computed(() => this.pedidoSemResposta() !== null && !this.gravando());
 
   readonly idBase = computed(() => this.faseEmEdicao.idDaFase('motivos'));
   readonly idsDoBloqueio = computed(() => idsDoBloqueioDosMotivos(this.idBase()));
@@ -130,42 +164,57 @@ export class MotivosDaFaseStore {
 
   async recarregar(): Promise<void> {
     this.iniciada = true;
+    const leitura = ++this.leituraMaisRecente;
+    this.repetindoALeitura.set(this.leituraJaFalhou());
     this.lendo.set(true);
     try {
-      await Promise.all([this.lerOCadastro(), this.doProcesso.reler()]);
+      await Promise.all([this.lerOCadastro(leitura), this.doProcesso.reler()]);
     } finally {
-      this.lendo.set(false);
+      if (leitura === this.leituraMaisRecente) this.terminarDeLer();
     }
   }
 
   async escolher(motivo: MotivoNoDocumento): Promise<void> {
     const id = idNoCadastro(this.cadastro(), motivo);
-    if (id !== null) await this.gravar({ acao: 'incluir', motivoDeDecisaoId: id });
+    if (id !== null) await this.pedir('incluir', id);
   }
 
   async retirar(motivo: IdentidadeDoMotivo): Promise<void> {
     const id = idDoEscolhido(this.escolhaDaFase(), motivo);
-    if (id !== null) await this.gravar({ acao: 'retirar', motivoDeDecisaoId: id });
+    if (id !== null) await this.pedir('retirar', id);
   }
 
-  /** Repete o último pedido que o servidor não atendeu por estar ocupado, com chave nova. */
+  /** Repete o último pedido que o servidor não atendeu por estar ocupado, no mesmo endereço. */
   async tentarDeNovo(): Promise<void> {
     const pedido = this.pedidoSemResposta();
     if (pedido !== null) await this.gravar(pedido);
+  }
+
+  /** Pede de novo a leitura que as opções esperam; a que não respondeu deixa de valer. */
+  conferirDeNovo(): void {
+    if (this.conferindoAGravacao()) void this.doProcesso.reler();
+    else if (this.conferindo()) void this.recarregar();
+  }
+
+  private async pedir(acao: AcaoSobreOMotivo, motivoDeDecisaoId: string): Promise<void> {
+    const processoId = this.processo.processoSeletivoId();
+    if (processoId === null) return;
+    const tipoFaseId = this.faseEmEdicao.faseAberta();
+    await this.gravar({ processoId, tipoFaseId, acao, motivoDeDecisaoId });
   }
 
   private escolhaDaFase(): readonly MotivoDeDecisaoDoProcessoDto[] {
     return escolhidosDaFase(this.doProcesso.escolha(), this.faseEmEdicao.faseAberta());
   }
 
-  private async lerOCadastro(): Promise<void> {
+  private async lerOCadastro(leitura: number): Promise<void> {
     const geracao = this.processo.geracao();
     const resultado = await firstValueFrom(
       coletarPaginas((cursor) =>
         this.cadastroApi.listar({ tipo: TIPO_DA_HOMOLOGACAO, apenasAtivos: false, cursor }),
       ),
     );
-    if (geracao !== this.processo.geracao()) return;
+    if (geracao !== this.processo.geracao() || leitura !== this.leituraMaisRecente) return;
     if (isApiOk(resultado)) this.cadastro.set(resultado.data);
     this.cadastroCarregado.set(isApiOk(resultado));
     this.cadastroFalhou.set(
@@ -174,18 +223,34 @@ export class MotivosDaFaseStore {
   }
 
   private async gravar(pedido: PedidoDeEscolha): Promise<void> {
-    const processoId = this.processo.processoSeletivoId();
-    if (processoId === null || this.gravando()) return;
+    if (this.gravando()) return;
     const geracao = this.processo.geracao();
     this.comecarAGravar();
     try {
-      const resultado = await firstValueFrom(this.enviar(processoId, pedido));
+      const enviar = (contexto: HttpContext) => this.enviar(pedido, contexto);
+      const { resultado } = await comChave(this.chave(), pedido, enviar);
       if (geracao !== this.processo.geracao()) return;
       this.registrarAResposta(resultado, pedido);
+      this.conferindoAGravacao.set(true);
       await this.doProcesso.reler();
     } finally {
-      if (geracao === this.processo.geracao()) this.gravando.set(false);
+      if (geracao === this.processo.geracao()) this.terminarDeGravar();
     }
+  }
+
+  /** A consulta que responde apaga a falha dela, mas a outra da mesma repetição pode ainda faltar. */
+  private leituraJaFalhou(): boolean {
+    return this.repetindoALeitura() || this.falhaDeLeitura() !== null;
+  }
+
+  private terminarDeLer(): void {
+    this.lendo.set(false);
+    this.repetindoALeitura.set(false);
+  }
+
+  private terminarDeGravar(): void {
+    this.gravando.set(false);
+    this.conferindoAGravacao.set(false);
   }
 
   private comecarAGravar(): void {
@@ -195,18 +260,16 @@ export class MotivosDaFaseStore {
   }
 
   private enviar(
-    processoId: string,
-    { acao, motivoDeDecisaoId }: PedidoDeEscolha,
+    { processoId, tipoFaseId, acao, motivoDeDecisaoId }: PedidoDeEscolha,
+    contexto: HttpContext,
   ): Observable<ApiResult<void>> {
-    const tipoFaseId = this.faseEmEdicao.faseAberta();
-    const contexto = withIdempotencyKey();
     return acao === 'incluir'
       ? this.escolhaApi.incluirNaFase(processoId, tipoFaseId, motivoDeDecisaoId, contexto)
       : this.escolhaApi.retirarDaFase(processoId, tipoFaseId, motivoDeDecisaoId, contexto);
   }
 
   private registrarAResposta(resultado: ApiResult<void>, pedido: PedidoDeEscolha): void {
-    if (isApiOk(resultado)) return;
+    if (isApiOk(resultado) || pedido.tipoFaseId !== this.faseEmEdicao.faseAberta()) return;
     const desfecho = desfechoDaRecusa(resultado);
     if (desfecho === 'ja-estava-como-pedido') return;
     if (desfecho === 'tentar-de-novo') this.pedidoSemResposta.set(pedido);

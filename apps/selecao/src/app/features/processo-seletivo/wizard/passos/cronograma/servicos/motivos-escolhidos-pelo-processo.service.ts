@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Subject, firstValueFrom, takeUntil } from 'rxjs';
 import { ProblemI18nService, isApiOk, type ApiResult } from '@uniplus/shared-core/http';
 import {
   MotivosDoProcessoApi,
@@ -23,7 +23,7 @@ export class MotivosEscolhidosPeloProcesso {
   private readonly mensagemDaFalha = signal<string | null>(null);
   private readonly jaLida = signal(false);
   private readonly emAndamento = signal(false);
-  private ultimaLeitura = 0;
+  private readonly leituraMaisNova = new Subject<void>();
   private leituraMaisRecente = Promise.resolve();
   private processoPedido: string | null = null;
 
@@ -56,8 +56,9 @@ export class MotivosEscolhidosPeloProcesso {
   }
 
   /**
-   * Só a leitura mais recente vale, e quem pediu uma que ela substituiu espera por ela: ao
-   * terminar a espera, a lista é a que o servidor tem agora. A que falha mantém a lista anterior.
+   * Só a leitura mais recente vale: ela cancela a anterior, e quem pediu a cancelada espera por
+   * ela. Ao terminar a espera, a lista é a que o servidor tem agora. A que falha mantém a lista
+   * anterior.
    */
   reler(): Promise<void> {
     this.leituraMaisRecente = this.lerDoServidor();
@@ -67,11 +68,14 @@ export class MotivosEscolhidosPeloProcesso {
   private async lerDoServidor(): Promise<void> {
     const processoId = this.processo.processoSeletivoId();
     if (processoId === null) return;
-    const leitura = ++this.ultimaLeitura;
+    this.leituraMaisNova.next();
     const geracao = this.processo.geracao();
     this.emAndamento.set(true);
-    const resultado = await firstValueFrom(this.api.listar(processoId));
-    if (leitura !== this.ultimaLeitura) return this.leituraMaisRecente;
+    const resultado = await firstValueFrom(
+      this.api.listar(processoId).pipe(takeUntil(this.leituraMaisNova)),
+      { defaultValue: null },
+    );
+    if (resultado === null) return this.leituraMaisRecente;
     this.emAndamento.set(false);
     if (geracao === this.processo.geracao()) this.registrar(resultado);
   }

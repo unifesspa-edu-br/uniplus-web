@@ -39,6 +39,12 @@
   </p>
 }
 
+<ui-conferencia-da-gravacao
+  [conferindo]="motivos.conferindo()"
+  [destino]="titulo"
+  (conferirDeNovo)="motivos.conferirDeNovo()"
+/>
+
 @if (motivos.recusa(); as recusa) {
   <div role="alert" [attr.id]="idBase() + '-recusa'">
     <ui-recusa-do-campo [recusas]="[recusa]" />
