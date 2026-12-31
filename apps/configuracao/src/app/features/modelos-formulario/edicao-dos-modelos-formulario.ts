@@ -9,7 +9,7 @@ import {
   ehFalhaDoCliente,
   TITULO_SEM_RESPOSTA,
 } from '@uniplus/shared-core/http';
-import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
+import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ModeloFormularioView, ModelosFormularioApi } from '@uniplus/shared-data/configuracao';
 import { ligarCodigoDeCadastro } from '../../shared/codigo-de-cadastro';
@@ -57,6 +57,8 @@ export class EdicaoDosModelosFormulario {
   private readonly envio = new EnvioPendente<
     ReturnType<EdicaoDosModelosFormulario['form']['getRawValue']>
   >();
+  /** Uma instância por modelo; o desfecho de desativar encerra a pendência de ativar, salvo recusa definitiva. */
+  private readonly ativacoes = new Map<string, EnvioPendente<string>>();
   readonly form = criarFormularioDeModelo();
   readonly ligacaoDoCodigo = ligarCodigoDeCadastro(
     this.form.controls,
@@ -125,7 +127,11 @@ export class EdicaoDosModelosFormulario {
     this.api
       .desativar(modelo.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((resultado) => this.aoTrocarSituacao(resultado, 'Modelo desativado', modelo));
+      .subscribe((resultado) => {
+        if (resultado.ok || !deveRotacionarIdempotencyKey(resultado.problem))
+          this.ativacoes.delete(modelo.id);
+        this.aoTrocarSituacao(resultado, 'Modelo desativado', modelo);
+      });
   }
 
   ativar(modelo: ModeloFormularioView): void {
@@ -133,10 +139,27 @@ export class EdicaoDosModelosFormulario {
     this.escrita.set('situacao');
     this.emAndamento.set(modelo.id);
     this.anuncioDaSituacao.set(`Ativando o modelo ${modelo.codigo}.`);
+    const envio = this.ativacaoDe(modelo.id);
+    envio.abrir(modelo.id);
     this.api
-      .ativar(modelo.id, withIdempotencyKey(idempotencyKey.create()))
+      .ativar(modelo.id, envio.contexto(modelo.id))
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((resultado) => this.aoTrocarSituacao(resultado, 'Modelo ativado', modelo));
+      .subscribe((resultado) => this.concluirAtivacao(resultado, modelo, envio));
+  }
+
+  private concluirAtivacao(
+    resultado: ApiResult<void>,
+    modelo: ModeloFormularioView,
+    envio: EnvioPendente<string>,
+  ): void {
+    envio.concluir(resultado);
+    this.aoTrocarSituacao(resultado, 'Modelo ativado', modelo);
+  }
+
+  private ativacaoDe(id: string): EnvioPendente<string> {
+    const envio = this.ativacoes.get(id) ?? new EnvioPendente<string>();
+    this.ativacoes.set(id, envio);
+    return envio;
   }
 
   private aoTrocarSituacao(
