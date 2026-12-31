@@ -20,6 +20,7 @@ const NADA_EM_VIGOR = {
   toleranciaDeAtrasoDaPessoaCandidataEmMinutos: null,
   toleranciaDeAtrasoDaBancaEmMinutos: null,
   antecedenciaMinimaDeAvisoEmHoras: null,
+  discussaoGravada: null,
 };
 
 const TOLERANCIA_RECUSADA = 'tolerancia_de_atraso_invalida';
@@ -45,8 +46,12 @@ describe('ParametrosDaEntrevistaDialogComponent', () => {
 
   afterEach(() => http.verify());
 
-  const campos = (): HTMLInputElement[] => [...fixture.nativeElement.querySelectorAll('input')];
+  const campos = (): HTMLInputElement[] => [
+    ...fixture.nativeElement.querySelectorAll('input[type="text"]'),
+  ];
   const campo = (): HTMLInputElement => campos()[0];
+  const gravacao = (): HTMLInputElement =>
+    fixture.nativeElement.querySelector('input[type="checkbox"]');
 
   async function salvar(...digitados: readonly string[]): Promise<void> {
     digitados.forEach((valor, i) => {
@@ -73,6 +78,44 @@ describe('ParametrosDaEntrevistaDialogComponent', () => {
       },
     );
   }
+
+  it('abre a gravação marcada para nulo e verdadeiro e desmarcada para falso', async () => {
+    expect(gravacao().checked).toBe(true);
+    for (const valor of [true, false]) {
+      fixture.componentInstance.aberto.set(false);
+      await assentar(fixture);
+      fixture.componentRef.setInput('atual', { ...NADA_EM_VIGOR, discussaoGravada: valor });
+      fixture.componentInstance.aberto.set(true);
+      await assentar(fixture);
+      expect(gravacao().checked).toBe(valor);
+    }
+  });
+
+  it('liga a ajuda à caixa e envia a escolha desmarcada', async () => {
+    const caixa = gravacao();
+    const ajuda = fixture.nativeElement.querySelector(`#${caixa.getAttribute('aria-describedby')}`);
+    expect(ajuda.textContent).toContain(
+      'A discussão é a sala em que só a banca se reúne. A mudança vale para as discussões que ainda não começaram.',
+    );
+    expect(textoDe(fixture)).toContain('A entrevista é sempre gravada.');
+    caixa.click();
+    await salvar('30');
+    const pedido = http.expectOne(ROTA);
+    expect(pedido.request.body.discussaoGravada).toBe(false);
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await assentar(fixture);
+  });
+
+  it('mostra a recusa da gravação junto à caixa', async () => {
+    await salvar('30');
+    recusarCampos(['discussaoGravada', 'gravacao_invalida']);
+    await assentar(fixture);
+    expect(gravacao().getAttribute('aria-invalid')).toBe('true');
+    const ids = gravacao().getAttribute('aria-describedby')?.split(' ') ?? [];
+    expect(fixture.nativeElement.querySelector(`#${ids[1]}`).textContent).toContain(
+      'Mensagem da API',
+    );
+  });
 
   it('descreve cada campo pela explicação dele, junto do erro quando há', async () => {
     const descricao = (input: HTMLInputElement): string =>
@@ -105,6 +148,7 @@ describe('ParametrosDaEntrevistaDialogComponent', () => {
       toleranciaDeAtrasoDaPessoaCandidataEmMinutos: null,
       toleranciaDeAtrasoDaBancaEmMinutos: null,
       antecedenciaMinimaDeAvisoEmHoras: null,
+      discussaoGravada: true,
     });
     pedido.flush(null, { status: 204, statusText: 'No Content' });
     await assentar(fixture);
@@ -129,6 +173,7 @@ describe('ParametrosDaEntrevistaDialogComponent', () => {
       toleranciaDeAtrasoDaPessoaCandidataEmMinutos: 0,
       toleranciaDeAtrasoDaBancaEmMinutos: 15,
       antecedenciaMinimaDeAvisoEmHoras: 24,
+      discussaoGravada: true,
     });
     fixture.componentInstance.aberto.set(true);
     await assentar(fixture);
@@ -140,6 +185,7 @@ describe('ParametrosDaEntrevistaDialogComponent', () => {
       toleranciaDeAtrasoDaPessoaCandidataEmMinutos: 0,
       toleranciaDeAtrasoDaBancaEmMinutos: 15,
       antecedenciaMinimaDeAvisoEmHoras: 24,
+      discussaoGravada: true,
     });
     pedido.flush(null, { status: 204, statusText: 'No Content' });
     await assentar(fixture);

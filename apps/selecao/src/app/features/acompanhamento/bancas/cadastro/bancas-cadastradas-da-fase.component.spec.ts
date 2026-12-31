@@ -233,6 +233,18 @@ describe('BancasCadastradasDaFaseComponent', () => {
   });
 
   it.each([
+    [null, 'Sim'],
+    [true, 'Sim'],
+    [false, 'Não'],
+  ] as const)(
+    'mostra a gravação da discussão recebida como %s',
+    async (discussaoGravada, exibido) => {
+      await montar([analiseComBancas({ temEntrevista: true, discussaoGravada })]);
+      expect(textoDe(fixture)).toContain(`Discussão gravada: ${exibido}`);
+    },
+  );
+
+  it.each([
     [403, 'Acesso negado'],
     [404, 'Bancas não disponíveis'],
   ])(

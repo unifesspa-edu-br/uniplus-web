@@ -18,6 +18,7 @@ export interface ParametrosEmVigor {
   readonly toleranciaDeAtrasoDaPessoaCandidataEmMinutos: number | null;
   readonly toleranciaDeAtrasoDaBancaEmMinutos: number | null;
   readonly antecedenciaMinimaDeAvisoEmHoras: number | null;
+  readonly discussaoGravada: boolean | null;
 }
 
 export interface CampoDosParametros {
@@ -72,6 +73,7 @@ export function formularioDosParametros() {
     toleranciaDaPessoaCandidata: texto(Validators.pattern(A_PARTIR_DE_ZERO)),
     toleranciaDaBanca: texto(Validators.pattern(A_PARTIR_DE_ZERO)),
     antecedencia: texto(Validators.pattern(A_PARTIR_DE_ZERO)),
+    discussaoGravada: new FormControl(true, { nonNullable: true }),
   });
 }
 
@@ -87,6 +89,7 @@ export function preencherParametros(
     toleranciaDaPessoaCandidata: digitado(parametros.toleranciaDeAtrasoDaPessoaCandidataEmMinutos),
     toleranciaDaBanca: digitado(parametros.toleranciaDeAtrasoDaBancaEmMinutos),
     antecedencia: digitado(parametros.antecedenciaMinimaDeAvisoEmHoras),
+    discussaoGravada: parametros.discussaoGravada ?? true,
   });
 }
 
@@ -112,5 +115,6 @@ export function pedidoDosParametros(
     toleranciaDeAtrasoDaPessoaCandidataEmMinutos: numero(digitado.toleranciaDaPessoaCandidata),
     toleranciaDeAtrasoDaBancaEmMinutos: numero(digitado.toleranciaDaBanca),
     antecedenciaMinimaDeAvisoEmHoras: numero(digitado.antecedencia),
+    discussaoGravada: digitado.discussaoGravada,
   };
 }

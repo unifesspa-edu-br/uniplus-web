@@ -46,6 +46,7 @@ const ANALISE_PADRAO: Omit<AnaliseComBancasDto, 'bancas'> = {
   toleranciaDeAtrasoDaPessoaCandidataEmMinutos: null,
   toleranciaDeAtrasoDaBancaEmMinutos: null,
   antecedenciaMinimaDeAvisoEmHoras: null,
+  discussaoGravada: null,
   etagDosParametrosDaEntrevista: '"0"',
   etagDaListaDeConferencia: '"0"',
   rotulo: 'Banca de heteroidentificação',

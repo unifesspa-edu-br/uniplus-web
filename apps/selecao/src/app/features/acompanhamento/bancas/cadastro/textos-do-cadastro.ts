@@ -29,6 +29,8 @@ export const FALTA_O_TERMINO = 'Informe o término do período.';
 export const TERMINO_ANTES_DO_INICIO = 'O término do período deve ser depois do início.';
 
 export const AJUDA_DOS_PARAMETROS = 'Valem para as entrevistas de todas as bancas desta análise.';
+export const AJUDA_DA_GRAVACAO_DA_DISCUSSAO =
+  'A discussão é a sala em que só a banca se reúne. A mudança vale para as discussões que ainda não começaram.';
 export const AJUDA_DA_DURACAO = 'Quanto dura cada entrevista, em minutos.';
 const SEM_VALOR = 'Se ficar vazio, não há exigência.';
 const SESSAO_MARCADA = 'Não muda a sessão já marcada.';
