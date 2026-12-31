@@ -64,7 +64,7 @@ function formularioDaEscolha(
 })
 export class RegistrarPresencaDialogComponent {
   private readonly api = inject(SessoesDaBancaApi);
-  private readonly estado = inject(EstadoDaAgenda);
+  protected readonly estado = inject(EstadoDaAgenda);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly comandos = inject(ComandosDaAgenda);
@@ -87,6 +87,7 @@ export class RegistrarPresencaDialogComponent {
         ?.motivosDaFalta,
   );
   protected readonly motivos = computed(() => this.motivosDaChamada() ?? []);
+  protected readonly tentouLerMotivos = signal(false);
   protected readonly escolhas = new FormArray<
     FormGroup<{
       participacaoId: FormControl<string>;
@@ -144,6 +145,19 @@ export class RegistrarPresencaDialogComponent {
     this.confirmando.set(false);
   }
 
+  protected tentarLerMotivos(): void {
+    if (this.estado.carregandoResumo()) return;
+    this.tentouLerMotivos.set(true);
+    this.estado.recarregarResumo();
+  }
+
+  protected limparEscolha(indice: number, primeiroCampo: HTMLInputElement): void {
+    if (this.envio.enviando() || this.envio.incerta()) return;
+    this.escolhas.controls[indice].patchValue({ situacao: null, motivoId: null });
+    this.alterarEscolha();
+    primeiroCampo.focus();
+  }
+
   private montar(alvo: AlvoDoRegistro): RegistroEnviado {
     const justificativa = this.justificativa.value.trim();
     const pedido = {
@@ -168,6 +182,7 @@ export class RegistrarPresencaDialogComponent {
   }
 
   private iniciar(): void {
+    this.tentouLerMotivos.set(false);
     this.pedidoIncerto.reabrir(
       ({ alvo, pedido }) =>
         this.preparar(alvo, pedido.registros, pedido.justificativaDaCorrecao ?? ''),
