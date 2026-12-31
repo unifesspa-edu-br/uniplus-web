@@ -187,6 +187,18 @@ async function isolarApi(page: Page): Promise<void> {
   await mockPermissoesEfetivas(page, []);
 }
 
+async function responderPareceres(
+  page: Page,
+  simulacao: SimulacaoDoParecer,
+  acesso: AcessoAosDados,
+): Promise<void> {
+  const situacao = /\/pareceres-da-classificacao\/situacao$/;
+  await responder(page, situacao, () => situacaoAtual(simulacao), CABECALHOS);
+  await page.route(/\/pareceres-da-classificacao(?:\?.*)?$/, (route) =>
+    listarOuRegistrar(route, simulacao, acesso),
+  );
+}
+
 export async function mockarParecerDaClassificacao(
   page: Page,
   acesso: AcessoAosDados = 'completo',
@@ -199,14 +211,6 @@ export async function mockarParecerDaClassificacao(
   };
   await isolarApi(page);
   await responder(page, /\/capacidades-na-banca(?:\?.*)?$/, capacidades(), CABECALHOS);
-  await responder(
-    page,
-    /\/pareceres-da-classificacao\/situacao$/,
-    () => situacaoAtual(simulacao),
-    CABECALHOS,
-  );
-  await page.route(/\/pareceres-da-classificacao(?:\?.*)?$/, (route) =>
-    listarOuRegistrar(route, simulacao, acesso),
-  );
+  await responderPareceres(page, simulacao, acesso);
   return simulacao;
 }
