@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
 import { ID_DO_PROCESSO_COMPLETO } from '../fixtures/processo-publicado-completo';
 import {
@@ -6,6 +6,7 @@ import {
   CALCULO,
   FASE_DA_CLASSIFICACAO,
   INSCRICOES_ELIMINADAS,
+  LINHAS_DO_PARECER,
   MOTIVO_DESFAVORAVEL,
   mockarParecerDaClassificacao,
 } from '../support/api-do-parecer-da-classificacao';
@@ -19,6 +20,35 @@ async function abrir(page: Page) {
   await page.goto(URL);
   await expect(page.getByRole('table')).toBeVisible();
   return simulacao;
+}
+
+async function abrirComParecer(page: Page) {
+  const simulacao = await mockarParecerDaClassificacao(page);
+  simulacao.comParecer = true;
+  await page.goto(URL);
+  const botao = page.getByRole('button', { name: 'Ler o parecer da inscrição 2027000002' });
+  const dialogo = page.getByRole('dialog', { name: 'Parecer da inscrição 2027000002' });
+  await expect(botao).toBeVisible();
+  return { simulacao, botao, dialogo };
+}
+
+/** Roda no navegador: a altura que um trecho ocupa na tela, medida no próprio texto. */
+function medirTrecho(raiz: Element, procurado: string) {
+  const textos = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  let no = textos.nextNode();
+  while (no && !no.textContent?.includes(procurado)) no = textos.nextNode();
+  if (!no?.textContent) throw new Error(`Trecho não encontrado: ${procurado}`);
+  const faixa = document.createRange();
+  faixa.setStart(no, no.textContent.indexOf(procurado));
+  faixa.setEnd(no, no.textContent.indexOf(procurado) + procurado.length);
+  const { top, bottom } = faixa.getBoundingClientRect();
+  return { top, bottom };
+}
+
+/** O que sobra dentro de uma área com rolagem própria não alarga o documento: mede a área. */
+async function expectSemRolagemLateral(area: Locator) {
+  const sobra = await area.evaluate((elemento) => elemento.scrollWidth - elemento.clientWidth);
+  expect(sobra).toBeLessThanOrEqual(1);
 }
 
 async function abrirDesfavoravelDaPagina(page: Page) {
@@ -142,6 +172,48 @@ test('o diálogo abre e fecha pelo teclado e devolve o foco', async ({ page }) =
   await page.keyboard.press('Escape');
   await expect(dialogo).toBeHidden();
   await expect(botao).toBeFocused();
+});
+
+test('a banca lê o parecer pelo teclado, fecha com Esc e o foco volta ao botão', async ({
+  page,
+}) => {
+  const { simulacao, botao, dialogo } = await abrirComParecer(page);
+  expect(simulacao.leiturasDoParecer).toBe(0);
+
+  await botao.focus();
+  await page.keyboard.press('Enter');
+  const [primeira, segunda] = LINHAS_DO_PARECER;
+  const texto = dialogo.getByText(primeira);
+  await expect(texto).toBeVisible();
+  const acima = await texto.evaluate(medirTrecho, primeira);
+  const abaixo = await texto.evaluate(medirTrecho, segunda);
+  expect(abaixo.top).toBeGreaterThanOrEqual(acima.bottom);
+  expect((await runAxeWcagAA(page)).violations).toEqual([]);
+
+  await page.keyboard.press('Escape');
+  await expect(dialogo).toBeHidden();
+  await expect(botao).toBeFocused();
+  expect(simulacao.leiturasDoParecer).toBe(1);
+});
+
+test('com parecer dado, os cursos, o botão e a leitura cabem em 320 px', async ({ page }) => {
+  await instalarPreferencia(page, 'contrast');
+  const { botao, dialogo } = await abrirComParecer(page);
+  await page.setViewportSize({ width: 320, height: 720 });
+  const lista = page.getByRole('region', { name: 'Pareceres das inscrições' });
+  await expect(lista.getByText('Desempate: Maior nota em área (Redação)')).toBeVisible();
+  await expect(lista.getByText('Empate sem critério nº 3')).toBeVisible();
+  await expect(lista.getByText('2ª opção: Química')).toBeVisible();
+  await expect(botao).toBeVisible();
+  await assertReflowContract(page);
+  await expectSemRolagemLateral(lista);
+  expect((await runAxeWcagAA(page)).violations).toEqual([]);
+
+  await botao.click();
+  await expect(dialogo.getByText(LINHAS_DO_PARECER[0])).toBeVisible();
+  await assertReflowContract(page);
+  await expectSemRolagemLateral(dialogo.locator('.uni-dialog__body'));
+  expect((await runAxeWcagAA(page)).violations).toEqual([]);
 });
 
 test('tela e diálogo atendem WCAG AA e refluxo a 320 px', async ({ page }) => {
