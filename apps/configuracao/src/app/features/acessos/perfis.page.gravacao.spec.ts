@@ -1,8 +1,8 @@
 import { HttpHeaders } from '@angular/common/http';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { apiFailure } from '@uniplus/shared-core/http';
-import { ok } from './testes';
+import { apiFailure, MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
+import { ok, recusa } from './testes';
 import {
   api,
   documento,
@@ -70,6 +70,38 @@ describe('PerfisPage: gravação do perfil novo', () => {
 
       expect(formularioAberto(host)).toBe(false);
     });
+  });
+
+  it.each([
+    [MENSAGEM_SEM_RESPOSTA, 'Sem resposta do servidor', 'não houve resposta sobre o documento'],
+    ['Falha ao enviar o arquivo.', 'Não foi possível concluir', 'o documento não foi enviado'],
+  ])('falha do documento "%s": o aviso diz o que se sabe', async (mensagem, titulo, texto) => {
+    api.criar.mockReturnValue(of(ok(ENVIO)));
+    documento.enviar.mockResolvedValue({ ok: false, mensagem });
+    const aberta = await abrir();
+    preencherOPerfil(await abrirOFormulario(aberta));
+    await assentar(aberta.fixture);
+
+    await salvarPeloBotao(aberta);
+
+    const aviso = aberta.host.querySelector('.alert--danger');
+    expect(aviso?.querySelector('.alert__title')?.textContent?.trim()).toBe(titulo);
+    expect(aviso?.textContent).toContain(texto);
+  });
+
+  it.each([
+    ['sem resposta', 'uniplus.client.network_error', 0, 'Sem resposta do servidor'],
+    ['com recusa da API', 'x', 422, 'Não foi possível salvar'],
+  ])('%s ao criar, o título do formulário diz o que se sabe', async (_c, code, status, titulo) => {
+    api.criar.mockReturnValue(of(recusa(code, status)));
+    const aberta = await abrir();
+    preencherOPerfil(await abrirOFormulario(aberta));
+    await assentar(aberta.fixture);
+
+    await salvarPeloBotao(aberta);
+
+    const formulario = aberta.host.querySelector('cfg-perfil-formulario');
+    expect(formulario?.querySelector('.alert__title')?.textContent?.trim()).toBe(titulo);
   });
 
   describe('durante a gravação', () => {

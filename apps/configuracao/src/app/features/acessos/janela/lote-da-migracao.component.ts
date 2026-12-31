@@ -2,6 +2,7 @@ import { ResultadoDaMigracao } from '@uniplus/shared-data/autorizacao';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ItemDaJanelaDto, JanelaDeMigracaoDto } from '@uniplus/shared-data/autorizacao';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { EscritaDoPerfil } from '../versoes/escrita-do-perfil';
 import { EscolhaDaDecisaoComponent } from './escolha-da-decisao.component';
 import { ExclusaoDialogComponent } from './exclusao-dialog.component';
@@ -18,6 +19,7 @@ const ID_DO_ERRO = 'cfg-lote-erro';
   selector: 'cfg-lote-da-migracao',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     AlertComponent,
     EscolhaDaDecisaoComponent,
     ExclusaoDialogComponent,

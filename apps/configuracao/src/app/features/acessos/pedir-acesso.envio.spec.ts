@@ -1,5 +1,6 @@
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { escolherArquivoNoCampo } from '../../shared/interacao-com-a-tela/interacao-com-a-tela.testing';
 import { ok, pedido, recusa } from './testes';
@@ -303,6 +304,40 @@ describe('PedirAcessoPage — prazo, governança e envio', () => {
     expect(navegar).toHaveBeenCalledWith(['/acessos/pedidos', 'novo']);
   });
 
+  const SEM_CONFIRMACAO = [
+    'Pedido enviado, sem confirmação do anexo',
+    'Não foi possível confirmar se o documento foi anexado. Na página do pedido, confira a situação em Documentos e, se o envio não tiver sido concluído, anexe-o por lá.',
+  ] as const;
+
+  it.each([
+    ['o registro fica sem resposta', 'registrando', SEM_CONFIRMACAO],
+    ['a confirmação fica sem resposta', 'confirmando', SEM_CONFIRMACAO],
+    [
+      'o armazenamento falha',
+      'enviando',
+      [
+        'Pedido enviado, mas o documento não foi anexado',
+        `${MENSAGEM_SEM_RESPOSTA} Anexe-o pela página do pedido.`,
+      ],
+    ],
+  ] as const)('quando %s, a notificação diz o que se sabe', async (_caso, fase, aviso) => {
+    api.criar.mockReturnValue(of(ok(pedido({ id: 'novo' }))));
+    anexos.anexar.mockImplementation(async (_id, _arquivo, aoAndar) => {
+      aoAndar(fase, 0);
+      return { ok: false, mensagem: MENSAGEM_SEM_RESPOSTA };
+    });
+    const { host, digitar, enviar, navegar } = await montar();
+    escolherArquivoNoCampo(host, new File(['%PDF'], 'd.pdf', { type: 'application/pdf' }));
+
+    digitar('select[formcontrolname="perfilId"]', 'perfil-1');
+    digitar('select[formcontrolname="unidadeId"]', 'unidade-1');
+    digitar('textarea', 'Atendo a comissão do processo seletivo.');
+    await enviar();
+
+    expect(notificacoes.warning).toHaveBeenCalledWith(...aviso);
+    expect(navegar).toHaveBeenCalledWith(['/acessos/pedidos', 'novo']);
+  });
+
   it('segue para o pedido criado, sem erro de envio, quando o anexo lança exceção', async () => {
     api.criar.mockReturnValue(of(ok(pedido({ id: 'novo' }))));
     anexos.anexar.mockRejectedValue(new Error('rede'));
@@ -314,10 +349,7 @@ describe('PedirAcessoPage — prazo, governança e envio', () => {
     digitar('textarea', 'Atendo a comissão do processo seletivo.');
     await enviar();
 
-    expect(notificacoes.warning).toHaveBeenCalledWith(
-      'Pedido enviado, mas o documento não foi anexado',
-      'Anexe-o pela página do pedido.',
-    );
+    expect(notificacoes.warning).toHaveBeenCalledWith(...SEM_CONFIRMACAO);
     expect(navegar).toHaveBeenCalledWith(['/acessos/pedidos', 'novo']);
   });
 });

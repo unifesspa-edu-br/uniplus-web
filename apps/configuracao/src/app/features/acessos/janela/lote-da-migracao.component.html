@@ -29,9 +29,11 @@
 
   @if (lote.erro() && !lote.confirmando()) {
     <div class="panel-body" [id]="idDoErro" tabindex="-1">
-      <ui-alert variant="danger" heading="Não foi possível enviar as decisões">{{
-        lote.erro()
-      }}</ui-alert>
+      <ui-alert
+        variant="danger"
+        [heading]="lote.erro() | tituloDoAviso: 'Não foi possível enviar as decisões'"
+        >{{ lote.erro() }}</ui-alert
+      >
     </div>
   }
 

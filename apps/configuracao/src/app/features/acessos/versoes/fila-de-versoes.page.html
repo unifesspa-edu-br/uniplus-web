@@ -29,7 +29,14 @@
   >
     @if (decisao.erros().get(item.versao.versaoId); as erro) {
     <div class="panel-body">
-      <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro }}</ui-alert>
+      <ui-alert
+        variant="danger"
+        [heading]="
+          (decisao.errosDeAbertura().has(item.versao.versaoId) ? '' : erro)
+            | tituloDoAviso: 'Não foi possível concluir'
+        "
+        >{{ erro }}</ui-alert
+      >
     </div>
     }
     <div class="cfg-acoes panel-body">

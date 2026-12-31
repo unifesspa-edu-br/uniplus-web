@@ -19,6 +19,7 @@ import {
   IndisponivelPeloMotivoDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 
 let proximoId = 0;
 
@@ -29,7 +30,13 @@ let proximoId = 0;
 @Component({
   selector: 'cfg-exclusao-dialog',
   standalone: true,
-  imports: [AlertComponent, DialogComponent, IndisponivelPeloMotivoDirective, SpinnerComponent],
+  imports: [
+    TituloDoAvisoPipe,
+    AlertComponent,
+    DialogComponent,
+    IndisponivelPeloMotivoDirective,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../../../shared/sobreposicao/sobreposicao.css',
   template: `
@@ -40,7 +47,11 @@ let proximoId = 0;
       [operacaoEmCurso]="enviando() ? 'Aguarde o envio da decisão terminar.' : null"
     >
       @if (erro()) {
-        <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro() }}</ui-alert>
+        <ui-alert
+          variant="danger"
+          [heading]="erro() | tituloDoAviso: 'Não foi possível concluir'"
+          >{{ erro() }}</ui-alert
+        >
       }
       <ui-alert variant="warning" heading="O acesso será revogado" [dynamic]="false">
         <ng-content />

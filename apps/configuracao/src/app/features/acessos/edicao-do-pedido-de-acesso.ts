@@ -26,6 +26,7 @@ import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempot
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PedidosDeConcessaoApi } from '@uniplus/shared-data/autorizacao';
 import { AnexoDoPedidoService, type DesfechoDoAnexo } from './anexo-do-pedido.service';
+import { avisoDoAnexoDoPedido } from './aviso-do-anexo-do-pedido';
 import { mensagemDaRecusa, mensagemDasDemaisCausas } from './falha-de-servidor';
 import { FALHA_INESPERADA } from './mensagens-de-acesso';
 import { nomesDeEscopo } from './nomes-de-escopo';
@@ -343,10 +344,7 @@ export class EdicaoDoPedidoDeAcesso {
     try {
       await this.anexarSeHouver(pedidoId);
     } catch {
-      this.notificacoes.warning(
-        'Pedido enviado, mas o documento não foi anexado',
-        'Anexe-o pela página do pedido.',
-      );
+      this.avisarSemAnexo(null);
     }
     await this.router.navigate(['/acessos/pedidos', pedidoId]);
   }
@@ -368,10 +366,12 @@ export class EdicaoDoPedidoDeAcesso {
       this.notificacoes.success('Pedido enviado', 'O documento segue para verificação.');
       return;
     }
-    this.notificacoes.warning(
-      'Pedido enviado, mas o documento não foi anexado',
-      `${desfecho.mensagem} Anexe-o pela página do pedido.`,
-    );
+    this.avisarSemAnexo(desfecho.mensagem);
+  }
+
+  private avisarSemAnexo(falha: string | null): void {
+    const noArmazenamento = this.faseDoEnvio() === FASE.enviando;
+    this.notificacoes.warning(...avisoDoAnexoDoPedido(falha, noArmazenamento));
   }
 
   private aoMudarParaQuem(valor: ParaQuem): void {

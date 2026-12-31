@@ -7,9 +7,11 @@
   position="right"
 >
   @if (edicao.erroDoForm()) {
-    <ui-alert variant="danger" heading="Não foi possível salvar">{{
-      edicao.erroDoForm()
-    }}</ui-alert>
+    <ui-alert
+      variant="danger"
+      [heading]="edicao.erroDoForm() | tituloDoAviso: 'Não foi possível salvar'"
+      >{{ edicao.erroDoForm() }}</ui-alert
+    >
   }
   @if (edicao.base() !== null) {
     <p class="field__hint">

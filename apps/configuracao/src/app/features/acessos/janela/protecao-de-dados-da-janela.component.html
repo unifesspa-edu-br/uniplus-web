@@ -12,9 +12,11 @@
 
   @if (etapa.erro() && !etapa.confirmando()) {
     <div class="panel-body" [id]="idDoErro" tabindex="-1">
-      <ui-alert variant="danger" heading="Não foi possível enviar as decisões">{{
-        etapa.erro()
-      }}</ui-alert>
+      <ui-alert
+        variant="danger"
+        [heading]="etapa.erro() | tituloDoAviso: 'Não foi possível enviar as decisões'"
+        >{{ etapa.erro() }}</ui-alert
+      >
     </div>
   }
 

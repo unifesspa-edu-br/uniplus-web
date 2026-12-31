@@ -7,6 +7,7 @@ import {
   ProblemI18nService,
   distribuirCausas,
   textoDasCausas,
+  ehTextoDeFaltaDeResposta,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { CategoriaDaRemocao, PerfilDto } from '@uniplus/shared-data/autorizacao';
@@ -39,6 +40,14 @@ const SEM_MUDANCA =
   'Nada mudou. Altere o nome, a descrição, as permissões ou o documento para enviar.';
 const DOCUMENTO_NAO_ENVIADO =
   'A versão foi registrada, mas o documento não foi enviado. Abra o perfil e envie o documento.';
+const DOCUMENTO_SEM_RESPOSTA =
+  'A versão foi registrada, mas não houve resposta sobre o documento. Abra o perfil e confira o documento.';
+
+/** Sem resposta, não se sabe se o documento chegou: a pessoa confere antes de reenviar. */
+const avisoDoDocumento = (mensagem: string): string => {
+  const semResposta = ehTextoDeFaltaDeResposta(mensagem);
+  return `${semResposta ? DOCUMENTO_SEM_RESPOSTA : DOCUMENTO_NAO_ENVIADO} ${mensagem}`;
+};
 
 const SUCESSO: Readonly<Record<PlanoDeEnvio['tipo'], string>> = {
   criacao: 'Perfil criado',
@@ -242,7 +251,7 @@ export class EdicaoDosPerfis {
     this.envioEmAberto.set(false);
     this.formAberto.set(false);
     if (desfecho.tipo === 'sem_documento') {
-      this.escrita.erroDaAcao.set(`${DOCUMENTO_NAO_ENVIADO} ${desfecho.mensagem}`);
+      this.escrita.erroDaAcao.set(avisoDoDocumento(desfecho.mensagem));
     } else {
       this.notificacoes.success(SUCESSO[plano.tipo]);
     }

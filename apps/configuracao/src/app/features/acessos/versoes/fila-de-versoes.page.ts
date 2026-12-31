@@ -19,6 +19,7 @@ import {
   IndicadorDaLeituraDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { PERMISSOES_DAS_TELAS } from '../../../acesso/permissoes-das-telas';
 import { RecusaDaLeituraComponent } from '../../../shared/recusa-da-leitura';
 import { MotivoDialogComponent } from '../motivo-dialog.component';
@@ -55,6 +56,7 @@ const APRESENTACAO: Readonly<Record<EtapaDaVersao, Apresentacao>> = {
   selector: 'cfg-fila-de-versoes-page',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     RouterLink,
     AlertComponent,
     FalhaDeLeituraComponent,
@@ -137,7 +139,7 @@ export class FilaDeVersoesPage {
         'O navegador bloqueou a abertura do documento. Libere as janelas e tente de novo.',
       );
     } else if (typeof desfecho === 'object') {
-      this.decisao.registrarErro(versaoId, desfecho.recusa);
+      this.decisao.registrarErro(versaoId, desfecho.recusa, true);
     }
   }
 }

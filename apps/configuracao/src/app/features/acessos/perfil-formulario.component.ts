@@ -7,6 +7,7 @@ import {
   SelectComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { EdicaoDosPerfis } from './edicao-dos-perfis';
 import { CATEGORIAS_DA_REMOCAO, type CampoDoPerfil, mensagemDoCampoDoPerfil } from './perfil-form';
@@ -25,6 +26,7 @@ const TEXTO_DA_FASE = {
   selector: 'cfg-perfil-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DiferencaDaVersaoComponent,

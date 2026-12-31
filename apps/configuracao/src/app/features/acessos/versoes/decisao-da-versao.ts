@@ -34,6 +34,8 @@ export class DecisaoDaVersao {
   private readonly chave = new ChaveDeSubstituicao();
   /** O que a API recusou de cada versão, pela versão. */
   readonly erros = signal<ReadonlyMap<string, string>>(new Map());
+  /** As versões cujo erro à vista é o de abrir o documento: uma leitura, que nada enviou. */
+  readonly errosDeAbertura = signal<ReadonlySet<string>>(new Set());
   /** O que explica a mudança que a recusa gravou; fica à vista mesmo que a versão saia da fila. */
   readonly aviso = signal<string | null>(null);
   readonly recusando = signal<ItemDaFilaDeVersoesDto | null>(null);
@@ -152,8 +154,14 @@ export class DecisaoDaVersao {
     );
   }
 
-  registrarErro(versaoId: string, mensagem: string): void {
+  registrarErro(versaoId: string, mensagem: string, daAbertura = false): void {
     this.erros.update((atuais) => new Map(atuais).set(versaoId, mensagem));
+    this.errosDeAbertura.update((atuais) => {
+      const novos = new Set(atuais);
+      if (daAbertura) novos.add(versaoId);
+      else novos.delete(versaoId);
+      return novos;
+    });
   }
 
   private limparErro(versaoId: string): void {

@@ -50,6 +50,23 @@ describe('lote da revisão das concessões — recusa do campo decisoes', () => 
     const alerta = presente(host.querySelector<HTMLElement>('[role="alert"]'));
     expect(alerta.textContent).toContain('Informe as decisões de todas as concessões.');
     expect(envio.getAttribute('aria-describedby')).toBe(alerta.closest('[id]')?.id);
+    expect(host.querySelector('.alert--danger .alert__title')?.textContent?.trim()).toBe(
+      'Não foi possível enviar as decisões',
+    );
+  });
+
+  it('sem resposta ao enviar as decisões, o aviso não afirma que o envio falhou', async () => {
+    api.enviarLote.mockReturnValue(of(recusa('uniplus.client.network_error', 0)));
+    const { host, assentar } = await abrirJanela(janelaDeMigracao({ itens: [itemDaJanela()] }));
+    presente(botao(host, 'Aprovar todas')).click();
+    await assentar();
+
+    presente(botao(host, 'Enviar as decisões')).click();
+    await assentar();
+
+    expect(host.querySelector('.alert--danger .alert__title')?.textContent?.trim()).toBe(
+      'Sem resposta do servidor',
+    );
   });
 
   it('mostra no alerta do envio todas as causas da recusa, de campo, de item e sem campo', async () => {

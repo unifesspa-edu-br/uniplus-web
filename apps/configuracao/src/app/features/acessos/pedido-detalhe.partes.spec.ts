@@ -245,7 +245,6 @@ describe('PedidoDetalhePage — aceite, cancelamento e anexo', () => {
     await clicar(fixture, botao(host, 'Abrir documento'));
 
     expect(anexos.abrir).toHaveBeenCalledWith('pedido-1', 'a1', expect.any(Function));
-    expect(edicaoDe(fixture).erro()).toContain('bloqueou');
     expect(textoDoAlerta(host)).toContain('bloqueou');
   });
 

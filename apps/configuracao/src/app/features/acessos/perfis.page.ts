@@ -6,6 +6,7 @@ import {
   AlertComponent,
   FalhaDeLeituraComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { devolverFocoDaLista } from '../../shared/foco';
 import { EdicaoDosPerfis } from './edicao-dos-perfis';
 import { PerfilFormularioComponent } from './perfil-formulario.component';
@@ -23,6 +24,7 @@ const ID_DO_CADASTRO = 'cfg-perfis-novo';
   selector: 'cfg-perfis-page',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     RouterLink,
     AlertComponent,
     FalhaDeLeituraComponent,

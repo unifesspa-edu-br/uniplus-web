@@ -356,4 +356,20 @@ describe('decisão da reclassificação', () => {
     expect(texto).not.toContain('undefined');
     expect(presente(botao(pagina.host, 'Liberar as concessões')).disabled).toBe(false);
   });
+
+  it.each([
+    ['sem resposta', 'uniplus.client.network_error', 0, 'Sem resposta do servidor'],
+    ['com recusa da API', 'x', 422, 'Não foi possível registrar a decisão'],
+  ])('%s ao liberar, o título do aviso diz o que se sabe', async (_caso, code, status, titulo) => {
+    api.decidir.mockReturnValue(of(recusa(code, status)));
+    const pagina = await abrirReclassificacao();
+    await marcarBetina(pagina);
+
+    presente(botao(pagina.host, 'Liberar as concessões')).click();
+    await pagina.assentar();
+
+    expect(alertaDaAcao(pagina.host)?.querySelector('.alert__title')?.textContent?.trim()).toBe(
+      titulo,
+    );
+  });
 });

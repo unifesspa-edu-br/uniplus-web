@@ -29,6 +29,7 @@ import {
   IndicadorDaLeituraDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { focoEstaLivre } from '../../shared/foco';
 import { ehOBeneficiario } from './beneficiario-do-pedido';
 import { AnexoDoPedidoService } from './anexo-do-pedido.service';
@@ -73,6 +74,7 @@ import { CONFIRMACOES, type Acao } from './confirmacoes-do-pedido';
     RecusaDaLeituraComponent,
     EvidenciaDoTermoComponent,
     TermoDeResponsabilidadeComponent,
+    TituloDoAvisoPipe,
   ],
   providers: [PedidoDetalheStore, TermoDoPedido, EdicaoDoPedido],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -386,11 +388,11 @@ export class PedidoDetalhePage {
   protected async abrirAnexo(anexoId: string): Promise<void> {
     const desfecho = await this.anexos.abrir(this.id(), anexoId, () => !this.destruido());
     if (desfecho === 'bloqueada') {
-      this.erro.set(
+      this.edicao.erroDaAbertura.set(
         'O navegador bloqueou a abertura do documento. Libere as janelas e tente de novo.',
       );
     } else if (typeof desfecho === 'object') {
-      this.erro.set(desfecho.recusa);
+      this.edicao.erroDaAbertura.set(desfecho.recusa);
     }
   }
 }

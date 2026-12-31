@@ -125,6 +125,9 @@ describe('concessões retidas da revisão', () => {
     expect(linhaDe(host, 'c1').querySelector('ui-alert')?.textContent).toContain(
       'Ninguém decide a própria concessão.',
     );
+    expect(linhaDe(host, 'c1').querySelector('.alert__title')?.textContent?.trim()).toBe(
+      'Não foi possível decidir',
+    );
     expect(botao(linhaDe(host, 'c1'), 'Aprovar')?.disabled).toBe(false);
   });
 
@@ -137,6 +140,9 @@ describe('concessões retidas da revisão', () => {
 
     expect(linhaDe(host, 'c1').querySelector('ui-alert')?.textContent).toContain(
       'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
+    expect(linhaDe(host, 'c1').querySelector('.alert__title')?.textContent?.trim()).toBe(
+      'Sem resposta do servidor',
     );
     expect(botao(linhaDe(host, 'c1'), 'Aprovar')?.disabled).toBe(false);
   });

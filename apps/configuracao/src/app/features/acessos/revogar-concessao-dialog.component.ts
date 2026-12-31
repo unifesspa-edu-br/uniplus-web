@@ -9,7 +9,7 @@ import {
   SpinnerComponent,
   type LeituraAcompanhada,
 } from '@uniplus/shared-ui/components';
-import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import { DateBrPipe, TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { LIMITE_DO_MOTIVO } from './motivo-dialog.component';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { autorDoEvento } from './trilha-de-acesso.component';
@@ -31,6 +31,7 @@ type ConcessaoParaRevogacao = Pick<ConcessaoDto, 'beneficiario' | 'perfil' | 'va
   selector: 'cfg-revogar-concessao-dialog',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,
@@ -53,7 +54,11 @@ type ConcessaoParaRevogacao = Pick<ConcessaoDto, 'beneficiario' | 'perfil' | 'va
     >
       <div class="cfg-dialog-form">
         @if (erro()) {
-          <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro() }}</ui-alert>
+          <ui-alert
+            variant="danger"
+            [heading]="erro() | tituloDoAviso: 'Não foi possível concluir'"
+            >{{ erro() }}</ui-alert
+          >
         }
         @if (leituraDaConcessao(); as leitura) {
           <ui-falha-de-leitura titulo="Não foi possível carregar a concessão" [leitura]="leitura" />

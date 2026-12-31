@@ -12,7 +12,7 @@ import {
   TagComponent,
 } from '@uniplus/shared-ui/components';
 import { EditorDeTextoFormatadoComponent } from '@uniplus/shared-ui/editor-de-texto-formatado';
-import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import { DateBrPipe, TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { mensagemDeErroDoCampoComFormato } from '../../../shared/formulario';
 import { RecusaDaLeituraComponent } from '../../../shared/recusa-da-leitura';
 import { LIMITES_DO_TERMO, PublicacaoDoTermo } from './publicacao-do-termo';
@@ -26,6 +26,7 @@ const ID_DO_TITULO = 'cfg-publicacao-do-termo-titulo';
   selector: 'cfg-publicacao-do-termo-page',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     RouterLink,
     DateBrPipe,

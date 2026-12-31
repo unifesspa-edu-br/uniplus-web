@@ -191,6 +191,9 @@ describe('encerramento manual da revisão', () => {
     const erro = presente(host.querySelector<HTMLElement>('#cfg-encerramento-erro'));
     expect(erro.textContent).toContain('Acesso negado: a operação exige a permissão da etapa.');
     expect(document.activeElement).toBe(erro);
+    expect(host.querySelector('#cfg-encerramento-erro .alert__title')?.textContent?.trim()).toBe(
+      'Não foi possível encerrar a revisão das concessões',
+    );
   });
 
   it('falha que não veio da API explica no aviso do formulário', async () => {
@@ -205,6 +208,9 @@ describe('encerramento manual da revisão', () => {
 
     expect(host.querySelector('#cfg-encerramento-erro')?.textContent).toContain(
       'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
+    );
+    expect(host.querySelector('#cfg-encerramento-erro .alert__title')?.textContent?.trim()).toBe(
+      'Sem resposta do servidor',
     );
   });
 
