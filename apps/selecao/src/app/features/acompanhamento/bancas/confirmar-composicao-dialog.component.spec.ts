@@ -9,6 +9,7 @@ import {
   assentar,
   clicar,
   provedoresDosDialogos,
+  recusar,
   textoDe,
 } from './dialogos.testing';
 
@@ -94,5 +95,19 @@ describe('ConfirmarComposicaoDialogComponent', () => {
     expect(textoDe(fixture)).toContain('A quantidade de titulares não é a que a banca declara.');
     expect(fixture.componentInstance.aberto()).toBe(true);
     expect(atualizacoes).toBe(1);
+  });
+
+  it('mostra o nome da banca paralela informado na recusa da confirmação', async () => {
+    await montar();
+    await clicar(fixture, 'Confirmar composição');
+    const mensagem =
+      'Uma das pessoas titulares já atua na banca «Banca de Documentos», que faz a mesma análise.';
+    recusar(http.expectOne(ROTA), 422, [
+      { codigo: 'uniplus.selecao.banca.titular_em_banca_paralela', mensagem },
+    ]);
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain(mensagem);
+    expect(fixture.componentInstance.aberto()).toBe(true);
   });
 });

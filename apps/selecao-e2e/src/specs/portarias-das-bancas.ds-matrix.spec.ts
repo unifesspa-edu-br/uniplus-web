@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ampliarPara200PorCento } from '../support/ampliacao';
+import { CORS } from '../support/api-da-unidade-da-fase';
 import {
   abrirABanca,
   composicaoNaTela,
@@ -141,6 +142,47 @@ test.describe('Portarias das bancas — matriz DS @ds', () => {
       funcao: 'PRESIDENCIA',
     });
     expect(gravada(servidor, 'confirmacao')).toBeNull();
+  });
+
+  test('mostra no campo a banca paralela que impede a inclusão como titular', async ({ page }) => {
+    const servidor = servidorDasPortarias(
+      servidorDasSubstituicoes([]),
+      [PORTARIA_EXISTENTE],
+      [SUPLENTE],
+    );
+    await abrirAsPortarias(page, servidor);
+    await page.route(/\/designacoes$/, async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      const code = 'uniplus.selecao.banca.titular_em_banca_paralela';
+      const message = 'A pessoa já atua na banca «Banca de Documentos», que faz a mesma análise.';
+      await route.fulfill({
+        status: 422,
+        headers: CORS,
+        contentType: 'application/problem+json',
+        json: {
+          type: 'about:blank',
+          title: 'Recusa',
+          status: 422,
+          code,
+          traceId: '',
+          errors: [{ code, message }],
+        },
+      });
+    });
+    await abrirABanca(page);
+    await composicaoNaTela(page)
+      .getByRole('button', { name: /^Incluir integrante/ })
+      .press('Enter');
+    const janela = dialogo(page, /^Incluir integrante/);
+    const pessoa = janela.getByRole('combobox', { name: /^Pessoa/ });
+    await pessoa.selectOption(SUPLENTE.id);
+    await janela.getByRole('combobox', { name: /^Titularidade/ }).selectOption('TITULAR');
+    await janela.getByRole('combobox', { name: /^Função/ }).selectOption('PRESIDENCIA');
+    await janela.getByLabel('Início da vigência').fill('2027-01-10T08:00');
+    await janela.getByRole('button', { name: /^Incluir/ }).press('Enter');
+
+    await expect(pessoa).toHaveAccessibleDescription(/Banca de Documentos/);
+    await expect(janela.locator('[data-recusa-geral]')).toContainText('Banca de Documentos');
   });
 
   test('corrige o número da portaria sobre a revisão lida, por teclado', async ({ page }) => {
