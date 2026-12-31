@@ -84,7 +84,7 @@ export class PedidoDetalhePage {
   readonly id = input.required<string>();
 
   protected readonly store = inject(PedidoDetalheStore);
-  private readonly edicao = inject(EdicaoDoPedido);
+  protected readonly edicao = inject(EdicaoDoPedido);
   protected readonly termo = inject(TermoDoPedido);
   private readonly anexos = inject(AnexoDoPedidoService);
   private readonly permissoes = inject(PermissoesService);

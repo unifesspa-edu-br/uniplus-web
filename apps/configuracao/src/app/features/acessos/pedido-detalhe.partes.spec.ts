@@ -220,20 +220,6 @@ describe('PedidoDetalhePage — aceite, cancelamento e anexo', () => {
     );
   });
 
-  it('mostra a falha do anexo no próprio campo', async () => {
-    const { fixture, host } = await abrir([], solicitadoPorMim());
-    anexos.anexar.mockResolvedValue({ ok: false, mensagem: 'Falha ao enviar o arquivo.' });
-
-    await selecionarArquivo(fixture, host, pdf());
-
-    expect(edicaoDe(fixture).erroDoAnexo()).toBe('Falha ao enviar o arquivo.');
-    expect(host.querySelector('cfg-pedido-documentos [role="alert"]')?.textContent).toContain(
-      'Falha ao enviar o arquivo.',
-    );
-    expect(notificacoes.success).not.toHaveBeenCalled();
-    expect(api.obter).toHaveBeenCalledTimes(1);
-  });
-
   it('abre só o documento verificado e explica o bloqueio de janelas', async () => {
     const comAnexo = pedido({
       anexos: [

@@ -1,4 +1,12 @@
-import { Injectable, inject, signal, type Signal, type WritableSignal } from '@angular/core';
+import {
+  DestroyRef,
+  Injectable,
+  effect,
+  inject,
+  signal,
+  type Signal,
+  type WritableSignal,
+} from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -44,6 +52,8 @@ export class EdicaoDoPedido {
   readonly erro = signal<string | null>(null);
   readonly erroDaRecusa = signal<string | null>(null);
   readonly erroDoAnexo = signal<string | null>(null);
+  readonly arquivoDoAnexo = signal<File | null>(null);
+  private geracaoDoAnexo = 0;
   readonly confirmando = signal(false);
   readonly recusando = signal(false);
   readonly acaoPendente = signal<Acao>('aprovar');
@@ -55,6 +65,14 @@ export class EdicaoDoPedido {
   /** Cresce a cada pedido de foco no campo do motivo; o diálogo o atende. */
   readonly pedidoDeFoco = signal(0);
   readonly prazo = new FormControl('', { nonNullable: true, validators: [prazoNoPassado] });
+
+  constructor() {
+    effect(() => {
+      this.store.id();
+      this.esquecerAnexo();
+    });
+    inject(DestroyRef).onDestroy(() => this.esquecerAnexo());
+  }
 
   async executar(informaPrazo: boolean): Promise<void> {
     const acao = this.acaoPendente();
@@ -103,17 +121,38 @@ export class EdicaoDoPedido {
     }
   }
 
-  async anexar(arquivo: File | null): Promise<void> {
-    if (arquivo === null || this.anexando()) return;
+  anexar(arquivo: File | null): Promise<void> {
+    if (this.anexando()) return Promise.resolve();
+    if (arquivo === null) {
+      this.esquecerAnexo();
+      return Promise.resolve();
+    }
+    this.arquivoDoAnexo.set(arquivo);
     this.anexando.set(true);
     this.erroDoAnexo.set(null);
+    return this.enviarAnexo(arquivo, this.store.id() ?? null, ++this.geracaoDoAnexo);
+  }
+
+  private async enviarAnexo(arquivo: File, id: string | null, geracao: number): Promise<void> {
     try {
-      this.aoAnexar(await this.anexos.anexar(this.store.id() ?? '', arquivo, () => undefined));
+      const desfecho = await this.anexos.anexar(id ?? '', arquivo, () => undefined);
+      if (this.envioAtual(id, geracao)) this.aoAnexar(desfecho);
     } catch {
-      this.erroDoAnexo.set(FALHA_INESPERADA);
+      if (this.envioAtual(id, geracao)) this.erroDoAnexo.set(FALHA_INESPERADA);
     } finally {
-      this.anexando.set(false);
+      if (this.envioAtual(id, geracao)) this.anexando.set(false);
     }
+  }
+
+  private envioAtual(id: string | null, geracao: number): boolean {
+    return this.geracaoDoAnexo === geracao && (this.store.id() ?? null) === id;
+  }
+
+  private esquecerAnexo(): void {
+    this.geracaoDoAnexo++;
+    this.arquivoDoAnexo.set(null);
+    this.erroDoAnexo.set(null);
+    this.anexando.set(false);
   }
 
   focarErroDoMotivo(): void {
@@ -158,6 +197,8 @@ export class EdicaoDoPedido {
       this.erroDoAnexo.set(desfecho.mensagem);
       return;
     }
+    this.arquivoDoAnexo.set(null);
+    this.anexando.set(false);
     this.notificacoes.success('Documento enviado', 'Ele segue para verificação.');
     this.store.recarregar();
   }
