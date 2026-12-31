@@ -2,7 +2,8 @@ import { ModoDeDistribuicaoCodigo } from '@uniplus/shared-data/selecao';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { BANCA_DA_FASE, ETAPA, FASE, PROCESSO } from '../bancas.testing';
-import { assentar, clicar, recusar, textoDe } from '../dialogos.testing';
+import { assentar, botaoComTexto, clicar, recusar, textoDe } from '../dialogos.testing';
+import { RESUMO, RESUMO_DA_ANALISE, assentarComPedidoAberto } from '../indicacao/indicacao.testing';
 import {
   AVISO,
   LISTA,
@@ -138,7 +139,10 @@ describe('DistribuicaoEntreBancasComponent', () => {
         formaDeEncaminhamento: definida(ModoDeDistribuicaoCodigo.AUTOMATICA),
       }),
     ];
-    painel = await montarComAnalises(analises, ['selecao:bancas:indicar']);
+    painel = montarPainel([faseComAnalises()], ['selecao:bancas:indicar']);
+    painel.http.expectOne(LISTA).flush({ analises });
+    await assentarComPedidoAberto(painel.fixture);
+    painel.http.expectOne((pedido) => pedido.url === RESUMO).flush(RESUMO_DA_ANALISE);
     responderModo(
       painel.http.expectOne((pedido) => pedido.url.includes('/bancas/auto/')),
       ModoDeDistribuicaoCodigo.AUTOMATICA,
@@ -161,6 +165,86 @@ describe('DistribuicaoEntreBancasComponent', () => {
     expect(
       (painel.fixture.nativeElement as HTMLElement).querySelector('a.analise__acao'),
     ).toBeNull();
+  });
+
+  it.each([false, true])(
+    'lê a quantidade no modo manual com definição %s',
+    async (definidaPelaUnidade) => {
+      const formaDeEncaminhamento = {
+        ...definida(ModoDeDistribuicaoCodigo.MANUAL),
+        definida: definidaPelaUnidade,
+      };
+      painel = montarPainel([faseComAnalises()], ['selecao:bancas:indicar']);
+      painel.http.expectOne(LISTA).flush({ analises: [analise({ formaDeEncaminhamento })] });
+      await assentarComPedidoAberto(painel.fixture);
+      painel.http.expectOne((pedido) => pedido.url === RESUMO).flush(RESUMO_DA_ANALISE);
+      if (definidaPelaUnidade)
+        responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.MANUAL, '"1"');
+      await assentar(painel.fixture);
+      expect(tela()).toContain('2 pessoas esperam a indicação da banca');
+    },
+  );
+
+  it('cancela a quantidade pendente quando o modo em vigor passa a automático', async () => {
+    painel = montarPainel([faseComAnalises()], ['selecao:bancas:indicar']);
+    painel.http.expectOne(LISTA).flush({
+      analises: [analise({ formaDeEncaminhamento: definida(ModoDeDistribuicaoCodigo.MANUAL) })],
+    });
+    await assentarComPedidoAberto(painel.fixture);
+    const quantidade = painel.http.expectOne((pedido) => pedido.url === RESUMO);
+    responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.AUTOMATICA, '"1"');
+    await assentar(painel.fixture);
+    expect(quantidade.cancelled).toBe(true);
+    expect(tela()).not.toContain('pessoas esperam a indicação');
+    expect(tela()).toContain('Ver as pessoas da análise');
+  });
+
+  it('preserva o cartão quando a quantidade não pode ser lida', async () => {
+    painel = montarPainel([faseComAnalises()], ['selecao:bancas:indicar']);
+    painel.http.expectOne(LISTA).flush({ analises: [analise()] });
+    await assentarComPedidoAberto(painel.fixture);
+    recusar(
+      painel.http.expectOne((pedido) => pedido.url === RESUMO),
+      403,
+    );
+    await assentar(painel.fixture);
+    expect(tela()).toContain('Não foi possível ler quantas pessoas');
+    expect(tela()).toContain('Quantidade de bancas: 2');
+    expect(tela()).toContain('Indicar a banca das pessoas');
+  });
+
+  it('não pede a quantidade no modo automático', async () => {
+    painel = montarPainel([faseComAnalises()], ['selecao:bancas:indicar']);
+    painel.http.expectOne(LISTA).flush({
+      analises: [analise({ formaDeEncaminhamento: definida(ModoDeDistribuicaoCodigo.AUTOMATICA) })],
+    });
+    await assentarComPedidoAberto(painel.fixture);
+    painel.http.expectNone((pedido) => pedido.url === RESUMO);
+    responderModo(painel.http.expectOne(MODO), ModoDeDistribuicaoCodigo.AUTOMATICA, '"1"');
+    await assentar(painel.fixture);
+    expect(tela()).not.toContain('pessoas esperam a indicação');
+  });
+
+  it('não pede a quantidade sem permissão de indicar', async () => {
+    painel = await montarComAnalises([analise()], ['selecao:bancas:consultar']);
+    painel.http.expectNone((pedido) => pedido.url === RESUMO);
+    expect(tela()).not.toContain('pessoas esperam a indicação');
+  });
+
+  it('devolve o foco ao título depois de ler a quantidade novamente', async () => {
+    painel = montarPainel([faseComAnalises()], ['selecao:bancas:indicar']);
+    painel.http.expectOne(LISTA).flush({ analises: [analise()] });
+    await assentarComPedidoAberto(painel.fixture);
+    recusar(
+      painel.http.expectOne((pedido) => pedido.url === RESUMO),
+      403,
+    );
+    await assentar(painel.fixture);
+    botaoComTexto(painel.fixture, 'Tentar novamente').focus();
+    clicarSemEsperar(painel.fixture, 'Tentar novamente');
+    painel.http.expectOne((pedido) => pedido.url === RESUMO).flush(RESUMO_DA_ANALISE);
+    await assentar(painel.fixture);
+    expect(document.activeElement).toBe(painel.fixture.nativeElement.querySelector('h5'));
   });
 
   it('enquanto lê o modo, o botão diz o motivo e não abre o diálogo', async () => {

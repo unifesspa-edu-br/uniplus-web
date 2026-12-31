@@ -35,6 +35,9 @@
       </p>
     }
     @if (rotaDaIndicacao(); as rota) {
+      @if (aceitaIndicacao(vigente.modo)) {
+        <sel-pessoas-que-esperam-indicacao [local]="local()" [analise]="analise()" />
+      }
       <a class="btn btn--secondary analise__acao" [routerLink]="rota">
         {{ textoDaLigacao() }}
         <span class="sr-only">de {{ analise().rotulo }}</span>
