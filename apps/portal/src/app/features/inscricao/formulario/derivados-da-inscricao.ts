@@ -17,15 +17,13 @@ export function derivadosDoFormulario(
   formulario: FormularioApresentadoDoProcessoDto,
   respostas: Readonly<Record<string, ValorJson>>,
   diaDoEnvio?: string | null,
-  idadeGuardada?: number | null,
 ): DerivadoNaTela[] {
   const { pressupostos } = formulario.formulario;
   const citados = new Map(pressupostos.dados.map((p) => [p.dadoCodigo, p]));
   const referencia = pressupostos.datasDeReferenciaDosDados.find((d) => d.dado === 'FAIXA_ETARIA');
-  const dia =
-    citados.has('IDADE_NA_DATA_DO_ENVIO') && idadeGuardada === undefined ? diaDoEnvio : null;
+  const dia = citados.has('IDADE_NA_DATA_DO_ENVIO') ? diaDoEnvio : null;
   const calculados = derivadosDoSistema(respostas, referencia?.data, dia);
-  return dadosCitados([...calculados, ...idadeDoEnvioGuardada(idadeGuardada)], citados);
+  return dadosCitados(calculados, citados);
 }
 
 function dadosCitados(
@@ -38,18 +36,20 @@ function dadosCitados(
   });
 }
 
-function idadeDoEnvioGuardada(idade: number | null | undefined): DerivadoDoSistema[] {
-  return typeof idade === 'number'
-    ? [{ dadoCodigo: 'IDADE_NA_DATA_DO_ENVIO', valor: idade, exibicao: `${idade} anos` }]
-    : [];
-}
-
 export function diaDoEnvio(envio: EnvioDasRespostas | null): string | null {
   return envio ? diaNoFuso(new Date(envio.instante), envio.fuso) : null;
 }
 
-export function idadeDaInscricao(enviada: boolean, valor: unknown): number | null | undefined {
-  return enviada ? (typeof valor === 'number' ? valor : null) : undefined;
+/**
+ * O dia contra o qual a tela calcula a idade, como a API (`DiaDaIdade`): o dia gravado no envio vale;
+ * sem ele, no rascunho vale o dia de agora e na inscrição enviada não há idade.
+ */
+export function diaDaIdade(
+  gravado: string | undefined,
+  enviada: boolean,
+  agora: string | null,
+): string | null {
+  return gravado ?? (enviada ? null : agora);
 }
 
 /** O que o formulário recebe como pressupostos: os dados calculados que ele cita, pelo código. */
