@@ -91,7 +91,7 @@ export class JulgamentoPage {
   });
   protected atualizarAtribuicao(mensagem: string): void {
     this.avisoDeAtribuicao.set(this.atribuicao()?.dialogoAberto() ? '' : mensagem);
-    this.consulta.reload();
+    this.consulta.reler();
     afterNextRender(
       () => {
         const aviso = document.getElementById('aviso-da-atribuicao-dialogo');

@@ -342,4 +342,46 @@ describe('JulgamentoPage', () => {
     http.expectOne(`${URL}/conteudo`).flush({ pessoa: {}, recursos: [] });
     await propagar();
   });
+  const clicar = (rotulo: string) =>
+    [...host().querySelectorAll('button')].find((b) => b.textContent?.includes(rotulo))?.click();
+  it.each([
+    ['assuncao', 'Assumir', 'LIVRE', 'Recurso assumido.'],
+    ['propostas', 'Registrar proposta', 'COM_VOCE', 'Proposta registrada.'],
+  ])(
+    'relê após gravar em %s com «Atualizar» em andamento',
+    async (caminho, botao, antes, aviso) => {
+      const julgamento = {
+        ...JULGAMENTO,
+        situacao: { codigo: 'PRONTO_PARA_JULGAR', rotulo: 'Pronto' },
+        minhaParticipacao: { ...JULGAMENTO.minhaParticipacao, conduz: antes === 'COM_VOCE' },
+        decididoPorUmaPessoa: true,
+        atribuicao: { situacao: { codigo: antes, rotulo: antes }, podeAssumir: antes === 'LIVRE' },
+      };
+      const conteudo = () =>
+        http
+          .match(`${URL}/conteudo`)
+          .forEach((pedido) => pedido.flush({ pessoa: {}, recursos: [] }));
+      await propagar();
+      http.expectOne(URL).flush(julgamento);
+      await propagar();
+      conteudo();
+      clicar(botao);
+      const envio = http.expectOne(`${URL}/${caminho}`);
+      clicar('Atualizar');
+      await propagar();
+      const anterior = http.expectOne(URL);
+      envio.flush({});
+      await propagar();
+      expect(anterior.cancelled).toBe(true);
+      http.expectOne(URL).flush({
+        ...julgamento,
+        atribuicao: { situacao: { codigo: 'COM_VOCE', rotulo: 'Com você' }, podeAssumir: false },
+      });
+      await propagar();
+      conteudo();
+      expect(texto()).toContain('Situação: Com você');
+      expect(texto()).toContain(aviso);
+      expect(texto()).toContain('Os dados foram atualizados.');
+    },
+  );
 });

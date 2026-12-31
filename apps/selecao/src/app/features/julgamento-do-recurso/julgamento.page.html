@@ -92,7 +92,7 @@
   [notasAtuais]="notasParaProposta()"
   [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
   [julgamentoId]="julgamentoId()"
-  (atualizar)="consulta.reload()"
+  (atualizar)="consulta.reler()"
   (semAcesso)="acessoEncerrado.set(true)"
 />
 <sel-voto
@@ -101,7 +101,7 @@
   [consultando]="consulta.isLoading()"
   [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
   [julgamentoId]="julgamentoId()"
-  (atualizar)="consulta.reload()"
+  (atualizar)="consulta.reler()"
   (semAcesso)="acessoEncerrado.set(true)"
 />
 <sel-conducao
@@ -110,7 +110,7 @@
   [consultando]="consulta.isLoading()"
   [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
   [julgamentoId]="julgamentoId()"
-  (atualizar)="consulta.reload()"
+  (atualizar)="consulta.reler()"
   (semAcesso)="acessoEncerrado.set(true)"
 />
 <sel-decisao
@@ -119,7 +119,7 @@
   [consultando]="consulta.isLoading()"
   [local]="{ processoId: id(), faseId: faseId(), bancaId: bancaId() }"
   [julgamentoId]="julgamentoId()"
-  (atualizar)="consulta.reload()"
+  (atualizar)="consulta.reler()"
   (semAcesso)="acessoEncerrado.set(true)"
 />
 @if (recusada()) { @if (semDesfecho()) {
