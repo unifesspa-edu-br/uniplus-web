@@ -1,5 +1,6 @@
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -370,5 +371,22 @@ describe('TermosConsentimentoDetailPage — ações sobre o termo', () => {
     expect(cena.elemento<HTMLDialogElement>('dialog').open).toBe(false);
     expect(document.activeElement).toBe(remover);
     cena.controller.expectNone(REMOVER);
+  });
+});
+
+describe('TermosConsentimentoDetailPage — título do aviso de uma ação', () => {
+  it.each([
+    ['sem resposta', MENSAGEM_SEM_RESPOSTA, 'Sem resposta do servidor'],
+    ['com recusa da API', 'O termo já foi revisado.', 'Não foi possível concluir a ação'],
+  ])('%s', async (_caso, erro, titulo) => {
+    cena = await montarDetalhe(ID);
+
+    cena.edicao.acaoErro.set(erro);
+    await cena.propagar();
+
+    const avisos = Array.from<HTMLElement>(
+      cena.fixture.nativeElement.querySelectorAll('.alert__title'),
+    );
+    expect(avisos.map((aviso) => aviso.textContent?.trim())).toContain(titulo);
   });
 });

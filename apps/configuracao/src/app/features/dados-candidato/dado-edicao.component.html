@@ -37,7 +37,11 @@
     <cfg-dado-valores />
     <cfg-dado-regras />
     @if (edicao.erro()) {
-      <ui-alert variant="danger" heading="Não foi possível salvar">{{ edicao.erro() }}</ui-alert>
+      <ui-alert
+        variant="danger"
+        [heading]="edicao.erro() | tituloDoAviso: 'Não foi possível salvar'"
+        >{{ edicao.erro() }}</ui-alert
+      >
     }
   } @else if (leitura.carregando()) {
     <p [uiIndicadorDaLeitura]="leitura.leituraDoDado">

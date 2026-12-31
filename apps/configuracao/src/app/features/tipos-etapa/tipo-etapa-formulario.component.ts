@@ -10,6 +10,7 @@ import {
   SpinnerComponent,
   type RecusaDoCampo,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoCampoComFormato, recusasDoControle } from '../../shared/formulario';
 import { ConceitosAdmitidosComponent } from './conceitos-admitidos.component';
@@ -19,6 +20,7 @@ import { EtapaForm } from './tipo-etapa-form';
   selector: 'cfg-tipo-etapa-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     ConceitosAdmitidosComponent,

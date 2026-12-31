@@ -27,7 +27,9 @@
   <a routerLink="/">Ir para o início</a>.
 </cfg-recusa-da-leitura>
 @if (edicao.erroDaDecisao()) {
-<ui-alert variant="danger" heading="A decisão não foi registrada"
+<ui-alert
+  variant="danger"
+  [heading]="edicao.erroDaDecisao() | tituloDoAviso: 'A decisão não foi registrada'"
   >{{ edicao.erroDaDecisao() }}</ui-alert
 >
 }
@@ -62,7 +64,9 @@
     @if (carregandoDetalhe()) {
     <span class="list-state__loading"><ui-spinner spinnerSize="sm" /> Carregando o item</span>
     } @if (edicao.erroDaDecisaoNoDrawer()) {
-    <ui-alert variant="danger" heading="A decisão não foi registrada"
+    <ui-alert
+      variant="danger"
+      [heading]="edicao.erroDaDecisaoNoDrawer() | tituloDoAviso: 'A decisão não foi registrada'"
       >{{ edicao.erroDaDecisaoNoDrawer() }}</ui-alert
     >
     }

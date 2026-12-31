@@ -1,7 +1,12 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { TipoAtoPublicadoDto, TiposAtoApi } from '@uniplus/shared-data/publicacoes';
 import { formatIsoDateBr } from '@uniplus/shared-data/utils';
@@ -85,7 +90,11 @@ export class EdicaoDosTiposAto {
     if (ato === null) return '';
     const motivo = this.erroRemocao();
     return motivo
-      ? `Não foi possível remover a vigência ${descricaoDaVigencia(ato)}. ${motivo}`
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover a vigência ${descricaoDaVigencia(ato)}`,
+          `vigência ${descricaoDaVigencia(ato)}`,
+        )
       : '';
   });
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */

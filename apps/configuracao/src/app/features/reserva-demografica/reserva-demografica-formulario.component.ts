@@ -1,13 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AlertComponent, DrawerComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { ReservaForm, mensagemDoCampo } from './reserva-demografica-form';
 
 @Component({
   selector: 'cfg-reserva-demografica-formulario',
   standalone: true,
-  imports: [ReactiveFormsModule, AlertComponent, DrawerComponent, SpinnerComponent],
+  imports: [
+    TituloDoAvisoPipe,
+    ReactiveFormsModule,
+    AlertComponent,
+    DrawerComponent,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reserva-demografica-formulario.component.html',
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',

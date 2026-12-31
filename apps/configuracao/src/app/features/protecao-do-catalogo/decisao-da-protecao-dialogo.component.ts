@@ -12,6 +12,7 @@ import {
   IndisponivelPeloMotivoDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDasRecusasDoServidor } from '../../shared/formulario';
 import {
@@ -45,6 +46,7 @@ const TEXTOS: Readonly<Record<DecisaoDaProtecao, TextosDaDecisao>> = {
   selector: 'cfg-decisao-da-protecao-dialogo',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,

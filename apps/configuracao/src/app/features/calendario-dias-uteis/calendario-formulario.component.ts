@@ -12,6 +12,7 @@ import {
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AlertComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { CalendarioForm, erroDaCobertura, restricoesDaData } from './calendario-form';
@@ -26,6 +27,7 @@ const SEMPRE_ABERTO = signal(true).asReadonly();
   selector: 'cfg-calendario-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     RouterLink,
     AlertComponent,

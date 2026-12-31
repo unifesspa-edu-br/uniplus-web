@@ -221,6 +221,9 @@ describe('ProtecaoDoCatalogoPage — decisão diante de manifestação técnica'
 
     expect(dialogo().hasAttribute('open')).toBe(false);
     expect(drawerDoItem(pagina.tela)?.textContent).toContain('O item foi relido');
+    expect(
+      drawerDoItem(pagina.tela)?.querySelector('.alert--danger .alert__title')?.textContent?.trim(),
+    ).toBe('A decisão não foi registrada');
     pagina.controller.expectOne(URL_DO_DETALHE).flush(comManifestacao(true));
     await pagina.assentar();
     expect(decisoes()).toHaveLength(0);

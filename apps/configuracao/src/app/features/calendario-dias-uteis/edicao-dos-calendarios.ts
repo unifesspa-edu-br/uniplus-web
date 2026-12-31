@@ -7,6 +7,7 @@ import {
   ProblemI18nService,
   STATUS_HTTP,
   textoDaRecusaOuTitulo,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import {
   IDEMPOTENCY_PROBLEM_CODES,
@@ -71,7 +72,13 @@ function anuncioDaConfirmacao(
 ): string {
   if (calendario === null) return '';
   const versao = calendario.versaoDoCalendario;
-  return motivo ? `Não foi possível ${verbo.infinitivo} o calendário ${versao}. ${motivo}` : '';
+  return motivo
+    ? fraseDaFalhaDoEnvio(
+        motivo,
+        `Não foi possível ${verbo.infinitivo} o calendário ${versao}`,
+        `calendário ${versao}`,
+      )
+    : '';
 }
 
 /**

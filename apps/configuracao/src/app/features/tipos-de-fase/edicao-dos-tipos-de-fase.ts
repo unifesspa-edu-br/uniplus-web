@@ -1,7 +1,12 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { TipoFaseDto, TiposDeFaseApi } from '@uniplus/shared-data/configuracao';
 import { rotuloDaUnidade } from '@uniplus/shared-data/organizacao';
@@ -76,7 +81,13 @@ export class EdicaoDosTiposDeFase {
     const fase = this.faseParaRemover();
     if (!fase) return '';
     const motivo = this.erroRemocao();
-    return motivo ? `Não foi possível remover o tipo de fase ${fase.codigo}. ${motivo}` : '';
+    return motivo
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover o tipo de fase ${fase.codigo}`,
+          `tipo de fase ${fase.codigo}`,
+        )
+      : '';
   });
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>

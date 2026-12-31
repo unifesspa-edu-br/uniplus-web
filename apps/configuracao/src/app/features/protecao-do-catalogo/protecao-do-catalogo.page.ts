@@ -27,6 +27,7 @@ import {
   SpinnerComponent,
   type UiSegmentedOption,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { CatalogoCategoriasDocumento } from '../../shared/categorias-documento';
 import { RecusaDaLeituraComponent } from '../../shared/recusa-da-leitura';
 import { ProtecaoDoCatalogoStore } from './protecao-do-catalogo.store';
@@ -67,6 +68,7 @@ const ABAS: readonly UiSegmentedOption<Aba>[] = [
   selector: 'cfg-protecao-do-catalogo-page',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     FalhaDeLeituraComponent,
     TemPermissaoDirective,
     AlertComponent,

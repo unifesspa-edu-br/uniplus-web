@@ -2,7 +2,12 @@ import { LIMITE_DO_CODIGO_DO_DADO } from './dado-candidato-form';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+} from '@uniplus/shared-core/http';
 import {
   deveRotacionarIdempotencyKey,
   idempotencyKey,
@@ -373,5 +378,7 @@ function anuncioDaConfirmacao(
 ): string {
   if (codigo === undefined) return '';
   const alvo = objeto === 'dado' ? `o dado ${codigo}` : `a recomendação do dado ${codigo}`;
-  return motivo ? `Não foi possível concluir a ação sobre ${alvo}. ${motivo}` : '';
+  return motivo
+    ? fraseDaFalhaDoEnvio(motivo, `Não foi possível concluir a ação sobre ${alvo}`, alvo)
+    : '';
 }

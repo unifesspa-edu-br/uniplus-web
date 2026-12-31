@@ -1,6 +1,11 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   ListasDeConferenciaApi,
@@ -77,7 +82,11 @@ export class SituacaoDasListas {
     const pendente = this.mudanca();
     const erro = this.erro();
     if (pendente === null || erro === null) return '';
-    return `Não foi possível alterar a lista ${pendente.lista.codigo}. ${erro}`;
+    return fraseDaFalhaDoEnvio(
+      erro,
+      `Não foi possível alterar a lista ${pendente.lista.codigo}`,
+      `lista ${pendente.lista.codigo}`,
+    );
   });
   /** Na página: a mudança concluída, quando o diálogo já fechou. */
   readonly anuncio = computed(() => (this.confirmando() ? '' : this.resultado()));

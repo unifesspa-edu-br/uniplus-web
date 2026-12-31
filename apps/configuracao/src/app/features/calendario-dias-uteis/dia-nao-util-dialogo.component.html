@@ -16,7 +16,10 @@
       (ngSubmit)="aoEnviar()"
     >
       @if (erro()) {
-        <ui-alert variant="danger" heading="Não foi possível adicionar a data">
+        <ui-alert
+          variant="danger"
+          [heading]="erro() | tituloDoAviso: 'Não foi possível adicionar a data'"
+        >
           {{ erro() }}
         </ui-alert>
       }

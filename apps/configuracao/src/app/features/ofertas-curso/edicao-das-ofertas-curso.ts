@@ -8,6 +8,7 @@ import {
   distribuirCausas,
   textoDasCausas,
   textoDaRecusaOuTitulo,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { OfertaCursoDto, OfertasCursoApi } from '@uniplus/shared-data/configuracao';
@@ -98,7 +99,13 @@ export class EdicaoDasOfertasCurso {
     }
     const nome = this.vinculos.rotuloCompletoDoCurso(oferta.cursoId);
     const motivo = this.erroDaRemocao();
-    return motivo ? `Não foi possível remover a oferta de curso ${nome}. ${motivo}` : '';
+    return motivo
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover a oferta de curso ${nome}`,
+          `oferta de curso ${nome}`,
+        )
+      : '';
   });
   /** Dentro do drawer: o andamento e a recusa, que só fazem sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>

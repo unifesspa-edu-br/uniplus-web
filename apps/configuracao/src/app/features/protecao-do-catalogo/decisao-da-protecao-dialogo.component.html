@@ -8,7 +8,11 @@
 >
   @if (detalhe(); as d) {
     @if (erro()) {
-      <ui-alert variant="danger" heading="A decisão não foi registrada">{{ erro() }}</ui-alert>
+      <ui-alert
+        variant="danger"
+        [heading]="erro() | tituloDoAviso: 'A decisão não foi registrada'"
+        >{{ erro() }}</ui-alert
+      >
     }
     <p id="cfg-decisao-item-descricao">
       {{ cadastro(d.tipo) }}: <strong>{{ d.nome }}</strong

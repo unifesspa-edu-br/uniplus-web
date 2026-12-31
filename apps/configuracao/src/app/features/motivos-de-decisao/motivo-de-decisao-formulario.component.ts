@@ -10,6 +10,7 @@ import {
   FalhaDeLeituraDoCampoComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { ModoDoMotivo, MotivoForm, mensagemDoCampo } from './motivo-de-decisao-form';
 import type { RegraDaSubclassificacao } from './tipos-de-motivo';
@@ -17,6 +18,7 @@ import type { RegraDaSubclassificacao } from './tipos-de-motivo';
 @Component({
   selector: 'cfg-motivo-de-decisao-formulario',
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DrawerComponent,

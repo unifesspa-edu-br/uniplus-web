@@ -27,6 +27,7 @@ import {
   textoDoFormatoDaChave,
   textoDoFormatoDoCodigo,
 } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { ligarCodigoDeCadastro } from '../../shared/codigo-de-cadastro';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import {
@@ -57,6 +58,7 @@ interface ErroDoResumo {
 @Component({
   selector: 'cfg-formulario-da-lista',
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     IconButtonComponent,

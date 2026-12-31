@@ -36,6 +36,7 @@ import {
   IndisponivelPeloMotivoDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { temCausasDeRecusa } from '../formulario';
 import { nomeDoCadastro } from './protecao-de-dados';
 
@@ -51,7 +52,13 @@ const chaveDe = (item: ItemDaProtecaoDoCatalogoDto): string => `${item.tipo}:${i
 @Component({
   selector: 'cfg-solicitacao-da-protecao-dialog',
   standalone: true,
-  imports: [AlertComponent, DialogComponent, IndisponivelPeloMotivoDirective, SpinnerComponent],
+  imports: [
+    TituloDoAvisoPipe,
+    AlertComponent,
+    DialogComponent,
+    IndisponivelPeloMotivoDirective,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../sobreposicao/sobreposicao.css', './solicitacao-da-protecao.dialog.css'],
   template: `
@@ -66,9 +73,11 @@ const chaveDe = (item: ItemDaProtecaoDoCatalogoDto): string => `${item.tipo}:${i
       "
     >
       @if (erro()) {
-        <ui-alert variant="danger" heading="Não foi possível enviar a solicitação">{{
-          erro()
-        }}</ui-alert>
+        <ui-alert
+          variant="danger"
+          [heading]="erro() | tituloDoAviso: 'Não foi possível enviar a solicitação'"
+          >{{ erro() }}</ui-alert
+        >
       }
       <p id="cfg-solicitacao-descricao">
         Os itens marcados vão para a proteção de dados, que aprova, recomenda ajuste ou devolve cada

@@ -81,4 +81,28 @@ describe('ModeloFormularioEdicaoPage — envio sem desfecho', () => {
     const resumo = (fixture.nativeElement as HTMLElement).querySelector('.cfg-modelo-resumo');
     expect(resumo?.textContent).toContain(TITULO_DA_FALHA_DO_SERVIDOR);
   });
+
+  const tituloDoResumo = (): string | undefined =>
+    (fixture.nativeElement as HTMLElement)
+      .querySelector('.cfg-modelo-resumo .alert__title')
+      ?.textContent?.trim();
+
+  it('sem resposta, o resumo não afirma que a API recusou a gravação', async () => {
+    const gravacao = await enviar();
+    gravacao.error(new ProgressEvent('error'));
+    await propagarAlteracoes(fixture);
+    await propagarAlteracoes(fixture);
+
+    expect(tituloDoResumo()).toBe('Sem resposta do servidor');
+  });
+
+  it('com a recusa da API, o resumo diz que ela recusou a gravação', async () => {
+    await responder(await enviar(), 422, {
+      type: 'about:blank',
+      code: 'uniplus.validacao',
+      title: 'O modelo não pode ser gravado.',
+    });
+
+    expect(tituloDoResumo()).toBe('A API recusou a gravação');
+  });
 });

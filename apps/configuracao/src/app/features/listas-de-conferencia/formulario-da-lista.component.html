@@ -13,7 +13,9 @@
     }
   }
   @if (erroGeral(); as geral) {
-    <ui-alert variant="danger" heading="A lista não foi gravada">{{ geral }}</ui-alert>
+    <ui-alert variant="danger" [heading]="geral | tituloDoAviso: 'A lista não foi gravada'">{{
+      geral
+    }}</ui-alert>
   }
 
   <fieldset class="form-drawer__campos" role="none" [disabled]="salvando()">

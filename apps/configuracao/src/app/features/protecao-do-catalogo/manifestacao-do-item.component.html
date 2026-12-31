@@ -12,7 +12,11 @@
     }
   </div>
   @if (manifestacao.erro(); as erro) {
-    <ui-alert variant="danger" heading="A manifestação não foi registrada">{{ erro }}</ui-alert>
+    <ui-alert
+      variant="danger"
+      [heading]="erro | tituloDoAviso: 'A manifestação não foi registrada'"
+      >{{ erro }}</ui-alert
+    >
   }
   <form
     [formGroup]="form"

@@ -22,6 +22,7 @@ import { AreaForm, FormularioDeEdicao } from './pesos-enem-form';
 import { CORTE_MAXIMO, PESO_MAXIMO, type CampoDaArea } from './pesos-enem-limites';
 import { PesosEnemNotaComponent } from './pesos-enem-nota.component';
 import { idsDeDescricao } from '@uniplus/shared-utils';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { idCampo, rotuloDaArea, rotuloDoGrupo, sufixoDoRotulo } from './pesos-enem-rotulos';
 
 /** A grade de uma resolução em edição: o peso e o corte de cada área, por grupo de curso. */
@@ -29,6 +30,7 @@ import { idCampo, rotuloDaArea, rotuloDoGrupo, sufixoDoRotulo } from './pesos-en
   selector: 'cfg-pesos-enem-edicao',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     AlertComponent,
     PesosEnemAvisoGrupoPendenteComponent,
     NumeroDigitadoValidoDirective,

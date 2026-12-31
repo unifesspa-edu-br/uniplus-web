@@ -15,7 +15,9 @@
     class="form-drawer__form"
   >
     @if (erro()) {
-      <ui-alert variant="danger" heading="Não foi possível salvar">{{ erro() }}</ui-alert>
+      <ui-alert variant="danger" [heading]="erro() | tituloDoAviso: 'Não foi possível salvar'">{{
+        erro()
+      }}</ui-alert>
     }
     <ui-alert variant="info" [dynamic]="false" heading="Curso é a matriz curricular pura">
       Código e-MEC, local, unidade ofertante, programa, formato, regime e turnos pertencem à Oferta

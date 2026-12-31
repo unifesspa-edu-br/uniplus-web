@@ -2,6 +2,7 @@ import { idsDeDescricao, textoDoFormatoDoCodigo } from '@uniplus/shared-utils';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AlertComponent, DrawerComponent, SpinnerComponent } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import {
   LIMITE_DO_CODIGO_DO_TIPO_DE_DEFICIENCIA,
@@ -11,7 +12,13 @@ import {
 
 @Component({
   selector: 'cfg-tipo-deficiencia-formulario',
-  imports: [ReactiveFormsModule, AlertComponent, DrawerComponent, SpinnerComponent],
+  imports: [
+    TituloDoAvisoPipe,
+    ReactiveFormsModule,
+    AlertComponent,
+    DrawerComponent,
+    SpinnerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tipo-deficiencia-formulario.component.html',
   styleUrl: '../../shared/sobreposicao/sobreposicao.css',

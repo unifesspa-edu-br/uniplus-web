@@ -2,7 +2,13 @@ import { LIMITE_DO_CODIGO_DO_MODELO_DE_FORMULARIO } from './modelo-formulario-fo
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  ehFalhaDoCliente,
+  TITULO_SEM_RESPOSTA,
+} from '@uniplus/shared-core/http';
 import { idempotencyKey, withIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ModeloFormularioView, ModelosFormularioApi } from '@uniplus/shared-data/configuracao';
@@ -155,7 +161,11 @@ export class EdicaoDosModelosFormulario {
 
   private recusarTrocaDeSituacao(problem: ProblemDetails, modelo: ModeloFormularioView): void {
     this.emAndamento.set(null);
-    this.anuncioDaSituacao.set(`Não foi possível alterar a situação do modelo ${modelo.codigo}.`);
+    this.anuncioDaSituacao.set(
+      ehFalhaDoCliente(problem)
+        ? `${TITULO_SEM_RESPOSTA} (modelo ${modelo.codigo}).`
+        : `Não foi possível alterar a situação do modelo ${modelo.codigo}.`,
+    );
     this.notifications.errorFromProblem(problem, {
       title: this.problemI18n.resolve(problem).title,
     });

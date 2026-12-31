@@ -7,6 +7,7 @@ import {
   SelectComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import { mensagemDeErroDoCampoComFormato } from '../../shared/formulario';
 import { BaseLegalForm } from './base-legal-form';
@@ -24,6 +25,7 @@ const ID_DO_AVISO_DE_ESPERA = 'cfg-blbr-salvar-aguarda-tipos';
   selector: 'cfg-base-legal-do-fada-formulario',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     CampoDeMunicipiosComponent,

@@ -7,6 +7,7 @@ import {
   ProblemI18nService,
   STATUS_HTTP,
   textoDaRecusaOuTitulo,
+  fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { InstituicaoApi, InstituicaoDto } from '@uniplus/shared-data/organizacao';
@@ -105,7 +106,13 @@ export class EdicaoDaInstituicao {
       return '';
     }
     const motivo = this.erroDaRemocao();
-    return motivo ? `Não foi possível remover a instituição ${instituicao.sigla}. ${motivo}` : '';
+    return motivo
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover a instituição ${instituicao.sigla}`,
+          `instituição ${instituicao.sigla}`,
+        )
+      : '';
   });
   /** Na página: o desfecho, anunciado quando nenhuma sobreposição está aberta para dizê-lo. */
   readonly anuncioDaPagina = computed(() =>

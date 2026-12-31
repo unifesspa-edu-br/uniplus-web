@@ -1,7 +1,12 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { CondicaoAtendimentoDto, CondicoesAtendimentoApi } from '@uniplus/shared-data/configuracao';
 import {
@@ -92,7 +97,11 @@ export class EdicaoDasCondicoesAtendimento {
     if (condicao === null) return '';
     const motivo = this.erroDaRemocao();
     return motivo
-      ? `Não foi possível remover a condição de atendimento ${condicao.nome}. ${motivo}`
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover a condição de atendimento ${condicao.nome}`,
+          `condição de atendimento ${condicao.nome}`,
+        )
       : '';
   });
   /** Dentro do drawer: o andamento, que só faz sentido com ele aberto. */

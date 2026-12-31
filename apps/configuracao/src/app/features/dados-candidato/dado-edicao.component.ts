@@ -13,6 +13,7 @@ import {
   IndicadorDaLeituraDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { focoEstaLivre } from '../../shared/foco';
 import { SituacaoDaAprovacaoComponent } from '../../shared/protecao-do-catalogo';
 import { EdicaoDosDados } from './edicao-dos-dados';
@@ -32,6 +33,7 @@ import { ID_DO_INICIO_DA_EDICAO } from './ids-do-dado';
 @Component({
   selector: 'cfg-dado-edicao',
   imports: [
+    TituloDoAvisoPipe,
     AlertComponent,
     FalhaDeLeituraComponent,
     DadoDefinicaoComponent,

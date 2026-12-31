@@ -6,6 +6,7 @@ import {
   IndisponivelPeloMotivoDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import type { DiaNaoUtilFormGroup } from './calendario-dias-uteis.util';
 import { DiaNaoUtilCamposComponent } from './dia-nao-util-campos.component';
@@ -15,6 +16,7 @@ import { DiaNaoUtilCamposComponent } from './dia-nao-util-campos.component';
   selector: 'cfg-dia-nao-util-dialogo',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     ReactiveFormsModule,
     AlertComponent,
     DialogComponent,

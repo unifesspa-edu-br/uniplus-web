@@ -11,6 +11,7 @@ import {
   IndicadorDaLeituraDirective,
   RecolhivelComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { mensagemDeErroDoControle } from '../../shared/formulario';
 import { bloquearEnvio } from './bloquear-envio';
 import { comOpcaoAtual, lerVocabularioDoDado } from './vocabulario-do-dado';
@@ -29,6 +30,7 @@ type CampoDaDefinicao = keyof EdicaoDoDado['definicao']['controls'];
 @Component({
   selector: 'cfg-dado-definicao',
   imports: [
+    TituloDoAvisoPipe,
     NgTemplateOutlet,
     ReactiveFormsModule,
     AlertComponent,

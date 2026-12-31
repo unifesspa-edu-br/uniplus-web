@@ -35,7 +35,8 @@ describe('MotivoDeDecisaoFormulario — avisos no corpo do painel', () => {
     ...p.elemento('cfg-motivo-de-decisao-formulario .uni-drawer__body').children,
   ];
   const avisos = (): readonly Element[] => filhos().filter((f) => f.localName === 'ui-alert');
-  const titulos = (): readonly (string | null)[] => avisos().map((a) => a.getAttribute('heading'));
+  const titulos = (): readonly (string | undefined)[] =>
+    avisos().map((aviso) => aviso.querySelector('.alert__title')?.textContent?.trim());
 
   it('os dois avisos são filhos diretos do corpo, em ordem, antes do formulário', async () => {
     await mostrar(true, true);

@@ -222,6 +222,21 @@ describe('ModelosFormularioPage — recusas e troca de situação', () => {
     expect(document.activeElement).toBe(desativar());
   });
 
+  it('a troca de situação sem resposta não é anunciada como falha', async () => {
+    await pagina.carregar();
+    pagina.elemento<HTMLButtonElement>('[aria-label="Desativar o modelo INSCRICAO"]').click();
+    const requisicao = pagina.controller.expectOne(`${URL}/${modelo.id}`);
+    await pagina.propagar();
+
+    requisicao.error(new ProgressEvent('error'));
+    await pagina.propagar();
+    await pagina.propagar();
+
+    const anuncio = pagina.elemento('[role="status"]').textContent;
+    expect(anuncio).toContain('Sem resposta do servidor (modelo INSCRICAO).');
+    expect(anuncio).not.toContain('Não foi possível');
+  });
+
   it('a troca concluída devolve o foco ao botão da linha quando a lista recarregada a traz', async () => {
     await pagina.carregar();
     pagina.elemento<HTMLButtonElement>('[aria-label="Desativar o modelo INSCRICAO"]').click();

@@ -2,7 +2,12 @@ import { LIMITE_DO_CODIGO_DO_RECURSO_DE_ACESSIBILIDADE } from './recurso-acessib
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   RecursoAcessibilidadeApi,
@@ -110,7 +115,11 @@ export class EdicaoDosRecursosAcessibilidade {
     if (recurso === null) return '';
     const motivo = this.erroDaRemocao();
     return motivo
-      ? `Não foi possível remover o recurso de acessibilidade ${recurso.nome}. ${motivo}`
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover o recurso de acessibilidade ${recurso.nome}`,
+          `recurso de acessibilidade ${recurso.nome}`,
+        )
       : '';
   });
   /** Dentro do drawer: o andamento, que só faz sentido com ele aberto. */

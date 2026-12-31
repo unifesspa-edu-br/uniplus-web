@@ -8,7 +8,9 @@
 >
   <span class="sr-only" role="status">{{ anuncio() }}</span>
   @if (erro()) {
-    <ui-alert variant="danger" heading="Não foi possível salvar">{{ erro() }}</ui-alert>
+    <ui-alert variant="danger" [heading]="erro() | tituloDoAviso: 'Não foi possível salvar'">{{
+      erro()
+    }}</ui-alert>
   }
 
   <cfg-tipo-documento-avisos [decisao]="decisao()" [avisaNovaAprovacao]="avisaNovaAprovacao()" />

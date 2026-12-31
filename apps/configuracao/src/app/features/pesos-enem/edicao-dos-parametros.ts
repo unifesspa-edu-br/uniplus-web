@@ -23,7 +23,11 @@ import {
   comandoDeAtualizacao,
   criarGrupoDeEdicao,
 } from './pesos-enem-form';
-import { aplicarRecusaDoGrupo } from './pesos-enem-recusas';
+import {
+  aplicarRecusaDoGrupo,
+  contagemDosGruposRecusados,
+  textoDosGruposSemResposta,
+} from './pesos-enem-recusas';
 import { idCampo, idDoBotaoDeEdicao, rotuloDoGrupo } from './pesos-enem-rotulos';
 import { PesosEnemStore } from './pesos-enem.store';
 import {
@@ -48,11 +52,15 @@ interface DesfechoDosEnvios {
   readonly ultimoProblema: ProblemDetails | null;
 }
 
-function mensagemDasFalhas(falhas: number, total: number, semCampo: readonly string[]): string {
-  return [
-    `${falhas} de ${total} grupo(s) não foram salvos. Corrija e tente novamente.`,
-    ...semCampo,
-  ].join(' ');
+function mensagemDasFalhas(
+  falhas: readonly ProblemDetails[],
+  total: number,
+  semCampo: readonly string[],
+): string {
+  return (
+    textoDosGruposSemResposta(falhas, total) ??
+    [contagemDosGruposRecusados(falhas, total, 'salvos'), ...semCampo].join(' ')
+  );
 }
 
 /**
@@ -256,8 +264,8 @@ export class EdicaoDosParametros {
 
   private concluir(resolucao: string, envios: readonly Envio[]): void {
     const { semCampo, ultimoProblema } = this.registrar(envios);
-    const falhas = envios.filter((envio) => !envio.result.ok).length;
-    if (falhas === 0) {
+    const falhas = envios.flatMap(({ result }) => (result.ok ? [] : [result.problem]));
+    if (falhas.length === 0) {
       this.concluirComSucesso(resolucao);
       return;
     }

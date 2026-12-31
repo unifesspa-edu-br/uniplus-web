@@ -2,7 +2,12 @@ import { LIMITE_DO_CODIGO_DO_TIPO_DE_DEFICIENCIA } from './tipo-deficiencia-form
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
-import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiResult,
+  ProblemDetails,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { TipoDeficienciaApi, TipoDeficienciaDto } from '@uniplus/shared-data/configuracao';
 import { ligarCodigoDeCadastro } from '../../shared/codigo-de-cadastro';
@@ -112,7 +117,13 @@ export class EdicaoDosTiposDeficiencia {
     const tipo = this.tipoParaRemover();
     if (tipo === null) return '';
     const motivo = this.erroDaRemocao();
-    return motivo ? `Não foi possível remover o tipo de deficiência ${tipo.nome}. ${motivo}` : '';
+    return motivo
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover o tipo de deficiência ${tipo.nome}`,
+          `tipo de deficiência ${tipo.nome}`,
+        )
+      : '';
   });
   /** Dentro do drawer: o andamento, que só faz sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() =>

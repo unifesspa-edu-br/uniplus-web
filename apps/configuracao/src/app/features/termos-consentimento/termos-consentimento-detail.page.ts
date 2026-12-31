@@ -18,6 +18,7 @@ import {
   IndicadorDaLeituraDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { ConfirmacaoDeRemocaoComponent } from '../../shared/confirmacao-de-remocao';
 import { detectarFimDaOperacao, focoEstaLivre } from '../../shared/foco';
 import { devolverFocoDaAcao } from './devolver-foco-da-acao';
@@ -25,6 +26,7 @@ import { EdicaoDosTermosConsentimento } from './edicao-dos-termos-consentimento'
 import { TermoConsentimentoDetalheComponent } from './termo-consentimento-detalhe.component';
 import { TermoConsentimentoFormularioComponent } from './termo-consentimento-formulario.component';
 import { TermoConsentimentoStore } from './termo-consentimento.store';
+import { tituloDoAvisoDoEnvio } from '@uniplus/shared-core/http';
 
 const ID_DO_TITULO = 'cfg-termo-consentimento-titulo';
 
@@ -37,6 +39,7 @@ const ALERTA_DE_LEITURA_DEFASADA = {
   selector: 'cfg-termos-consentimento-detail-page',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     TermoConsentimentoFormularioComponent,
     TermoConsentimentoDetalheComponent,
     ConfirmacaoDeRemocaoComponent,
@@ -66,7 +69,10 @@ export class TermosConsentimentoDetailPage {
   protected readonly alertaDaAcao = computed(() => {
     const erro = this.edicao.acaoErro();
     if (erro && !this.edicao.confirmRemoverAberto()) {
-      return { titulo: 'Não foi possível concluir a ação', texto: erro };
+      return {
+        titulo: tituloDoAvisoDoEnvio(erro, 'Não foi possível concluir a ação'),
+        texto: erro,
+      };
     }
     return this.edicao.leituraDefasada() ? ALERTA_DE_LEITURA_DEFASADA : null;
   });

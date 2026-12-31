@@ -3,6 +3,7 @@ import { FormControl, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { ApiResult, ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import { fraseDaFalhaDoEnvio } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   MotivoDeDecisaoDto,
@@ -169,7 +170,9 @@ export class EdicaoDosMotivosDeDecisao {
     const pendente = this.mudanca();
     if (pendente === null) return '';
     const motivo = this.erroDaConfirmacao();
-    return motivo ? `Não foi possível alterar o motivo ${pendente.motivo.codigo}. ${motivo}` : '';
+    const assunto = `motivo ${pendente.motivo.codigo}`;
+    const falha = `Não foi possível alterar o ${assunto}`;
+    return motivo ? fraseDaFalhaDoEnvio(motivo, falha, assunto) : '';
   });
   /** Dentro do drawer: o andamento e o bloqueio após envio sem resposta conclusiva, que só fazem sentido com ele aberto. */
   readonly anuncioDoSalvamento = computed(() => {

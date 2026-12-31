@@ -1,6 +1,8 @@
 <span class="sr-only" role="status">{{ anuncio() }}</span>
 @if (erro()) {
-  <ui-alert variant="danger" heading="Não foi possível criar o dado">{{ erro() }}</ui-alert>
+  <ui-alert variant="danger" [heading]="erro() | tituloDoAviso: 'Não foi possível criar o dado'">{{
+    erro()
+  }}</ui-alert>
 }
 <ui-falha-de-leitura titulo="Fases não carregadas" variante="warning" [leitura]="fases.leitura" />
 <form

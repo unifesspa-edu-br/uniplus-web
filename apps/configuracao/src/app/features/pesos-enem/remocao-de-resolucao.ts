@@ -1,7 +1,13 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
-import { ApiFailure, ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  ApiFailure,
+  ApiResult,
+  ProblemI18nService,
+  fraseDaFalhaDoEnvio,
+  ehFalhaDoCliente,
+} from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PesoAreaEnemDto, PesosEnemApi } from '@uniplus/shared-data/configuracao';
 import { CriacaoDeResolucao } from './criacao-de-resolucao';
@@ -11,6 +17,15 @@ import { PesosEnemStore } from './pesos-enem.store';
 
 const AVISO_ENVIO_PENDENTE =
   'Há um envio sem resposta final para esta resolução. Reenvie os dados ou aguarde a resposta antes de removê-la.';
+
+/** O que dizer dos grupos que não saíram: do que ficou sem resposta não se afirma que ficou. */
+function textoDosDemais(falhas: readonly ApiFailure[]): string {
+  const semResposta = falhas.filter(({ problem }) => ehFalhaDoCliente(problem)).length;
+  if (semResposta === 0) return 'Os demais não puderam ser removidos; confira a lista.';
+  return semResposta === falhas.length
+    ? 'Os demais ficaram sem resposta; confira a lista.'
+    : 'Os demais não puderam ser removidos ou ficaram sem resposta; confira a lista.';
+}
 
 /**
  * A remoção de uma resolução: uma exclusão lógica por grupo de curso. O diálogo de
@@ -58,7 +73,13 @@ export class RemocaoDeResolucao {
       return '';
     }
     const motivo = this.erro();
-    return motivo ? `Não foi possível remover a resolução ${resolucao}. ${motivo}` : '';
+    return motivo
+      ? fraseDaFalhaDoEnvio(
+          motivo,
+          `Não foi possível remover a resolução ${resolucao}`,
+          `resolução ${resolucao}`,
+        )
+      : '';
   });
 
   pedir(resolucao: string): void {
@@ -132,7 +153,7 @@ export class RemocaoDeResolucao {
       this.erro.set(titulos[0]);
       return;
     }
-    this.concluirParcial(resolucao, resultados.length - falhas.length, resultados.length);
+    this.concluirParcial(resolucao, falhas, resultados.length);
   }
 
   private concluirComSucesso(resolucao: string): void {
@@ -150,13 +171,12 @@ export class RemocaoDeResolucao {
     }
   }
 
-  private concluirParcial(resolucao: string, removidos: number, total: number): void {
+  private concluirParcial(resolucao: string, falhas: readonly ApiFailure[], total: number): void {
     this.encerrar();
     this.alvoParcial.set(resolucao);
     this.notifications.warning(
       'Remoção parcial',
-      `${removidos} de ${total} grupos foram removidos. ` +
-        'Os demais não puderam ser removidos; confira a lista.',
+      `${total - falhas.length} de ${total} grupos foram removidos. ${textoDosDemais(falhas)}`,
     );
     this.gravacao.anunciar(`Remoção parcial da resolução ${resolucao}.`);
   }
