@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpEventType, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
@@ -252,6 +252,22 @@ describe('NotasDoEnemApi', () => {
   });
 
   describe('importarNotas', () => {
+    it('informa o avanço do arquivo e entrega só o resultado a quem chamou', async () => {
+      const arquivo = new File(['x'], 'retorno.txt', { type: 'text/plain' });
+      const entregues: unknown[] = [];
+      api
+        .importarNotas('p-1', 'e-1', '2025', { arquivo, leiaute: LEIAUTE, parte: PARTE })
+        .subscribe((resultado) => entregues.push(resultado));
+
+      const req = controller.expectOne(`${ESCOPO}/lotes-de-notas`);
+      expect(req.request.reportProgress).toBe(true);
+      req.event({ type: HttpEventType.UploadProgress, loaded: 4, total: 8 });
+      expect(entregues).toEqual([]);
+      req.flush({}, { status: 201, statusText: 'Created' });
+
+      expect(entregues).toEqual([expect.objectContaining({ ok: true, status: 201 })]);
+    });
+
     it('envia o formulário multipart com o arquivo, o leiaute e a parte do envio', async () => {
       const arquivo = new File(['x'], 'retorno.txt', { type: 'text/plain' });
       const promessa = firstValueFrom(

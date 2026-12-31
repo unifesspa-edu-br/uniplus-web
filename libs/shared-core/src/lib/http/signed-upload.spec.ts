@@ -2,7 +2,7 @@ import { HttpEventType, provideHttpClient, withInterceptors } from '@angular/com
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { lastValueFrom, toArray } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiResultInterceptor } from './api-result.interceptor';
 import { SignedUploadClient } from './signed-upload';
 
@@ -75,5 +75,46 @@ describe('SignedUploadClient', () => {
     });
 
     await expect(promise).rejects.toMatchObject({ status: 403 });
+  });
+
+  describe('sem sinal do armazenamento', () => {
+    const PRAZO = 60_000;
+    let falha: unknown;
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      falha = undefined;
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    function enviarEObservar() {
+      enviarPdf().subscribe({ error: (erro: unknown) => (falha = erro) });
+      return controller.expectOne(URL_ASSINADA);
+    }
+
+    it('o arquivo parado por 60 segundos termina como falta de resposta', () => {
+      const req = enviarEObservar();
+
+      vi.advanceTimersByTime(PRAZO - 1);
+      expect(falha).toBeUndefined();
+      vi.advanceTimersByTime(1);
+
+      expect(falha).toMatchObject({ status: 0 });
+      expect(req.cancelled).toBe(true);
+    });
+
+    it('cada avanço reinicia o prazo', () => {
+      const req = enviarEObservar();
+
+      for (const loaded of [2, 4, 6]) {
+        vi.advanceTimersByTime(PRAZO - 1);
+        req.event({ type: HttpEventType.UploadProgress, loaded, total: 8 });
+      }
+      expect(falha).toBeUndefined();
+      vi.advanceTimersByTime(PRAZO);
+
+      expect(falha).toMatchObject({ status: 0 });
+    });
   });
 });

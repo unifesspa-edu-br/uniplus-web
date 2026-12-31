@@ -1,6 +1,7 @@
 import { HttpBackend, HttpClient, HttpEvent, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { comPrazoSemResposta } from './prazo-sem-resposta';
 
 /**
  * Envia arquivo direto a um storage compatível com S3, por URL pré-assinada.
@@ -29,12 +30,16 @@ export class SignedUploadClient {
    * `contentType` tem de ser exatamente o exigido por quem assinou a URL — o
    * header entra na assinatura SigV4, e qualquer divergência é recusada com
    * `SignatureDoesNotMatch` antes de qualquer validação de negócio.
+   *
+   * O envio parado termina com erro de status 0, pela regra de `comPrazoSemResposta`.
    */
   enviar(url: string, arquivo: Blob, contentType: string): Observable<HttpEvent<unknown>> {
-    return this.http.put(url, arquivo, {
-      headers: new HttpHeaders({ 'Content-Type': contentType }),
-      observe: 'events',
-      reportProgress: true,
-    });
+    return this.http
+      .put(url, arquivo, {
+        headers: new HttpHeaders({ 'Content-Type': contentType }),
+        observe: 'events',
+        reportProgress: true,
+      })
+      .pipe(comPrazoSemResposta({ method: 'PUT', url }));
   }
 }
