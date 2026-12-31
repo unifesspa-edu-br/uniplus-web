@@ -1,6 +1,6 @@
 <section class="panel" aria-labelledby="cfg-pedido-anexos">
   <div class="panel-head">
-    <h2 id="cfg-pedido-anexos">Documentos</h2>
+    <h2 id="cfg-pedido-anexos" tabindex="-1">Documentos</h2>
   </div>
   <div class="panel-body cfg-bloco">
     @if (pedido().anexos.length === 0) {
@@ -33,11 +33,25 @@
         [allowedMimeTypes]="['application/pdf']"
         [maxSizeMb]="10"
         [disabled]="anexando()"
+        [selectedFile]="arquivoDoAnexo()"
         [mensagemExterna]="erroDoAnexo()"
         (selectedFileChange)="arquivoSelecionado.emit($event)"
+        (escolhaRecusada)="arquivoSelecionado.emit(null)"
       />
+      @if (arquivoDoAnexo() && (erroDoAnexo() || tentando())) {
+        <button
+          type="button"
+          class="btn btn--tertiary"
+          [uiIndisponivelPeloMotivo]="anexando() ? 'cfg-anexo-enviando' : null"
+          (click)="tentarDeNovo()"
+        >
+          Tentar de novo
+        </button>
+      }
       @if (anexando()) {
-        <p role="status"><ui-spinner spinnerSize="sm" /> Enviando o documento…</p>
+        <p id="cfg-anexo-enviando" role="status">
+          <ui-spinner spinnerSize="sm" /> Enviando o documento…
+        </p>
       }
     }
   </div>
