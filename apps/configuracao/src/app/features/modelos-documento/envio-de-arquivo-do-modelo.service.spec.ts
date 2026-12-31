@@ -8,7 +8,11 @@ import {
   ENDERECO_DE_ENVIO_VENCIDO,
   ProblemI18nService,
 } from '@uniplus/shared-core/http';
-import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
+import {
+  CODIGO_ESPERA_ESGOTADA,
+  IDEMPOTENCY_KEY_TOKEN,
+  IDEMPOTENCY_PROBLEM_CODES,
+} from '@uniplus/shared-core/idempotency';
 import { ModelosDocumentoApi } from '@uniplus/shared-data/configuracao';
 import { EnvioDeArquivoDoModeloService } from './envio-de-arquivo-do-modelo.service';
 import { ARQUIVO, problemaModelo, falhaDeRede, ok } from './modelos-documento.testing';
@@ -91,10 +95,47 @@ describe('envio de arquivo do modelo', () => {
     expect(api.confirmarArquivo).not.toHaveBeenCalled();
   });
 
-  it('usa nova chave ao repetir o início após falha', async () => {
-    api.iniciarEnvio.mockReturnValueOnce(of(falhaDeRede()));
+  it.each([
+    ['rede', falhaDeRede()],
+    ['servidor', apiFailure(problemaModelo({ status: 500 }), 500, new HttpHeaders())],
+    [
+      'processamento',
+      apiFailure(
+        problemaModelo({ code: IDEMPOTENCY_PROBLEM_CODES.PROCESSING_CONFLICT, status: 409 }),
+        409,
+        new HttpHeaders(),
+      ),
+    ],
+  ])('repete o registro sem desfecho (%s) com a mesma chave e o mesmo conteúdo', async (_c, r) => {
+    api.iniciarEnvio.mockReturnValueOnce(of(r));
     await enviar();
     await enviar();
+    expect(chave(api.iniciarEnvio, 0)).toBe(chave(api.iniciarEnvio, 1));
+    expect(api.iniciarEnvio.mock.calls[1][1]).toEqual(api.iniciarEnvio.mock.calls[0][1]);
+  });
+
+  it.each([
+    ['recusa', apiFailure(problemaModelo(), 422, new HttpHeaders())],
+    [
+      'espera esgotada',
+      apiFailure(
+        problemaModelo({ code: CODIGO_ESPERA_ESGOTADA, status: 503 }),
+        503,
+        new HttpHeaders(),
+      ),
+    ],
+  ])('troca a chave do registro após %s definitiva', async (_caso, resposta) => {
+    api.iniciarEnvio.mockReturnValueOnce(of(resposta));
+    await enviar();
+    await enviar();
+    expect(chave(api.iniciarEnvio, 0)).not.toBe(chave(api.iniciarEnvio, 1));
+  });
+
+  it('pede outro registro com chave nova quando o armazenamento falha após o registro', async () => {
+    storage.enviar.mockReturnValueOnce(throwError(() => ({ status: 500 })));
+    await enviar();
+    expect((await enviar()).ok).toBe(true);
+    expect(api.iniciarEnvio).toHaveBeenCalledTimes(2);
     expect(chave(api.iniciarEnvio, 0)).not.toBe(chave(api.iniciarEnvio, 1));
   });
 
