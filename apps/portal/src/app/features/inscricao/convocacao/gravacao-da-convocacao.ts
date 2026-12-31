@@ -23,6 +23,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { AnunciadorAoLeitorDeTela } from '@uniplus/shared-ui/components';
 
+import { ConsultaRepetivel } from '../formulario/consulta-repetivel';
 import type { Operacao } from '../formulario/gravacao-da-inscricao.tipo';
 import type { ContextoDaReaplicacao } from '../formulario/reaplicacao-do-formulario';
 import { CONFLITOS } from '../formulario/recusas-da-inscricao';
@@ -74,6 +75,8 @@ export class GravacaoDaConvocacao {
   /** A mesma chave ao repetir o mesmo envio depois de uma falha de rede; outra quando algo mudou. */
   private readonly chaveDoEnvio = new ChaveDeSubstituicao();
   private readonly contagemDeEnvios = signal(0);
+  /** A leitura do formulário depois de uma recusa, que segura a gravação até responder. */
+  readonly consulta = new ConsultaRepetivel();
 
   readonly operacao = signal<Operacao | null>(null);
   readonly ocupada = computed(() => this.operacao() !== null);
@@ -168,7 +171,7 @@ export class GravacaoDaConvocacao {
     if (CONFLITOS.has(resultado.problem.code)) return this.relerComOQueNaoFoiGravado(gravacao);
     this.recusar(resultado, gravacao, semConfirmacao);
     return situacaoDesatualizada(resultado.problem)
-      ? this.leitura.relerSituacao().pipe(map(() => false))
+      ? this.consulta.acompanhar(() => this.leitura.relerSituacao()).pipe(map(() => false))
       : of(false);
   }
 
@@ -201,13 +204,15 @@ export class GravacaoDaConvocacao {
   }
 
   private relerComOQueNaoFoiGravado<T>(gravacao: Gravacao<T>): Observable<boolean> {
-    return this.leitura.reler().pipe(
-      map((relido) => {
-        if (relido.ok) this.recomecarCom(relido.data, gravacao);
-        else this.recusar(relido, gravacao);
-        return false;
-      }),
-    );
+    return this.consulta
+      .acompanhar(() => this.leitura.reler())
+      .pipe(
+        map((relido) => {
+          if (relido.ok) this.recomecarCom(relido.data, gravacao);
+          else this.recusar(relido, gravacao);
+          return false;
+        }),
+      );
   }
 
   private recomecarCom<T>(

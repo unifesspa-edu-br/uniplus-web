@@ -24,11 +24,15 @@
 
 <ui-falha-de-leitura titulo="Não foi possível abrir a inscrição" [leitura]="acompanhamento" />
 
-@switch (leitura.estado()) { @case ('carregando') {
-<div class="inscricao-carregando" [uiIndicadorDaLeitura]="acompanhamento" aria-busy="true">
-  <ui-spinner spinnerSize="md" [decorativo]="true" /> Carregando a inscrição...
-</div>
-} @case ('pronto') { @switch (leitura.motivoDoRecarregar()) { @case ('envio') {
+<ptl-espera-da-inscricao
+  [carregando]="leitura.estado() === 'carregando'"
+  [depoisDeConflito]="gravacao.conflito() !== null"
+  [leitura]="acompanhamento"
+  (conferirDeNovo)="leitura.recarregar()"
+/>
+
+@switch (leitura.estado()) { @case ('pronto') { @switch (leitura.motivoDoRecarregar()) { @case
+('envio') {
 <ui-alert variant="warning" heading="Recarregue a página para corrigir a inscrição">
   Sua inscrição foi enviada, mas não conseguimos atualizar a tela. Recarregue a página antes de
   corrigir qualquer resposta.
@@ -196,6 +200,9 @@ indice = $index) {
   [alteracaoNaoEnviada]="leitura.estado() === 'pronto' ? leitura.inscricao()?.alteracaoNaoEnviada : null"
   [bloqueada]="gravacao.bloqueada()"
   [operacao]="gravacao.operacao()"
+  [conferindo]="gravacao.conferencia.consulta.conferindo()"
+  [preenchimentoMantido]="gravacao.ocupada()"
+  (conferirDeNovo)="gravacao.conferencia.consulta.conferirDeNovo()"
   (salvar)="salvar()"
   (salvarESair)="salvarESair()"
   (enviar)="enviar()"

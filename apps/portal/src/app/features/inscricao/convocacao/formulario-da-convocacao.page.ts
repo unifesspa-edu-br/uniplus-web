@@ -41,6 +41,7 @@ import { codigoDoCampoDoAviso } from '../formulario/orientacao-do-aviso-de-edica
 import { respostasFixasDaConta } from '../formulario/respostas-da-conta';
 import type { AvisoDeEdicao } from '../formulario/tipos-das-edicoes-nao-salvas';
 import { AberturaPeloPedido } from './abertura-pelo-pedido';
+import { AtualizacaoDoFormularioComponent } from './atualizacao-do-formulario.component';
 import { avisoNoFormulario } from './acesso-ao-reenvio';
 import { anunciarOQueMudar } from './avisos-a-dizer';
 import { AvisoDeVinculoComponent } from './aviso-de-vinculo.component';
@@ -89,6 +90,7 @@ import { VerificacaoDeVinculo } from './verificacao-de-vinculo';
   imports: [
     AcoesDaInscricaoComponent,
     AlertComponent,
+    AtualizacaoDoFormularioComponent,
     AvisoDeVinculoComponent,
     ConfirmacaoDeSaidaComponent,
     DadoDirective,
@@ -167,17 +169,6 @@ export class FormularioDaConvocacaoPage {
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
 
-  /** A versão nova do formulário, lida depois de cada envio dele e de cada mudança nos documentos. */
-  protected readonly atualizacao = acompanharLeitura({
-    falha: this.releitura.falha,
-    pendente: this.releitura.relendo,
-    recarregar: () => this.releitura.reler(),
-    destino: () => {
-      const pagina = this.host.nativeElement;
-      const salvar = pagina.querySelector<HTMLElement>('ptl-acoes-da-inscricao button');
-      return salvar ?? pagina.querySelector('h1');
-    },
-  });
   protected readonly bloqueada = computed(
     () => this.gravacao.ocupada() || this.releitura.bloqueada(),
   );

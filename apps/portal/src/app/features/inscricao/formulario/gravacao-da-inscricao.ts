@@ -1,7 +1,7 @@
 import { textoDoAnuncioDeConflito } from './texto-do-anuncio-de-conflito';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, type Observable, defer, filter, map, tap } from 'rxjs';
+import { EMPTY, type Observable, Subject, defer, map, takeUntil, tap } from 'rxjs';
 import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { type ApiFailure, type ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
 import {
@@ -65,7 +65,7 @@ export class GravacaoDaInscricao {
   private readonly problemas = inject(ProblemI18nService);
   private readonly documentos = inject(EnvioDeDocumentosDaInscricao);
   private readonly leitura = inject(LeituraDaInscricao);
-  private readonly conferencia = inject(ConferenciaDaGravacao);
+  readonly conferencia = inject(ConferenciaDaGravacao);
   private readonly escolha = inject(EscolhaDoCurso);
   private readonly avaliacao = inject(AvaliacaoDaInscricaoEstado);
   private readonly anuncio = inject(AnuncioDaInscricao);
@@ -76,7 +76,7 @@ export class GravacaoDaInscricao {
   readonly ocupada = computed(() => this.operacao() !== null);
   /** O ETag está sendo relido depois de uma chamada de documento: gravar agora sairia com o velho. */
   private readonly relendoARevisao = signal(false);
-  private ultimaReleituraDaRevisao = 0;
+  private readonly releituraMaisNova = new Subject<void>();
 
   /** O envio dos arquivos dos documentos exigidos, no processo desta tela. */
   readonly envioDeDocumentos = computed(() => {
@@ -130,20 +130,22 @@ export class GravacaoDaInscricao {
   /**
    * Cada chamada de documento avança a revisão da inscrição. O ETag da tela é relido sem trocar as
    * respostas dela, ou o próximo salvar seria recusado e as respostas não salvas se perderiam. Emite
-   * quando a releitura mais recente termina; uma resposta antiga não pode pôr na tela um ETag mais
-   * velho, e por isso não emite.
+   * quando a releitura mais recente termina; ela cancela a anterior, que poria na tela um ETag mais
+   * velho.
    */
   relerARevisao(formulario?: FormularioParaConflito): Observable<void> {
     return defer(() => {
       const processoId = this.leitura.processoId();
       if (processoId === null) return EMPTY;
       this.relendoARevisao.set(true);
-      const releitura = ++this.ultimaReleituraDaRevisao;
-      return this.servico.obter(processoId).pipe(
-        filter(() => releitura === this.ultimaReleituraDaRevisao),
-        tap((resultado) => this.adotarARevisaoRelida(resultado, formulario)),
-        map(() => undefined),
-      );
+      this.releituraMaisNova.next();
+      return this.conferencia.consulta
+        .acompanhar(() => this.servico.obter(processoId))
+        .pipe(
+          takeUntil(this.releituraMaisNova),
+          tap((resultado) => this.adotarARevisaoRelida(resultado, formulario)),
+          map(() => undefined),
+        );
     });
   }
 

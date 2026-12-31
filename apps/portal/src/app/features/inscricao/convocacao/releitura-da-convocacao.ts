@@ -14,6 +14,7 @@ import { type Observable, Subject, catchError, map, of, switchMap } from 'rxjs';
 import { type ApiResult, ProblemI18nService } from '@uniplus/shared-core/http';
 import type { FormularioDaConvocacaoDto } from '@uniplus/shared-data/selecao';
 
+import { ConsultaRepetivel } from '../formulario/consulta-repetivel';
 import { EnvioDaConvocacao } from './envio-da-convocacao';
 import { GravacaoDaConvocacao } from './gravacao-da-convocacao';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
@@ -50,6 +51,7 @@ export class ReleituraDaConvocacao {
   private readonly problemas = inject(ProblemI18nService);
   private readonly erros = inject(ErrorHandler);
   private readonly pedidos = new Subject<void>();
+  private readonly consulta = new ConsultaRepetivel();
   private rascunho: Signal<RascunhoNaTela | null> = signal(null);
   private readonly mudancas = computed<MudancasDeVersao>(
     () => ({
@@ -67,6 +69,11 @@ export class ReleituraDaConvocacao {
   });
 
   readonly relendo = computed(() => this.andamento().relendo);
+  /**
+   * A tela espera a leitura, e a pessoa pode pedi-la de novo. A que ficou de outra convocação não conta:
+   * `relendo` volta ao começo quando o formulário aberto muda.
+   */
+  readonly conferindo = computed(() => this.relendo() && this.consulta.conferindo());
   readonly falha = computed(() => this.andamento().falha);
   /** Gravar agora sairia com a versão antiga: há documento em andamento ou falta ler o formulário de novo. */
   readonly bloqueada = computed(() => {
@@ -106,15 +113,22 @@ export class ReleituraDaConvocacao {
     this.pedidos.next();
   }
 
+  /** Pede de novo só a leitura; a que não respondeu é cancelada. */
+  conferirDeNovo(): void {
+    this.consulta.conferirDeNovo();
+  }
+
   private lerDeNovo(): Observable<void> {
     const envio = this.envio();
     const mudancas = this.mudancas();
-    return this.leitura.reler().pipe(
-      map((relido) => {
-        if (envio === this.envio() && this.aindaVale(mudancas)) this.concluir(relido, mudancas);
-      }),
-      catchError(() => of(this.respostaIlegivel())),
-    );
+    return this.consulta
+      .acompanhar(() => this.leitura.reler())
+      .pipe(
+        map((relido) => {
+          if (envio === this.envio() && this.aindaVale(mudancas)) this.concluir(relido, mudancas);
+        }),
+        catchError(() => of(this.respostaIlegivel())),
+      );
   }
 
   /** Outro documento em andamento muda a versão outra vez: a releitura do fim dele é a que vale. */

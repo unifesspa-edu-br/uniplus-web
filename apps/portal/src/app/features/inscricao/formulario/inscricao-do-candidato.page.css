@@ -4,15 +4,6 @@
   min-inline-size: 0;
 }
 
-.inscricao-carregando {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-6);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-
 .inscricao-curso {
   margin: 0;
   overflow-wrap: anywhere;

@@ -6,9 +6,11 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import type { InscricaoDto } from '@uniplus/shared-data/selecao';
 import { formatarPrazoDaCorrecao } from '@uniplus/shared-inscricao/comprovante';
+import { ConferenciaDaGravacaoComponent } from '@uniplus/shared-ui/components';
 import { ANCORA_DE_ENVIO } from './destino-da-ancora';
 import type { Operacao } from './gravacao-da-inscricao.tipo';
 
@@ -16,6 +18,7 @@ import type { Operacao } from './gravacao-da-inscricao.tipo';
 @Component({
   selector: 'ptl-acoes-da-inscricao',
   standalone: true,
+  imports: [ConferenciaDaGravacaoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './acoes-da-inscricao.component.html',
   styleUrl: './acoes-da-inscricao.component.css',
@@ -23,6 +26,7 @@ import type { Operacao } from './gravacao-da-inscricao.tipo';
 export class AcoesDaInscricaoComponent {
   protected readonly ancoraDeEnvio = ANCORA_DE_ENVIO;
   protected readonly idDoMotivo = 'motivo-do-bloqueio-das-acoes';
+  protected readonly idDaConferencia = 'conferencia-do-que-foi-gravado';
   readonly titulo = input('Concluir a inscrição');
   readonly rotuloDoEnvio = input('Enviar inscrição');
   readonly rotuloDoReenvio = input('Reenviar inscrição');
@@ -37,10 +41,23 @@ export class AcoesDaInscricaoComponent {
   /** Por que não é possível salvar agora, quando a tela ainda não mostra o motivo de outra forma. */
   readonly motivoDoBloqueio = input<string | null>(null);
   readonly operacao = input<Operacao | null>(null);
+  /** A tela espera a consulta do que foi gravado. */
+  readonly conferindo = input(false);
+  /** Quando a consulta terminar, tudo o que a pessoa preencheu continua na tela. */
+  readonly preenchimentoMantido = input(false);
 
   readonly salvar = output<void>();
   readonly salvarESair = output<void>();
   readonly enviar = output<void>();
+  readonly conferirDeNovo = output<void>();
+
+  private readonly conferencia = viewChild(ConferenciaDaGravacaoComponent);
+  protected readonly idDoMotivoAtual = computed(() => {
+    if (this.motivoDoBloqueio()) return this.idDoMotivo;
+    return this.conferencia()?.visivel() ? this.idDaConferencia : null;
+  });
+  /** O aviso do desfecho fica no alto da página, logo depois do título. */
+  protected readonly tituloDaPagina = () => document.querySelector<HTMLElement>('h1');
 
   protected readonly textoDoEnvio = computed(() => {
     if (this.operacao() === 'enviando') return 'Enviando…';

@@ -1,5 +1,7 @@
 :host {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
   min-width: 0;
   padding-block-end: 4rem;
 }
