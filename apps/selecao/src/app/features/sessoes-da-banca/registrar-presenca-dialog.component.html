@@ -15,6 +15,12 @@
     />
     @if (alvo(); as alvo) {
       <p>Sessão de {{ alvo.periodo }}.</p>
+      @if (motivosDaChamada()?.length === 0) {
+        <p>
+          O edital desta chamada não declara motivos de falta. Por isso, só é possível registrar a
+          presença.
+        </p>
+      }
       @if (conferido() && pendencias().nadaAEnviar) {
         <p role="alert">Escolha pelo menos uma alteração para enviar.</p>
       }
@@ -124,6 +130,7 @@
         </fieldset>
       }
       @if (exigeJustificativa()) {
+        @let recusaDaJustificativa = recusa().campos['justificativaDaCorrecao'];
         <div class="field">
           <label [for]="idDoCorpo + '-justificativa'">Justificativa da correção</label>
           <textarea
@@ -131,16 +138,20 @@
             [formControl]="justificativa"
             [readOnly]="envio.enviando() || envio.incerta()"
             (input)="alterarEscolha()"
-            [attr.aria-invalid]="conferido() && pendencias().justificativaVazia ? 'true' : null"
+            [attr.aria-invalid]="
+              recusaDaJustificativa || (conferido() && pendencias().justificativaVazia)
+                ? 'true'
+                : null
+            "
             [attr.aria-describedby]="
-              conferido() && pendencias().justificativaVazia
+              recusaDaJustificativa || (conferido() && pendencias().justificativaVazia)
                 ? idDoCorpo + '-justificativa-erro'
                 : null
             "
           ></textarea>
-          @if (conferido() && pendencias().justificativaVazia) {
-            <p role="alert" [id]="idDoCorpo + '-justificativa-erro'">
-              Informe a justificativa da correção.
+          @if (recusaDaJustificativa || (conferido() && pendencias().justificativaVazia)) {
+            <p class="field__error" role="alert" [id]="idDoCorpo + '-justificativa-erro'">
+              {{ recusaDaJustificativa || 'Informe a justificativa da correção.' }}
             </p>
           }
         </div>
