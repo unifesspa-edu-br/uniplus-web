@@ -59,7 +59,7 @@ export class ComandosDaAgenda {
   readonly envioDasSalas = this.envios.salas;
   readonly envioDosLinks = this.envios.links;
   readonly sessaoDasSalas = signal<string | null>(null);
-  readonly focoAposSalas = signal(0);
+  readonly focoAposReleitura = signal(0);
   private readonly banca = computed(() => JSON.stringify(this.estado.local()));
   readonly aberto = linkedSignal<string, ComandoDaAgenda | null>({
     source: this.banca,
@@ -123,8 +123,10 @@ export class ComandosDaAgenda {
   }
 
   concluirLinks(): void {
+    this.devolverOFoco.set(false);
     this.fechar();
     this.estado.reler();
+    this.focoAposReleitura.update((valor) => valor + 1);
     this.notificacoes.success('Link informado');
   }
 
@@ -144,7 +146,7 @@ export class ComandosDaAgenda {
 
   private concluirTentativaDasSalas(): void {
     this.estado.reler();
-    this.focoAposSalas.update((valor) => valor + 1);
+    this.focoAposReleitura.update((valor) => valor + 1);
     this.notificacoes.success(
       'Novo pedido feito. As salas e os convites são atualizados em alguns instantes.',
     );

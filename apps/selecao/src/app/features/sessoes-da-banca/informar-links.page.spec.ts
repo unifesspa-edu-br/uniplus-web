@@ -75,6 +75,23 @@ describe('informar links da sessão', () => {
     await responderReleitura(montagem);
   });
 
+  it('leva o foco ao título quando a releitura não permite mais informar links', async () => {
+    const montagem = await montar();
+    await responder(montagem, { sessoes: [sessaoPorVideo({ acoes: ambas })] });
+    const botao = [...document.querySelectorAll('button')].find((item) =>
+      item.textContent?.includes('Informar link'),
+    );
+    botao?.focus();
+    await clicar(montagem.tela, 'Informar link');
+    preencher('Link da entrevista', 'https://exemplo.test/entrevista');
+    await clicar(montagem.tela, 'Informar link', dialogo);
+    pedido(montagem).flush({}, { status: 201, statusText: 'Created' });
+    await assentar(montagem.tela);
+    await responderReleitura(montagem, { sessoes: [sessaoPorVideo({ acoes: acoesDaSessao() })] });
+    expect(texto(montagem.tela)).not.toContain('Informar link');
+    expect(document.activeElement).toBe(document.querySelector('h1'));
+  });
+
   it('mostra os dois campos e exige pelo menos um preenchido', async () => {
     const montagem = await abrir();
     expect(document.querySelectorAll(`${dialogo} input`)).toHaveLength(2);
