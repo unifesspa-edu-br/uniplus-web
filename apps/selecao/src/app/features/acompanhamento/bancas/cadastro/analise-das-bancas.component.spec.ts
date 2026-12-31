@@ -44,6 +44,25 @@ describe('AnaliseDasBancasComponent', () => {
     expect(textoDe(raiz)).toContain('Alterar dados');
   });
 
+  it('mostra se a discussão é gravada, incluindo o valor não informado', async () => {
+    const entrevista = {
+      duracaoEmMinutos: 30,
+      toleranciaDeAtrasoDaPessoaCandidataEmMinutos: null,
+      toleranciaDeAtrasoDaBancaEmMinutos: null,
+      antecedenciaMinimaDeAvisoEmHoras: null,
+      discussaoGravada: null,
+      revisao: '"0"',
+    };
+    const raiz = await montar({ ...ANALISE, entrevista });
+    expect(textoDe(raiz)).toContain('Discussão gravada: Sim');
+    fixture.componentRef.setInput('analise', {
+      ...ANALISE,
+      entrevista: { ...entrevista, discussaoGravada: false },
+    });
+    await fixture.whenStable();
+    expect(textoDe(raiz)).toContain('Discussão gravada: Não');
+  });
+
   it('diz que o horário e o local não foram informados', async () => {
     const banca = { ...BANCA, local: 'Não informado', horarios: [] };
     const raiz = await montar({ ...ANALISE, bancas: [banca] });

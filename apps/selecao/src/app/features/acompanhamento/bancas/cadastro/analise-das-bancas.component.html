@@ -40,6 +40,7 @@
             'não informada'
         }}
       </p>
+      <p>Discussão gravada: {{ entrevista.discussaoGravada === false ? 'Não' : 'Sim' }}</p>
       @if (analise().podeAlterar) {
         <button
           type="button"

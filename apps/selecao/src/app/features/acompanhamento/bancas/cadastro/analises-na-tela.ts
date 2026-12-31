@@ -86,6 +86,7 @@ function entrevistaDa(analise: AnaliseComBancasDto): AnaliseDasBancas['entrevist
       analise.toleranciaDeAtrasoDaPessoaCandidataEmMinutos,
     toleranciaDeAtrasoDaBancaEmMinutos: analise.toleranciaDeAtrasoDaBancaEmMinutos,
     antecedenciaMinimaDeAvisoEmHoras: analise.antecedenciaMinimaDeAvisoEmHoras,
+    discussaoGravada: analise.discussaoGravada,
     revisao: analise.etagDosParametrosDaEntrevista,
   };
 }

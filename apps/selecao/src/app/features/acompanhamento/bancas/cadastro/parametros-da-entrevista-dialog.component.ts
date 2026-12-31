@@ -39,6 +39,7 @@ import {
 import { TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
 import {
   AJUDA_DOS_PARAMETROS,
+  AJUDA_DA_GRAVACAO_DA_DISCUSSAO,
   RECUSAS_DO_CADASTRO,
   complementoDaRecusa,
   TEXTO_DA_GRAVACAO_INCERTA,
@@ -86,6 +87,7 @@ export class ParametrosDaEntrevistaDialogComponent {
   protected readonly conferido = signal(false);
   protected readonly idDoCorpo = `sel-parametros-da-entrevista-${++semente}`;
   protected readonly ajuda = AJUDA_DOS_PARAMETROS;
+  protected readonly ajudaDaGravacao = AJUDA_DA_GRAVACAO_DA_DISCUSSAO;
   protected readonly textoIncerto = TEXTO_DA_GRAVACAO_INCERTA;
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
 
@@ -94,7 +96,15 @@ export class ParametrosDaEntrevistaDialogComponent {
   protected readonly recusa = computed(() => {
     const recusa = this.envio().recusa();
     const vista = recusaVista(recusa, CAMPO_DA_RECUSA, RECUSAS_DO_CADASTRO);
-    return { ...vista, campos: { ...vista.campos, ...recusasDasTolerancias(recusa?.problema) } };
+    const discussao = recusa?.problema?.errors?.find((erro) => erro.field === 'discussaoGravada');
+    return {
+      ...vista,
+      campos: {
+        ...vista.campos,
+        ...recusasDasTolerancias(recusa?.problema),
+        ...(discussao && { discussaoGravada: discussao.message }),
+      },
+    };
   });
   protected readonly complemento = computed(() =>
     complementoDaRecusa(this.recusa(), this.pedido().aviso()),

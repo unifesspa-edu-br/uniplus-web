@@ -41,6 +41,30 @@
           }
         </div>
       }
+      @let falhaDaGravacao = recusa().campos['discussaoGravada'] ?? '';
+      @let idDaGravacao = idDoCorpo + '-discussao';
+      <div class="field" [class.is-error]="falhaDaGravacao !== ''">
+        <label class="checkbox">
+          <input
+            type="checkbox"
+            formControlName="discussaoGravada"
+            [attr.disabled]="envio().enviando() || envio().incerta() ? '' : null"
+            [attr.aria-invalid]="falhaDaGravacao !== '' ? 'true' : null"
+            [attr.aria-describedby]="
+              falhaDaGravacao !== ''
+                ? idDaGravacao + '-ajuda ' + idDaGravacao + '-erro'
+                : idDaGravacao + '-ajuda'
+            "
+          />
+          <span class="checkbox__box" aria-hidden="true"></span>
+          Gravar a discussão
+        </label>
+        <span class="field__hint" [id]="idDaGravacao + '-ajuda'">{{ ajudaDaGravacao }}</span>
+        @if (falhaDaGravacao !== '') {
+          <span class="field__error" [id]="idDaGravacao + '-erro'">{{ falhaDaGravacao }}</span>
+        }
+        <p class="field__hint">A entrevista é sempre gravada.</p>
+      </div>
     </ng-container>
   </div>
   <ng-container uiDialogFooter>
