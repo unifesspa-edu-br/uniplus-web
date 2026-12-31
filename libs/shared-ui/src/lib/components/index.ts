@@ -84,6 +84,7 @@ export { PagerComponent } from './pager/pager';
 export { TEXTO_DA_ACAO_EM_ANDAMENTO } from './pager/texto-da-acao-em-andamento';
 export { RecusaDoCampoComponent, type RecusaDoCampo } from './recusa-do-campo/recusa-do-campo';
 export {
+  ehRecusaDoCampo,
   erroDoCampo,
   mensagensDasRecusas,
   recusaVista,
