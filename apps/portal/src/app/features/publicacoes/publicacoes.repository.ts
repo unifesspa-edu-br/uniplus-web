@@ -67,7 +67,7 @@ function paraPublicacao(evento: EventoDaLinhaDoTempoResponse): PublicacaoDoCerta
   return {
     id: evento.id,
     data: evento.data,
-    titulo: evento.titulo,
+    titulo: evento.papel ? `${evento.titulo} — ${evento.papel.rotulo}` : evento.titulo,
     tipo: evento.tipo.nome,
     ...(evento.descricao ? { descricao: evento.descricao } : {}),
     documentos: paraDocumentos(evento.documentos),

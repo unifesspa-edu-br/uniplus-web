@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import axe from 'axe-core';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { CertamePublicacoesComponent } from './certame-publicacoes';
@@ -93,7 +94,7 @@ describe('CertamePublicacoesComponent', () => {
     abrir();
 
     const titulos = Array.from(host().querySelectorAll('.publicacao-timeline__evento-titulo')).map(
-      (el) => el.textContent?.trim(),
+      (el) => el.firstChild?.textContent?.trim(),
     );
     expect(titulos).toEqual(['Retificação nº YY/2026', 'Edital de abertura nº XX/2026']);
     expect(host().querySelector('.publicacao-timeline__evento-desc')?.textContent).toContain(
@@ -128,9 +129,9 @@ describe('CertamePublicacoesComponent', () => {
       anexoOdt.url,
     ]);
     expect(links().map((a) => a.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      'edital-medicina-2027.pdf (PDF, 1,2 MB), abre em nova aba',
-      'cronograma.docx (DOCX, 84 KB), abre em nova aba',
-      'quadro-de-vagas.odt (ODT, 2,5 MB), abre em nova aba',
+      'edital-medicina-2027.pdf (PDF, 1,2 MB) — Retificação nº YY/2026, abre em nova aba',
+      'cronograma.docx (DOCX, 84 KB) — Retificação nº YY/2026, abre em nova aba',
+      'quadro-de-vagas.odt (ODT, 2,5 MB) — Retificação nº YY/2026, abre em nova aba',
     ]);
     for (const link of links()) {
       expect(link.target).toBe('_blank');
@@ -140,6 +141,31 @@ describe('CertamePublicacoesComponent', () => {
       (el) => el.textContent?.trim(),
     );
     expect(titulos).toEqual(['Documento principal', 'Anexos (2)']);
+  });
+
+  it.each([
+    ['Convocação nº 1/2027', 'Convocação', 'convocacao.pdf'],
+    ['Edital de abertura nº 1/2027', 'Edital de abertura', 'edital.pdf'],
+    ['Retificação — Preliminar', medicina.publicacoes[1].tipo, 'retificacao.pdf'],
+    ['Convocação', medicina.publicacoes[1].tipo, 'convocacao.pdf'],
+  ])('preserva título e nome acessível do documento de %s', (titulo, tipo, nome) => {
+    const principal = { ...editalPdf, nome, url: 'https://acervo.example/' + nome };
+    const ato = { ...medicina.publicacoes[1], titulo, tipo, documentos: { principal, anexos: [] } };
+    criar({ publicacoes: { ...medicina, publicacoes: [ato] } });
+    abrir();
+    expect(
+      host().querySelector('.publicacao-timeline__evento-titulo')?.firstChild?.textContent?.trim(),
+    ).toBe(titulo);
+    const link = links()[0];
+    expect(link.getAttribute('href')).toBe(principal.url);
+    axe.setup(document);
+    try {
+      expect(axe.commons.text.accessibleText(link)).toBe(
+        nome + ' (PDF, 1,2 MB) — ' + titulo + ', abre em nova aba',
+      );
+    } finally {
+      axe.teardown();
+    }
   });
 
   it('cada lista de documentos é nomeada pelo rótulo do seu grupo', () => {
