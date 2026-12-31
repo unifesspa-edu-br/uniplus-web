@@ -56,6 +56,8 @@ export class EdicaoDoPedido {
   readonly erroDoAnexo = signal<string | null>(null);
   readonly arquivoDoAnexo = signal<File | null>(null);
   private geracaoDoAnexo = 0;
+  /** Cresce quando a abertura de documento em andamento deixa de valer. */
+  private geracaoDaAbertura = 0;
   readonly confirmando = signal(false);
   readonly recusando = signal(false);
   readonly acaoPendente = signal<Acao>('aprovar');
@@ -71,10 +73,32 @@ export class EdicaoDoPedido {
   constructor() {
     effect(() => {
       this.store.id();
-      this.erroDaAbertura.set(null);
+      this.esquecerAbertura();
       this.esquecerAnexo();
     });
-    inject(DestroyRef).onDestroy(() => this.esquecerAnexo());
+    inject(DestroyRef).onDestroy(() => {
+      this.esquecerAbertura();
+      this.esquecerAnexo();
+    });
+  }
+
+  /**
+   * Abre o documento numa aba nova. A abertura vale para o pedido e o momento em que foi pedida:
+   * depois de outro pedido ou de uma decisão iniciada, a resposta não abre nada nem vira aviso.
+   */
+  async abrirDocumento(anexoId: string): Promise<void> {
+    const id = this.store.id() ?? '';
+    const geracao = this.geracaoDaAbertura;
+    const aindaVale = () => geracao === this.geracaoDaAbertura && (this.store.id() ?? '') === id;
+    const desfecho = await this.anexos.abrir(id, anexoId, aindaVale);
+    if (!aindaVale()) return;
+    if (desfecho === 'bloqueada') {
+      this.erroDaAbertura.set(
+        'O navegador bloqueou a abertura do documento. Libere as janelas e tente de novo.',
+      );
+    } else if (typeof desfecho === 'object') {
+      this.erroDaAbertura.set(desfecho.recusa);
+    }
   }
 
   async executar(informaPrazo: boolean): Promise<void> {
@@ -91,7 +115,7 @@ export class EdicaoDoPedido {
   pedirConfirmacao(acao: Acao, informaPrazo: boolean, campoPrazo?: HTMLInputElement): void {
     if (this.indisponivel()) return;
     this.erro.set(null);
-    this.erroDaAbertura.set(null);
+    this.esquecerAbertura();
     if (acao === 'aprovar' && informaPrazo) {
       this.prazo.updateValueAndValidity();
       if (this.prazo.invalid) {
@@ -107,7 +131,7 @@ export class EdicaoDoPedido {
   abrirRecusa(): void {
     if (this.indisponivel()) return;
     this.erroDaRecusa.set(null);
-    this.erroDaAbertura.set(null);
+    this.esquecerAbertura();
     this.motivo.reset('');
     this.tentouRecusar.set(false);
     this.recusando.set(true);
@@ -151,6 +175,11 @@ export class EdicaoDoPedido {
 
   private envioAtual(id: string | null, geracao: number): boolean {
     return this.geracaoDoAnexo === geracao && (this.store.id() ?? null) === id;
+  }
+
+  private esquecerAbertura(): void {
+    this.geracaoDaAbertura++;
+    this.erroDaAbertura.set(null);
   }
 
   private esquecerAnexo(): void {

@@ -109,6 +109,8 @@ export class AnexoDoPedidoService {
     aoAndar: ProgressoDoEnvio,
   ): Promise<ResultadoEnvio> {
     const { urlDeEnvio, tipoDeMidia, expiraEm } = registro;
+    // O progresso só chega com evento do navegador; o PUT que cai antes dele já é envio.
+    aoAndar('enviando', 0);
     return enviarAoStorage(
       this.armazenamento,
       { urlUpload: urlDeEnvio, contentTypeExigido: tipoDeMidia, expiraEm },
