@@ -41,6 +41,7 @@
       [impedimento]="impedimento()"
       [idDoEstado]="idDoEstado"
       (darParecer)="abrirDaLinha($event)"
+      (lerParecer)="abrirLeitura($event)"
       (mostrarTodas)="mostrarTodas()"
     />
     }
@@ -63,4 +64,10 @@
   <sel-contexto-do-parecer selContextoDoParecer />
   <sel-campos-do-parecer selCamposDoParecer />
 </sel-parecer-em-conjunto-dialog>
-} }
+} } @if (leitura(); as pedida) {
+<sel-leitura-do-parecer-dialog
+  [pedida]="pedida"
+  (recusada)="tratarRecusa($event)"
+  (fechada)="fecharLeitura()"
+/>
+}

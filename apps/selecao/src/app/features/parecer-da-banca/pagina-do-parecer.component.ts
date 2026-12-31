@@ -95,6 +95,10 @@ export class PaginaDoParecerComponent {
     this.estado().reler();
     this.anuncio.set(mensagem);
     this.notificacao.success(mensagem);
+    this.focarOTitulo();
+  }
+
+  focarOTitulo(): void {
     this.host.nativeElement.querySelector<HTMLElement>('h1')?.focus();
   }
 

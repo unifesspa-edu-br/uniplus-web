@@ -19,6 +19,21 @@ import { ParecerAberto } from './parecer-aberto';
         }
       </ul>
     }
+    @if (aberto.cursos().length > 0) {
+      <p>Cursos:</p>
+      <ul>
+        @for (curso of aberto.cursos(); track $index) {
+          <li>
+            {{ curso.titulo }}
+            <ul>
+              @for (dado of curso.conferencia; track $index) {
+                <li>{{ dado }}</li>
+              }
+            </ul>
+          </li>
+        }
+      </ul>
+    }
   `,
 })
 export class ContextoDoParecerComponent {

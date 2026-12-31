@@ -57,7 +57,13 @@ function colocacoesNaEspera(pessoa: PessoaDoCalculoDto, escolhida: string | null
   return colocacoes.filter((c) => c.modalidade.codigo === escolhida).map((c) => `${c.colocacao}º`);
 }
 
-function desempates({ desempate }: PessoaDoCalculoDto): readonly string[] {
+type CriterioDeDesempate = Pick<NonNullable<PessoaDoCalculoDto['desempate']>, 'rotulo' | 'area'>;
+
+export function desempates({
+  desempate,
+}: {
+  readonly desempate?: CriterioDeDesempate | null;
+}): readonly string[] {
   if (!desempate) return [];
   const area = desempate.area ? ` (${desempate.area.rotulo})` : '';
   return [`${desempate.rotulo}${area}`];
@@ -69,7 +75,11 @@ function situacaoDaPessoa({ situacao, eliminada }: PessoaDoCalculoDto): string {
   return `Eliminação: ${eliminada ? 'sim' : 'não'}`;
 }
 
-function notasDa({ notaFinal, notaSemAcrescimo, acrescimoAplicado }: PessoaDoCalculoDto) {
+export function notasDa({
+  notaFinal,
+  notaSemAcrescimo,
+  acrescimoAplicado,
+}: Pick<PessoaDoCalculoDto, 'notaFinal' | 'notaSemAcrescimo' | 'acrescimoAplicado'>) {
   const semAcrescimo = acrescimoAplicado && notaSemAcrescimo !== null ? notaSemAcrescimo : null;
   return {
     nota: nota(notaFinal),
@@ -77,7 +87,10 @@ function notasDa({ notaFinal, notaSemAcrescimo, acrescimoAplicado }: PessoaDoCal
   };
 }
 
-function colocacaoDa({ posicao, empateSemCriterio }: PessoaDoCalculoDto) {
+export function colocacaoDa({
+  posicao,
+  empateSemCriterio,
+}: Pick<PessoaDoCalculoDto, 'posicao' | 'empateSemCriterio'>) {
   return {
     posicao: posicao === null ? 'Sem posição' : `${posicao}º`,
     empate: empateSemCriterio === null ? null : `Empate sem critério nº ${empateSemCriterio}`,

@@ -18,6 +18,7 @@ import { AcessoPelaBanca } from '../../parecer-da-banca/acesso-pela-banca';
 import { PaginaDoParecerComponent } from '../../parecer-da-banca/pagina-do-parecer.component';
 import { ParecerEmConjunto } from '../../parecer-da-banca/parecer-em-conjunto';
 import { ParecerEmConjuntoDialogComponent } from '../../parecer-da-banca/parecer-em-conjunto-dialog.component';
+import { mudouConfiguracao } from '../../parecer-da-banca/recusas-do-ato';
 import { AcoesDoParecerComponent } from './acoes-do-parecer.component';
 import { alvoDaLinha, alvoDaPagina, type AlvoDoParecer } from './alvo-do-parecer';
 import { ATO_DA_CLASSIFICACAO } from './ato-da-classificacao';
@@ -28,6 +29,10 @@ import {
   FILTRO_DE_TODAS_AS_INSCRICOES,
 } from './estado-do-parecer-da-classificacao';
 import { FiltrosDoParecerComponent } from './filtros-do-parecer.component';
+import {
+  LeituraDoParecerDialogComponent,
+  type LeituraPedida,
+} from './leitura-do-parecer-dialog.component';
 import type { LinhaDoParecer } from './linha-do-parecer';
 import { ParecerAberto } from './parecer-aberto';
 import { pedeNovaLeitura } from './recusas-da-classificacao';
@@ -45,6 +50,7 @@ import { textoDosPareceresRegistrados } from './textos-da-classificacao';
     CamposDoParecerComponent,
     ContextoDoParecerComponent,
     FiltrosDoParecerComponent,
+    LeituraDoParecerDialogComponent,
     ResumoDoParecerComponent,
     TabelaDoParecerComponent,
   ],
@@ -78,6 +84,8 @@ export class ParecerDaClassificacaoPage {
   protected readonly alvo = signal<AlvoDoParecer | null>(null);
   protected readonly dialogoAberto = signal(false);
   protected readonly anuncio = signal('');
+  protected readonly leitura = signal<LeituraPedida | null>(null);
+  private origemDaLeitura: Element | null = null;
   protected readonly impedimento = computed(() =>
     this.estado.aceitaParecer() ? null : this.idDoImpedimento,
   );
@@ -106,6 +114,23 @@ export class ParecerDaClassificacaoPage {
     this.dialogoAberto.set(false);
     this.alvo.set(null);
     this.anuncio.set('');
+    this.leitura.set(null);
+  }
+
+  /** O que se lê fica fixado no clique: a lista pode mudar com o diálogo aberto. */
+  protected abrirLeitura({ id: inscricaoId, identificacao }: LinhaDoParecer): void {
+    const local = this.local();
+    const calculoId = this.estado.calculoId();
+    if (!local || !calculoId) return;
+    this.origemDaLeitura = document.activeElement;
+    this.leitura.set({ local, calculoId, inscricaoId, identificacao });
+  }
+
+  /** O diálogo devolve o foco ao botão; a lista relida pode tê-lo tirado da tela. */
+  protected fecharLeitura(): void {
+    this.leitura.set(null);
+    if (this.origemDaLeitura?.isConnected === false) this.pagina().focarOTitulo();
+    this.origemDaLeitura = null;
   }
 
   protected abrirDaLinha(linha: LinhaDoParecer): void {
@@ -149,6 +174,9 @@ export class ParecerDaClassificacaoPage {
   protected tratarRecusa(problema: ProblemDetails): void {
     if (pedeNovaLeitura(problema)) this.estado.relerSemAcoes();
     else if (ehRecusaDeAcesso(problema)) this.estado.revalidarAcesso();
+    else if (mudouConfiguracao({ problema, incerta: false })) {
+      this.estado.configuracaoMudou.set(true);
+    }
   }
 
   protected mostrarTodas(): void {

@@ -1,0 +1,42 @@
+<ui-dialog
+  [(visible)]="visivel"
+  [heading]="'Parecer da inscrição ' + pedida().identificacao"
+  [hasFooter]="false"
+  (closed)="fechada.emit()"
+>
+  <div #corpo tabindex="-1">
+    <ui-estado-da-leitura
+      [leitura]="leitura"
+      [naoEncontrada]="semParecer().titulo"
+      [detalheNaoEncontrada]="semParecer().detalhe"
+    />
+    @if (lido(); as inscricao) {
+      @if (inscricao.parecer; as parecer) {
+        <div class="form-grid form-grid--1col">
+          @if (parecer.motivoDeNaoValer; as motivoDeNaoValer) {
+            <ui-valor-em-consulta rotulo="Deixou de valer" [valor]="motivoDeNaoValer.rotulo" />
+          }
+          <ui-valor-em-consulta rotulo="Sentido" [valor]="sentido()" />
+          <ui-valor-em-consulta rotulo="Motivo" [valor]="parecer.motivo.descricao" />
+          <ui-valor-em-consulta
+            rotulo="Itens do edital"
+            [valor]="parecer.itensDescumpridos"
+            seVazio="Nenhum"
+          />
+          <ui-valor-em-consulta
+            rotulo="Texto complementar"
+            [valor]="inscricao.textoComplementar"
+            seVazio="Nenhum"
+          />
+          <ui-valor-em-consulta rotulo="Registrado por" [valor]="parecer.decididoPorNome" />
+          <ui-valor-em-consulta
+            rotulo="Registrado em"
+            [valor]="parecer.decididoEm | dateBr: 'datetime'"
+          />
+        </div>
+      } @else {
+        <p>Esta inscrição não tem parecer.</p>
+      }
+    }
+  </div>
+</ui-dialog>

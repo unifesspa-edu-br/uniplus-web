@@ -13,6 +13,7 @@ import {
   SELECAO_BASE_PATH,
   type InscricaoComParecerDto,
   type MotivoDoParecerDto,
+  type ParecerRelidoDto,
   type SituacaoDosPareceresDto,
 } from '@uniplus/shared-data/selecao';
 import { BehaviorSubject } from 'rxjs';
@@ -129,6 +130,77 @@ export function comParecer(
     decididoPorNome: null,
   };
   return { ...inscricao, parecer };
+}
+
+const CLASSIFICACAO_NO_CURSO = {
+  posicao: 12,
+  notaFinal: 740.5,
+  notaSemAcrescimo: 700.25,
+  acrescimoAplicado: true,
+  desempate: {
+    codigo: 'DESEMPATE_MAIOR_NOTA_AREA_ENEM',
+    rotulo: 'Maior nota em área',
+    area: { codigo: 'REDACAO', rotulo: 'Redação' },
+  },
+  empateSemCriterio: 3,
+} as const;
+
+/** Um curso em que a pessoa não foi eliminada, com tudo o que a banca confere. */
+export function cursoClassificado(
+  parcial: Partial<InscricaoComParecerDto['cursos'][number]> = {},
+): InscricaoComParecerDto['cursos'][number] {
+  return { ...cursoDeFisica(false), ...CLASSIFICACAO_NO_CURSO, ...parcial };
+}
+
+/** A inscrição 001 como a consulta de uma inscrição a devolve. */
+export function parecerRelido(
+  parecer: Partial<NonNullable<ParecerRelidoDto['parecer']>> = {},
+  textoComplementar?: string,
+): ParecerRelidoDto {
+  const inscricao = comParecer(inscricaoFavoravel('001'), 'VALE');
+  const dado = inscricao.parecer as NonNullable<ParecerRelidoDto['parecer']>;
+  return { ...inscricao, parecer: { ...dado, ...parecer }, textoComplementar };
+}
+
+/** A releitura cancela o pedido anterior, que o controlador de testes também guarda. */
+export function pedidoVivoDaLista({ http }: TelaDeTeste) {
+  const pedidos = http.match((req) => req.method === 'GET' && req.url === URL_DOS_PARECERES);
+  const vivos = pedidos.filter((pedido) => !pedido.cancelled);
+  expect(vivos).toHaveLength(1);
+  return vivos[0];
+}
+
+export function pedidoDaLeitura({ http }: TelaDeTeste, inscricaoId = '001') {
+  const url = `${URL_DOS_PARECERES}/${inscricaoId}`;
+  return http.expectOne((req) => req.method === 'GET' && req.url === url);
+}
+
+export function leitura({ fixture }: TelaDeTeste): HTMLElement | null {
+  return fixture.nativeElement.querySelector('sel-leitura-do-parecer-dialog');
+}
+
+export function textoDaLeitura(tela: TelaDeTeste): string {
+  return leitura(tela)?.textContent?.replace(/\s+/g, ' ') ?? '';
+}
+
+export async function lerParecer(
+  tela: TelaDeTeste,
+  numero = '2027-001',
+): Promise<HTMLButtonElement> {
+  const nome = `Ler o parecer da inscrição ${numero}`;
+  const acao = tela.fixture.nativeElement.querySelector(
+    `button[aria-label="${nome}"]`,
+  ) as HTMLButtonElement;
+  acao.focus();
+  acao.click();
+  await atualizar(tela);
+  return acao;
+}
+
+export async function fecharLeitura(tela: TelaDeTeste): Promise<void> {
+  const fechar = leitura(tela)?.querySelector('button[aria-label="Fechar"]');
+  (fechar as HTMLButtonElement).click();
+  await atualizar(tela);
 }
 
 export interface TelaDeTeste {
