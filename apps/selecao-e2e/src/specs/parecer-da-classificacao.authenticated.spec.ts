@@ -116,9 +116,10 @@ test('o cálculo refeito explica a recusa e atualiza a situação', async ({ pag
 
 test('a recusa dos itens fica associada ao campo', async ({ page }) => {
   const simulacao = await abrir(page);
-  const codigo = 'uniplus.selecao.classificacao.itens_descumpridos_invalidos';
+  const codigo = 'uniplus.validacao.tamanho';
+  const mensagem = 'O item do edital na posição 1 deve ter no máximo 20 caracteres.';
   simulacao.recusa = problema(422, codigo, 'Itens inválidos', [
-    { code: codigo, message: 'Itens inválidos', field: 'itensDescumpridos' },
+    { code: codigo, message: mensagem, field: 'itensDescumpridos[0]' },
   ]);
   const dialogo = await abrirDesfavoravelDaPagina(page);
   await dialogo.getByLabel('Motivo').selectOption(MOTIVO_DESFAVORAVEL);
@@ -127,7 +128,7 @@ test('a recusa dos itens fica associada ao campo', async ({ page }) => {
     .click();
   const itens = dialogo.getByRole('textbox', { name: 'Itens do edital descumpridos (opcional)' });
   await expect(itens).toHaveAttribute('aria-invalid', 'true');
-  await expect(itens).toHaveAccessibleDescription(/de 1 a 20 caracteres/);
+  await expect(itens).toHaveAccessibleDescription(/no máximo 20 caracteres/);
   expect((await runAxeWcagAA(page)).violations).toEqual([]);
 });
 
