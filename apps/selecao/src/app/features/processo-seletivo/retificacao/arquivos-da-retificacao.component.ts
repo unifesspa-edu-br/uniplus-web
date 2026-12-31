@@ -17,7 +17,7 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 import {
-  LIMITE_DE_ANEXOS,
+  LIMITE_DE_ANEXOS_DO_EDITAL,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
 } from '@uniplus/shared-data/envio-de-documentos';
 
@@ -54,7 +54,7 @@ export class ArquivosDaRetificacaoComponent {
   protected readonly nomeDoCampoDaRetificacao = nomeDoCampoDaRetificacao;
   protected readonly identificadorDoAnexo = identificadorDoAnexo;
   protected readonly arquivos = inject(ArquivosDaRetificacao);
-  protected readonly limite = LIMITE_DE_ANEXOS;
+  protected readonly limite = LIMITE_DE_ANEXOS_DO_EDITAL;
   protected readonly tamanho = TAMANHO_MAXIMO_DO_ANEXO_MB;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly acompanhamento = acompanharLeitura({

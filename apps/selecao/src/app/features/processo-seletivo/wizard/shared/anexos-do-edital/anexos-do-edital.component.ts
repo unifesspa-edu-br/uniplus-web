@@ -26,7 +26,7 @@ import {
   type AlvoDoEnvio,
   type RotasDoEnvio,
   EXTENSOES_DO_ANEXO,
-  LIMITE_DE_ANEXOS,
+  LIMITE_DE_ANEXOS_DO_EDITAL,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
   nomeNoDownload,
   campoDoAnexo,
@@ -97,7 +97,7 @@ export class AnexosDoEditalComponent {
   });
 
   readonly extensoes = EXTENSOES_DO_ANEXO;
-  readonly limite = LIMITE_DE_ANEXOS;
+  readonly limite = LIMITE_DE_ANEXOS_DO_EDITAL;
   readonly tamanhoMaximoMb = TAMANHO_MAXIMO_DO_ANEXO_MB;
 
   readonly recusa = signal<string | null>(null);

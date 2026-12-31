@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { ReactiveFormsModule } from '@angular/forms';
 import {
   EXTENSOES_DO_ANEXO,
-  LIMITE_DE_ANEXOS,
+  LIMITE_DE_ANEXOS_DO_ATO,
   TAMANHO_MAXIMO_DO_ANEXO_MB,
   TAMANHO_MAXIMO_DO_DOCUMENTO_PRINCIPAL_MB,
   nomeNoDownload,
@@ -44,7 +44,7 @@ export class AtoDaChamadaComponent {
 
   protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly extensoesDoAnexo = EXTENSOES_DO_ANEXO;
-  protected readonly limiteDeAnexos = LIMITE_DE_ANEXOS;
+  protected readonly limiteDeAnexos = LIMITE_DE_ANEXOS_DO_ATO;
   protected readonly tamanhoMaximoDoAnexoMb = TAMANHO_MAXIMO_DO_ANEXO_MB;
   protected readonly tamanhoMaximoDoPrincipalMb = TAMANHO_MAXIMO_DO_DOCUMENTO_PRINCIPAL_MB;
   protected readonly apenasPdf = ['application/pdf'];

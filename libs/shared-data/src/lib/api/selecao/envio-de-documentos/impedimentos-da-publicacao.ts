@@ -1,5 +1,5 @@
 import type { EnviosDeArquivos } from './envios-de-arquivos';
-import { LIMITE_DE_ANEXOS, recusaDoNomeDoAnexo } from './regras-dos-anexos';
+import { LIMITE_DE_ANEXOS_DO_ATO, recusaDoNomeDoAnexo } from './regras-dos-anexos';
 
 /** Os arquivos do formulário, para conferir antes de publicar. */
 export interface ArquivosParaPublicar {
@@ -28,8 +28,8 @@ function impedimentosDoPrincipal(principal: EnviosDeArquivos): readonly string[]
 
 function impedimentosDosAnexos(anexos: EnviosDeArquivos): readonly string[] {
   return [
-    ...(anexos.arquivos().length > LIMITE_DE_ANEXOS
-      ? [`O documento aceita no máximo ${LIMITE_DE_ANEXOS} anexos.`]
+    ...(anexos.arquivos().length > LIMITE_DE_ANEXOS_DO_ATO
+      ? [`O documento aceita no máximo ${LIMITE_DE_ANEXOS_DO_ATO} anexos.`]
       : []),
     ...(anexos.naoConfirmados() > 0 ? [ANEXO_NAO_ENVIADO_POR_COMPLETO] : []),
     ...recusasDosNomesDosAnexos(anexos),

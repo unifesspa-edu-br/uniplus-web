@@ -1,4 +1,4 @@
-import { LIMITE_DE_ANEXOS } from '@uniplus/shared-data/envio-de-documentos';
+import { LIMITE_DE_ANEXOS_DO_EDITAL } from '@uniplus/shared-data/envio-de-documentos';
 import { describe, expect, it } from 'vitest';
 
 import type { AnexoDoEdital } from '../../processo-seletivo.models';
@@ -35,13 +35,21 @@ describe('anexos na publicação', () => {
     ]);
   });
 
+  it('não acusa excesso com 20 anexos, o limite do edital', () => {
+    const todos = Array.from({ length: 20 }, (_, i) =>
+      anexo({ id: `${i}`, documentoAPublicarId: `${i}` }),
+    );
+
+    expect(mensagensDosAnexos(todos)).toEqual([]);
+  });
+
   it('acusa mais anexos que o limite do edital', () => {
-    const muitos = Array.from({ length: LIMITE_DE_ANEXOS + 1 }, (_, i) =>
+    const muitos = Array.from({ length: LIMITE_DE_ANEXOS_DO_EDITAL + 1 }, (_, i) =>
       anexo({ id: `${i}`, documentoAPublicarId: `${i}` }),
     );
 
     expect(mensagensDosAnexos(muitos)).toEqual([
-      `O edital aceita no máximo ${LIMITE_DE_ANEXOS} anexos.`,
+      `O edital aceita no máximo ${LIMITE_DE_ANEXOS_DO_EDITAL} anexos.`,
     ]);
   });
 });
