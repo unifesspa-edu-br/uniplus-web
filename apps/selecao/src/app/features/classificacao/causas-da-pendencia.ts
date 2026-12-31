@@ -52,11 +52,6 @@ export const CAUSAS_DA_PENDENCIA: Readonly<
       'Nenhuma inscrição sem o curso da lista de espera. Essa pendência só aparece quando não há outra pendência nem empate na última vaga de um curso.',
     linhaSemEdicao: null,
   },
-  [CausaDaPendenciaDoCalculoCodigo.LINHAS_DO_INEP_ELIMINADAS]: {
-    codigoDaRecusa: 'uniplus.selecao.notas_do_enem.linhas_do_inep_eliminadas',
-    listaVazia: 'Nenhuma inscrição com todas as linhas do INEP eliminadas.',
-    linhaSemEdicao: EDICAO_NAO_INFORMADA,
-  },
 };
 
 const CAUSAS = Object.values(CausaDaPendenciaDoCalculoCodigo);

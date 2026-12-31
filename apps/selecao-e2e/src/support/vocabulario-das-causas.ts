@@ -10,7 +10,6 @@ const CAUSAS = [
   ['NOTA_AUSENTE', 'Nota ausente'],
   ['NOTA_DIVERGENTE', 'Nota diferente dos pesos atuais'],
   ['DADO_DE_DESEMPATE_AUSENTE', 'Dado de desempate ausente'],
-  ['LINHAS_DO_INEP_ELIMINADAS', 'Linhas do INEP todas eliminadas'],
   ['SEM_CURSO_DA_LISTA_DE_ESPERA', 'Sem curso da lista de espera'],
 ].map(([codigo, rotulo]) => ({ codigo, rotulo, descricao: `Explicação de «${rotulo}».` }));
 
