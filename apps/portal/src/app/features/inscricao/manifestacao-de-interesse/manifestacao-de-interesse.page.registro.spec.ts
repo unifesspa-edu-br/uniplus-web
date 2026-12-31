@@ -147,6 +147,9 @@ describe('manifestação de interesse: o registro', () => {
     await cenario.responder(ROTA_DA_MANIFESTACAO, manifestacao([chamada('ENCERRADO')]));
 
     expect(cenario.texto(cenario.tela().querySelector('.alert--danger'))).toContain(orientacao);
+    expect(cenario.texto(cenario.tela().querySelector('.alert--danger'))).toContain(
+      'Não foi possível registrar a manifestação',
+    );
     expect(cenario.texto()).toContain('Prazo encerrado sem manifestação');
     expect(cenario.botao('Manifestar interesse')).toBeNull();
   });
@@ -159,6 +162,8 @@ describe('manifestação de interesse: o registro', () => {
     await cenario.responder(ROTA_DA_MANIFESTACAO, ABERTA);
 
     expect(cenario.texto()).toContain('Não recebemos a resposta do servidor.');
+    expect(cenario.texto()).toContain('Sem resposta do servidor');
+    expect(cenario.texto()).not.toContain('Não foi possível registrar a manifestação');
     expect(cenario.botao('Manifestar interesse')).not.toBeNull();
   });
 });

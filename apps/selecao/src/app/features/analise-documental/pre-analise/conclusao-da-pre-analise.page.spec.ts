@@ -140,6 +140,8 @@ describe('conclusão e reabertura da pré-análise', () => {
 
     primeiro.error(new ProgressEvent('error'), { status: 0, statusText: '' });
     await tela.assentar();
+    expect(tela.texto()).toContain('Sem resposta do servidor');
+    expect(tela.texto()).not.toContain('Não foi possível concluir a pré-análise');
     confirmarSaida.mockClear();
     tela.fixture.componentInstance.confirmarSaida();
     await tela.clicar('Repetir envio');
@@ -164,6 +166,19 @@ describe('conclusão e reabertura da pré-análise', () => {
 
     expect(conclusao().textContent).toContain('mudaram em outra aba');
     expect(document.activeElement?.hasAttribute('data-recusa-geral')).toBe(true);
+  });
+
+  it('com recusa da API, o título diz que a conclusão não aconteceu', async () => {
+    await tela.abrir();
+    await marcarTudoEGravar();
+    await confirmarAConclusao();
+
+    await tela.recusar(tela.unicoPedido(URL_DAS_CONCLUSOES), 422, {
+      code: 'uniplus.selecao.pre_analise.recusada',
+      title: 'A pré-análise não pode ser concluída agora.',
+    });
+
+    expect(tela.texto()).toContain('Não foi possível concluir a pré-análise');
   });
 
   it('mostra em cada item as recusas que a API aponta nas marcações', async () => {

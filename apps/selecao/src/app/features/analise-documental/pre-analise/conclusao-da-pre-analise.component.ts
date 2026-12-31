@@ -8,7 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import type { DesfechoDoComando } from '@uniplus/shared-core/http';
+import { TITULO_SEM_RESPOSTA, type DesfechoDoComando } from '@uniplus/shared-core/http';
 import {
   SituacaoDoCadastroCodigo,
   type ComandoSobreOCadastro,
@@ -22,6 +22,7 @@ import {
   recusaVista,
   levarOFocoARecusa,
   RecusaNoDialogoComponent,
+  soFaltouAResposta,
 } from '@uniplus/shared-ui/components';
 
 import { GravacaoDoRascunho } from '../cadastro/gravacao-do-rascunho';
@@ -121,11 +122,12 @@ export class ConclusaoDaPreAnaliseComponent {
     const recusa = this.atos.conclusao.recusa() ?? this.atos.reabertura.recusa();
     return recusaVista(recusa, {}, TABELA_DA_PRE_ANALISE);
   });
-  protected readonly tituloDaRecusa = computed(() =>
-    this.atos.reabertura.recusa()
+  protected readonly tituloDaRecusa = computed(() => {
+    if (soFaltouAResposta(this.recusa())) return TITULO_SEM_RESPOSTA;
+    return this.atos.reabertura.recusa()
       ? 'Não foi possível reabrir a pré-análise'
-      : 'Não foi possível concluir a pré-análise',
-  );
+      : 'Não foi possível concluir a pré-análise';
+  });
 
   protected acionar(): void {
     if (this.idDoMotivo() !== null) return;

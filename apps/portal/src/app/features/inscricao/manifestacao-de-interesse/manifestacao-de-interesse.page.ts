@@ -105,7 +105,7 @@ export class ManifestacaoDeInteressePage implements OnChanges {
   });
   protected readonly recusa = computed(() => {
     const resultado = this.registro.resultado();
-    return resultado?.tipo === 'recusada' ? resultado.orientacao : null;
+    return resultado?.tipo === 'recusada' ? resultado : null;
   });
 
   protected confirmar(): void {

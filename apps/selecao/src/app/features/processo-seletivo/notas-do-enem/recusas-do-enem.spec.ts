@@ -323,9 +323,32 @@ describe('explicarRecusa na decisão', () => {
   it('sem resposta orienta a conferir a decisão antes de tentar novamente', () => {
     const recusa = explicarRecusa(problema(0, CLIENT_PROBLEM_CODES.NETWORK_ERROR), 'decisao');
 
-    expect(recusa.titulo).toBe('Não foi possível concluir a operação.');
+    expect(recusa.titulo).toBe('Sem resposta do servidor');
     expect(recusa.orientacao).toContain('Releia a lista de conflitos');
     expect(recusa.relerConflitos).toBe(false);
     expect(recusa.pagina).toBeNull();
+  });
+});
+
+describe('título da recusa sem resposta', () => {
+  const semResposta = problema(0, CLIENT_PROBLEM_CODES.NETWORK_ERROR);
+
+  it.each(['envio', 'importacao', 'decisao'] as const)(
+    'no envio (%s), não afirma a falha',
+    (contexto) => {
+      expect(explicarRecusa(semResposta, contexto).titulo).toBe('Sem resposta do servidor');
+    },
+  );
+
+  it.each(['parte', 'lote'] as const)('na consulta (%s), mantém o título', (contexto) => {
+    expect(explicarRecusa(semResposta, contexto).titulo).toBe(
+      'Não foi possível concluir a operação.',
+    );
+  });
+
+  it('com resposta de erro do servidor, mantém o título', () => {
+    expect(explicarRecusa(problema(500, 'uniplus.internal'), 'envio').titulo).toBe(
+      'Não foi possível concluir a operação.',
+    );
   });
 });

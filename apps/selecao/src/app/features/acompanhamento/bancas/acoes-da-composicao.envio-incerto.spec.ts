@@ -174,3 +174,48 @@ describe('Descarte do encerramento', () => {
     expect(notificacoes.error).not.toHaveBeenCalled();
   });
 });
+
+describe('Título do aviso das ações da composição', () => {
+  const semResposta = apiFailure(
+    { type: '', title: '', status: 0, code: 'uniplus.client.network_error', traceId: '' },
+    0,
+    new HttpHeaders(),
+  );
+
+  it.each([
+    ['sem resposta', semResposta, 'Sem resposta do servidor', 'Sem resposta do servidor'],
+    [
+      'com recusa da API',
+      falha,
+      'Não foi possível retirar a pessoa',
+      'Não foi possível encerrar a substituição',
+    ],
+  ])('%s', async (_caso, resposta, naRetirada, noEncerramento) => {
+    const notificacoes = { success: vi.fn(), error: vi.fn() };
+    TestBed.configureTestingModule({
+      providers: [
+        AcoesDaComposicao,
+        EnviosDasBancas,
+        CAPACIDADES_DO_TESTE,
+        {
+          provide: ComposicaoDasBancasApi,
+          useValue: {
+            retirarIntegrante: () => of(resposta),
+            anteciparFimDaSubstituicao: () => of(resposta),
+          },
+        },
+        { provide: NotificationService, useValue: notificacoes },
+      ],
+    });
+    const acoes = TestBed.inject(AcoesDaComposicao);
+    TestBed.tick();
+
+    await acoes.retirar(LOCAL_DA_FASE, 'designacao');
+    await acoes.anteciparFim(LOCAL_DA_FASE, 'substituicao');
+
+    expect(notificacoes.error.mock.calls.map(([titulo]) => titulo)).toEqual([
+      naRetirada,
+      noEncerramento,
+    ]);
+  });
+});

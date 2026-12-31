@@ -53,6 +53,29 @@ describe('pedido de reenvio que não foi gravado', () => {
     expect(aberto()).toBe(false);
   });
 
+  const tituloDoAviso = () => dialogo().querySelector('.alert__title')?.textContent?.trim();
+
+  it('sem resposta, o aviso não afirma que o pedido deixou de ser gravado', async () => {
+    await tela.abrir();
+    await tela.pedirReenvio(BOTAO_DA_RENDA, 'Ilegível.');
+
+    envio().error(new ProgressEvent('error'), { status: 0, statusText: '' });
+    await tela.assentar();
+    await tela.responder(cadastroEmPreAnalise());
+
+    expect(tituloDoAviso()).toBe('Sem resposta do servidor');
+  });
+
+  it('recusado sem campo, o aviso diz que o pedido não foi gravado', async () => {
+    await tela.abrir();
+    await tela.pedirReenvio(BOTAO_DA_RENDA, 'Ilegível.');
+
+    await tela.recusar(envio(), 422, { title: 'O cadastro não aceita pedidos agora.' });
+    await tela.responder(cadastroEmPreAnalise());
+
+    expect(tituloDoAviso()).toBe('O pedido não foi gravado');
+  });
+
   it('mudada a explicação durante o envio recusado, o motivo não passa para ela', async () => {
     await tela.abrir();
     await tela.pedirReenvio(BOTAO_DA_RENDA, 'Ilegível.');

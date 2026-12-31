@@ -1,3 +1,5 @@
+import type { TestRequest } from '@angular/common/http/testing';
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { conteudoInicial } from '@uniplus/shared-inscricao/formulario';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -8,6 +10,7 @@ import {
   proximoPasso,
   relato,
   ROTA_APLICACAO,
+  ROTA_INSCRICAO,
   ROTA_PROCESSO,
   usarPasso,
   type ContextoDoPasso,
@@ -165,6 +168,79 @@ describe('FormularioPassoComponent: modelo em respostas incertas', () => {
         servicoDeModelos().recusas().has('HABILITACAO'),
         'a recusa da habilitação era só o bloqueio',
       ).toBe(false);
+    });
+
+    it('a nova tentativa com a consulta do processo sem resposta não é chamada de recusa', async () => {
+      await iniciarAplicacaoComRespostaIncerta();
+      pedirModelo('INSCRICAO');
+      const nova = fixture.componentInstance.confirmarAplicacao();
+      controller.expectOne(ROTA_PROCESSO).error(new ProgressEvent('error'));
+      await nova;
+      fixture.detectChanges();
+
+      const naAba = host.querySelector('#form-0-recusa-modelo')?.textContent ?? '';
+      expect(naAba).toContain(MENSAGEM_SEM_RESPOSTA);
+      expect(naAba).not.toContain('recusada');
+    });
+
+    it('a nova tentativa com o envio da cópia sem resposta não é chamada de recusa', async () => {
+      await iniciarAplicacaoComRespostaIncerta();
+      pedirModelo('INSCRICAO');
+      const nova = fixture.componentInstance.confirmarAplicacao();
+      controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
+      await proximoPasso();
+      controller.expectOne(ROTA_APLICACAO).error(new ProgressEvent('error'));
+      await nova;
+      fixture.detectChanges();
+
+      const naAba = host.querySelector('#form-0-recusa-modelo')?.textContent ?? '';
+      expect(naAba).toContain(MENSAGEM_SEM_RESPOSTA);
+      expect(naAba).toContain('Não foi possível confirmar se o modelo');
+      expect(naAba).not.toContain('recusada');
+    });
+
+    /** A cópia chega sem a fase, e o cabeçalho é declarado de novo: `responder` atende esse envio. */
+    async function copiarERedeclararCabecalho(
+      responder: (envio: TestRequest) => void,
+    ): Promise<string> {
+      const aplicacao = escolherEAplicar('INSCRICAO', 'insc');
+      controller.expectOne(ROTA_PROCESSO).flush(PROCESSO_COM_DERIVACOES);
+      await proximoPasso();
+      controller.expectOne(ROTA_APLICACAO).flush(relato('INSCRICAO'));
+      await proximoPasso();
+      const semFase = { ...INSCRICAO_COPIADA, faseId: null };
+      controller
+        .expectOne(ROTA_PROCESSO)
+        .flush({ ...PROCESSO_COM_DERIVACOES, formularios: [semFase] });
+      await proximoPasso();
+      responder(controller.expectOne((r) => r.method === 'PUT' && r.url === ROTA_INSCRICAO));
+      await aplicacao;
+      return servicoDeModelos().resumos().get('INSCRICAO')?.join(' ') ?? '';
+    }
+
+    it('sem resposta ao declarar de novo o cabeçalho, não afirma que ele não foi gravado', async () => {
+      const resumo = await copiarERedeclararCabecalho((envio) =>
+        envio.error(new ProgressEvent('error')),
+      );
+
+      expect(resumo).toContain(
+        `Não foi possível confirmar a gravação do cabeçalho do formulário. ${MENSAGEM_SEM_RESPOSTA} Grave o passo para declará-lo.`,
+      );
+      expect(resumo).not.toContain('não foi gravado');
+    });
+
+    it('com a recusa da API ao declarar de novo o cabeçalho, diz que ele não foi gravado', async () => {
+      const resumo = await copiarERedeclararCabecalho((envio) =>
+        envio.flush(RESPOSTA_DE_MODELO_RECUSADO, {
+          status: 422,
+          statusText: 'Unprocessable Entity',
+          headers: PROBLEM_JSON,
+        }),
+      );
+
+      expect(resumo).toContain(
+        'O cabeçalho do formulário não foi gravado: O modelo não serve a este processo. Grave o passo para declará-lo.',
+      );
     });
 
     it('com a cópia confirmada e a releitura falhando, a aba diz que o modelo foi aplicado e pede recarregar', async () => {

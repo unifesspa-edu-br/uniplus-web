@@ -9,10 +9,8 @@
 <div #avisoDoResultado class="manifestacao__resultado" tabindex="-1">
   @if (registrada(); as mensagem) {
   <ui-alert variant="success" heading="Manifestação registrada">{{ mensagem }}</ui-alert>
-  } @if (recusa(); as orientacao) {
-  <ui-alert variant="danger" heading="Não foi possível registrar a manifestação">
-    {{ orientacao }}
-  </ui-alert>
+  } @if (recusa(); as recusada) {
+  <ui-alert variant="danger" [heading]="recusada.titulo">{{ recusada.orientacao }}</ui-alert>
   } @if (!consulta.data() && comprovanteRecebido(); as comprovante) {
   <!-- A releitura falhou: o comprovante que o registro devolveu não se perde. -->
   <ptl-comprovante-da-manifestacao [comprovante]="comprovante" />

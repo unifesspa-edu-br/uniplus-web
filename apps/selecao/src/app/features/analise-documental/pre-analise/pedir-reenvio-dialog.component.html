@@ -7,7 +7,9 @@
   <div class="form-grid form-grid--1col" [id]="idDoCorpo">
     @if (falhaGeral(); as motivo) {
       <div data-recusa-geral tabindex="-1">
-        <ui-alert variant="danger" heading="O pedido não foi gravado">{{ motivo }}</ui-alert>
+        <ui-alert variant="danger" [heading]="motivo | tituloDoAviso: 'O pedido não foi gravado'">{{
+          motivo
+        }}</ui-alert>
       </div>
     }
     @if (preparo.ponto(); as ponto) {

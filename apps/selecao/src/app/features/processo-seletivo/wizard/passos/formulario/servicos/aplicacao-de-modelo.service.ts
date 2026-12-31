@@ -6,6 +6,7 @@ import {
   isApiOk,
   ProblemI18nService,
   type ApiResult,
+  ehTextoDeFaltaDeResposta,
 } from '@uniplus/shared-core/http';
 import { ModelosFormularioApi, type ModeloFormularioView } from '@uniplus/shared-data/configuracao';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
@@ -49,9 +50,8 @@ function textoDaRecusa(
   const nome = nomeDoFormulario(codigo);
   if (emAberto === undefined) return `O modelo não foi aplicado ao ${nome}. ${desfecho.recusa}`;
   const texto = textoDaAplicacaoEmAberto(nome, emAberto);
-  return desfecho.copiaConfirmada === null
-    ? `A nova tentativa foi recusada: ${desfecho.recusa} ${texto}`
-    : `${desfecho.recusa} ${texto}`;
+  const recusada = desfecho.copiaConfirmada === null && !ehTextoDeFaltaDeResposta(desfecho.recusa);
+  return `${recusada ? 'A nova tentativa foi recusada: ' : ''}${desfecho.recusa} ${texto}`;
 }
 
 /**

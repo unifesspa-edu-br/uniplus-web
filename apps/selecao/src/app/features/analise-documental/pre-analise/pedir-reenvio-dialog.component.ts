@@ -20,6 +20,7 @@ import {
   ValorEmConsultaComponent,
   levarOFocoARecusa,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 
 import { GravacaoDoRascunho } from '../cadastro/gravacao-do-rascunho';
 import { AtosDaPreAnalise } from './atos-da-pre-analise';
@@ -48,6 +49,7 @@ const GRAVANDO = 'Gravando o pedido. Se você fechar esta janela, a gravação c
   selector: 'sel-pedir-reenvio-dialog',
   standalone: true,
   imports: [
+    TituloDoAvisoPipe,
     AlertComponent,
     ReactiveFormsModule,
     DialogComponent,

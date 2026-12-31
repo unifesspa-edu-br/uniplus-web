@@ -9,6 +9,7 @@ import {
   FalhaDeLeituraComponent,
   type LeituraAcompanhada,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 
 import { resumoDaRecusa } from '../../wizard/shared/resumo-da-recusa';
 
@@ -18,7 +19,7 @@ const { PRONTO, FALHOU, DESCARTADO, SUBSTITUIDO } = SituacaoDoDocumentoDoResulta
 @Component({
   selector: 'sel-documentos-gerados',
   standalone: true,
-  imports: [AlertComponent, FalhaDeLeituraComponent],
+  imports: [TituloDoAvisoPipe, AlertComponent, FalhaDeLeituraComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './documentos-gerados.component.html',
 })

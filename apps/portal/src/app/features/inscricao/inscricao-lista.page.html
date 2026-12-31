@@ -161,7 +161,9 @@
     O rascunho e tudo o que você preencheu nele serão apagados. Esta ação não pode ser desfeita.
   </p>
   } @if (erroDaAcao(); as erro) {
-  <ui-alert variant="danger" heading="Não foi possível concluir">{{ erro }}</ui-alert>
+  <ui-alert variant="danger" [heading]="erro | tituloDoAviso: 'Não foi possível concluir'"
+    >{{ erro }}</ui-alert
+  >
   } }
   <div uiDialogFooter class="inscricao-dialogo__rodape">
     <button

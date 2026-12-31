@@ -26,6 +26,7 @@ import {
   obrigatoriedadeNaFase,
   type FaseQueRespondeFormulario,
 } from './obrigatoriedade-na-fase';
+import { fraseDaFalhaDoEnvio } from '@uniplus/shared-core/http';
 
 /** O que o editor compartilhado recebe como finalidade de um formulário que não é a inscrição. */
 const OUTRO_FORMULARIO = 'OUTRO_FORMULARIO';
@@ -203,7 +204,9 @@ function textosDaAba(
 function recusasDaAba(textos: TextosDasAbas, codigo: string, nome: string) {
   const motivo = textos.recusasDaRemocao.get(codigo);
   const recusaDaRemocao =
-    motivo === undefined ? null : `O formulário ${nome} não foi removido. ${motivo}`;
+    motivo === undefined
+      ? null
+      : fraseDaFalhaDoEnvio(motivo, `O formulário ${nome} não foi removido`, `formulário ${nome}`);
   const recusaDaAplicacao = textos.recusasDaAplicacao.get(codigo) ?? null;
   const recusada = [recusaDaRemocao, recusaDaAplicacao].some((recusa) => recusa !== null);
   return {

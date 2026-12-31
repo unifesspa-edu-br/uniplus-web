@@ -3,6 +3,8 @@ import { firstValueFrom } from 'rxjs';
 import {
   comRecusaDePermissaoTratadaNaChamada,
   type RecusaDoComando,
+  ehFalhaDoCliente,
+  TITULO_SEM_RESPOSTA,
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { ComposicaoDasBancasApi, type LocalDaBanca } from '@uniplus/shared-data/selecao';
@@ -74,7 +76,7 @@ export class AcoesDaComposicao {
     try {
       return this.avisarResultado(titulo, sucesso, await enviar());
     } catch {
-      return this.avisarFalha(titulo);
+      return this.avisarFalha();
     } finally {
       this.ocupada.set(false);
     }
@@ -89,15 +91,20 @@ export class AcoesDaComposicao {
     return resultado;
   }
 
-  private avisarFalha(titulo: string): ResultadoDaAcao {
-    this.notificacoes.error(titulo, TEXTO_DA_RESPOSTA_INCERTA);
+  private avisarFalha(): ResultadoDaAcao {
+    this.notificacoes.error(TITULO_SEM_RESPOSTA, TEXTO_DA_RESPOSTA_INCERTA);
     return { descartado: false, recusa: { problema: null, incerta: true } };
   }
 
   private avisar(titulo: string, sucesso: string, recusa: RecusaDoComando | null): void {
     if (recusa === null) this.notificacoes.success(sucesso);
-    else this.notificacoes.error(titulo, textoDaRecusa(recusa));
+    else this.notificacoes.error(tituloDoAviso(recusa, titulo), textoDaRecusa(recusa));
   }
+}
+
+/** Sem problema da API, ou com falha do cliente, não se sabe se o pedido chegou. */
+function tituloDoAviso({ problema }: RecusaDoComando, tituloDaRecusa: string): string {
+  return problema === null || ehFalhaDoCliente(problema) ? TITULO_SEM_RESPOSTA : tituloDaRecusa;
 }
 
 function textoDaRecusa(recusa: RecusaDoComando): string {

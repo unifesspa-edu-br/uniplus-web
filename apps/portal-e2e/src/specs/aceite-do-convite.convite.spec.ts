@@ -235,7 +235,7 @@ test('falha de rede e mudança da unidade pedem novo aceite, e o aceite conclui'
   await page.route('**/convites-de-assinante/aceite', (rota) => rota.abort(), { times: 1 });
   await botao.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('main')).toContainText('Não foi possível concluir');
+  await expect(page.getByRole('main')).toContainText('Sem resposta do servidor');
   expect(await guardada(page)).toBe(cadastro.referencia);
   await page.getByRole('button', { name: 'Tentar novamente' }).click();
   await esperarConvite(page);
