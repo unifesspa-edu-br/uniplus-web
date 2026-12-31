@@ -67,6 +67,7 @@ const EVENTO_COM_DOCUMENTOS: EventoDaLinhaDoTempoResponse = {
   tipo: { codigo: 'EDITAL_ABERTURA', nome: 'Edital de abertura' },
   descricao: null,
   documentoUrl: null,
+  papel: null,
   documentos: [
     documento('principal', 'edital-020-2026.pdf'),
     documento('anexo', 'anexo-i-cronograma.pdf'),

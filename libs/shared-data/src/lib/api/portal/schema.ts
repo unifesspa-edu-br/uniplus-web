@@ -91,11 +91,16 @@ export interface components {
             /** Format: uri */
             readonly documentoUrl: null | string;
             readonly documentos: readonly components["schemas"]["DocumentoDoEventoResponse"][];
+            readonly papel: null | components["schemas"]["PapelDaPublicacaoResponse"];
             readonly corrigidaPor?: null | components["schemas"]["CorrecaoDoEventoResponse"];
             readonly substituidaPor?: null | components["schemas"]["SubstituicaoDoEventoResponse"];
         };
         /** @enum {string} */
         readonly NaturezaDaCorrecaoDoEvento: NaturezaDaCorrecaoDoEvento;
+        readonly PapelDaPublicacaoResponse: {
+            readonly codigo: string;
+            readonly rotulo: string;
+        };
         /** @enum {string} */
         readonly PapelDoDocumento: PapelDoDocumento;
         readonly PingResponse: {

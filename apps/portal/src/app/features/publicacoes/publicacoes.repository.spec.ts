@@ -50,6 +50,7 @@ function pagina(certame: CertameParaPublicacoes): CertamePublicoResponse {
         tipo: { codigo: 'EDITAL_RETIFICACAO', nome: 'Retificação' },
         descricao: 'Corrige o cronograma.',
         documentoUrl: `${ACERVO}/${certame.identificadorLegivel}/retificacao.pdf`,
+        papel: null,
         documentos: [
           {
             papel: PapelDoDocumento.anexo,
@@ -76,6 +77,7 @@ function pagina(certame: CertameParaPublicacoes): CertamePublicoResponse {
         tipo: { codigo: 'EDITAL_ABERTURA', nome: 'Edital de abertura' },
         descricao: null,
         documentoUrl: null,
+        papel: null,
         documentos: [],
       },
     ],

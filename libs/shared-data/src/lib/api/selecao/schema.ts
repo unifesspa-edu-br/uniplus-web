@@ -5727,6 +5727,7 @@ export interface components {
             readonly provaPresencial: components["schemas"]["ProvaPresencialCertameDto"];
             readonly situacao?: null | components["schemas"]["SituacaoDoCertame"];
             readonly editaisPublicados?: null | readonly components["schemas"]["EditalPublicadoCertameDto"][];
+            readonly papeisPorAto?: null | readonly components["schemas"]["PapelDoAtoCertameDto"][];
         };
         readonly ChamadaDaAgendaDto: {
             /** Format: uuid */
@@ -12721,6 +12722,11 @@ export interface components {
          * @enum {string}
          */
         readonly PapelDaPublicacaoPrevistaCodigo: PapelDaPublicacaoPrevistaCodigo;
+        readonly PapelDoAtoCertameDto: {
+            /** Format: uuid */
+            readonly atoId: string;
+            readonly papel: null | components["schemas"]["PapelDaPublicacaoPrevista"];
+        };
         readonly ParametrosDoCriterioDesempateDto: {
             /** Format: uuid */
             readonly etapaRef: null | string;
@@ -19825,7 +19831,7 @@ export interface operations {
             /** @description OK */
             readonly 200: {
                 headers: {
-                    /** @description Selo da representação servida, no formato "{versaoDaProjecao}:{hashDaConfiguracao}:{situacao}:{resumoDosEditais}". Devolva-o no If-None-Match da próxima leitura: a resposta é de revalidação obrigatória (Cache-Control: no-cache), e o selo é o que permite receber 304 em vez do documento inteiro. Esta rota é somente leitura e não aceita If-Match. */
+                    /** @description Selo da representação servida, no formato "{versaoDaProjecao}:{hashDaConfiguracao}:{situacao}:{resumoDosEditais}:{resumoDosPapeis}". Devolva-o no If-None-Match da próxima leitura: a resposta é de revalidação obrigatória (Cache-Control: no-cache), e o selo é o que permite receber 304 em vez do documento inteiro. Esta rota é somente leitura e não aceita If-Match. */
                     readonly ETag?: string;
                     readonly [name: string]: unknown;
                 };
@@ -19836,7 +19842,7 @@ export interface operations {
             /** @description Not Modified */
             readonly 304: {
                 headers: {
-                    /** @description Selo da representação servida, no formato "{versaoDaProjecao}:{hashDaConfiguracao}:{situacao}:{resumoDosEditais}". Devolva-o no If-None-Match da próxima leitura: a resposta é de revalidação obrigatória (Cache-Control: no-cache), e o selo é o que permite receber 304 em vez do documento inteiro. Esta rota é somente leitura e não aceita If-Match. */
+                    /** @description Selo da representação servida, no formato "{versaoDaProjecao}:{hashDaConfiguracao}:{situacao}:{resumoDosEditais}:{resumoDosPapeis}". Devolva-o no If-None-Match da próxima leitura: a resposta é de revalidação obrigatória (Cache-Control: no-cache), e o selo é o que permite receber 304 em vez do documento inteiro. Esta rota é somente leitura e não aceita If-Match. */
                     readonly ETag?: string;
                     readonly [name: string]: unknown;
                 };
