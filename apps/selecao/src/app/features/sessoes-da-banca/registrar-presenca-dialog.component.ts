@@ -175,7 +175,9 @@ export class RegistrarPresencaDialogComponent {
     const aceito = await this.pedidoIncerto.enviar(registro, corpo, (contexto) =>
       this.api.registrarPresencas(local, alvo.sessao, pedido, contexto),
     );
-    if (aceito && this.comandos.daBancaEmVista(local)) return this.comandos.concluirRegistro();
+    if (aceito && this.comandos.daBancaEmVista(local)) {
+      return this.comandos.concluirRegistro(registro);
+    }
     if (aceito || this.destroyRef.destroyed) return;
     this.comandos.acompanharRecusa(this.envio.recusa());
     levarOFocoARecusa(this.injector, this.idDoCorpo);

@@ -12,7 +12,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import type { LocalDaBancaDeAvaliacao, SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
 
 import type { ValoresDaSessao } from './campos-da-sessao';
-import { EnviosDaAgenda } from './envios-da-agenda';
+import { EnviosDaAgenda, type RegistroEnviado } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { MarcacaoDePessoas, type PessoaMarcada } from './marcacao-de-pessoas';
 import {
@@ -112,7 +112,12 @@ export class ComandosDaAgenda {
     this.notificacoes.success('Sessão alterada');
   }
 
-  concluirRegistro(): void {
+  concluirRegistro({ alvo, pedido }: RegistroEnviado): void {
+    const participacoes = new Set(pedido.registros.map(({ participacaoId }) => participacaoId));
+    const convocacoes = alvo.sessao.participantes
+      .filter(({ participacaoId }) => participacoes.has(participacaoId))
+      .map(({ convocacaoId }) => convocacaoId);
+    this.marcacao.desmarcarConvocacoes(convocacoes);
     this.fechar();
     this.estado.reler();
     this.notificacoes.success('Frequência registrada.');

@@ -17,14 +17,18 @@ describe('conclusão do registro de frequência', () => {
       providers: [
         ComandosDaAgenda,
         { provide: EstadoDaAgenda, useValue: { local: signal({}), reler } },
-        { provide: MarcacaoDePessoas, useValue: {} },
+        { provide: MarcacaoDePessoas, useValue: { desmarcarConvocacoes: vi.fn() } },
         { provide: EnviosDaAgenda, useValue: { descartar: vi.fn() } },
         { provide: NotificationService, useValue: { success } },
       ],
     });
     const comandos = TestBed.inject(ComandosDaAgenda);
     comandos.abrir({ tipo: 'registrar', sessao: sessaoPresencial() });
-    comandos.concluirRegistro();
+    comandos.concluirRegistro({
+      local: { processoId: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' },
+      alvo: { sessao: sessaoPresencial(), periodo: 'período' },
+      pedido: { registros: [] },
+    });
     expect(comandos.aberto()).toBeNull();
     expect(reler).toHaveBeenCalledOnce();
     expect(success).toHaveBeenCalledExactlyOnceWith('Frequência registrada.');
