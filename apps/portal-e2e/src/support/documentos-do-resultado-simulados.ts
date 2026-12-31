@@ -46,6 +46,7 @@ const pagina: CertamePublicoResponse = {
       tipo: { codigo: 'RESULTADO', nome: 'Resultado' },
       descricao: null,
       documentoUrl: null,
+      papel: { codigo: 'PRELIMINAR', rotulo: 'Preliminar' },
       documentos: [
         {
           papel: 'principal' as PapelDoDocumento,
