@@ -9,6 +9,7 @@ import {
   output,
   untracked,
 } from '@angular/core';
+import { ehTextoDeFaltaDeResposta } from '@uniplus/shared-core/http';
 import type { ItemDeConferenciaDto, RespostaDaConferencia } from '@uniplus/shared-data/selecao';
 
 import {
@@ -91,8 +92,16 @@ export class ListaDeConferenciaComponent {
   });
   /** Texto fixo, para o leitor de tela anunciar a falha uma vez e não a cada item. */
   protected readonly falha = computed(() => {
-    const houve = Object.values(this.gravacao() ?? {}).some((s) => s?.situacao === 'falha');
-    return houve ? 'Há marcações que não foram gravadas. Veja o motivo em cada item.' : '';
+    const motivos = Object.values(this.gravacao() ?? {}).flatMap((s) =>
+      s?.situacao === 'falha' ? [s.motivo] : [],
+    );
+    if (motivos.length === 0) return '';
+    const semResposta = motivos.filter(ehTextoDeFaltaDeResposta).length;
+    if (semResposta === motivos.length)
+      return 'Há marcações sem resposta do servidor. Veja cada item.';
+    if (semResposta === 0)
+      return 'Há marcações que não foram gravadas. Veja o motivo em cada item.';
+    return 'Há marcações recusadas ou sem resposta do servidor. Veja o motivo em cada item.';
   });
 
   protected responder(chave: string, resposta: RespostaDaConferencia | null): void {
