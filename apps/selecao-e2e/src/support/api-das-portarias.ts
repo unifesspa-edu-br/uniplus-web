@@ -285,7 +285,10 @@ async function atenderArmazenamento(route: Route): Promise<void> {
     'access-control-allow-headers': '*',
     etag: '"etag-do-termo"',
   };
-  if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+  const metodo = route.request().method();
+  if (metodo === 'OPTIONS') return route.fulfill({ status: 204, headers });
+  // Como no armazenamento real, a resposta ao envio não tem corpo.
+  if (metodo === 'PUT') return route.fulfill({ status: 200, headers });
   await route.fulfill({ status: 200, headers, contentType: 'application/pdf', body: '%PDF-1.7' });
 }
 
