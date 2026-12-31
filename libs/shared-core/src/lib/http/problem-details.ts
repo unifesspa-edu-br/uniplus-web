@@ -72,6 +72,14 @@ export const CLIENT_PROBLEM_CODES = {
   UNEXPECTED_RESPONSE: 'uniplus.client.unexpected_response',
 } as const;
 
+/**
+ * Não veio uma resposta legível da API. As telas criam outros códigos sob o mesmo prefixo, com texto
+ * próprio, e eles não contam aqui.
+ */
+export function ehCodigoDeFaltaDeResposta(codigo: string): boolean {
+  return Object.values<string>(CLIENT_PROBLEM_CODES).includes(codigo);
+}
+
 export type ClientProblemCode = (typeof CLIENT_PROBLEM_CODES)[keyof typeof CLIENT_PROBLEM_CODES];
 
 /** Catálogo de permissões em atualização: a chamada vale tentar de novo em instantes. */

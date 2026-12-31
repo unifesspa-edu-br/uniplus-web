@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { MENSAGEM_SEM_RESPOSTA, type ProblemDetails } from '@uniplus/shared-core/http';
-import { ehRecusaDoCampo, erroDoCampo, mensagensDasRecusas, recusaVista } from './causas-da-recusa';
+import {
+  TEXTO_PADRAO_DA_RESPOSTA_INCERTA,
+  ehRecusaDoCampo,
+  erroDoCampo,
+  mensagensDasRecusas,
+  recusaVista,
+} from './causas-da-recusa';
 
 const tabela = { prefixos: ['a.', 'b.'], textos: { x: 'Orientação', y: 'Outra' } };
 function problema(parcial: Partial<ProblemDetails> = {}): ProblemDetails {
@@ -68,5 +74,10 @@ describe('causas da recusa', () => {
         'campo',
       ),
     ).toBe(false);
+  });
+  it('no resultado incerto, orienta a tentar de novo sem mandar atualizar a página', () => {
+    expect(TEXTO_PADRAO_DA_RESPOSTA_INCERTA).toBe(
+      'Não sabemos se a operação foi feita. Você pode tentar de novo: o sistema não repete o que já tiver sido feito.',
+    );
   });
 });

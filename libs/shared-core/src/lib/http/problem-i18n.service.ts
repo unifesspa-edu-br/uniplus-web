@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { isApiFailure, type ApiResult } from './api-result';
 import { synthesizeOrParseProblem } from './leitura-do-problema';
 import { MENSAGEM_SEM_RESPOSTA } from './mensagem-sem-resposta';
-import { CLIENT_PROBLEM_CODES, ProblemDetails } from './problem-details';
+import { ProblemDetails, ehCodigoDeFaltaDeResposta } from './problem-details';
 
 export interface ProblemMessage {
   readonly title: string;
@@ -29,10 +29,7 @@ export class ProblemI18nService {
 }
 
 export function ehFalhaDoCliente(problem: ProblemDetails): boolean {
-  return (
-    problem.status === 0 ||
-    Object.values(CLIENT_PROBLEM_CODES).some((code) => code === problem.code)
-  );
+  return problem.status === 0 || ehCodigoDeFaltaDeResposta(problem.code);
 }
 
 export function motivoDaRecusa(problem: ProblemDetails): string {
