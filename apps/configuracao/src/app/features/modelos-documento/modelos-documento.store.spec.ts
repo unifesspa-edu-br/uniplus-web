@@ -1,10 +1,10 @@
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { apiFailure } from '@uniplus/shared-core/http';
-import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
+import { type ApiResult, apiFailure } from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN, IDEMPOTENCY_PROBLEM_CODES } from '@uniplus/shared-core/idempotency';
 import { ModelosDocumentoApi } from '@uniplus/shared-data/configuracao';
 import { EnvioDeArquivoDoModeloService } from './envio-de-arquivo-do-modelo.service';
 import { ModelosDocumentoStore } from './modelos-documento.store';
@@ -53,24 +53,151 @@ describe('ModelosDocumentoStore', () => {
   });
 
   it.each(['atualizar', 'ativar', 'inativar'] as const)(
-    'usa nova chave em cada chamada de %s após falha',
+    'repete %s sem resposta com a mesma chave',
     async (operacao) => {
       api[operacao].mockReturnValueOnce(of(falhaSemResposta)).mockReturnValue(of(ok(null)));
       const store = TestBed.inject(ModelosDocumentoStore);
       await executarOperacao(store, operacao);
       await executarOperacao(store, operacao);
-      const chaves = api[operacao].mock.calls.map((args) => args.at(-1).get(IDEMPOTENCY_KEY_TOKEN));
-      expect(chaves[0]).toBeTruthy();
-      expect(chaves[0]).not.toBe(chaves[1]);
+      expect(chaveDa(api[operacao], 0)).toBeTruthy();
+      expect(chaveDa(api[operacao], 0)).toBe(chaveDa(api[operacao], 1));
     },
   );
 
-  it('permite alterar outros dados após falha de rede', async () => {
+  it.each(['atualizar', 'ativar', 'inativar'] as const)(
+    'troca a chave de %s após sucesso',
+    async (operacao) => {
+      api[operacao].mockReturnValue(of(ok(null)));
+      const store = TestBed.inject(ModelosDocumentoStore);
+      await executarOperacao(store, operacao);
+      await executarOperacao(store, operacao);
+      expect(chaveDa(api[operacao], 0)).not.toBe(chaveDa(api[operacao], 1));
+    },
+  );
+
+  it.each(['atualizar', 'ativar', 'inativar'] as const)(
+    'troca a chave de %s após recusa definitiva',
+    async (operacao) => {
+      api[operacao].mockReturnValueOnce(of(recusaSimulada)).mockReturnValue(of(ok(null)));
+      const store = TestBed.inject(ModelosDocumentoStore);
+      await executarOperacao(store, operacao);
+      await executarOperacao(store, operacao);
+      expect(chaveDa(api[operacao], 0)).not.toBe(chaveDa(api[operacao], 1));
+    },
+  );
+
+  it.each(['atualizar', 'ativar', 'inativar'] as const)(
+    'mantém a chave de %s quando a execução anterior continua em processamento',
+    async (operacao) => {
+      api[operacao].mockReturnValueOnce(of(emProcessamento())).mockReturnValue(of(ok(null)));
+      const store = TestBed.inject(ModelosDocumentoStore);
+      await executarOperacao(store, operacao);
+      await executarOperacao(store, operacao);
+      expect(chaveDa(api[operacao], 0)).toBe(chaveDa(api[operacao], 1));
+    },
+  );
+
+  it('reenvia os dados pendentes quando a tela muda os dados antes de repetir', async () => {
     api.atualizar.mockReturnValue(of(falhaSemResposta));
     const store = TestBed.inject(ModelosDocumentoStore);
     await store.atualizar(MODELO.id, DADOS_MODELO);
     await store.atualizar(MODELO.id, { ...DADOS_MODELO, nome: 'Outro' });
     expect(api.atualizar).toHaveBeenCalledTimes(2);
+    expect(api.atualizar.mock.calls[1][1]).toEqual(DADOS_MODELO);
+    expect(chaveDa(api.atualizar, 0)).toBe(chaveDa(api.atualizar, 1));
+  });
+
+  it('não mistura a ativação de um modelo com a inativação de outro sem resposta', async () => {
+    const respostaDaAtivacao = new Subject<ApiResult<void>>();
+    api.ativar.mockReturnValue(respostaDaAtivacao);
+    api.inativar.mockReturnValue(of(falhaSemResposta));
+    const store = TestBed.inject(ModelosDocumentoStore);
+    const ativando = store.ativar(MODELO_COM_ARQUIVO);
+    await vi.waitFor(() => expect(api.ativar).toHaveBeenCalled());
+    await store.inativar('outro-modelo');
+    respostaDaAtivacao.next(falhaSemResposta);
+    respostaDaAtivacao.complete();
+    await ativando;
+    api.ativar.mockReturnValue(of(ok(undefined)));
+    await store.ativar(MODELO_COM_ARQUIVO);
+    await store.inativar('outro-modelo');
+    expect(chaveDa(api.ativar, 0)).toBe(chaveDa(api.ativar, 1));
+    expect(chaveDa(api.inativar, 0)).toBe(chaveDa(api.inativar, 1));
+    expect(chaveDa(api.ativar, 0)).not.toBe(chaveDa(api.inativar, 0));
+  });
+
+  it('dá chave própria a cada modelo na mesma ação sem resposta', async () => {
+    api.ativar.mockReturnValue(of(falhaSemResposta));
+    const store = TestBed.inject(ModelosDocumentoStore);
+    await store.ativar(MODELO_COM_ARQUIVO);
+    await store.ativar({ ...MODELO_COM_ARQUIVO, id: 'outro-modelo' });
+    await store.ativar(MODELO_COM_ARQUIVO);
+    expect(chaveDa(api.ativar, 0)).toBe(chaveDa(api.ativar, 2));
+    expect(chaveDa(api.ativar, 0)).not.toBe(chaveDa(api.ativar, 1));
+  });
+
+  it('encerra a pendência de ativar quando inativar tem sucesso no mesmo modelo', async () => {
+    api.ativar.mockReturnValueOnce(of(falhaSemResposta)).mockReturnValue(of(ok(null)));
+    api.inativar.mockReturnValue(of(ok(null)));
+    const store = TestBed.inject(ModelosDocumentoStore);
+    await store.ativar(MODELO_COM_ARQUIVO);
+    await store.inativar(MODELO_COM_ARQUIVO.id);
+    await store.ativar(MODELO_COM_ARQUIVO);
+    expect(api.ativar).toHaveBeenCalledTimes(2);
+    expect(chaveDa(api.ativar, 0)).not.toBe(chaveDa(api.ativar, 1));
+  });
+
+  it('encerra a pendência de inativar quando ativar tem sucesso no mesmo modelo', async () => {
+    api.inativar.mockReturnValueOnce(of(falhaSemResposta)).mockReturnValue(of(ok(null)));
+    api.ativar.mockReturnValue(of(ok(null)));
+    const store = TestBed.inject(ModelosDocumentoStore);
+    await store.inativar(MODELO_COM_ARQUIVO.id);
+    await store.ativar(MODELO_COM_ARQUIVO);
+    await store.inativar(MODELO_COM_ARQUIVO.id);
+    expect(api.inativar).toHaveBeenCalledTimes(2);
+    expect(chaveDa(api.inativar, 0)).not.toBe(chaveDa(api.inativar, 1));
+  });
+
+  it('preserva a pendência de ativar de outro modelo ao inativar um', async () => {
+    api.ativar.mockReturnValue(of(falhaSemResposta));
+    api.inativar.mockReturnValue(of(ok(null)));
+    const store = TestBed.inject(ModelosDocumentoStore);
+    const outro = { ...MODELO_COM_ARQUIVO, id: 'outro-modelo' };
+    await store.ativar(MODELO_COM_ARQUIVO);
+    await store.ativar(outro);
+    await store.inativar(MODELO_COM_ARQUIVO.id);
+    await store.ativar(outro);
+    expect(chaveDa(api.ativar, 1)).toBe(chaveDa(api.ativar, 2));
+  });
+
+  it('inativar sem resposta também encerra a pendência de ativar do mesmo modelo', async () => {
+    api.ativar.mockReturnValue(of(falhaSemResposta));
+    api.inativar.mockReturnValue(of(falhaSemResposta));
+    const store = TestBed.inject(ModelosDocumentoStore);
+    await store.ativar(MODELO_COM_ARQUIVO);
+    await store.inativar(MODELO_COM_ARQUIVO.id);
+    await store.ativar(MODELO_COM_ARQUIVO);
+    expect(chaveDa(api.ativar, 0)).not.toBe(chaveDa(api.ativar, 1));
+  });
+
+  it('ativar sem resposta também encerra a pendência de inativar do mesmo modelo', async () => {
+    api.inativar.mockReturnValue(of(falhaSemResposta));
+    api.ativar.mockReturnValue(of(falhaSemResposta));
+    const store = TestBed.inject(ModelosDocumentoStore);
+    await store.inativar(MODELO_COM_ARQUIVO.id);
+    await store.ativar(MODELO_COM_ARQUIVO);
+    await store.inativar(MODELO_COM_ARQUIVO.id);
+    expect(chaveDa(api.inativar, 0)).not.toBe(chaveDa(api.inativar, 1));
+  });
+
+  it('recusa definitiva da ação contrária preserva a pendência de ativar', async () => {
+    api.ativar.mockReturnValue(of(falhaSemResposta));
+    api.inativar.mockReturnValue(of(recusaSimulada));
+    const store = TestBed.inject(ModelosDocumentoStore);
+    await store.ativar(MODELO_COM_ARQUIVO);
+    await store.inativar(MODELO_COM_ARQUIVO.id);
+    await store.ativar(MODELO_COM_ARQUIVO);
+    expect(chaveDa(api.ativar, 0)).toBe(chaveDa(api.ativar, 1));
   });
 
   it('identifica a operação quando a API devolve uma falha desconhecida', async () => {
@@ -250,4 +377,16 @@ async function executarOperacao(
   if (operacao === 'ativar') return store.ativar(MODELO_COM_ARQUIVO);
   if (operacao === 'inativar') return store.inativar(MODELO.id);
   return store.atualizar(MODELO.id, DADOS_MODELO);
+}
+
+function chaveDa(metodo: (typeof api)['atualizar'], indice: number): string {
+  return metodo.mock.calls[indice].at(-1).get(IDEMPOTENCY_KEY_TOKEN);
+}
+
+function emProcessamento() {
+  return apiFailure(
+    problemaModelo({ code: IDEMPOTENCY_PROBLEM_CODES.PROCESSING_CONFLICT, status: 409 }),
+    409,
+    new HttpHeaders(),
+  );
 }

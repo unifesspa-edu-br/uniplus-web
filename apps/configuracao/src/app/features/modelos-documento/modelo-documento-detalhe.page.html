@@ -24,13 +24,22 @@
 <p role="alert">O modelo foi alterado por outra pessoa. Confira os dados antes de salvar.</p>
 }
 <form class="panel form-drawer__form" [formGroup]="form" (ngSubmit)="salvar(modelo)" novalidate>
-  <fieldset class="form-drawer__campos" role="none" [disabled]="ocupado()">
+  <fieldset
+    class="form-drawer__campos"
+    role="none"
+    [disabled]="ocupado() || store.envioDaAtualizacao.aguardandoReenvio()"
+  >
     <cfg-modelo-documento-formulario-de-dados
       [form]="form"
       [grupos]="tipos.grupos()"
       [enviado]="enviado()"
       [tipoAtivo]="estaAtivo(modelo)"
-      [bloqueado]="estaAtivo(modelo) || ocupado() || tipos.indisponivel()"
+      [bloqueado]="
+        estaAtivo(modelo) ||
+        ocupado() ||
+        tipos.indisponivel() ||
+        store.envioDaAtualizacao.aguardandoReenvio()
+      "
     />
   </fieldset>
   <div class="form-drawer__footer">
