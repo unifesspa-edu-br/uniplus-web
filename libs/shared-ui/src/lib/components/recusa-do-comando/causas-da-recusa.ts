@@ -1,5 +1,6 @@
 import {
   MENSAGEM_SEM_RESPOSTA,
+  ehCodigoDeFaltaDeResposta,
   ehFalhaDoCliente,
   paginaDoErro,
   type ProblemDetails,
@@ -7,8 +8,9 @@ import {
 } from '@uniplus/shared-core/http';
 import type { RecusaDoCampo } from '../recusa-do-campo/recusa-do-campo';
 
+/** Só serve à tela que repete o envio com a mesma chave de idempotência. */
 export const TEXTO_PADRAO_DA_RESPOSTA_INCERTA =
-  'Não recebemos a resposta do servidor e não sabemos se a operação foi feita. Pode tentar de novo: o sistema não repete o que já tiver sido feito. Para conferir, atualize a página.';
+  'Não sabemos se a operação foi feita. Você pode tentar de novo: o sistema não repete o que já tiver sido feito.';
 
 export interface TabelaDeRecusas {
   readonly prefixos: readonly string[];
@@ -113,6 +115,11 @@ export function ehRecusaDoCampo(
     vista.gerais.length > 0 &&
     vista.gerais.every((causa) => campoDoCodigo[sufixoDoCodigo(causa.codigo, tabela)] === campo)
   );
+}
+
+/** Nenhuma causa é da API: ela não respondeu, ou o que veio não é uma recusa dela. */
+export function soFaltouAResposta({ gerais, incerta }: RecusaVista): boolean {
+  return incerta && gerais.every(({ codigo }) => ehCodigoDeFaltaDeResposta(codigo));
 }
 
 /** A primeira causa do problema, só com as mensagens da API, para mostrar junto de um item. */

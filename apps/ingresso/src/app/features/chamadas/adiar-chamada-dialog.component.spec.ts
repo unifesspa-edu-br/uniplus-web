@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdiarChamadaDialogComponent } from './adiar-chamada-dialog.component';
 import {
   CHAMADA_ID,
@@ -34,7 +35,10 @@ describe('AdiarChamadaDialogComponent', () => {
     tela.fixture.componentInstance.abrir();
     await tela.propagar();
   });
-  afterEach(() => tela.api.verify());
+  afterEach(() => {
+    vi.useRealTimers();
+    tela.api.verify();
+  });
 
   function achar<T extends Element>(seletor: string): T {
     const elemento = tela.host.querySelector<T>(seletor);
@@ -137,6 +141,35 @@ describe('AdiarChamadaDialogComponent', () => {
     segundo.flush({}, { status: 201, statusText: 'Created' });
     await tela.propagar();
     expect(adiamentos).toBe(1);
+  });
+
+  it('sem resposta por 60 segundos, libera a tela, conserva o preenchido e repete o mesmo pedido', async () => {
+    await preencher('2027-02-04T18:00', 'Falta de energia');
+    ligarRelogioControlado();
+    const repetir = async (espera: number) => {
+      achar('form').dispatchEvent(new Event('submit'));
+      const { request } = pedidoDeAdiamento();
+      await passarOTempo(espera);
+      tela.fixture.detectChanges();
+      return request;
+    };
+
+    const primeiro = await repetir(60_000);
+
+    const aviso = achar('[role="alert"]').textContent;
+    expect(aviso).toContain('Sem resposta do servidor');
+    expect(aviso).toContain('Você pode tentar de novo');
+    expect(aviso).not.toContain('Não foi possível');
+    expect(tela.texto()).toContain('Repetir envio');
+    expect([campoDoFim().value, campoDoMotivo().value]).toEqual([
+      '2027-02-04T18:00',
+      'Falta de energia',
+    ]);
+    const segundo = await repetir(60_000);
+    expect(segundo.headers.get('Idempotency-Key')).toBeTruthy();
+    expect(segundo.headers.get('Idempotency-Key')).toBe(primeiro.headers.get('Idempotency-Key'));
+    expect(segundo.body).toEqual(primeiro.body);
+    expect(adiamentos).toBe(0);
   });
 
   it('mostra no campo do fim a recusa do novo fim e deixa corrigir', async () => {
