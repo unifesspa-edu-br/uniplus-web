@@ -88,6 +88,7 @@ export {
   erroDoCampo,
   mensagensDasRecusas,
   recusaVista,
+  soFaltouAResposta,
   recusaDoProblema,
   type RecusaVista,
   type TabelaDeRecusas,

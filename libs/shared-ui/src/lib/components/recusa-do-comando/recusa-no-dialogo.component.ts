@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TITULO_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { AlertComponent } from '../alert/alert';
 import { RecusaDoCampoComponent } from '../recusa-do-campo/recusa-do-campo';
 
@@ -40,6 +41,6 @@ export class RecusaNoDialogoComponent {
 
   protected readonly tituloDoAviso = computed(() => this.titulo() ?? this.tituloPadrao());
   private readonly tituloPadrao = computed(() =>
-    soFaltouAResposta(this.recusa()) ? 'Sem resposta do servidor' : 'Não foi possível concluir',
+    soFaltouAResposta(this.recusa()) ? TITULO_SEM_RESPOSTA : 'Não foi possível concluir',
   );
 }
