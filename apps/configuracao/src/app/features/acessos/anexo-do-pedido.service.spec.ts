@@ -1,4 +1,4 @@
-import { HttpHeaders, HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,6 +51,19 @@ describe('AnexoDoPedidoService', () => {
     expect(desfecho).toEqual({ ok: true });
     expect(api.confirmarAnexo.mock.calls[0]?.slice(0, 3)).toEqual(['p1', 'anexo-1', '"abc"']);
     expect(fases).toEqual(expect.arrayContaining(['registrando', 'confirmando']));
+  });
+
+  it('avisa o envio antes do PUT: a queda sem nenhum progresso não parece falha do registro', async () => {
+    api.iniciarAnexo.mockReturnValue(of(ok(PARA_ENVIO)));
+    armazenamento.enviar.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    const fases: string[] = [];
+
+    const desfecho = await TestBed.inject(AnexoDoPedidoService).anexar('p1', arquivo, (fase) =>
+      fases.push(fase),
+    );
+
+    expect(desfecho.ok).toBe(false);
+    expect(fases).toEqual(['registrando', 'enviando']);
   });
 
   it('informa o tamanho do arquivo ao registrar o anexo', async () => {

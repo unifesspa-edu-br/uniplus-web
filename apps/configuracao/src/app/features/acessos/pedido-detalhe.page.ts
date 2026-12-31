@@ -7,7 +7,6 @@ import { EdicaoDoPedido } from './edicao-do-pedido';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
@@ -15,7 +14,6 @@ import {
   effect,
   inject,
   input,
-  signal,
   untracked,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -32,7 +30,6 @@ import {
 import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { focoEstaLivre } from '../../shared/foco';
 import { ehOBeneficiario } from './beneficiario-do-pedido';
-import { AnexoDoPedidoService } from './anexo-do-pedido.service';
 import { MotivoDialogComponent } from './motivo-dialog.component';
 import { PedidoDetalheStore } from './pedido-detalhe.store';
 import { origemDaFila } from './origens-do-pedido';
@@ -88,7 +85,6 @@ export class PedidoDetalhePage {
   protected readonly store = inject(PedidoDetalheStore);
   protected readonly edicao = inject(EdicaoDoPedido);
   protected readonly termo = inject(TermoDoPedido);
-  private readonly anexos = inject(AnexoDoPedidoService);
   private readonly permissoes = inject(PermissoesService);
   private readonly usuario = inject(UserContextService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -98,7 +94,6 @@ export class PedidoDetalhePage {
   protected readonly origem = origemDaFila(
     inject(ActivatedRoute).snapshot.queryParamMap.get('origem'),
   );
-  private readonly destruido = signal(false);
   /**
    * O botão que tinha o foco (o de uma decisão, o de um diálogo) saiu da tela: o foco volta ao título
    * quando a leitura que se segue termina.
@@ -212,7 +207,6 @@ export class PedidoDetalhePage {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.destruido.set(true));
     this.acompanharId();
     this.acompanharACarga();
     this.reavaliarAoFimDaCarga();
@@ -385,14 +379,7 @@ export class PedidoDetalhePage {
     return this.edicao.anexar(arquivo);
   }
 
-  protected async abrirAnexo(anexoId: string): Promise<void> {
-    const desfecho = await this.anexos.abrir(this.id(), anexoId, () => !this.destruido());
-    if (desfecho === 'bloqueada') {
-      this.edicao.erroDaAbertura.set(
-        'O navegador bloqueou a abertura do documento. Libere as janelas e tente de novo.',
-      );
-    } else if (typeof desfecho === 'object') {
-      this.edicao.erroDaAbertura.set(desfecho.recusa);
-    }
+  protected abrirAnexo(anexoId: string): Promise<void> {
+    return this.edicao.abrirDocumento(anexoId);
   }
 }
