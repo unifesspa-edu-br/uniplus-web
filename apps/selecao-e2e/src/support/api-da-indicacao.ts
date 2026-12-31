@@ -140,7 +140,7 @@ async function consultar(route: Route, servidor: ServidorDaIndicacao): Promise<v
   await responderCom(route, pagina, headers);
 }
 
-function resumo(servidor: ServidorDaIndicacao) {
+export function resumo(servidor: ServidorDaIndicacao) {
   const situacoes = (Object.keys(ROTULOS) as Situacao[]).map((codigo) => ({
     situacao: situacao(codigo),
     quantidade: servidor.pessoas.filter((item) => item.situacao.codigo === codigo).length,

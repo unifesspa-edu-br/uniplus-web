@@ -147,9 +147,9 @@ export function processoComUmaBancaNaFase() {
   };
 }
 
-async function mockar(page: Page, servidor: ServidorDoModo): Promise<void> {
+async function mockar(page: Page, servidor: ServidorDoModo, permissoes: string[]): Promise<void> {
   await isolarDaApi(page);
-  await mockPermissoesEfetivas(page, PERMISSOES);
+  await mockPermissoesEfetivas(page, [...PERMISSOES, ...permissoes]);
   const rotaDoProcesso = `/api/selecao/processos-seletivos/${ID_DO_PROCESSO_COMPLETO}`;
   await responder(page, new RegExp(`${rotaDoProcesso}$`), processoComUmaBancaNaFase(), CABECALHOS);
   await simularAnalisesDoProcesso(page, () => ANALISE_DO_PROCESSO, CABECALHOS);
@@ -163,8 +163,13 @@ export const janelaDoModo = (page: Page): Locator =>
 export const botaoDoModo = (page: Page): Locator =>
   painelDoModo(page).getByRole('button', { name: /^(Definir|Mudar) o modo/ });
 
-export async function abrirADistribuicao(page: Page, servidor: ServidorDoModo): Promise<void> {
-  await mockar(page, servidor);
+export async function abrirADistribuicao(
+  page: Page,
+  servidor: ServidorDoModo,
+  opcoes: { permissoes?: string[]; preparar?: () => Promise<void> } = {},
+): Promise<void> {
+  await mockar(page, servidor, opcoes.permissoes ?? []);
+  await opcoes.preparar?.();
   await page.goto(`/acompanhamento/processos/${ID_DO_PROCESSO_COMPLETO}?aba=bancas`);
   await expect(botaoDoModo(page)).toBeVisible();
 }
