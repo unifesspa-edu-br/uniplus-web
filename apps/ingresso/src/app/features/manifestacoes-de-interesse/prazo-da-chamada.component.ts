@@ -39,7 +39,7 @@ import { lerPrazo } from './leitura-do-prazo';
           </ui-lista-de-dados>
         }
       </div>
-      @if (leitura.situacao() !== 'sem-prazo') {
+      @if (mostraOEstadoDaLeitura()) {
         <ui-estado-da-leitura
           [leitura]="leitura.tela"
           naoEncontrada="Não encontramos o prazo desta chamada"
@@ -61,7 +61,9 @@ import { lerPrazo } from './leitura-do-prazo';
           [temPrazo]="leitura.situacao() !== 'sem-prazo'"
           [temCampoDoNumero]="temCampoDoNumero()"
           [idDoCorpo]="idDoCorpo()"
+          idDoTitulo="ing-prazo-titulo"
           (enviado)="leitura.reler()"
+          (conferirDeNovo)="leitura.reler()"
           (recusaDoNumero)="recusaDoNumero.emit($event)"
           (emEspera)="emEspera.emit($event)"
         />
@@ -87,6 +89,12 @@ export class PrazoDaChamadaComponent {
     return prazo
       ? { inicio: instanteLegivel(prazo.inicio), fim: instanteLegivelComSegundos(prazo.fim) }
       : null;
+  });
+  /** Enquanto relê, a ausência que o recurso guarda é a de antes do registro e não vale mais. */
+  protected readonly mostraOEstadoDaLeitura = computed(() => {
+    const situacao = this.leitura.situacao();
+    if (situacao === 'lendo') return this.leitura.tela.situacao() !== 'nao-encontrada';
+    return situacao !== 'sem-prazo';
   });
   /** O formulário aparece com a primeira resposta e fica, ainda que uma releitura falhe. */
   protected readonly aberto = linkedSignal<boolean, boolean>({

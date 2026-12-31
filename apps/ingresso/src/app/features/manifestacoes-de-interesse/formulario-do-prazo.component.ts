@@ -10,6 +10,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PedidoIncerto } from '@uniplus/shared-core/http';
@@ -22,6 +23,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import {
   CampoDeDataEHoraComponent,
+  ConferenciaDaGravacaoComponent,
   IndisponivelPeloMotivoDirective,
   MENSAGEM_DE_DATA_INCOMPLETA,
   RecusaNoDialogoComponent,
@@ -55,6 +57,7 @@ let semente = 0;
   standalone: true,
   imports: [
     CampoDeDataEHoraComponent,
+    ConferenciaDaGravacaoComponent,
     IndisponivelPeloMotivoDirective,
     ReactiveFormsModule,
     RecusaNoDialogoComponent,
@@ -89,6 +92,11 @@ let semente = 0;
           />
         </div>
       </fieldset>
+      <ui-conferencia-da-gravacao
+        [conferindo]="aguardandoReleitura()"
+        [destino]="tituloDoPrazo"
+        (conferirDeNovo)="conferirDeNovo.emit()"
+      />
       <div>
         <button
           type="submit"
@@ -120,8 +128,12 @@ export class FormularioDoPrazoComponent {
   readonly temCampoDoNumero = input.required<boolean>();
   /** O elemento onde procurar a recusa que recebe o foco. */
   readonly idDoCorpo = input.required<string>();
+  /** O título que recebe o foco quando a conferência do prazo gravado termina. */
+  readonly idDoTitulo = input.required<string>();
   /** Um envio terminou, aceito ou não: o prazo atual pode ter mudado. */
   readonly enviado = output<void>();
+  /** A consulta do prazo gravado não terminou e a pessoa a pediu de novo. */
+  readonly conferirDeNovo = output<void>();
   readonly recusaDoNumero = output<string>();
   /** O `id` do aviso enquanto o envio não termina ou segue sem confirmação; `null` fora disso. */
   readonly emEspera = output<string | null>();
@@ -133,7 +145,8 @@ export class FormularioDoPrazoComponent {
 
   protected readonly pedido = new PedidoIncerto(identificacaoDoPedido);
   protected readonly envio = this.pedido.envio;
-  private readonly aguardandoReleitura = signal(false);
+  protected readonly aguardandoReleitura = signal(false);
+  protected readonly tituloDoPrazo = () => document.getElementById(this.idDoTitulo());
   protected readonly emAndamento = computed(
     () => this.envio.enviando() || this.aguardandoReleitura(),
   );
@@ -145,8 +158,10 @@ export class FormularioDoPrazoComponent {
   protected readonly recusa = computed(() =>
     recusaDoPrazo(this.envio.recusa(), this.temCampoDoNumero()),
   );
+  private readonly conferencia = viewChild(ConferenciaDaGravacaoComponent);
   /** Trocar de chamada agora perderia o envio e a chave com que ele se repete. */
   protected readonly espera = computed(() => {
+    if (this.conferencia()?.visivel()) return 'Aguarde a conferência do prazo registrado.';
     if (this.emAndamento()) return 'Aguarde o registro do prazo terminar.';
     return this.envio.incerta() ? 'Repita o envio antes de trocar de chamada.' : '';
   });
