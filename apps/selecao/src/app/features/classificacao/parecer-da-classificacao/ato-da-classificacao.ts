@@ -1,6 +1,6 @@
 import type { HttpContext } from '@angular/common/http';
 import { Injectable, inject, type Provider } from '@angular/core';
-import type { Cursor } from '@uniplus/shared-core/http';
+import type { Cursor, ProblemDetails } from '@uniplus/shared-core/http';
 import {
   PareceresDaClassificacaoApi,
   type ConsultaDosPareceres,
@@ -11,10 +11,11 @@ import {
   podeEmitirParecerDaClassificacao,
   type CapacidadesNaBanca,
 } from '../../../acesso/capacidades-na-banca';
+import { ehRecusaDeAcesso } from '../../../acesso/recusa-de-acesso';
 import { AtoDoParecer, type TextosDoAto } from '../../parecer-da-banca/ato-do-parecer';
 import { MotivosDoDialogo } from '../../parecer-da-banca/motivos-do-dialogo';
 import { ParecerAberto } from './parecer-aberto';
-import { RECUSAS_DA_CLASSIFICACAO } from './recusas-da-classificacao';
+import { RECUSAS_DA_CLASSIFICACAO, pedeNovaLeitura } from './recusas-da-classificacao';
 import {
   TEXTOS_DA_PAGINA_DA_CLASSIFICACAO,
   TEXTOS_EM_CONJUNTO_DA_CLASSIFICACAO,
@@ -29,7 +30,6 @@ export class AtoDaClassificacao extends AtoDoParecer<
   private readonly pareceres = inject(PareceresDaClassificacaoApi);
   private readonly aberto = inject(ParecerAberto);
   readonly recusas = RECUSAS_DA_CLASSIFICACAO;
-  override readonly encaminhaRecusaDeAcessoNaLeitura = true;
   readonly textos: TextosDoAto = {
     pagina: TEXTOS_DA_PAGINA_DA_CLASSIFICACAO,
     emConjunto: {
@@ -60,6 +60,10 @@ export class AtoDaClassificacao extends AtoDoParecer<
     cursor?: Cursor,
   ) {
     return this.pareceres.identificadores(local, consulta, cursor);
+  }
+
+  override trataRecusaDaLeitura(problema: ProblemDetails): boolean {
+    return pedeNovaLeitura(problema) || ehRecusaDeAcesso(problema);
   }
 }
 

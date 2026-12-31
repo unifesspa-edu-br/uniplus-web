@@ -251,4 +251,16 @@ describe('DeferimentoEmConjunto', () => {
     expect(servico.recusa()?.problema).toEqual(problema);
     expect(decidir).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [409, 'uniplus.selecao.classificacao.calculo_substituido'],
+    [404, 'uniplus.acesso.negado'],
+  ])('trata como falha da leitura a recusa %i %s, que não é deste ato', async (status, code) => {
+    const problema = { type: '', title: '', status, code, traceId: '', errors: [] };
+    listar.mockReturnValue(of(apiFailure(problema, status, headers)));
+    await servico.executar(local, 'motivo', { tipo: 'filtro', filtro, quantidade: 1 });
+    expect(servico.etapa()).toBe('falha-na-leitura');
+    expect(servico.recusa()).toBeNull();
+    expect(decidir).not.toHaveBeenCalled();
+  });
 });
