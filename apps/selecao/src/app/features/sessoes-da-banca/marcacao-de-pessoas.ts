@@ -22,6 +22,15 @@ export function participanteDoPedido({
   return { convocacaoId, participacaoAnteriorId: participacaoAnteriorId ?? null };
 }
 
+export function mesmasPessoas(
+  anteriores: readonly PessoaMarcada[],
+  atuais: readonly PessoaMarcada[],
+): boolean {
+  const convocacoes = new Set(anteriores.map(({ convocacaoId }) => convocacaoId));
+  const atuaisIds = new Set(atuais.map(({ convocacaoId }) => convocacaoId));
+  return convocacoes.size === atuaisIds.size && [...atuaisIds].every((id) => convocacoes.has(id));
+}
+
 /**
  * Quem a pessoa marcou para uma sessão, pela convocação. Vale entre as páginas das listas e acaba
  * quando a banca ou a chamada em vista muda.

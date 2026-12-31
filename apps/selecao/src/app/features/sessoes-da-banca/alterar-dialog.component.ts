@@ -165,7 +165,8 @@ export class AlterarDialogComponent {
     return (
       (this.envio.recusa() !== null || this.motivo.dirty) &&
       !this.envio.incerta() &&
-      this.alvo()?.sessao.id === this.sessao()?.id
+      this.alvo()?.sessao.id === this.sessao()?.id &&
+      this.alvo()?.sessao.versaoDaSessao === this.sessao()?.versaoDaSessao
     );
   }
 

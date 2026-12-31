@@ -40,7 +40,7 @@ import {
   type AlvoDoAgendamento,
 } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
-import { MarcacaoDePessoas, participanteDoPedido } from './marcacao-de-pessoas';
+import { MarcacaoDePessoas, mesmasPessoas, participanteDoPedido } from './marcacao-de-pessoas';
 import { PessoasDoEnvioComponent } from './pessoas-do-envio.component';
 import { recusaDaAgenda, recusasPorPessoa } from './recusas-da-agenda';
 import { erroDoMotivo } from './motivo-da-remarcacao';
@@ -174,10 +174,15 @@ export class AgendarDialogComponent {
 
   private limpar(): void {
     this.conferido.set(false);
+    const anterior = this.alvo();
+    const atual = this.alvoDasMarcadas();
+    if (!anterior || !atual || !mesmasPessoas(anterior.pessoas, atual.pessoas)) {
+      this.motivo.reset('');
+    }
     const sugestao = this.comandos.sugestaoDaProximaSessao();
     this.preenchidoPelaSugestao.set(sugestao !== null);
     this.formulario.reset(sugestao ?? {});
-    this.alvo.set(this.alvoDasMarcadas());
+    this.alvo.set(atual);
   }
 
   private alvoDasMarcadas(): AlvoDoAgendamento | null {
