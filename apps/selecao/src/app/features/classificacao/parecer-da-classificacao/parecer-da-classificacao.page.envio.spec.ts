@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atualizar,
+  botao,
   carregar,
   chaveDe,
   clicar,
@@ -29,6 +30,27 @@ async function abrirDesfavoravel(): Promise<TelaDeTeste> {
   await clicar(tela, 'Dar parecer');
   await escolherMotivo(tela, 'desfavoravel');
   return tela;
+}
+
+const TEXTO_INVALIDO = 'uniplus.selecao.parecer_da_inscricao.texto_invalido';
+const MOTIVO_NAO_ACEITO = 'uniplus.selecao.parecer_da_inscricao.motivo_nao_aceito';
+const INSCRICAO_NAO_DISPONIVEL = 'uniplus.selecao.parecer_da_inscricao.inscricao_nao_disponivel';
+const ITENS_NAO_ADMITIDOS = 'uniplus.selecao.parecer_da_banca.itens_do_edital_nao_admitidos';
+
+async function trocarOItem(tela: TelaDeTeste): Promise<void> {
+  await clicar(tela, 'Retirar 3.8');
+  await preencherComplemento(tela, '4.1', 'Não compareceu.');
+}
+
+async function trocarOTexto(tela: TelaDeTeste): Promise<void> {
+  const area = dialogo(tela).querySelector('textarea') as HTMLTextAreaElement;
+  area.value = 'Ausente.';
+  area.dispatchEvent(new Event('input'));
+  await atualizar(tela);
+}
+
+function camposBloqueados(tela: TelaDeTeste): boolean | undefined {
+  return dialogo(tela).querySelector('fieldset')?.disabled;
 }
 
 describe('parecer da classificação: envio', () => {
@@ -175,6 +197,85 @@ describe('parecer da classificação: envio', () => {
     const ids = (campo.getAttribute('aria-describedby') ?? '').split(' ');
     const descricao = ids.map((id) => dialogo(tela).querySelector(`#${id}`)?.textContent);
     expect(descricao.join(' ')).toContain(message);
+  });
+
+  it.each([
+    {
+      campo: 'dos itens',
+      causa: { code: 'uniplus.validacao.tamanho', field: 'itensDescumpridos[0]' },
+      corrigir: trocarOItem,
+      complemento: { itensDescumpridos: ['4.1'], textoComplementar: 'Não compareceu.' },
+    },
+    {
+      campo: 'do texto',
+      causa: { code: TEXTO_INVALIDO, field: 'textoComplementar' },
+      corrigir: trocarOTexto,
+      complemento: { itensDescumpridos: ['3.8'], textoComplementar: 'Ausente.' },
+    },
+  ])(
+    'corrige no diálogo a recusa $campo e envia de novo sem perder o resto',
+    async ({ causa, corrigir, complemento }) => {
+      const tela = await abrirDesfavoravel();
+      await preencherComplemento(tela, '3.8', 'Não compareceu.');
+      await confirmar(tela);
+      const recusado = pedidoDeParecer(tela);
+      recusar(recusado, 422, causa.code, [{ ...causa, message: 'Recusado pela API' }]);
+      await atualizar(tela);
+
+      expect(camposBloqueados(tela)).toBe(false);
+      expect(dialogo(tela).querySelector('textarea')?.value).toBe('Não compareceu.');
+      expect(botao(tela, 'Retirar 3.8')).toBeTruthy();
+      await corrigir(tela);
+      await confirmar(tela);
+
+      const corrigido = pedidoDeParecer(tela);
+      expect(corrigido.request.body).toEqual({
+        calculoId: 'calculo-1',
+        motivoId: 'desfavoravel',
+        inscricaoIds: ['001'],
+        ...complemento,
+      });
+      expect(chaveDe(corrigido.request)).not.toBe(chaveDe(recusado.request));
+      corrigido.flush(RECIBO);
+      await atualizar(tela);
+      expect(dialogo(tela).querySelector('dialog')?.open).toBe(false);
+    },
+  );
+
+  it.each([
+    {
+      caso: 'libera os campos na recusa do motivo e do texto',
+      outra: { code: MOTIVO_NAO_ACEITO, field: 'motivoId' },
+      bloqueados: false,
+    },
+    {
+      caso: 'mantém bloqueados os campos na recusa do texto e de uma inscrição',
+      outra: { code: INSCRICAO_NAO_DISPONIVEL, field: 'inscricaoIds[0]' },
+      bloqueados: true,
+    },
+  ])('$caso', async ({ outra, bloqueados }) => {
+    const tela = await abrirDesfavoravel();
+    await confirmar(tela);
+    recusar(pedidoDeParecer(tela), 422, TEXTO_INVALIDO, [
+      { code: TEXTO_INVALIDO, field: 'textoComplementar', message: 'Recusado pela API' },
+      { ...outra, message: 'Recusado pela API' },
+    ]);
+    await atualizar(tela);
+
+    expect(camposBloqueados(tela)).toBe(bloqueados);
+  });
+
+  it('mantém o favorável bloqueado na recusa de um campo que ele não mostra', async () => {
+    configurarTela();
+    const tela = await carregar([inscricaoFavoravel('001')]);
+    await clicar(tela, 'Dar parecer');
+    await escolherMotivo(tela, 'favoravel');
+    await confirmar(tela);
+    recusar(pedidoDeParecer(tela), 422, ITENS_NAO_ADMITIDOS);
+    await atualizar(tela);
+
+    expect(camposBloqueados(tela)).toBe(true);
+    expect(dialogo(tela).querySelector('button.btn--primary')).toBeNull();
   });
 
   it('mantém o digitado quando a releitura pedida pela recusa falha', async () => {

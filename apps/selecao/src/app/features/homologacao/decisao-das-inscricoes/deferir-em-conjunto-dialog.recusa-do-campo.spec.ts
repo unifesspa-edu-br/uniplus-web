@@ -211,6 +211,18 @@ describe('recusa do campo no deferimento em conjunto', () => {
     expect(elemento('button.btn--tertiary:not([aria-label])').textContent).toContain('Fechar');
   });
 
+  it('recusa de um campo que o deferimento não tem continua bloqueada', async () => {
+    const recusa = recusaDoMotivo();
+    const code = 'uniplus.selecao.parecer_da_inscricao.texto_invalido';
+    const errors = [{ field: 'textoComplementar', code, message: 'Texto recusado.' }];
+    decidir.mockReturnValueOnce(of({ ...recusa, problem: { ...recusa.problem, code, errors } }));
+    iniciar();
+    escolher('motivo-1');
+    await confirmar();
+    expect(elemento('fieldset').hasAttribute('disabled')).toBe(true);
+    expect(fixture.nativeElement.querySelector('button.btn--primary')).toBeNull();
+  });
+
   it('depois de um registro parcial envia só as que faltam com o motivo corrigido', async () => {
     const ids = Array.from({ length: 1002 }, (_, indice) => `id-${indice}`);
     const emitido = vi.fn();
