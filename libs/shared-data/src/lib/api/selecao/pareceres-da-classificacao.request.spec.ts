@@ -1,6 +1,7 @@
 import { VENDOR_MIME_TOKEN, buildVendorMimeAccept } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 import {
+  parecerDaInscricaoRequest,
   pareceresDaClassificacaoRequest,
   situacaoDosPareceresRequest,
 } from './pareceres-da-classificacao.request';
@@ -37,5 +38,13 @@ describe('leituras dos pareceres da classificação', () => {
     expect(tipoPedido(pedido)).toBe(
       buildVendorMimeAccept('inscricao-com-parecer-da-classificacao', 1),
     );
+  });
+
+  it('pede uma inscrição do cálculo, com o texto do parecer', () => {
+    const pedido = parecerDaInscricaoRequest('', LOCAL, 'calculo', 'inscricao 1');
+
+    expect(pedido.url).toBe(`${ROTA}/inscricao%201`);
+    expect(String(pedido.params)).toBe('calculoId=calculo');
+    expect(tipoPedido(pedido)).toBe(buildVendorMimeAccept('parecer-da-classificacao', 1));
   });
 });

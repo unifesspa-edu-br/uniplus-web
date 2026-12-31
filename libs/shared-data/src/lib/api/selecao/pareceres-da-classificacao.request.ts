@@ -40,6 +40,20 @@ export function pareceresDaClassificacaoRequest(
   };
 }
 
+/** Uma inscrição, com o texto complementar do parecer; a API registra o acesso a cada leitura. */
+export function parecerDaInscricaoRequest(
+  basePath: string,
+  local: LocalDaDecisao,
+  calculoId: string,
+  inscricaoId: string,
+): HttpResourceRequest {
+  return {
+    url: `${rotaDosPareceresDaClassificacao(basePath, local)}/${encodeURIComponent(inscricaoId)}`,
+    params: new HttpParams().set('calculoId', calculoId),
+    context: withVendorMime('parecer-da-classificacao', 1),
+  };
+}
+
 export function paramsDosPareceres({ calculoId, filtro }: ConsultaDosPareceres): HttpParams {
   return Object.entries(filtro).reduce(
     (params, [nome, valor]) => (valor === null ? params : params.set(nome, valor)),

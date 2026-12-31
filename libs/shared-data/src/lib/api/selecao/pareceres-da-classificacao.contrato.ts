@@ -13,6 +13,7 @@ export type GrupoDeCausasDto = Schemas['GrupoDeCausasDto'];
 export type SituacaoDosPareceresDto = ComoTexto<Schemas['SituacaoDosPareceresDto']>;
 export type ParecerDaInscricaoAvaliadaDto = ComoTexto<Schemas['ParecerDaInscricaoAvaliadaDto']>;
 export type InscricaoComParecerDto = ComoTexto<Schemas['InscricaoComParecerDto']>;
+export type ParecerRelidoDto = ComoTexto<Schemas['ParecerRelidoDto']>;
 export type PedidoDoParecerDaClassificacao = Schemas['EmitirPareceresDaClassificacaoRequest'];
 export type ReciboDosPareceresDaClassificacaoDto = Schemas['ReciboDosPareceresDto'];
 
