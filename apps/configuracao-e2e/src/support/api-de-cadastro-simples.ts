@@ -27,6 +27,7 @@ export interface MockDeCadastro {
 interface Escritas {
   envios: string[];
   chaves: (string | undefined)[];
+  corpos: unknown[];
   retidas: ReturnType<typeof reter>[];
 }
 
@@ -52,6 +53,7 @@ async function responderALista(route: Route, consulta: number, mock: MockDeCadas
 function registrarEnvio(requisicao: Request, escritas: Escritas): number {
   escritas.envios.push(requisicao.method());
   escritas.chaves.push(requisicao.headers()['idempotency-key']);
+  escritas.corpos.push(requisicao.postDataJSON());
   return escritas.envios.length - 1;
 }
 
@@ -69,20 +71,25 @@ async function responderAEscrita(
   await responder(route, respostas[indice]);
 }
 
+function semEnvios(total: number): Escritas {
+  const retidas = Array.from({ length: total }, () => reter());
+  return { envios: [], chaves: [], corpos: [], retidas };
+}
+
 export async function mockCadastro(
   page: Page,
   mock: MockDeCadastro,
   respostas: readonly Resposta[],
 ) {
-  const escritas: Escritas = { envios: [], chaves: [], retidas: respostas.map(() => reter()) };
+  const escritas = semEnvios(respostas.length);
   let consultas = 0;
   await page.route(mock.cadastro.leitura, (route) => {
     consultas += 1;
     return responderALista(route, consultas, mock);
   });
   await page.route(mock.cadastro.escrita, (route) => responderAEscrita(route, respostas, escritas));
-  const { envios, chaves, retidas } = escritas;
-  return { envios, chaves, liberar: (indice = 0) => retidas[indice].liberar() };
+  const { envios, chaves, corpos, retidas } = escritas;
+  return { envios, chaves, corpos, liberar: (indice = 0) => retidas[indice].liberar() };
 }
 
 /** A primeira leitura falha com 500; as seguintes devolvem o item do cadastro. */
