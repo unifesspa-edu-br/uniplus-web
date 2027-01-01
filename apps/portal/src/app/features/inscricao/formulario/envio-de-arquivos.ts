@@ -154,13 +154,27 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
     this.alterados.set(new Map());
   }
 
-  registrarRetiradaEmOutraAba(ids: readonly string[]): void {
+  /**
+   * Tira da lista o que a leitura trouxe como retirado. Devolve os ids cuja remoção ficou sem
+   * resposta nesta aba, que continuam contando como alteração daqui.
+   */
+  retirarArquivos(ids: readonly string[]): ReadonlySet<string> {
     const retirados = new Set(ids);
+    const destaAba = new Set(ids.filter((id) => this.comandos.remocaoSemResposta(id)));
     this.confirmados.update((lista) => lista.filter((a) => !retirados.has(a.arquivoId)));
     this.alterados.update((atual) => this.comRetirados(atual, retirados));
-    this.alteradosNestaAba.update(
-      (atual) => new Set([...atual].filter((id) => !retirados.has(id))),
-    );
+    this.alteradosNestaAba.update((atual) => this.semRetiradosDeFora(atual, retirados, destaAba));
+    return destaAba;
+  }
+
+  private semRetiradosDeFora(
+    atual: ReadonlySet<string>,
+    retirados: ReadonlySet<string>,
+    destaAba: ReadonlySet<string>,
+  ): ReadonlySet<string> {
+    const mantidos = new Set([...atual].filter((id) => !retirados.has(id)));
+    destaAba.forEach((id) => mantidos.add(id));
+    return mantidos;
   }
 
   private comRetirados(

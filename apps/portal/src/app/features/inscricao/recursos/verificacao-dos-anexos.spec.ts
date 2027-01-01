@@ -61,9 +61,11 @@ describe('verificação dos anexos do recurso', () => {
   const consultar = vi.fn();
   const arquivos = signal<readonly ArquivoEnviado[]>([]);
   const disponivel = signal(true);
+  const destaAba = new Set<string>();
   const aoRetirar = vi.fn((ids: readonly string[]) => {
     const retirados = new Set(ids);
     arquivos.update((lista) => lista.filter((a) => !retirados.has(a.arquivoId)));
+    return destaAba;
   });
   let verificacao: VerificacaoDosAnexos;
   let documentoDaPagina: Document;
@@ -72,6 +74,7 @@ describe('verificação dos anexos do recurso', () => {
     vi.useFakeTimers();
     consultar.mockReset();
     aoRetirar.mockClear();
+    destaAba.clear();
     arquivos.set([arquivo]);
     disponivel.set(true);
     TestBed.configureTestingModule({
@@ -226,6 +229,14 @@ describe('verificação dos anexos do recurso', () => {
     expect(aoRetirar).toHaveBeenCalledWith(['arquivo']);
     expect(verificacao.aviso()).toBe(RETIRADA);
     expect(arquivos().map((a) => a.arquivoId)).not.toContain('arquivo');
+  });
+
+  it('diz só removido quando a remoção sem resposta foi desta aba', async () => {
+    destaAba.add('arquivo');
+    consultar.mockReturnValue(of(okResult({ documentos: [], documentosNaoAceitos: [] })));
+    await vi.advanceTimersByTimeAsync(1000);
+    TestBed.tick();
+    expect(verificacao.aviso()).toBe('Arquivo 1: removido.');
   });
 
   it('anuncia junto a recusa e a retirada na mesma resposta', async () => {

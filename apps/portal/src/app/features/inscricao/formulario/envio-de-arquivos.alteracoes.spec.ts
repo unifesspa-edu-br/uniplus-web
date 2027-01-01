@@ -110,7 +110,7 @@ describe('o que o envio confirmou e retirou nesta página', () => {
     await enviarOLaudo();
     const mudancas = envio.mudancas();
 
-    envio.registrarRetiradaEmOutraAba([DESTINO.arquivoId]);
+    envio.retirarArquivos([DESTINO.arquivoId]);
 
     expect(envio.arquivos()).toEqual([]);
     expect(envio.alteracoes().get(DESTINO.arquivoId)).toEqual({ tipo: 'RETIRADO' });
@@ -119,9 +119,22 @@ describe('o que o envio confirmou e retirou nesta página', () => {
   });
 
   it('marca como retirado um arquivo que veio do servidor', () => {
-    envio.registrarRetiradaEmOutraAba(['arquivo-do-servidor']);
+    envio.retirarArquivos(['arquivo-do-servidor']);
 
     expect(envio.alteracoes().get('arquivo-do-servidor')).toEqual({ tipo: 'RETIRADO' });
     expect(envio.arquivosAlteradosNestaAba().size).toBe(0);
+  });
+
+  it('mantém como alteração desta aba o arquivo retirado após remoção sem resposta', async () => {
+    await enviarOLaudo();
+    api.removerArquivoDeDocumento.mockReturnValueOnce(of(falhaDaApi(503)));
+    await envio.remover(DESTINO.arquivoId);
+
+    const destaAba = envio.retirarArquivos([DESTINO.arquivoId]);
+
+    expect([...destaAba]).toEqual([DESTINO.arquivoId]);
+    expect(envio.arquivos()).toEqual([]);
+    expect(envio.alteracoes().get(DESTINO.arquivoId)).toEqual({ tipo: 'RETIRADO' });
+    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId]);
   });
 });

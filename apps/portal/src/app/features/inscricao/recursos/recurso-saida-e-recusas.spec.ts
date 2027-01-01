@@ -19,18 +19,39 @@ import { FORMULARIO_DE_INSCRICAO_MOCK } from '../formulario/inscricao-do-candida
 import {
   CONFIRMADO,
   DESTINO,
+  falhaDaApi,
   respostaDoArmazenamento,
 } from '../formulario/envio-de-documentos-da-inscricao.testing';
 import { EnvioDoRecurso } from './envio-do-recurso';
 import { RecursoPage } from './recurso.page';
 import { CLASSIFICACAO } from './recurso.testing';
 
-async function abrir(
+interface OpcoesDaTela {
+  readonly recurso: { versaoAtual: number; ultimaVersaoEm: string } | null;
+  readonly iniciarEnvioDeDocumento: () => unknown;
+  readonly confirmarEnvioDeDocumento: () => unknown;
+  readonly documentos: () => DocumentoDoRecursoDto[];
+  readonly removerArquivo: () => unknown;
+}
+
+function abrir(
   recurso: { versaoAtual: number; ultimaVersaoEm: string } | null = null,
   iniciarEnvioDeDocumento: () => unknown = () => NEVER,
   confirmarEnvioDeDocumento: () => unknown = () => of(okResult(CONFIRMADO)),
   documentos: () => DocumentoDoRecursoDto[] = () => [],
 ) {
+  return abrirTela({
+    recurso,
+    iniciarEnvioDeDocumento,
+    confirmarEnvioDeDocumento,
+    documentos,
+    removerArquivo: () => of(okResult(undefined)),
+  });
+}
+
+async function abrirTela(opcoes: OpcoesDaTela) {
+  const { recurso, iniciarEnvioDeDocumento, confirmarEnvioDeDocumento, documentos } = opcoes;
+  const { removerArquivo } = opcoes;
   const apresentar = vi.fn();
   const api = {
     listar: () =>
@@ -68,7 +89,7 @@ async function abrir(
     apresentar,
     iniciarEnvioDeDocumento,
     confirmarEnvioDeDocumento,
-    removerArquivo: () => of(okResult(undefined)),
+    removerArquivo,
   };
   await TestBed.configureTestingModule({
     imports: [RecursoPage],
@@ -146,6 +167,74 @@ it('tira da lista e anuncia o anexo removido em outra aba, deixando sair sem con
     'Arquivo 3: removido em outra aba ou aparelho.',
   );
   expect(tela.componentInstance.confirmarSaida()).toBe(true);
+});
+
+it('mantém na saída a remoção sem resposta desta aba vista pela consulta', async () => {
+  const { tela, elemento } = await abrirTela({
+    recurso: null,
+    iniciarEnvioDeDocumento: () => of(okResult(DESTINO)),
+    confirmarEnvioDeDocumento: () => of(okResult(CONFIRMADO)),
+    documentos: () => [],
+    removerArquivo: () => of(falhaDaApi(503)),
+  });
+  anexarParaEnvio(elemento);
+  await tela.whenStable();
+  tela.detectChanges();
+  elemento.querySelector<HTMLButtonElement>('[data-remover="arquivo-1"]')?.click();
+  await tela.whenStable();
+  tela.detectChanges();
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  tela.detectChanges();
+  expect(elemento.querySelectorAll('[data-remover="arquivo-1"]')).toHaveLength(0);
+  const aviso = elemento.querySelector('[role="status"][aria-live="polite"]');
+  expect(aviso?.textContent).toContain('Arquivo 3: removido.');
+  expect(aviso?.textContent).not.toContain('outra aba');
+  expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
+});
+
+it('mantém na saída a remoção sem resposta desta aba vista pela última versão', async () => {
+  const confirmar = () =>
+    of(
+      okResult({
+        ...CONFIRMADO,
+        situacao: { codigo: SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO, rotulo: 'Verificado' },
+      }),
+    );
+  const { tela, elemento, apresentar, envio } = await abrirTela({
+    recurso: null,
+    iniciarEnvioDeDocumento: () => of(okResult(DESTINO)),
+    confirmarEnvioDeDocumento: confirmar,
+    documentos: () => [],
+    removerArquivo: () => of(falhaDaApi(503)),
+  });
+  anexarParaEnvio(elemento);
+  await tela.whenStable();
+  tela.detectChanges();
+  elemento.querySelector<HTMLButtonElement>('[data-remover="arquivo-1"]')?.click();
+  await tela.whenStable();
+  tela.detectChanges();
+  apresentar.mockReturnValue(of({ ok: false, problem: mockProblemDetails({ status: 412 }) }));
+  await envio.enviar({
+    simulacao: { respostas: { NOME: 'Texto de teste' } },
+    termosAceitos: [],
+    decisoesMarcadas: [CLASSIFICACAO.decisao],
+  });
+  tela.detectChanges();
+  const botao = [...elemento.querySelectorAll('button')].find((b) =>
+    b.textContent?.includes('Carregar a última versão'),
+  );
+  expect(botao).toBeTruthy();
+  botao?.click();
+  await tela.whenStable();
+  tela.detectChanges();
+  expect(elemento.querySelectorAll('[data-remover="arquivo-1"]')).toHaveLength(0);
+  expect(elemento.textContent).toContain('A lista de documentos foi alterada.');
+  const regioes = [...elemento.querySelectorAll('[role="status"], [aria-live="polite"]')];
+  expect(regioes.every((regiao) => !regiao.textContent?.includes('outra aba'))).toBe(true);
+  expect(elemento.querySelector('[role="status"][aria-live="polite"]')?.textContent).not.toContain(
+    'Arquivo 3',
+  );
+  expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
 });
 
 it('continua pedindo confirmação com texto pendente depois da retirada em outra aba', async () => {

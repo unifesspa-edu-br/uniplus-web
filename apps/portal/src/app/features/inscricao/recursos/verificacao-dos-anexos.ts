@@ -18,7 +18,8 @@ export interface RecursoAcompanhado {
   readonly arquivos: () => readonly ArquivoEnviado[];
   readonly disponivel: () => boolean;
   readonly formulario: () => FormularioDoRecursoDto | null;
-  readonly aoRetirar: (ids: readonly string[]) => void;
+  /** Recebe os ids retirados e devolve os que tiveram a remoção sem resposta nesta aba. */
+  readonly aoRetirar: (ids: readonly string[]) => ReadonlySet<string>;
 }
 
 const SEM_RECURSO: RecursoAcompanhado = {
@@ -26,7 +27,7 @@ const SEM_RECURSO: RecursoAcompanhado = {
   arquivos: () => [],
   disponivel: () => false,
   formulario: () => null,
-  aoRetirar: () => undefined,
+  aoRetirar: () => new Set(),
 };
 
 function documentosPresentes(f: FormularioDoRecursoDto): readonly DocumentoDoRecursoDto[] {
@@ -122,9 +123,15 @@ export class VerificacaoDosAnexos {
     const resultados = new Map(this.resultados());
     const avisos = this.incorporarPresentes(resultado.data, resultados);
     this.resultados.set(resultados);
-    const retirados = this.retiradosDaConsulta(resultado.data, noInicio);
-    if (retirados.length) this.acompanhado.aoRetirar(retirados.map((a) => a.arquivoId));
-    this.anunciar([...avisos, ...retirados.map(avisoDaRetirada)]);
+    this.retirarEAnunciar(this.retiradosDaConsulta(resultado.data, noInicio), avisos);
+  }
+
+  private retirarEAnunciar(retirados: readonly ArquivoEnviado[], avisos: readonly string[]): void {
+    const destaAba = retirados.length
+      ? this.acompanhado.aoRetirar(retirados.map((arquivo) => arquivo.arquivoId))
+      : new Set<string>();
+    const textos = retirados.map((arquivo) => avisoDaRetirada(arquivo, destaAba));
+    this.anunciar([...avisos, ...textos]);
   }
 
   private incorporarPresentes(
@@ -170,8 +177,10 @@ export class VerificacaoDosAnexos {
   }
 }
 
-function avisoDaRetirada(arquivo: ArquivoEnviado): string {
-  return `${arquivo.rotulo}: removido em outra aba ou aparelho.`;
+function avisoDaRetirada(arquivo: ArquivoEnviado, destaAba: ReadonlySet<string>): string {
+  return destaAba.has(arquivo.arquivoId)
+    ? `${arquivo.rotulo}: removido.`
+    : `${arquivo.rotulo}: removido em outra aba ou aparelho.`;
 }
 
 export function atualizarArquivo(
