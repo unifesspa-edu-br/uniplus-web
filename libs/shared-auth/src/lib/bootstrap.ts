@@ -30,6 +30,6 @@ export { PermissoesService } from './services/permissoes.service';
 export type { EstadoDasPermissoes, PermissaoEfetiva } from './services/permissoes.service';
 export { PerfisDeAcessoService } from './services/perfis-de-acesso.service';
 export type { EstadoDosPerfis } from './services/perfis-de-acesso.service';
-export { RenovacaoDoAcesso } from './services/renovacao-do-acesso.service';
+export { RenovacaoDoAcesso, RenovacaoSemResposta } from './services/renovacao-do-acesso.service';
 export { PERMISSAO } from './permissoes/catalogo';
 export type { CodigoDePermissao, ModuloDePermissao } from './permissoes/catalogo';

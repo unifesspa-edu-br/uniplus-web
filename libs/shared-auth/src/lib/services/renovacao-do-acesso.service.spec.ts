@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import type { PrazoDaCredencial, PrazoDoAcesso } from '../models/prazo-da-credencial';
 import { AUTH_CONFIG } from '../tokens/auth.tokens';
 import { AtividadeDaPessoa } from './atividade-da-pessoa.service';
-import { AuthService } from './auth.service';
-import { RenovacaoDoAcesso } from './renovacao-do-acesso.service';
+import { AuthService, type ResultadoDaRenovacao } from './auth.service';
+import { RenovacaoDoAcesso, RenovacaoSemResposta } from './renovacao-do-acesso.service';
 
 const INICIO = new Date('2026-11-27T12:00:00Z').getTime();
 const SEGUNDO = 1000;
@@ -25,7 +25,10 @@ function sessaoQueVenceEm(segundos: number): PrazoDaCredencial {
 function preparar(houveAtividade = true) {
   const prazoDoAcesso = signal<PrazoDoAcesso | null>(acessoQueVenceEm(300));
   const prazoDaCredencial = signal<PrazoDaCredencial | null>(sessaoQueVenceEm(1800));
-  const refreshToken = vi.fn(async (minima?: number) => minima !== undefined);
+  const refreshToken = vi.fn(
+    async (minima?: number): Promise<ResultadoDaRenovacao> =>
+      minima === undefined ? 'nao-renovado' : 'renovado',
+  );
   const proxima = vi.fn(() => new Promise<void>(() => undefined));
   const acessoVencendo = { valor: false };
   const acesso = { token: 'acesso' as string | undefined };
@@ -106,7 +109,7 @@ describe('RenovacaoDoAcesso', () => {
     const { refreshToken, prazoDoAcesso } = preparar();
     prazoDoAcesso.set(acessoQueVenceEm(7200));
     TestBed.tick();
-    refreshToken.mockResolvedValueOnce(false);
+    refreshToken.mockResolvedValueOnce('nao-renovado');
 
     passar(1801);
     await vi.advanceTimersByTimeAsync(15 * SEGUNDO);
@@ -146,7 +149,7 @@ describe('RenovacaoDoAcesso', () => {
 
   it('tenta de novo quando a renovação não renova, no limite exato ou numa falha passageira', async () => {
     const { refreshToken } = preparar();
-    refreshToken.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+    refreshToken.mockResolvedValueOnce('nao-renovado').mockResolvedValueOnce('nao-renovado');
 
     passar(240);
     await vi.advanceTimersByTimeAsync(15 * SEGUNDO);
@@ -159,7 +162,7 @@ describe('RenovacaoDoAcesso', () => {
     const { refreshToken, prazoDoAcesso } = preparar();
     refreshToken.mockImplementationOnce(async () => {
       prazoDoAcesso.set(null);
-      return false;
+      return 'nao-renovado';
     });
 
     passar(240);
@@ -239,6 +242,16 @@ describe('RenovacaoDoAcesso', () => {
       await TestBed.inject(RenovacaoDoAcesso).acessoParaOPedido();
 
       expect(refreshToken).toHaveBeenCalledWith(30);
+    });
+
+    it('lança RenovacaoSemResposta quando a renovação fica sem resposta do provedor', async () => {
+      const { refreshToken, acessoVencendo } = preparar();
+      acessoVencendo.valor = true;
+      refreshToken.mockResolvedValueOnce('sem-resposta');
+
+      await expect(TestBed.inject(RenovacaoDoAcesso).acessoParaOPedido()).rejects.toBeInstanceOf(
+        RenovacaoSemResposta,
+      );
     });
   });
 });

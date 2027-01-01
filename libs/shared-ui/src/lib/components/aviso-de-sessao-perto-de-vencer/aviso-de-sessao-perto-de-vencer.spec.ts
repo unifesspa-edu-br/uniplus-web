@@ -55,8 +55,11 @@ describe('AvisoDeSessaoPertoDeVencerComponent', () => {
   it('diz em quanto tempo a sessão acaba, em região anunciada pelo leitor de tela', () => {
     mostrar(true, 120);
 
-    const status = fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
-    expect(status.textContent).toContain('A sessão acaba em 2 minutos.');
+    const regioes = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="status"]'),
+    ) as HTMLElement[];
+    const status = regioes.find((item) => item.textContent?.includes('A sessão acaba em'));
+    expect(status?.textContent).toContain('A sessão acaba em 2 minutos.');
   });
 
   it('oferece continuar quando pedir mais tempo ainda adianta', () => {
@@ -82,6 +85,23 @@ describe('AvisoDeSessaoPertoDeVencerComponent', () => {
     );
     expect(efeito?.textContent).toContain('encerra a sessão em todas as páginas do Uni+');
     expect(efeito?.textContent).toContain('você volta a esta página');
+  });
+
+  it('mostra o resultado da tentativa dentro do diálogo, em região que já existia, sem tirar o foco do botão', () => {
+    mostrar(true);
+    TestBed.tick();
+    const dialogo = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const regioes = () =>
+      Array.from(dialogo.querySelectorAll('[role="status"], [role="alert"]')) as HTMLElement[];
+    const antes = regioes();
+    const mensagem = 'O servidor de login não respondeu. A sessão não foi renovada.';
+    fixture.componentRef.setInput('mensagemSemResposta', mensagem);
+    fixture.detectChanges();
+
+    const regiao = regioes().find((item) => item.textContent?.includes(mensagem));
+    expect(regiao).toBeDefined();
+    expect(antes).toContain(regiao);
+    expect(document.activeElement).toBe(botao('Continuar'));
   });
 
   it('leva o foco à ação principal ao abrir', () => {

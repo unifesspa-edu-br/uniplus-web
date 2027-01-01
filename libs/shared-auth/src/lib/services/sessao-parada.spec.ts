@@ -29,7 +29,7 @@ describe('Sessão de uma aba parada', () => {
       venceEm: emitidoEm + 1800 * SEGUNDO,
       limite: 'inatividade',
     });
-    const refreshToken = vi.fn(async () => true);
+    const refreshToken = vi.fn(async () => 'renovado');
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: { prazoDoAcesso, prazoDaCredencial, refreshToken } },
@@ -93,7 +93,7 @@ describe('Sessão de uma aba parada com consulta automática', () => {
         prazoDoAcesso.set(null);
         prazoDaCredencial.set(null);
       }
-      return !vencida;
+      return vencida ? 'nao-renovado' : 'renovado';
     });
     const isTokenExpired = (minima: number) =>
       Date.now() >= (prazoDoAcesso()?.venceEm ?? 0) - minima * SEGUNDO;

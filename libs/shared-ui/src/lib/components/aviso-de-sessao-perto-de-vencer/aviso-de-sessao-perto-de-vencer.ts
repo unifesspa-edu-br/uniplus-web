@@ -11,6 +11,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { AlertComponent } from '../alert/alert';
 import { DialogComponent } from '../dialog/dialog';
 
 const SEGUNDOS_POR_MINUTO = 60;
@@ -32,7 +33,7 @@ export function descreverTempoRestante(segundos: number): string {
  */
 @Component({
   selector: 'ui-aviso-de-sessao-perto-de-vencer',
-  imports: [DialogComponent],
+  imports: [AlertComponent, DialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-dialog
@@ -43,6 +44,11 @@ export function descreverTempoRestante(segundos: number): string {
     >
       <div id="aviso-de-sessao-perto-de-vencer-texto">
         <p role="status">A sessão acaba em {{ tempoRestante() }}.</p>
+        <div role="status" aria-atomic="true">
+          @if (mensagemSemResposta(); as mensagem) {
+            <ui-alert variant="warning" [dynamic]="false">{{ mensagem }}</ui-alert>
+          }
+        </div>
         @if (podeContinuar()) {
           <p>Escolha continuar para manter o acesso.</p>
         } @else {
@@ -85,6 +91,8 @@ export class AvisoDeSessaoPertoDeVencerComponent {
   readonly restanteEmSegundos = input.required<number>();
   /** Verdadeiro quando pedir mais tempo ainda pode adiantar; falso quando só resta entrar de novo. */
   readonly podeContinuar = input.required<boolean>();
+  /** O que houve na última tentativa sem resposta do login; o diálogo modal cobre a notificação global. */
+  readonly mensagemSemResposta = input<string | null>(null);
   readonly continuar = output<void>();
   readonly entrar = output<void>();
   readonly dispensar = output<void>();

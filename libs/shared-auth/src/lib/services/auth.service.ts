@@ -1,9 +1,15 @@
 import { Injectable, signal, computed } from '@angular/core';
-import Keycloak, { type KeycloakInitOptions } from 'keycloak-js';
+import Keycloak from 'keycloak-js';
+import { PRAZO_DA_RENOVACAO_SEM_RESPOSTA_MS } from '@uniplus/shared-utils';
 import { AuthConfig } from '../models/auth-config.model';
 import { UserProfile } from '../models/user.model';
 import { UniPlusTokenClaims } from '../models/token-claims.model';
-import { primeiraDescricao } from '../models/descricao-do-erro';
+import {
+  describeInitError,
+  opcoesDoInit,
+  perfilDosClaims,
+  toKeycloakConfig,
+} from './dados-do-cliente-de-login';
 import {
   lerPrazoDaCredencial,
   lerPrazoDoAcesso,
@@ -14,10 +20,20 @@ import {
   urlDeRetornoParaEntrarDeNovo,
   urlSemOParametroDeEntrarDeNovo,
 } from './retorno-para-entrar-de-novo';
+import {
+  aguardarRespostaDaRenovacao,
+  renovarAcessoEmClienteNovo,
+  type RespostaDaTentativa,
+  type ResultadoDaRenovacao,
+} from './renovacao-em-cliente-novo';
+export type { ResultadoDaRenovacao } from './renovacao-em-cliente-novo';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private keycloak: Keycloak | null = null;
+  private configDeLogin: AuthConfig | null = null;
+  /** Clientes com uma chamada de renovação ainda sem resposta; a fila deles segue presa. */
+  private readonly clientesEsperandoResposta = new WeakSet<Keycloak>();
   private readonly _authenticated = signal(false);
   private readonly _userProfile = signal<UserProfile | null>(null);
   private readonly _initError = signal<string | null>(null);
@@ -32,7 +48,13 @@ export class AuthService {
    * troca a credencial de renovação a cada uso, e a promessa única evita idas repetidas ao
    * provedor e conta cada renovação uma só vez em `sessao`.
    */
-  private refreshInFlight: Promise<boolean> | null = null;
+  private refreshInFlight: Promise<ResultadoDaRenovacao> | null = null;
+  /** Quantas tentativas já começaram. */
+  private tentativasIniciadas = 0;
+  /** Tentativas ainda sem resposta, com o instante em que o prazo delas vence. */
+  private readonly tentativasEmCurso = new Map<number, number>();
+  /** Maior identificador de tentativa que já recebeu resposta do provedor. */
+  private maiorRespondida = 0;
 
   readonly authenticated = this._authenticated.asReadonly();
   readonly userProfile = this._userProfile.asReadonly();
@@ -91,6 +113,7 @@ export class AuthService {
   private criarCliente(config: AuthConfig): Keycloak {
     const keycloak = this.createKeycloak(config);
     this.keycloak = keycloak;
+    this.configDeLogin = config;
     this.periodoMaximoEmSegundos = config.periodoMaximoDaSessaoEmSegundos;
     return keycloak;
   }
@@ -177,14 +200,18 @@ export class AuthService {
 
   /**
    * Renova o token de acesso de forma serializada: chamadas concorrentes compartilham a mesma
-   * promessa de rede.
+   * promessa e recebem o mesmo resultado, no mesmo instante.
    *
-   * A sessão só é dada por encerrada quando o cliente de login já descartou a credencial de
-   * renovação, que é o que ele faz quando o provedor recusa a renovação com 400. Qualquer outra
-   * falha (rede, indisponibilidade) é passageira: a pessoa continua autenticada e a próxima
-   * chamada tenta de novo.
+   * A espera termina em `'sem-resposta'` se o provedor não responder dentro do prazo. Nesse caso a
+   * fila do cliente fica presa, e a chamada seguinte cria outro cliente de login para sair dela.
+   * Sem tentativa em curso dentro do prazo, a sessão é dada por encerrada quando o cliente em uso
+   * perdeu a credencial de renovação — o que o cliente faz quando o provedor recusa a renovação com
+   * 400 — ou quando a tentativa mais recente a responder foi recusada sem a credencial dela. A
+   * regra é reavaliada quando uma tentativa responde e quando o prazo de uma vence. Qualquer outra
+   * falha (rede, indisponibilidade) é passageira: a pessoa continua autenticada e a próxima chamada
+   * tenta de novo.
    */
-  async refreshToken(minValidity = 30): Promise<boolean> {
+  async refreshToken(minValidity = 30): Promise<ResultadoDaRenovacao> {
     if (this.refreshInFlight) {
       return this.refreshInFlight;
     }
@@ -224,15 +251,104 @@ export class AuthService {
     );
   }
 
-  private async runRefresh(minValidity: number): Promise<boolean> {
-    try {
-      const refreshed = await this.keycloak?.updateToken(minValidity);
-      if (refreshed) this.registrarRenovacao();
-      return refreshed ?? false;
-    } catch {
-      if (!this.keycloak?.refreshToken) this.encerrarSessao();
-      return false;
-    }
+  private runRefresh(minValidity: number): Promise<ResultadoDaRenovacao> {
+    const atual = this.keycloak;
+    if (atual === null) return Promise.resolve('nao-renovado');
+    const promessa = this.iniciarTentativa(atual, minValidity);
+    const id = this.tentativasIniciadas;
+    return aguardarRespostaDaRenovacao(promessa, () => this.aoVencerPrazo(id));
+  }
+
+  private iniciarTentativa(atual: Keycloak, minValidity: number): Promise<ResultadoDaRenovacao> {
+    const config = this.configDeLogin;
+    const novo = config !== null && this.clientesEsperandoResposta.has(atual);
+    const cliente = novo ? this.createKeycloak(config) : atual;
+    const tentativa = this.abrirTentativa(cliente, novo);
+    return novo
+      ? this.renovarComClienteNovo(cliente, atual, tentativa)
+      : this.renovarComClienteAtual(cliente, minValidity, tentativa);
+  }
+
+  private abrirTentativa(cliente: Keycloak, ehClienteNovo: boolean): TentativaDeRenovacao {
+    const tentativa: TentativaDeRenovacao = {
+      id: ++this.tentativasIniciadas,
+      cliente,
+      renovacoesAntes: this._renovacoesDoToken(),
+      ehClienteNovo,
+      venceEm: Date.now() + PRAZO_DA_RENOVACAO_SEM_RESPOSTA_MS,
+    };
+    this.clientesEsperandoResposta.add(cliente);
+    this.tentativasEmCurso.set(tentativa.id, tentativa.venceEm);
+    return tentativa;
+  }
+
+  private renovarComClienteAtual(
+    cliente: Keycloak,
+    minValidity: number,
+    tentativa: TentativaDeRenovacao,
+  ): Promise<ResultadoDaRenovacao> {
+    const resposta = (renovou: boolean): RespostaDaTentativa =>
+      renovou ? 'renovou' : 'nao-renovou';
+    return cliente.updateToken(minValidity).then(
+      (renovou) => this.concluirTentativa(tentativa, resposta(renovou)),
+      () => this.concluirTentativa(tentativa, 'recusou'),
+    );
+  }
+
+  private renovarComClienteNovo(
+    novo: Keycloak,
+    atual: Keycloak,
+    tentativa: TentativaDeRenovacao,
+  ): Promise<ResultadoDaRenovacao> {
+    return renovarAcessoEmClienteNovo(novo, atual).then(
+      () => this.concluirTentativa(tentativa, 'renovou'),
+      () => this.concluirTentativa(tentativa, 'recusou'),
+    );
+  }
+
+  private concluirTentativa(
+    tentativa: TentativaDeRenovacao,
+    resposta: RespostaDaTentativa,
+  ): ResultadoDaRenovacao {
+    this.clientesEsperandoResposta.delete(tentativa.cliente);
+    this.tentativasEmCurso.delete(tentativa.id);
+    this.maiorRespondida = Math.max(this.maiorRespondida, tentativa.id);
+    if (this._sessaoEncerrada()) return 'nao-renovado';
+    if (this._renovacoesDoToken() !== tentativa.renovacoesAntes) return 'nao-renovado';
+    if (resposta === 'renovou') return this.adotarRenovacao(tentativa);
+    if (this.deveEncerrarSessao(tentativa, resposta)) this.encerrarSessao();
+    return 'nao-renovado';
+  }
+
+  private aoVencerPrazo(id: number): void {
+    this.tentativasEmCurso.delete(id);
+    if (this.deveEncerrarSessao()) this.encerrarSessao();
+  }
+
+  /**
+   * Sem tentativa em curso dentro do prazo, a sessão termina quando o cliente em uso perdeu a
+   * credencial de renovação, ou quando a tentativa mais recente a responder foi recusada sem a
+   * credencial dela.
+   */
+  private deveEncerrarSessao(
+    tentativa?: TentativaDeRenovacao,
+    resposta?: RespostaDaTentativa,
+  ): boolean {
+    if (this.temTentativaEmCurso()) return false;
+    if (!this.keycloak?.refreshToken) return true;
+    if (resposta !== 'recusou' || tentativa === undefined) return false;
+    return tentativa.id === this.maiorRespondida && !tentativa.cliente.refreshToken;
+  }
+
+  private temTentativaEmCurso(): boolean {
+    const agora = Date.now();
+    return [...this.tentativasEmCurso.values()].some((venceEm) => venceEm > agora);
+  }
+
+  private adotarRenovacao(tentativa: TentativaDeRenovacao): ResultadoDaRenovacao {
+    if (tentativa.ehClienteNovo) this.keycloak = tentativa.cliente;
+    this.registrarRenovacao();
+    return 'renovado';
   }
 
   /**
@@ -249,7 +365,7 @@ export class AuthService {
   }
 
   /** @internal Acesso somente para testes — expõe a promise em voo. */
-  _getRefreshInFlight(): Promise<boolean> | null {
+  _getRefreshInFlight(): Promise<ResultadoDaRenovacao> | null {
     return this.refreshInFlight;
   }
 
@@ -271,69 +387,10 @@ export class AuthService {
   }
 }
 
-function perfilDosClaims(claims: UniPlusTokenClaims, subject: string | undefined): UserProfile {
-  const nomeCivil = claims.name ?? `${claims.given_name ?? ''} ${claims.family_name ?? ''}`.trim();
-  return {
-    id: subject ?? claims.sub ?? '',
-    username: claims.preferred_username ?? '',
-    email: claims.email ?? '',
-    nomeCivil,
-    nomeSocial: claims.nomeSocial,
-    cpf: claims.cpf ?? '',
-    emissor: claims.iss,
-  };
-}
-
-interface KeycloakConfig {
-  url: string;
-  realm: string;
-  clientId: string;
-}
-
-function opcoesDoInit(): KeycloakInitOptions {
-  return {
-    onLoad: 'check-sso',
-    silentCheckSsoRedirectUri: new URL('assets/silent-check-sso.html', document.baseURI).toString(),
-    checkLoginIframe: false,
-  };
-}
-
-function toKeycloakConfig(config: AuthConfig): KeycloakConfig {
-  const issuer = new URL(config.issuerUrl);
-  const { realm, basePath } = realmEPrefixoDoCaminho(issuer.pathname);
-  return {
-    url: basePath ? `${issuer.origin}${basePath}` : issuer.origin,
-    realm,
-    clientId: config.clientId,
-  };
-}
-
-const MARCADOR_DO_REALM = '/realms/';
-const ISSUER_INCOMPATIVEL = 'issuerUrl OIDC incompatível com o adapter Keycloak atual: ';
-
-/** O realm e o prefixo do caminho do emissor, que o Keycloak serve em `{prefixo}/realms/{realm}`. */
-function realmEPrefixoDoCaminho(caminho: string): { realm: string; basePath: string } {
-  const markerIndex = caminho.lastIndexOf(MARCADOR_DO_REALM);
-  if (markerIndex < 0) throw new Error(`${ISSUER_INCOMPATIVEL}esperado path "/realms/{realm}".`);
-  const restante = caminho.slice(markerIndex + MARCADOR_DO_REALM.length).replace(/\/$/, '');
-  const realm = decodeURIComponent(restante);
-  if (!realm || realm.includes('/'))
-    throw new Error(`${ISSUER_INCOMPATIVEL}realm ausente ou inválido.`);
-  return { realm, basePath: caminho.slice(0, markerIndex) };
-}
-
-function describeInitError(error: unknown): string {
-  if (error instanceof Error && error.message) return error.message;
-  if (typeof error === 'string' && error.length > 0) return error;
-  const message = extractErrorDescription(error);
-  if (message) return message;
-  return 'Não foi possível contatar o provedor de autenticação.';
-}
-
-const CAMPOS_DA_DESCRICAO = ['error_description', 'errorDescription', 'description', 'message'];
-
-function extractErrorDescription(error: unknown): string {
-  if (!error) return '';
-  if (typeof error === 'string') return error;
-  return typeof error === 'object' ? primeiraDescricao(error, CAMPOS_DA_DESCRICAO) : '';
+interface TentativaDeRenovacao {
+  readonly id: number;
+  readonly cliente: Keycloak;
+  readonly renovacoesAntes: number;
+  readonly ehClienteNovo: boolean;
+  readonly venceEm: number;
 }
