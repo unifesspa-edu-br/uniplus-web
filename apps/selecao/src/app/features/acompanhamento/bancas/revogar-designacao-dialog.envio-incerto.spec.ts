@@ -6,7 +6,15 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BancaDoProcessoComponent } from './banca-do-processo.component';
-import { ROTA_DA_BANCA_DA_FASE, composicao, designacao, PRESIDENCIA } from './bancas.testing';
+import {
+  BANCA_DA_FASE,
+  FASE,
+  PRESIDENCIA,
+  PROCESSO,
+  ROTA_DA_BANCA_DA_FASE,
+  composicao,
+  designacao,
+} from './bancas.testing';
 import {
   LOCAL_DA_FASE,
   abrirBanca,
@@ -191,6 +199,30 @@ describe('Revogação sem resposta', () => {
       primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
     );
     repetido.flush(null, { status: 204, statusText: 'No Content' });
+    await assentar(fixture);
+  });
+
+  it.each([
+    ['processoId', PROCESSO],
+    ['faseId', FASE],
+    ['bancaId', BANCA_DA_FASE],
+  ])('sem resposta, trocar %s não leva o endereço nem a chave', async (campo, anterior) => {
+    TestBed.configureTestingModule({ providers: provedoresDosDialogos() });
+    http = TestBed.inject(HttpTestingController);
+    await criar();
+    await clicar(fixture, 'Revogar designação');
+    const primeiro = http.expectOne(rota('a'));
+    recusar(primeiro, 503);
+    await assentar(fixture);
+    fixture.componentRef.setInput('local', { ...LOCAL_DA_FASE, [campo]: 'outro' });
+    await assentar(fixture);
+    expect(textoDe(fixture)).not.toContain('Este é o envio anterior');
+    await clicar(fixture, 'Revogar designação');
+    const seguinte = http.expectOne(rota('a').replace(anterior, 'outro'));
+    expect(seguinte.request.context.get(IDEMPOTENCY_KEY_TOKEN)).not.toBe(
+      primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
+    );
+    seguinte.flush(null, { status: 204, statusText: 'No Content' });
     await assentar(fixture);
   });
 

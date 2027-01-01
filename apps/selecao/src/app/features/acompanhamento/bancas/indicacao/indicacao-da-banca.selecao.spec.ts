@@ -1,16 +1,22 @@
+import { type TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import type { ConvocacaoDaAnaliseDto } from '@uniplus/shared-data/selecao';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { FASE } from '../bancas.testing';
 import { recusar, textoDe } from '../dialogos.testing';
 import {
   ANALISES,
   DA_OUTRA_CHAMADA,
   INDICACOES,
   INDICACOES_DA_OUTRA,
+  LISTA,
   PESSOAS,
+  RESUMO,
+  RESUMO_DA_ANALISE,
   abrirComPessoas,
   SEM_DADO,
   responderRelacao,
@@ -43,6 +49,54 @@ describe('IndicacaoDaBancaPage: seleção e resposta de outra análise', () => {
 
   const tela = (): string => textoDe(pagina.fixture);
   const clicarEm = (texto: string) => clicarComPedidoAberto(pagina.fixture, texto);
+
+  const chaveDe = (pedido: TestRequest) => pedido.request.context.get(IDEMPOTENCY_KEY_TOKEN);
+
+  async function enviarSemResposta(): Promise<TestRequest> {
+    await marcar(pagina.fixture, UMA);
+    await clicarEm('Indicar banca para 1 pessoa');
+    await clicarEm('Confirmar indicação');
+    const pedido = pagina.http.expectOne(INDICACOES);
+    pedido.error(new ProgressEvent('error'));
+    await assentarComPedidoAberto(pagina.fixture);
+    await clicarEm('Cancelar');
+    return pedido;
+  }
+
+  async function trocarDeFase(): Promise<void> {
+    const naOutra = (url: string) => url.replace(FASE, 'outra-fase');
+    pagina.fixture.componentRef.setInput('faseId', 'outra-fase');
+    await assentarComPedidoAberto(pagina.fixture);
+    pagina.http.expectOne(naOutra(ANALISES)).flush({ analises: [analiseParaIndicar()] });
+    await assentarComPedidoAberto(pagina.fixture);
+    const resumos = pagina.http.match((pedido) => pedido.url === naOutra(RESUMO));
+    resumos.forEach((pedido) => pedido.flush(RESUMO_DA_ANALISE));
+    pagina.http
+      .expectOne((pedido) => pedido.url === naOutra(LISTA))
+      .flush(PESSOAS, { headers: { 'X-Total-Count': '2' } });
+    await assentarComPedidoAberto(pagina.fixture);
+  }
+
+  it.each([
+    ['de análise', () => trocarDeAnalise(pagina, 'outra-analise'), INDICACOES],
+    ['de fase', trocarDeFase, INDICACOES.replace(FASE, 'outra-fase')],
+  ])('envio sem resposta não segue na troca %s', async (_troca, trocar, endereco) => {
+    pagina = await abrirComPessoas(analiseParaIndicar(), PESSOAS, [OUTRA_ANALISE]);
+    const primeiro = await enviarSemResposta();
+
+    await trocar();
+    expect(tela()).not.toContain('sem confirmação');
+    await marcar(pagina.fixture, UMA);
+    await clicarEm('Indicar banca para 1 pessoa');
+    expect(tela()).not.toContain('Repetir envio');
+    await clicarEm('Confirmar indicação');
+    const seguinte = pagina.http.expectOne(endereco);
+
+    expect(chaveDe(primeiro)).toBeTruthy();
+    expect(chaveDe(seguinte)).not.toBe(chaveDe(primeiro));
+    seguinte.error(new ProgressEvent('error'));
+    await assentarComPedidoAberto(pagina.fixture);
+  });
 
   it('trocar de conta não leva a seleção junto', async () => {
     pagina = await abrirComPessoas();

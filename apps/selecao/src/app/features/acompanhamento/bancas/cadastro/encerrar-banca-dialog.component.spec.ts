@@ -3,12 +3,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ROTA_DA_BANCA_DA_FASE } from '../bancas.testing';
+import { BANCA_DA_FASE, FASE, PROCESSO, ROTA_DA_BANCA_DA_FASE } from '../bancas.testing';
 import {
   LOCAL_DA_FASE,
   assentar,
   clicar,
   provedoresDosDialogos,
+  recusar,
   textoDe,
 } from '../dialogos.testing';
 import { EncerrarBancaDialogComponent } from './encerrar-banca-dialog.component';
@@ -73,5 +74,44 @@ describe('EncerrarBancaDialogComponent', () => {
     expect(textoDe(fixture)).toContain(PENDENCIAS);
     expect(fixture.componentInstance.aberto()).toBe(true);
     expect(atualizar).toHaveBeenCalledOnce();
+  });
+
+  it('sem resposta e sem trocar, repete no mesmo endereço, com o mesmo corpo e chave', async () => {
+    const primeiro = await confirmar();
+    recusar(primeiro, 503);
+    await assentar(fixture);
+
+    await clicar(fixture, 'Repetir envio');
+    const repetido = http.expectOne(ENCERRAR);
+
+    expect(repetido.request.method).toBe(primeiro.request.method);
+    expect(repetido.request.body).toEqual(primeiro.request.body);
+    expect(repetido.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(
+      primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
+    );
+    repetido.flush(null, { status: 204, statusText: 'No Content' });
+    await assentar(fixture);
+  });
+
+  it.each([
+    ['processoId', PROCESSO],
+    ['faseId', FASE],
+    ['bancaId', BANCA_DA_FASE],
+  ])('sem resposta, trocar %s não leva o endereço nem a chave', async (campo, anterior) => {
+    const primeiro = await confirmar();
+    recusar(primeiro, 503);
+    await assentar(fixture);
+
+    fixture.componentRef.setInput('local', { ...LOCAL_DA_FASE, [campo]: 'outro' });
+    await assentar(fixture);
+    expect(textoDe(fixture)).not.toContain('Repetir envio');
+    await clicar(fixture, 'Encerrar banca');
+    const seguinte = http.expectOne(ENCERRAR.replace(anterior, 'outro'));
+
+    expect(seguinte.request.context.get(IDEMPOTENCY_KEY_TOKEN)).not.toBe(
+      primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
+    );
+    seguinte.flush(null, { status: 204, statusText: 'No Content' });
+    await assentar(fixture);
   });
 });
