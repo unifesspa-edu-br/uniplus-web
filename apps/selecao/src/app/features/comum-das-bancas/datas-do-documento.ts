@@ -22,14 +22,21 @@ interface EntregaComDatas {
   readonly pedeDataDeVencimento?: boolean;
 }
 
-/** As datas a informar quando o documento é aceito: as que a exigência do edital pede dele. */
-export function datasQuandoAceito(item: EntregaComDatas): readonly CampoDeData[] {
-  if (item.situacao.codigo === SituacaoDaEntregaCodigo.NAO_ENTREGUE) return [];
+/** As datas que a exigência pede do documento, independentemente da entrega. */
+export function datasPedidas(
+  item: Pick<EntregaComDatas, 'pedeDataDeEmissao' | 'pedeDataDeVencimento'>,
+): readonly CampoDeData[] {
   const pedidas = {
     dataDeEmissao: item.pedeDataDeEmissao,
     dataDeVencimento: item.pedeDataDeVencimento,
   };
   return (['dataDeEmissao', 'dataDeVencimento'] as const).filter((campo) => pedidas[campo]);
+}
+
+/** As datas a informar quando o documento é aceito: as que a exigência do edital pede dele. */
+export function datasQuandoAceito(item: EntregaComDatas): readonly CampoDeData[] {
+  if (item.situacao.codigo === SituacaoDaEntregaCodigo.NAO_ENTREGUE) return [];
+  return datasPedidas(item);
 }
 
 export function ehCampoDeData(campo: string): campo is CampoDeData {

@@ -4,7 +4,7 @@ import {
   type ItemDoCadastroDto,
 } from '@uniplus/shared-data/selecao';
 
-import { ehDaCandidata } from '../cadastro/documento-do-cadastro';
+import { ehDaCandidata } from '../cadastro/identificacao-do-documento';
 
 export interface FotoEnviada {
   readonly arquivoId: string;
