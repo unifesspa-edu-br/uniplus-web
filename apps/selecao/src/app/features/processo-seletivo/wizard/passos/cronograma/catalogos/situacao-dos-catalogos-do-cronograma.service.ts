@@ -14,7 +14,6 @@ import { CatalogoDeBancas } from './catalogo-de-bancas.service';
 import { CatalogoDeDocumentos } from './catalogo-de-documentos.service';
 import { CatalogoDeFases } from './catalogo-de-fases.service';
 import { CatalogoDeDados } from './catalogo-de-dados.service';
-import { CatalogoDeMotivos } from './catalogo-de-motivos.service';
 import { CatalogoDeRegras } from './catalogo-de-regras.service';
 import { CatalogoDeTiposDeEtapa } from './catalogo-de-tipos-de-etapa.service';
 import { CatalogoDeUnidadesDoCadastro } from './catalogo-de-unidades-do-cadastro.service';
@@ -25,9 +24,8 @@ import { recarregarAsQueFalharam } from './recarregar-as-que-falharam';
  * oferecer qualquer escolha: uma tela com um catálogo faltando ofereceria menos do que existe, e
  * o operador não teria como saber. Ou vêm todos, ou a tela mostra a falha e a nova tentativa.
  *
- * As unidades e os motivos de decisão ficam de fora do estado conjunto — a falta das unidades só
- * tira a escolha da unidade de cada fase, e a dos motivos só tira a escolha dos motivos —, mas são
- * carregados junto. Vive na página do wizard, e não num passo, porque a linha do tempo e a
+ * As unidades ficam de fora do estado conjunto — a falta delas só tira a escolha da unidade de cada
+ * fase —, mas são carregadas junto. Vive na página do wizard, e não num passo, porque a linha do tempo e a
  * superfície por fase leem os mesmos catálogos.
  */
 @Injectable()
@@ -46,7 +44,6 @@ export class SituacaoDosCatalogosDoCronograma {
   private readonly opcoesDoRecurso = inject(CatalogoDasOpcoesDoRecurso);
   private readonly tiposDeDecisao = inject(VOCABULARIO_DE_TIPOS_DE_DECISAO);
   private readonly unidades = inject(CatalogoDeUnidadesDoCadastro);
-  private readonly motivos = inject(CatalogoDeMotivos);
   private readonly subclassificacoes = inject(SUBCLASSIFICACOES_DOS_MOTIVOS);
   private readonly formatos = inject(CatalogoDosFormatosPermitidos);
 
@@ -100,23 +97,6 @@ export class SituacaoDosCatalogosDoCronograma {
   });
 
   /**
-   * A falha dos motivos de decisão com a nova tentativa, um aviso só para a tela inteira. O foco
-   * vai ao título da primeira seção de motivos da tela ou, sem ela, ao título do passo.
-   */
-  readonly leituraDosMotivos = acompanharLeitura({
-    falha: this.motivos.erro,
-    pendente: this.motivos.carregando,
-    recarregar: () => this.motivos.recarregar(),
-    destino: () =>
-      destinoAcessivel(
-        document.querySelector<HTMLElement>(
-          'sel-motivos-da-fase-ou-etapa .form-section__title[tabindex="-1"]',
-        ),
-        tituloDoPasso(),
-      ),
-  });
-
-  /**
    * A falha das subclassificações dos motivos, que podem falhar sozinhas: só os nomes delas faltam.
    * A lista vazia que chegou bem não é falha aqui. O foco volta ao subtítulo do Cronograma.
    */
@@ -133,7 +113,6 @@ export class SituacaoDosCatalogosDoCronograma {
   carregar(): void {
     this.formatos.carregar();
     this.unidades.carregar();
-    this.motivos.carregar();
     this.subclassificacoes.carregar();
     this.exigidos.forEach((catalogo) => catalogo.carregar());
     if (!this.store.emConsulta()) this.carregarDaEdicao();

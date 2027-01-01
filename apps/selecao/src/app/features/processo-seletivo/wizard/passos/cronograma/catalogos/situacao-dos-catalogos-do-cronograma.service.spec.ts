@@ -49,7 +49,6 @@ interface Falhas {
   readonly bancas?: boolean;
   readonly subclassificacoes?: boolean;
   readonly unidades?: boolean;
-  readonly motivos?: boolean;
   readonly tiposDeDecisao?: 'falha' | 'pendente';
   readonly consequencias?: boolean;
 }
@@ -57,7 +56,7 @@ interface Falhas {
 interface Buscas {
   readonly fases: () => void;
   readonly unidades: () => void;
-  readonly motivos: () => void;
+  readonly motivos?: () => void;
   readonly dados?: () => void;
   readonly bancas?: () => void;
   readonly fundamentos?: () => void;
@@ -71,7 +70,6 @@ function buscasBase() {
   return {
     fases: vi.fn(),
     unidades: vi.fn(),
-    motivos: vi.fn(),
     dados: vi.fn(),
     fundamentos: vi.fn(),
     analise: vi.fn(),
@@ -155,7 +153,7 @@ function montar(falhas: Falhas = {}, buscas?: Buscas) {
       {
         provide: MotivosDeDecisaoApi,
         useValue: {
-          ...listaCom(buscas?.motivos, falhas.motivos),
+          ...listaCom(buscas?.motivos),
           listarSubclassificacoesDaAnaliseDocumental: () => {
             buscas?.analise?.();
             return falhas.subclassificacoes
@@ -221,16 +219,17 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     expect(situacao.erro()).toBeNull();
   });
 
-  /** A falta dos motivos não derruba o editor: só a escolha dos motivos fica sem opções. */
-  it('não conta a falha dos motivos de decisão como falha dos catálogos exigidos', () => {
-    const situacao = montar({ motivos: true });
+  /** Os motivos do cadastro são lidos por quem os escolhe, e não ao abrir o Cronograma. */
+  it('não pede os motivos de decisão do cadastro', () => {
+    const motivos = vi.fn();
 
-    expect(situacao.erro()).toBeNull();
-    expect(situacao.leituraDosMotivos.visivel()).toBe(true);
+    montar({}, { ...buscasBase(), motivos });
+
+    expect(motivos).not.toHaveBeenCalled();
   });
 
   /** Só o catálogo exigido que falhou é pedido de novo; os outros e os de aviso próprio ficam como estão. */
-  it('repete só o catálogo exigido que falhou, sem repetir os que carregaram, as unidades nem os motivos', () => {
+  it('repete só o catálogo exigido que falhou, sem repetir os que carregaram, nem as unidades', () => {
     const buscas = { ...buscasBase(), tiposDeDecisao: vi.fn() };
     const situacao = montar({ dados: true, unidades: true }, buscas);
 
@@ -240,7 +239,6 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     expect(buscas.fases).toHaveBeenCalledTimes(1);
     expect(buscas.tiposDeDecisao).toHaveBeenCalledTimes(1);
     expect(buscas.unidades).toHaveBeenCalledTimes(1);
-    expect(buscas.motivos).toHaveBeenCalledTimes(1);
   });
 
   it('um catálogo exigido e as subclassificações falham: a nova tentativa pede os dois, e só os dois', () => {
@@ -254,9 +252,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     expect(
       [buscas.dados, buscas.fundamentos, buscas.analise].map((b) => b.mock.calls.length),
     ).toEqual([2, 2, 2]);
-    expect([buscas.fases, buscas.unidades, buscas.motivos].map((b) => b.mock.calls.length)).toEqual(
-      [1, 1, 1],
-    );
+    expect([buscas.fases, buscas.unidades].map((b) => b.mock.calls.length)).toEqual([1, 1]);
   });
 
   it('as subclassificações já lidas não são pedidas de novo', () => {
@@ -276,7 +272,6 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     const buscas = {
       fases: vi.fn(),
       unidades: vi.fn(),
-      motivos: vi.fn(),
       dados: vi.fn(),
       bancas: vi.fn(),
       opcoesDoRecurso: vi.fn(),
@@ -287,7 +282,6 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     const outros = [
       buscas.fases,
       buscas.unidades,
-      buscas.motivos,
       buscas.dados,
       buscas.opcoesDoRecurso,
       buscas.tiposDeDecisao,
@@ -305,7 +299,6 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     const buscas = {
       fases: vi.fn(),
       unidades: vi.fn(),
-      motivos: vi.fn(),
       dados: vi.fn(),
       bancas: vi.fn(),
     };
@@ -341,7 +334,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
   /** A consulta mostra o nome que a leitura devolveu: não precisa do vocabulário nem o busca. */
   it('na consulta, não busca as opções do recurso nem conta a falha delas', () => {
     const opcoesDoRecurso = vi.fn();
-    const buscas = { fases: vi.fn(), unidades: vi.fn(), motivos: vi.fn(), opcoesDoRecurso };
+    const buscas = { fases: vi.fn(), unidades: vi.fn(), opcoesDoRecurso };
     const situacao = montar({ opcoesDoRecurso: true, emConsulta: true }, buscas);
 
     situacao.tentarNovamente();
@@ -353,7 +346,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
   /** A consulta mostra os nomes que a leitura devolveu: nenhum pedido ao vocabulário nem espera por ele. */
   it('na consulta, não pede os tipos de decisão nem conta a falha deles', () => {
     const tiposDeDecisao = vi.fn();
-    const buscas = { fases: vi.fn(), unidades: vi.fn(), motivos: vi.fn(), tiposDeDecisao };
+    const buscas = { fases: vi.fn(), unidades: vi.fn(), tiposDeDecisao };
     const situacao = montar({ tiposDeDecisao: 'falha', emConsulta: true }, buscas);
 
     situacao.tentarNovamente();
@@ -364,7 +357,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
 
   it('na edição, a nova tentativa pede de novo só as opções do recurso que falharam', () => {
     const opcoesDoRecurso = vi.fn();
-    const buscas = { fases: vi.fn(), unidades: vi.fn(), motivos: vi.fn(), opcoesDoRecurso };
+    const buscas = { fases: vi.fn(), unidades: vi.fn(), opcoesDoRecurso };
     const situacao = montar({ opcoesDoRecurso: true }, buscas);
     const antes = opcoesDoRecurso.mock.calls.length;
 
@@ -378,7 +371,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     const consequencias = vi.fn();
     const situacao = montar(
       { consequencias: true },
-      { fases: vi.fn(), unidades: vi.fn(), motivos: vi.fn(), consequencias },
+      { fases: vi.fn(), unidades: vi.fn(), consequencias },
     );
     expect(situacao.erro()).toContain('x');
     situacao.tentarNovamente();
@@ -389,7 +382,7 @@ describe('SituacaoDosCatalogosDoCronograma', () => {
     const consequencias = vi.fn();
     const situacao = montar(
       { consequencias: true, emConsulta: true },
-      { fases: vi.fn(), unidades: vi.fn(), motivos: vi.fn(), consequencias },
+      { fases: vi.fn(), unidades: vi.fn(), consequencias },
     );
     situacao.tentarNovamente();
     expect(consequencias).not.toHaveBeenCalled();
