@@ -1,6 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -130,6 +131,11 @@ describe('ComprovanteDaInscricaoPage (Seleção)', () => {
     expect(texto()).toContain('***.598.363-**');
     expect(tela().querySelector('ui-dado-revelavel')).toBeNull();
     expect(href('Voltar à inscrição')).toBe(ROTA_DA_INSCRICAO);
+  });
+
+  it('mostra no título o número carregado pela Seleção', async () => {
+    await abrirComResposta(comprovanteBase());
+    expect(TestBed.inject(Title).getTitle()).toBe('Comprovante de inscrição nº 2027-000042 — Uni+');
   });
 
   const linhas = (): string[] =>

@@ -1,5 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, contentChild, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, contentChild, inject, input } from '@angular/core';
+import type { ComprovanteDaInscricaoDto } from '@uniplus/shared-data/selecao';
+import { EstrategiaDeTituloDaPagina } from '@uniplus/shared-ui/titulo-da-pagina';
 
 import { AcaoDaCorrecaoDirective } from './acao-da-correcao.directive';
 import { ComprovanteDaInscricaoComponent } from './comprovante-da-inscricao.component';
@@ -24,6 +26,7 @@ import type { RecusasDoComprovante } from './recusas-do-comprovante';
   templateUrl: './comprovante-do-envio.component.html',
 })
 export class ComprovanteDoEnvioComponent {
+  private readonly estrategiaDeTitulo = inject(EstrategiaDeTituloDaPagina);
   protected readonly acaoDaCorrecao = contentChild(AcaoDaCorrecaoDirective);
 
   readonly fonte = input.required<FonteDoComprovante>();
@@ -35,4 +38,11 @@ export class ComprovanteDoEnvioComponent {
   readonly descricao = input.required<string>();
   /** Só de quem não recebe o nome da API; segue para o corpo do comprovante. */
   readonly textoDoNomeAusente = input<string | null>(null);
+
+  protected atualizarTitulo(comprovante: ComprovanteDaInscricaoDto | null): void {
+    const numero = comprovante?.inscricao.envio.numeroInscricao;
+    this.estrategiaDeTitulo.atualizarNome(
+      numero ? `Comprovante de inscrição nº ${numero}` : 'Comprovante de inscrição',
+    );
+  }
 }

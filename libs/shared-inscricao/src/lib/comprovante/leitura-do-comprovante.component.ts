@@ -7,6 +7,7 @@ import {
   computed,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -81,6 +82,7 @@ export class LeituraDoComprovanteComponent<C extends ComprovanteDeUmEnvio> {
   readonly descricao = input.required<string>();
   /** O que dizer, num envio substituído, sobre qual deles vale. */
   readonly textoDoQueVale = input.required<string>();
+  readonly resultadoDaLeitura = output<C | null>();
 
   protected readonly estado = signal<Estado>('carregando');
   protected readonly erro = signal<string | null>(null);
@@ -105,7 +107,10 @@ export class LeituraDoComprovanteComponent<C extends ComprovanteDeUmEnvio> {
       computed(() => ({ fonte: this.fonte(), numero: this.numero(), tentativa: this.tentativa() })),
     )
       .pipe(
-        tap(() => this.estado.set('carregando')),
+        tap(() => {
+          this.estado.set('carregando');
+          this.resultadoDaLeitura.emit(null);
+        }),
         switchMap(({ fonte, numero }) => this.ler(fonte, numero)),
         takeUntilDestroyed(),
       )
@@ -156,6 +161,7 @@ export class LeituraDoComprovanteComponent<C extends ComprovanteDeUmEnvio> {
   private mostrarPronto(comprovante: C): void {
     this.comprovante.set(comprovante);
     this.estado.set('pronto');
+    this.resultadoDaLeitura.emit(comprovante);
     // Numa nova tentativa pedida pela pessoa, quem leva o foco ao título (ou anuncia a conclusão,
     // se ela o tirou do botão) é o acompanhamento da leitura; focar aqui também somaria os dois.
     if (this.leitura.fase() !== 'tentando') {

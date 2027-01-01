@@ -1,12 +1,14 @@
 import { HttpHeaders } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { type Observable, of, throwError } from 'rxjs';
+import { type Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type ApiResult, apiFailure, apiOk } from '@uniplus/shared-core/http';
 import type { ComprovanteDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
+import { EstrategiaDeTituloDaPagina } from '@uniplus/shared-ui/titulo-da-pagina';
 
 import { AcaoDaCorrecaoDirective } from './acao-da-correcao.directive';
 import { ComprovanteDoEnvioComponent } from './comprovante-do-envio.component';
@@ -136,6 +138,74 @@ const href = (rotulo: string): string | null | undefined =>
 
 describe('ComprovanteDoEnvioComponent', () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it('usa o título fixo enquanto carrega e o número da inscrição após a resposta', async () => {
+    const resposta = new Subject<ApiResult<ComprovanteDaInscricaoDto>>();
+    await abrir(() => resposta);
+    const titulo = TestBed.inject(Title);
+    const estrategia = TestBed.inject(EstrategiaDeTituloDaPagina);
+    const avisoAnterior = estrategia.aviso();
+    expect(titulo.getTitle()).toBe('Comprovante de inscrição — Uni+');
+    resposta.next(ok());
+    await atualizar();
+    expect(titulo.getTitle()).toBe('Comprovante de inscrição nº 2027-000042 — Uni+');
+    expect(estrategia.aviso()).toEqual(avisoAnterior);
+  });
+
+  it.each([403, 503])(
+    'restaura o título ao trocar para leitura recusada ou falha %s',
+    async (status) => {
+      const pagina = await abrir();
+      pagina.fonte.set(de(falha(status)));
+      await atualizar();
+      expect(TestBed.inject(Title).getTitle()).toBe('Comprovante de inscrição — Uni+');
+    },
+  );
+
+  it('descarta resposta atrasada ao trocar de comprovante', async () => {
+    const primeira = new Subject<ApiResult<ComprovanteDaInscricaoDto>>();
+    const segunda = new Subject<ApiResult<ComprovanteDaInscricaoDto>>();
+    const pagina = await abrir(() => primeira);
+    pagina.fonte.set(() => segunda);
+    pagina.numero.set('3');
+    await atualizar();
+    expect(TestBed.inject(Title).getTitle()).toBe('Comprovante de inscrição — Uni+');
+    const envio = { ...comprovanteBase().inscricao.envio, numeroInscricao: '2027-000043' };
+    segunda.next(ok({ envio }));
+    primeira.next(ok());
+    await atualizar();
+    expect(TestBed.inject(Title).getTitle()).toBe('Comprovante de inscrição nº 2027-000043 — Uni+');
+  });
+
+  it('troca o número ao carregar outro comprovante', async () => {
+    const pagina = await abrir();
+    const envio = { ...comprovanteBase().inscricao.envio, numeroInscricao: '2027-000043' };
+    pagina.fonte.set(de(ok({ envio })));
+    pagina.numero.set('3');
+    await atualizar();
+    expect(TestBed.inject(Title).getTitle()).toBe('Comprovante de inscrição nº 2027-000043 — Uni+');
+  });
+
+  it('mantém o título fixo durante uma nova tentativa', async () => {
+    const resposta = new Subject<ApiResult<ComprovanteDaInscricaoDto>>();
+    const fonte = vi.fn<FonteDoComprovante>(() => resposta).mockReturnValueOnce(of(falha(503)));
+    await abrir(fonte);
+    botaoDeTentar()?.click();
+    await atualizar();
+    expect(TestBed.inject(Title).getTitle()).toBe('Comprovante de inscrição — Uni+');
+    resposta.next(ok());
+    await atualizar();
+    expect(TestBed.inject(Title).getTitle()).toBe('Comprovante de inscrição nº 2027-000042 — Uni+');
+  });
+
+  it('não altera o título da página seguinte com resposta recebida após a saída', async () => {
+    const resposta = new Subject<ApiResult<ComprovanteDaInscricaoDto>>();
+    await abrir(() => resposta);
+    fixture.destroy();
+    TestBed.inject(EstrategiaDeTituloDaPagina).atualizarNome('Minhas inscrições');
+    resposta.next(ok());
+    expect(TestBed.inject(Title).getTitle()).toBe('Minhas inscrições — Uni+');
+  });
 
   it('lê uma única vez, pelo número do endereço, e mostra o documento com as ações', async () => {
     const fonte = vi.fn(de(ok()));
