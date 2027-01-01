@@ -72,7 +72,7 @@ export class SituacaoDosCatalogosDoCronograma {
   readonly leitura = acompanharLeitura({
     falha: this.erro,
     pendente: this.carregando,
-    recarregar: () => this.recarregar(),
+    recarregar: () => this.tentarNovamente(),
     destino: () => document.getElementById('sel-cronograma-subtitulo'),
   });
 
@@ -119,24 +119,15 @@ export class SituacaoDosCatalogosDoCronograma {
     if (!this.store.emConsulta()) this.carregarDaEdicao();
   }
 
-  /** Atualiza os catálogos necessários para a configuração. */
-  recarregar(): void {
-    this.unidades.recarregar();
-    this.motivos.recarregar();
-    this.subclassificacoes.recarregar();
-    this.exigidos.forEach((catalogo) => catalogo.recarregar());
-    if (!this.store.emConsulta()) this.recarregarDaEdicao();
+  /** Pede de novo os catálogos exigidos e as subclassificações dos motivos que falharam. */
+  tentarNovamente(): void {
+    this.exigidosNestaTela().forEach((catalogo) => catalogo.carregar());
+    this.subclassificacoes.carregar();
   }
 
   private carregarDaEdicao(): void {
     this.consequencias.carregar();
     this.opcoesDoRecurso.carregar();
     this.tiposDeDecisao.carregar();
-  }
-
-  private recarregarDaEdicao(): void {
-    this.consequencias.recarregar();
-    this.opcoesDoRecurso.recarregar();
-    this.tiposDeDecisao.recarregar();
   }
 }

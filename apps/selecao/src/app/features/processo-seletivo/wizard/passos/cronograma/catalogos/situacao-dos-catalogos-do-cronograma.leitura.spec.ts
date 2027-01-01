@@ -102,7 +102,7 @@ describe('leitura acompanhada dos catálogos do cronograma', () => {
       acompanharLeitura({
         falha: situacao.erro,
         pendente: situacao.carregando,
-        recarregar: () => situacao.recarregar(),
+        recarregar: () => situacao.tentarNovamente(),
         destino: () => destino,
       }),
     );
