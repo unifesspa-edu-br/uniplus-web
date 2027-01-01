@@ -1,5 +1,5 @@
 import type { BancaDeclarada } from '../../modelos/banca.models';
-import { regraComoInput } from '../deliberacao/regra-de-deliberacao-contrato';
+import { mesmasDeclaracoes } from './comparacao-das-declaracoes-da-banca';
 
 export type Casamento<T> = { confere: true; lista: T[] } | { confere: false };
 
@@ -39,26 +39,9 @@ function corresponde(
   lida: BancaDeclarada,
   enviadas: readonly BancaDeclarada[],
 ): boolean {
-  if (banca.id !== null) return banca.id === lida.id && bancaLidaConfereComADeclarada(banca, lida);
+  if (banca.id !== null) return banca.id === lida.id && mesmasDeclaracoes(banca, lida);
   if (enviadas.some((outra) => outra.id !== null && outra.id === lida.id)) return false;
-  return bancaLidaConfereComADeclarada(banca, lida);
-}
-
-function bancaLidaConfereComADeclarada(declarada: BancaDeclarada, lida: BancaDeclarada): boolean {
-  return (
-    declarada.tipoBancaId === lida.tipoBancaId &&
-    (declarada.consequenciaDaAusencia?.codigo ?? null) ===
-      (lida.consequenciaDaAusencia?.codigo ?? null) &&
-    JSON.stringify(regraComoInput(declarada.regraDeDeliberacao)) ===
-      JSON.stringify(regraComoInput(lida.regraDeDeliberacao)) &&
-    JSON.stringify(categorias(declarada)) === JSON.stringify(categorias(lida))
-  );
-}
-
-function categorias(banca: BancaDeclarada): string[] {
-  return 'categoriasDocumentoIds' in banca && Array.isArray(banca.categoriasDocumentoIds)
-    ? [...banca.categoriasDocumentoIds].sort()
-    : [];
+  return mesmasDeclaracoes(banca, lida);
 }
 
 function posicao(bancas: readonly BancaDeclarada[], banca: BancaDeclarada): number {
