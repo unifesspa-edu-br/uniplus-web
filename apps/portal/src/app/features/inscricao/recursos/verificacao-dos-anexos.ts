@@ -12,34 +12,38 @@ import {
 import type { ArquivoEnviado } from '@uniplus/shared-inscricao/formulario';
 import { VerificacaoComAAbaVisivel } from '../formulario/verificacao-com-a-aba-visivel';
 
+/** O recurso que a tela acompanha: de onde vêm os dados e o que fazer quando um arquivo sai da lista. */
+export interface RecursoAcompanhado {
+  readonly identificacao: () => IdentificacaoDoRecurso | null;
+  readonly arquivos: () => readonly ArquivoEnviado[];
+  readonly disponivel: () => boolean;
+  readonly formulario: () => FormularioDoRecursoDto | null;
+}
+
+const SEM_RECURSO: RecursoAcompanhado = {
+  identificacao: () => null,
+  arquivos: () => [],
+  disponivel: () => false,
+  formulario: () => null,
+};
+
 @Injectable()
 export class VerificacaoDosAnexos {
   private readonly api = inject(RecursosDaInscricaoApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly respondidas = signal(0);
-  private formulario: () => FormularioDoRecursoDto | null = () => null;
+  private acompanhado: RecursoAcompanhado = SEM_RECURSO;
   readonly resultados = linkedSignal(() => {
-    this.formulario();
+    this.acompanhado.formulario();
     return new Map<string, DocumentoDoRecursoDto>();
   });
   private readonly verificacao = new VerificacaoComAAbaVisivel(() => this.consultar());
-  private identificacao: () => IdentificacaoDoRecurso | null = () => null;
-  private disponivel: () => boolean = () => false;
-  private arquivos: () => readonly ArquivoEnviado[] = () => [];
   private emCurso = false;
   private leitura = 0;
   readonly aviso = signal('');
 
-  acompanhar(
-    identificacao: () => IdentificacaoDoRecurso | null,
-    arquivos: () => readonly ArquivoEnviado[],
-    disponivel: () => boolean,
-    formulario: () => FormularioDoRecursoDto | null,
-  ): void {
-    this.identificacao = identificacao;
-    this.disponivel = disponivel;
-    this.arquivos = arquivos;
-    this.formulario = formulario;
+  acompanhar(acompanhado: RecursoAcompanhado): void {
+    this.acompanhado = acompanhado;
     this.verificacao.acompanhar(() => this.aguardando());
   }
 
@@ -50,29 +54,36 @@ export class VerificacaoDosAnexos {
   private aguardando(): boolean {
     this.respondidas();
     return (
-      this.disponivel() &&
-      this.arquivos().some(
-        (arquivo) =>
-          atualizarArquivo(arquivo, this.resultados()).situacao ===
-          SituacaoDoArquivoDoCandidatoCodigo.EM_VERIFICACAO,
-      )
+      this.acompanhado.disponivel() &&
+      this.acompanhado
+        .arquivos()
+        .some(
+          (arquivo) =>
+            atualizarArquivo(arquivo, this.resultados()).situacao ===
+            SituacaoDoArquivoDoCandidatoCodigo.EM_VERIFICACAO,
+        )
     );
   }
 
   private consultar(): void {
-    const identificacao = this.identificacao();
-    if (!identificacao || !this.disponivel() || this.emCurso) return this.verificacao.adiar();
+    const identificacao = this.acompanhado.identificacao();
+    if (!identificacao || !this.acompanhado.disponivel() || this.emCurso)
+      return this.verificacao.adiar();
     this.emCurso = true;
-    const formulario = this.formulario();
-    const leitura = this.leitura;
     this.api
       .obterFormulario(identificacao)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        filter(() => formulario === this.formulario() && leitura === this.leitura),
+        filter(this.respostaVale()),
         finalize(() => this.encerrarConsulta()),
       )
       .subscribe({ next: (resultado) => this.receber(resultado), error: () => undefined });
+  }
+
+  private respostaVale(): () => boolean {
+    const formulario = this.acompanhado.formulario();
+    const leitura = this.leitura;
+    return () => formulario === this.acompanhado.formulario() && leitura === this.leitura;
   }
 
   private encerrarConsulta(): void {
@@ -81,11 +92,11 @@ export class VerificacaoDosAnexos {
   }
 
   private receber(resultado: ApiResult<FormularioDoRecursoDto>): void {
-    if (!resultado.ok || !this.disponivel()) return;
+    if (!resultado.ok || !this.acompanhado.disponivel()) return;
     const { documentos, documentosNaoAceitos } = resultado.data;
     const outros = documentosNaoAceitos.flatMap((documento) => documento.arquivos);
     const resultados = new Map(this.resultados());
-    const arquivos = this.arquivos();
+    const arquivos = this.acompanhado.arquivos();
     const avisos = [...documentos, ...outros]
       .map((documento) => this.incorporar(documento, arquivos, resultados))
       .filter(Boolean);
