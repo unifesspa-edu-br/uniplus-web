@@ -26,7 +26,7 @@ export interface Notification {
   readonly detail?: string;
   readonly referencia?: ReferenciaAoSuporte;
   readonly persistent: boolean;
-  /** Quantas vezes o mesmo aviso (tipo, título e código do erro) foi disparado; começa em 1. */
+  /** Quantas vezes o mesmo aviso (tipo, título, texto e código do erro) foi disparado; começa em 1. */
   readonly ocorrencias: number;
   /** Identificadores do pedido das ocorrências anteriores, distintos e nunca vazios. */
   readonly identificadoresAnteriores: readonly string[];

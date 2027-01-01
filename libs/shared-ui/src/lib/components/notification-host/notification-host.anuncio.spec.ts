@@ -58,7 +58,7 @@ describe('NotificationHostComponent: anúncio ao leitor de tela', () => {
     expect(texto('assertivo')).toBe('');
   });
 
-  it('anuncia a repetição com a contagem, o título e o detalhe mais recente', () => {
+  it('anuncia a repetição com a contagem, o título e o detalhe', () => {
     host.service.error('Falha de rede', 'Detalhe longo da falha.', { persistent: true });
     host.fixture.detectChanges();
     host.service.error('Falha de rede', 'Detalhe longo da falha.', { persistent: true });
