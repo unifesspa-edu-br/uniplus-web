@@ -15455,6 +15455,7 @@ export interface components {
          *     - `SEM_ENVIO`: Não concluiu o envio dos documentos no prazo
          *     - `SEM_CALCULO`: Sem cálculo da classificação para a inscrição
          *     - `SEM_PARECER`: Cálculo publicado sem parecer da banca
+         *     - `FALTA`: Falta à sessão
          * @enum {string}
          */
         readonly SituacaoDoResultadoContestadoCodigo: SituacaoDoResultadoContestadoCodigo;
@@ -43992,7 +43993,8 @@ export enum SituacaoDoResultadoContestadoCodigo {
     PARECER = "PARECER",
     SEM_ENVIO = "SEM_ENVIO",
     SEM_CALCULO = "SEM_CALCULO",
-    SEM_PARECER = "SEM_PARECER"
+    SEM_PARECER = "SEM_PARECER",
+    FALTA = "FALTA"
 }
 export enum SituacaoDoResultadoPreliminarCodigo {
     EM_ENVIO = "EM_ENVIO",
