@@ -1,16 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
-  tituloDaFalha,
   falhaDoArmazenamento,
   type ProgressoDoEnvio,
   type ApiResult,
   ProblemI18nService,
-  textoDaRecusaOuTitulo,
   SignedUploadClient,
   enviarAoStorage,
   exigirEtagDoEnvio,
-  type ProblemDetails,
 } from '@uniplus/shared-core/http';
 import {
   ModelosDocumentoApi,
@@ -18,12 +15,13 @@ import {
   type InicioDoEnvioDeArquivoDto,
 } from '@uniplus/shared-data/configuracao';
 import { NotificationService } from '@uniplus/shared-core/notifications';
+import { textoDaFalha as traduzirFalha, type FalhaDoEnvio } from '../../shared/escrita';
 import { EnvioPendente } from '../../shared/escrita/envio-pendente';
 import { FORMATOS_DO_MODELO, type FormatoDoModelo } from './regras-do-modelo-de-documento';
 
 export type DesfechoDoEnvioDoModelo =
   | { readonly ok: true; readonly arquivo: ArquivoDoModeloDto }
-  | { readonly ok: false; readonly mensagem: string };
+  | ({ readonly ok: false } & FalhaDoEnvio);
 
 /** O registro ficou sem desfecho: o arquivo pode ou não ter sido registrado na API. */
 type RegistroDoArquivo = { readonly fase: 'registro' };
@@ -74,7 +72,7 @@ export class EnvioDeArquivoDoModeloService {
     envioPendente: EnvioPendente<PendenciaDoArquivo>,
   ): Promise<DesfechoDoEnvioDoModelo> {
     const inicio = await this.registrar(id, arquivo, progresso, envioPendente);
-    if (!inicio.ok) return this.recusa(inicio.problem);
+    if (!inicio.ok) return { ok: false, problema: inicio.problem };
     const envio = exigirEtagDoEnvio(
       await this.enviarAoArmazenamento(inicio.data, arquivo, progresso),
     );
@@ -102,9 +100,9 @@ export class EnvioDeArquivoDoModeloService {
     return resultado;
   }
 
-  private recusa(problema: ProblemDetails): DesfechoDoEnvioDoModelo {
-    const titulo = tituloDaFalha(problema, this.problemas, this.notificacoes);
-    return { ok: false, mensagem: textoDaRecusaOuTitulo(problema, titulo) };
+  /** Traduz a falha do envio e a avisa quando é do servidor; chamar só quando ela ainda vale. */
+  textoDaFalha(falha: FalhaDoEnvio): string {
+    return traduzirFalha(falha, this.problemas, this.notificacoes, { causas: true });
   }
 
   private async confirmar(
@@ -118,7 +116,7 @@ export class EnvioDeArquivoDoModeloService {
     envioPendente.concluir(resultado);
     return resultado.ok
       ? { ok: true as const, arquivo: resultado.data }
-      : this.recusa(resultado.problem);
+      : { ok: false, problema: resultado.problem };
   }
 
   private confirmarNaApi(

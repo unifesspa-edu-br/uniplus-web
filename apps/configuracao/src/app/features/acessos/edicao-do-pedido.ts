@@ -247,7 +247,7 @@ export class EdicaoDoPedido {
 
   private aoAnexar(desfecho: DesfechoDoAnexo): void {
     if (!desfecho.ok) {
-      this.erroDoAnexo.set(desfecho.mensagem);
+      this.erroDoAnexo.set(this.anexos.textoDaFalha(desfecho));
       return;
     }
     this.arquivoDoAnexo.set(null);

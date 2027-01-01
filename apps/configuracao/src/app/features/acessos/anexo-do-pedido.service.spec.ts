@@ -110,7 +110,7 @@ describe('AnexoDoPedidoService', () => {
     expect(api.confirmarAnexo).not.toHaveBeenCalled();
   });
 
-  it('devolve a mensagem da API quando o registro é recusado', async () => {
+  it('devolve a recusa da API quando o registro é recusado', async () => {
     api.iniciarAnexo.mockReturnValue(of(recusa('uniplus.autorizacao.pedido.anexo_invalido')));
 
     const desfecho = await TestBed.inject(AnexoDoPedidoService).anexar(
@@ -119,22 +119,28 @@ describe('AnexoDoPedidoService', () => {
       () => undefined,
     );
 
-    expect(desfecho).toEqual({ ok: false, mensagem: 'Recusado' });
+    expect(desfecho).toMatchObject({ ok: false, problema: { title: 'Recusado', status: 422 } });
     expect(armazenamento.enviar).not.toHaveBeenCalled();
   });
 
-  it('a falha de servidor do registro vira notificação; a recusa 4xx fica só na mensagem', async () => {
+  it('devolve a recusa sem avisar; a 4xx fica na mensagem e só a 5xx vira notificação ao traduzir', async () => {
     const notificacoes = TestBed.inject(NotificationService);
     const servico = TestBed.inject(AnexoDoPedidoService);
     api.iniciarAnexo.mockReturnValueOnce(of(recusa('uniplus.autorizacao.pedido.anexo_invalido')));
 
-    await servico.anexar('p1', arquivo, () => undefined);
+    const recusa4xx = await servico.anexar('p1', arquivo, () => undefined);
+    expect(notificacoes.notifications()).toEqual([]);
+    if (recusa4xx.ok) throw new Error('deveria recusar');
+    expect(servico.textoDaFalha(recusa4xx)).toBe('Recusado');
     expect(notificacoes.notifications()).toEqual([]);
 
     api.iniciarAnexo.mockReturnValueOnce(
       of(recusa('uniplus.internal.unexpected', 503, 'Indisponível')),
     );
-    await servico.anexar('p1', arquivo, () => undefined);
+    const recusa5xx = await servico.anexar('p1', arquivo, () => undefined);
+    expect(notificacoes.notifications()).toEqual([]);
+    if (recusa5xx.ok) throw new Error('deveria recusar');
+    expect(servico.textoDaFalha(recusa5xx)).toBe('Indisponível');
     expect(notificacoes.notifications()).toHaveLength(1);
     expect(notificacoes.notifications()[0]).toMatchObject({ type: 'error', title: 'Indisponível' });
   });
@@ -169,7 +175,7 @@ describe('AnexoDoPedidoService', () => {
       () => undefined,
     );
 
-    expect(desfecho).toEqual({ ok: false, mensagem: 'Conflito' });
+    expect(desfecho).toMatchObject({ ok: false, problema: { title: 'Conflito', status: 409 } });
   });
 
   it('abre o anexo verificado em aba nova, sem guardar a URL', async () => {

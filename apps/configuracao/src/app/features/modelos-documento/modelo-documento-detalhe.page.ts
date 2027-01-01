@@ -15,7 +15,6 @@ import { ConfirmDialogComponent, type ArquivoEmEnvio } from '@uniplus/shared-ui/
 import {
   EnvioDeArquivoDoModeloService,
   formatoDoArquivo,
-  type DesfechoDoEnvioDoModelo,
 } from './envio-de-arquivo-do-modelo.service';
 import {
   ModeloDocumentoEscolhaDeArquivoComponent,
@@ -25,7 +24,7 @@ import { ModeloDocumentoArquivosComponent } from './modelo-documento-arquivos.co
 import { ModeloDocumentoAtivacaoComponent } from './modelo-documento-ativacao.component';
 import { ModeloDocumentoFormularioDeDadosComponent } from './modelo-documento-formulario-de-dados.component';
 import { ModeloDocumentoLinhaDeEnvioComponent } from './modelo-documento-linha-de-envio.component';
-import { ModelosDocumentoStore } from './modelos-documento.store';
+import { ModelosDocumentoStore, type DesfechoDoArquivo } from './modelos-documento.store';
 import {
   tratarFalhaDoFormulario,
   erroVisivelDoModelo,
@@ -248,7 +247,7 @@ export class ModeloDocumentoDetalhePage {
     });
   }
 
-  private mostrarDesfecho(formato: string, resultado: DesfechoDoEnvioDoModelo): void {
+  private mostrarDesfecho(formato: string, resultado: DesfechoDoArquivo): void {
     if (resultado.ok) {
       this.descartarEscolha();
       this.mensagem.set('Arquivo enviado para verificação.');

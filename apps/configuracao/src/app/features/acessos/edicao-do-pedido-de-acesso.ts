@@ -34,6 +34,7 @@ import { campoDoControle } from './pedir-acesso-campo';
 import { PedirAcessoStore } from './pedir-acesso.store';
 import { PRAZO_NO_PASSADO, fimDoDia, hojeNoFuso, prazoNoPassado } from './prazo-de-vigencia';
 import { marcarCausasNoControle } from '../../shared/formulario';
+import { telaAberta } from '../../shared/escrita';
 import { TermoNaCriacao } from './termo/termo-na-criacao';
 
 type ParaQuem = 'mim' | 'outra';
@@ -90,6 +91,7 @@ export class EdicaoDoPedidoDeAcesso {
   private readonly injector = inject(Injector);
   private readonly store = inject(PedirAcessoStore);
   readonly termo = inject(TermoNaCriacao);
+  private readonly aberta = telaAberta();
 
   readonly hoje = hojeNoFuso;
   readonly mensagemDoPrazo = PRAZO_NO_PASSADO;
@@ -196,7 +198,7 @@ export class EdicaoDoPedidoDeAcesso {
         this.api.criar(corpo, withIdempotencyKey(this.chaveDaCriacao)),
       );
       if (resultado.ok) await this.aoCriar(resultado.data.id);
-      else this.tratarRecusa(resultado, corpo);
+      else if (this.aberta()) this.tratarRecusa(resultado, corpo);
     } catch {
       this.erro.set(FALHA_INESPERADA);
     } finally {
@@ -344,21 +346,21 @@ export class EdicaoDoPedidoDeAcesso {
     try {
       await this.anexarSeHouver(pedidoId);
     } catch {
-      this.avisarSemAnexo(null);
+      if (this.aberta()) this.avisarSemAnexo(null);
     }
-    await this.router.navigate(['/acessos/pedidos', pedidoId]);
+    if (this.aberta()) await this.router.navigate(['/acessos/pedidos', pedidoId]);
   }
 
   private async anexarSeHouver(pedidoId: string): Promise<void> {
     const arquivo = this.arquivo();
     if (arquivo === null) {
-      this.notificacoes.success('Pedido enviado');
+      if (this.aberta()) this.notificacoes.success('Pedido enviado');
       return;
     }
-    const desfecho = await this.anexos.anexar(pedidoId, arquivo, (fase) =>
-      this.faseDoEnvio.set(FASE[fase]),
-    );
-    this.avisarDoAnexo(desfecho);
+    const desfecho = await this.anexos.anexar(pedidoId, arquivo, (fase) => {
+      this.faseDoEnvio.set(FASE[fase]);
+    });
+    if (this.aberta()) this.avisarDoAnexo(desfecho);
   }
 
   private avisarDoAnexo(desfecho: DesfechoDoAnexo): void {
@@ -366,7 +368,7 @@ export class EdicaoDoPedidoDeAcesso {
       this.notificacoes.success('Pedido enviado', 'O documento segue para verificação.');
       return;
     }
-    this.avisarSemAnexo(desfecho.mensagem);
+    this.avisarSemAnexo(this.anexos.textoDaFalha(desfecho));
   }
 
   private avisarSemAnexo(falha: string | null): void {
