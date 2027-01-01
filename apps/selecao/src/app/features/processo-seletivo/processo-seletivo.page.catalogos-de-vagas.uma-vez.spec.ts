@@ -19,7 +19,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { ProntidaoDaPublicacao } from './wizard/passos/revisao/prontidao-da-publicacao.service';
 import { RevisaoPassoComponent } from './wizard/passos/revisao/revisao.component';
 import { distribuicao } from './wizard/passos/vagas/distribuicao-de-vagas.testing';
@@ -93,7 +93,7 @@ describe('ProcessoSeletivoPage: catálogos de Vagas compartilhados', () => {
   beforeEach(async () => {
     distribuicaoPedida = 0;
     preenchimentoPedido = 0;
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...semOsSubstitutosDasApis(),
@@ -107,7 +107,9 @@ describe('ProcessoSeletivoPage: catálogos de Vagas compartilhados', () => {
         { provide: SELECAO_BASE_PATH, useValue: BASE },
         { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
     controller = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProcessoSeletivoPage);
     fixture.detectChanges();

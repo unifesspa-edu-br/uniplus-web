@@ -1,5 +1,6 @@
 import { fornecerVocabulariosDaRegra } from './wizard/shared/deliberacao/vocabularios-da-regra.testing';
-import { Provider } from '@angular/core';
+import { VocabulariosDaRegra } from './wizard/shared/deliberacao/vocabularios-da-regra.service';
+import { EnvironmentProviders, Provider } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
@@ -247,19 +248,29 @@ function provedorDaRota(opts: CenarioOpts): Provider {
   };
 }
 
+function provedoresDoModulo(
+  opts: CenarioOpts,
+  leituras: LeiturasDoServidor,
+): (Provider | EnvironmentProviders)[] {
+  return [
+    fornecerVocabulariosDaRegra(),
+    { provide: PermissoesService, useValue: { tem: concedeSoPublicar } },
+    provideRouter([]),
+    ...provedoresDaIdentificacao(opts),
+    ...PROVEDORES_DE_CATALOGO_VAZIO,
+    ...provedoresDoProcesso(leituras),
+    ...PROVEDORES_SEM_LEITURA,
+    provedorDaRota(opts),
+  ];
+}
+
 function configurarModulo(opts: CenarioOpts, leituras: LeiturasDoServidor): void {
   TestBed.configureTestingModule({
     imports: [ProcessoSeletivoPage],
-    providers: [
-      fornecerVocabulariosDaRegra(),
-      { provide: PermissoesService, useValue: { tem: concedeSoPublicar } },
-      provideRouter([]),
-      ...provedoresDaIdentificacao(opts),
-      ...PROVEDORES_DE_CATALOGO_VAZIO,
-      ...provedoresDoProcesso(leituras),
-      ...PROVEDORES_SEM_LEITURA,
-      provedorDaRota(opts),
-    ],
+    providers: provedoresDoModulo(opts, leituras),
+  });
+  TestBed.overrideComponent(ProcessoSeletivoPage, {
+    remove: { providers: [VocabulariosDaRegra] },
   });
 }
 

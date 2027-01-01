@@ -1,6 +1,4 @@
 import { expect } from 'vitest';
-import { signal } from '@angular/core';
-import { VocabulariosDaDeliberacaoService } from './vocabularios-da-deliberacao.service';
 import {
   CriterioDeVotacaoCodigo,
   DesempateDaVotacaoCodigo,
@@ -68,25 +66,6 @@ export const comRegra = (
   parcial: Partial<RegraDeDeliberacaoDaBanca>,
   base: RegraDeDeliberacaoDaBanca = COLEGIADA,
 ): RegraDeDeliberacaoDaBanca => ({ ...base, ...parcial });
-
-const opcoesParaTeste = {
-  modos: [MODOS.colegiadaComVotacao, MODOS.atoIndividual],
-  criterios: [CRITERIOS.maioriaSimples, CRITERIOS.maioriaAbsoluta, CRITERIOS.unanimidade],
-  desempates: [DESEMPATES.votoDaPresidencia, DESEMPATES.novaVotacao],
-  encerramentos: [ENCERRAMENTOS.todosOsTitulares, ENCERRAMENTOS.presidenciaNoQuorum],
-  resultados: [RESULTADOS.favoravel, RESULTADOS.desfavoravel, RESULTADOS.novaVotacao],
-};
-
-export function proverVocabulariosDaDeliberacao() {
-  return {
-    provide: VocabulariosDaDeliberacaoService,
-    useValue: {
-      opcoes: signal(opcoesParaTeste),
-      carregando: signal(false),
-      erro: signal(false),
-    },
-  };
-}
 
 export const REGRA_COM_FAIXA = {
   ...ATO_INDIVIDUAL,

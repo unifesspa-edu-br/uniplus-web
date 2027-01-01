@@ -25,6 +25,7 @@ describe('VocabulariosDaRegra', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
+        VocabulariosDaRegra,
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },

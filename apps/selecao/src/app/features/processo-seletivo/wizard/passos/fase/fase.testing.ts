@@ -33,7 +33,6 @@ import { ReleituraDosIdentificadores } from '../cronograma/servicos/releitura-do
 import { UnidadesResponsaveisDasFases } from '../cronograma/servicos/unidades-responsaveis-das-fases.service';
 import { FasePassoComponent } from './fase.component';
 import { provideTiposDeDecisaoDaApi } from '../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
-import { proverVocabulariosDaDeliberacao } from '../../shared/deliberacao/regra-de-deliberacao.testing';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { provideSubclassificacoesDosMotivos } from '../../shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
@@ -245,7 +244,6 @@ const PROVEDORES_DA_FASE = [
   { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
   provideTiposDeDecisaoDaApi(),
   provideSubclassificacoesDosMotivos(),
-  proverVocabulariosDaDeliberacao(),
   CatalogoDasConsequenciasDeIndeferimento,
   { provide: ORGANIZACAO_BASE_PATH, useValue: BASE },
   { provide: PUBLICACOES_BASE_PATH, useValue: BASE },

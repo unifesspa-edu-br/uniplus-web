@@ -2,6 +2,12 @@ import { fornecerVocabularioDeTiposDeDecisao } from '@uniplus/shared-data/config
 import { fornecerSubclassificacoesDosMotivos } from '@uniplus/shared-data/selecao';
 
 import { CatalogoDasConsequenciasDeIndeferimento } from './catalogo-das-consequencias-de-indeferimento.service';
+import { CatalogoDasEscolhasDaValidade } from './catalogo-das-escolhas-da-validade.service';
+import { CatalogoDasEscolhasDoPrazoDeEmissao } from './catalogo-das-escolhas-do-prazo-de-emissao.service';
+import { CatalogoDasUnidadesDoPrazoDeEmissao } from './catalogo-das-unidades-do-prazo-de-emissao.service';
+import { CatalogoDosEfeitosNaAnaliseDoDocumento } from './catalogo-dos-efeitos-na-analise-do-documento.service';
+import { CatalogoDosFormatosPermitidos } from './catalogo-dos-formatos-permitidos.service';
+import { CatalogoDosTiposDaDataDeReferencia } from './catalogo-dos-tipos-da-data-de-referencia.service';
 import { CatalogoDasOpcoesDoRecurso } from './catalogo-das-opcoes-do-recurso.service';
 import { CatalogoDeAtos } from './catalogo-de-atos.service';
 import { CatalogoDeBancas } from './catalogo-de-bancas.service';
@@ -30,6 +36,12 @@ export const CATALOGOS_DO_CRONOGRAMA = [
   CatalogoDeRegras,
   CatalogoDeTiposDeEtapa,
   CatalogoDeUnidadesDoCadastro,
+  CatalogoDasEscolhasDaValidade,
+  CatalogoDasEscolhasDoPrazoDeEmissao,
+  CatalogoDasUnidadesDoPrazoDeEmissao,
+  CatalogoDosEfeitosNaAnaliseDoDocumento,
+  CatalogoDosFormatosPermitidos,
+  CatalogoDosTiposDaDataDeReferencia,
   SituacaoDosCatalogosDoCronograma,
   fornecerVocabularioDeTiposDeDecisao(),
   fornecerSubclassificacoesDosMotivos(),

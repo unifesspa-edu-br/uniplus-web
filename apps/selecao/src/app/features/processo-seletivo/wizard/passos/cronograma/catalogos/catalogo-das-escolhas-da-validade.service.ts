@@ -5,7 +5,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class CatalogoDasEscolhasDaValidade {
   private readonly api = inject(VocabulariosDoPrazoEDaValidadeApi);
   readonly escolhasDaValidade = signal<readonly OpcaoDeComprovacaoDto[]>([]);

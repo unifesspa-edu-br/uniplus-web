@@ -17,7 +17,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { ROTULOS_DOS_PASSOS } from './wizard/processo-seletivo.data';
 import { FormularioPassoComponent } from './wizard/passos/formulario/formulario.component';
 import { GravacaoDosFormularios } from './wizard/passos/formulario/servicos/gravacao-dos-formularios.service';
@@ -51,7 +51,7 @@ describe('Fechamento do cabeçalho de formulário pela página', () => {
   let requisicoes: SinalDeRequisicoes;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -66,7 +66,9 @@ describe('Fechamento do cabeçalho de formulário pela página', () => {
         ),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
   });
 
   function montar() {

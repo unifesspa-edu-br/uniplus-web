@@ -2,22 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { RetificacaoEmEdicao } from '../../../retificacao/retificacao-em-edicao';
 import { RegraDeDeliberacaoComponent } from './regra-de-deliberacao.component';
-import {
-  COLEGIADA,
-  ENCERRAMENTOS,
-  comRegra,
-  proverVocabulariosDaDeliberacao,
-} from './regra-de-deliberacao.testing';
+import { COLEGIADA, ENCERRAMENTOS, comRegra } from './regra-de-deliberacao.testing';
 import { fornecerVocabulariosDaRegra } from './vocabularios-da-regra.testing';
 
 function montar(retificacao = true) {
   TestBed.configureTestingModule({
     imports: [RegraDeDeliberacaoComponent],
-    providers: [
-      fornecerVocabulariosDaRegra(),
-      proverVocabulariosDaDeliberacao(),
-      ...(retificacao ? [RetificacaoEmEdicao] : []),
-    ],
+    providers: [fornecerVocabulariosDaRegra(), ...(retificacao ? [RetificacaoEmEdicao] : [])],
   });
   const tela = TestBed.createComponent(RegraDeDeliberacaoComponent);
   tela.componentRef.setInput('idBase', 'banca');

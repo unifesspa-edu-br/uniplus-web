@@ -10,7 +10,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { ROTULOS_DOS_PASSOS } from './wizard/processo-seletivo.data';
 import { BASE, PROCESSO_ID } from './wizard/passos/pagamento/pagamento.testing';
 
@@ -32,7 +32,7 @@ const COMO_PROBLEMA = {
 
 describe('Recusa das edições do ENEM na página', () => {
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -41,7 +41,9 @@ describe('Recusa das edições do ENEM na página', () => {
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
 

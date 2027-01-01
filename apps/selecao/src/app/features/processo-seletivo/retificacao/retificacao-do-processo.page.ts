@@ -38,6 +38,7 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { PreenchimentoDasVagasDaRetificacao } from './vagas/preenchimento-das-vagas-da-retificacao.service';
 import { RegrasDeDistribuicaoDoDocumento } from './vagas/regras-de-distribuicao-do-documento.service';
 import { CatalogoDasRegrasDoPreenchimento } from '../wizard/shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
+import { VocabulariosDaRegra } from '../wizard/shared/deliberacao/vocabularios-da-regra.service';
 import { DatasDaRetificacaoComponent } from './datas-da-retificacao.component';
 import { PreenchimentoDasVagasDaRetificacaoComponent } from './vagas/preenchimento-das-vagas-da-retificacao.component';
 import { MotivoEAtoDaRetificacaoComponent } from './motivo-e-ato-da-retificacao.component';
@@ -129,6 +130,7 @@ const TITULO_DA_FALHA: Record<string, string> = {
     PreenchimentoDasVagasDaRetificacao,
     RegrasDeDistribuicaoDoDocumento,
     CatalogoDasRegrasDoPreenchimento,
+    VocabulariosDaRegra,
     EntradasInvalidasDaRetificacao,
     VersoesAnteriores,
     ConversaoDasExigenciasNovas,

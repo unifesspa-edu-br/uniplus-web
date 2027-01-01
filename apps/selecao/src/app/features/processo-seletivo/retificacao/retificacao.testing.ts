@@ -15,6 +15,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
 import { RetificacaoDoProcessoPage } from './retificacao-do-processo.page';
+import { VocabulariosDaRegra } from '../wizard/shared/deliberacao/vocabularios-da-regra.service';
 import { AtoDaRetificacaoEmEdicao } from './ato-da-retificacao-em-edicao';
 import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -128,6 +129,12 @@ function provedorDeDocumentos(headers: HttpHeaders): Provider {
       listarAtosDoProcesso: () => of(apiOk([{ id: 'ato', anexos: [] }], 200, headers)),
     },
   };
+}
+
+export function semVocabulariosDaRegraNaPaginaDeRetificacao(): void {
+  TestBed.overrideComponent(RetificacaoDoProcessoPage, {
+    remove: { providers: [VocabulariosDaRegra] },
+  });
 }
 
 export function montarPagina(provedores: (Provider | EnvironmentProviders)[] = []): void {

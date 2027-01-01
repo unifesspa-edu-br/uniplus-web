@@ -133,6 +133,7 @@ import { avisarAoFecharAJanelaEnquanto } from './wizard/shared/aviso-ao-fechar-a
     CatalogosDeClassificacao,
     CatalogosDeDistribuicao,
     CatalogoDasRegrasDoPreenchimento,
+    VocabulariosDaRegra,
     GravacaoDaClassificacao,
     GravacaoDasEdicoes,
     LeituraDoCadastroDePesos,

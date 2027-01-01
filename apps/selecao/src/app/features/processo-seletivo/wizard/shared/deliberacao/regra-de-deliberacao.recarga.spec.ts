@@ -47,6 +47,7 @@ describe('Recarga das opções no editor', () => {
     TestBed.configureTestingModule({
       imports: [RegraDeDeliberacaoComponent],
       providers: [
+        VocabulariosDaRegra,
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: '' },

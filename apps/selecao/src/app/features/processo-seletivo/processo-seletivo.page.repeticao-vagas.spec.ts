@@ -17,7 +17,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { ROTULOS_DOS_PASSOS } from './wizard/processo-seletivo.data';
 import { TipoProcessoPassoComponent } from './wizard/passos/tipo-processo/tipo-processo.component';
 import { IdentificacaoPassoComponent } from './wizard/passos/identificacao/identificacao.component';
@@ -97,6 +97,7 @@ describe('Fechamento da distribuição de vagas pela página', () => {
         provideHttpClientTesting(),
       ],
     });
+    semVocabulariosDaRegraDaPagina();
     desenharSomenteOPassoDeVagas();
     await TestBed.compileComponents();
   });

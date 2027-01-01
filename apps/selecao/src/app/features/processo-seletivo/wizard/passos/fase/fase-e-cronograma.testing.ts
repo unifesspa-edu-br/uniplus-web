@@ -34,6 +34,7 @@ import { PublicacoesDaFaseComponent } from './secoes/publicacoes-da-fase.compone
 import { etapaDoServidor } from '../../shared/cronograma-do-servidor.testing';
 import { provideTiposDeDecisaoDaApi } from '../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
 import { provideSubclassificacoesDosMotivos } from '../../shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
+import { VocabulariosDaRegra } from '../../shared/deliberacao/vocabularios-da-regra.service';
 
 export const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000007aa';
@@ -244,6 +245,7 @@ const PROVEDORES = [
   GravacaoDoProcesso,
   GravacaoDosCamposPressupostos,
   ...CATALOGOS_DO_CRONOGRAMA,
+  VocabulariosDaRegra,
   { provide: FormularioDoCronograma, useFactory: () => formularioCompartilhado },
   provideHttpClient(withInterceptors([apiResultInterceptor])),
   provideHttpClientTesting(),

@@ -1,4 +1,3 @@
-import { proverVocabulariosDaDeliberacao } from './regra-de-deliberacao.testing';
 import { ENCERRAMENTOS } from './regra-de-deliberacao.testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
@@ -79,7 +78,6 @@ describe('RegraDeDeliberacaoComponent: recusas do servidor', () => {
     await TestBed.configureTestingModule({
       providers: [
         fornecerVocabulariosDaRegra(),
-        proverVocabulariosDaDeliberacao(),
         ProcessoSeletivoStore,
         RecusasDoServidorNasFases,
         SEM_RECUSAS_DA_PUBLICACAO,

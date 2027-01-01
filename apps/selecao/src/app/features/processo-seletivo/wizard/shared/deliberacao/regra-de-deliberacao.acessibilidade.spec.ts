@@ -2,11 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { RegraDeDeliberacaoComponent } from './regra-de-deliberacao.component';
-import {
-  ATO_INDIVIDUAL,
-  COLEGIADA,
-  proverVocabulariosDaDeliberacao,
-} from './regra-de-deliberacao.testing';
+import { ATO_INDIVIDUAL, COLEGIADA } from './regra-de-deliberacao.testing';
 import { fornecerVocabulariosDaRegra } from './vocabularios-da-regra.testing';
 
 describe('Acessibilidade da deliberação', () => {
@@ -14,7 +10,7 @@ describe('Acessibilidade da deliberação', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RegraDeDeliberacaoComponent],
-      providers: [vocabularios, proverVocabulariosDaDeliberacao()],
+      providers: [vocabularios],
     }).compileComponents();
   });
 

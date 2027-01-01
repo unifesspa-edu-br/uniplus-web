@@ -17,7 +17,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { FormulaPassoComponent } from './wizard/passos/formula/formula.component';
 import { EliminacaoPassoComponent } from './wizard/passos/eliminacao/eliminacao.component';
 import { GravacaoDasEdicoes } from './wizard/passos/classificacao/gravacao-das-edicoes.service';
@@ -65,7 +65,7 @@ describe('Fechamento da classificação pela página', () => {
   let requisicoes: SinalDeRequisicoes;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -80,7 +80,9 @@ describe('Fechamento da classificação pela página', () => {
         ),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
   });
 
   async function pedidoEsperado(m: ReturnType<typeof montar>, rota: string) {

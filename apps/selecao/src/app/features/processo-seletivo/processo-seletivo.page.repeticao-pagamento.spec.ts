@@ -11,7 +11,7 @@ import {
   SELECAO_BASE_PATH,
 } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import { PagamentoPassoComponent } from './wizard/passos/pagamento/pagamento.component';
 import { dtoComCronograma } from './wizard/shared/hidratacao.testing';
@@ -27,7 +27,7 @@ describe('Gravação de pagamento pelo rodapé', () => {
   let requisicoes: SinalDeRequisicoes;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -41,7 +41,9 @@ describe('Gravação de pagamento pelo rodapé', () => {
         ),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
   });
 
   function montarPagamentoNaPagina() {

@@ -12,7 +12,7 @@ import { ConducaoDoWizard } from './editor/conducao-do-wizard.service';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
 import type { PassoDoWizard } from './wizard/passo-do-wizard';
 import type { ProcessoSeletivoStore } from './wizard/processo-seletivo.store';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { CronogramaPassoComponent } from './wizard/passos/cronograma/cronograma.component';
 import { TIPOS_DE_FASE, ID_RESULTADO } from './wizard/passos/cronograma/cronograma.testing';
 import { umaFaseDoCronograma } from './wizard/shared/fase-do-cronograma.testing';
@@ -55,6 +55,7 @@ async function abrirNoCronograma() {
       },
     ],
   });
+  semVocabulariosDaRegraDaPagina();
   const fixture = TestBed.createComponent(ProcessoSeletivoPage);
   const store = fixture.componentInstance.store;
   store.processoSeletivoId.set('processo-1');

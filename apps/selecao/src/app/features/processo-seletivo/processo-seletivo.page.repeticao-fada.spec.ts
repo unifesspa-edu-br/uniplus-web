@@ -16,7 +16,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { FadaPassoComponent } from './wizard/passos/fada/fada.component';
 import { ROTA_FADA } from './wizard/passos/fada/fada.component.testing';
 import {
@@ -36,7 +36,7 @@ describe('Fechamento do Fator de Atenuação pela página', () => {
   let requisicoes: SinalDeRequisicoes;
 
   beforeEach(async function configurar() {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -51,7 +51,9 @@ describe('Fechamento do Fator de Atenuação pela página', () => {
         ),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
   });
 
   async function pedidoEsperado(m: ReturnType<typeof montar>, rota: string) {

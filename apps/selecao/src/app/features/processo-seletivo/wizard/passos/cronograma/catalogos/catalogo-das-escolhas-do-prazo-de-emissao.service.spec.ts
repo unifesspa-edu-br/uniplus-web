@@ -12,6 +12,7 @@ describe('CatalogoDasEscolhasDoPrazoDeEmissao', () => {
     buscar.mockReset();
     TestBed.configureTestingModule({
       providers: [
+        CatalogoDasEscolhasDoPrazoDeEmissao,
         {
           provide: VocabulariosDoPrazoEDaValidadeApi,
           useValue: { listarEscolhasDoPrazoDeEmissao: buscar },

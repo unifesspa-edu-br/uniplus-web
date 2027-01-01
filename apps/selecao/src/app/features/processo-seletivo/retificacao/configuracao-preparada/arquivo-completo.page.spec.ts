@@ -15,6 +15,7 @@ import {
   responderLeitura,
   rotaDoProcesso,
   tick,
+  semVocabulariosDaRegraNaPaginaDeRetificacao,
 } from '../retificacao.testing';
 
 const identificacao = { nome: 'Processo Exemplo', identificadorLegivel: 'processo-exemplo' };
@@ -93,6 +94,7 @@ describe('Arquivo completo na página de retificação', () => {
 
   beforeEach(async () => {
     montarPagina(catalogosDosNomes());
+    semVocabulariosDaRegraNaPaginaDeRetificacao();
     http = TestBed.inject(HttpTestingController);
     pagina = iniciarPagina(false);
     publicacao = pagina.debugElement.injector.get(PublicacaoDaRetificacao);
