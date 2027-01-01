@@ -4827,6 +4827,8 @@ export interface components {
             readonly partesAlteradas: readonly components["schemas"]["ParteAlterada"][];
             readonly errors: readonly components["schemas"]["ItemDeErroDeCampo"][];
             readonly declaracoesMantidasAusentes?: readonly components["schemas"]["ItemConformidadeDto"][];
+            readonly avisos?: readonly components["schemas"]["AvisoConformidadeDto"][];
+            readonly assinantesDasFases?: readonly components["schemas"]["AssinantesDaFaseNaRetificacaoDto"][];
         };
         readonly AnaliseNoResultadoDto: {
             /** @description O assunto da análise. */
@@ -5126,6 +5128,18 @@ export interface components {
             readonly codigo: string;
             readonly nome: string;
             readonly unidade: components["schemas"]["UnidadeDoAssinanteDto"];
+        };
+        readonly AssinanteNaRetificacaoDto: {
+            /** Format: int32 */
+            readonly posicao: number;
+            readonly nome: null | string;
+            readonly unidade: null | components["schemas"]["UnidadeDoAssinanteDto"];
+        };
+        readonly AssinantesDaFaseNaRetificacaoDto: {
+            readonly faseChave: string;
+            readonly faseNome: null | string;
+            readonly antes: readonly components["schemas"]["AssinanteNaRetificacaoDto"][];
+            readonly agora: readonly components["schemas"]["AssinanteNaRetificacaoDto"][];
         };
         readonly AtendimentoCertameDto: {
             readonly condicoes: readonly components["schemas"]["CondicaoAtendimentoCertameDto"][];
@@ -37627,7 +37641,7 @@ export interface operations {
                     readonly "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Não foi possível conferir os municípios e endereços agora. Tente de novo em alguns minutos. */
+            /** @description Não foi possível conferir os municípios e endereços, os assinantes ou registrar a consulta agora. Tente de novo em alguns minutos. */
             readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;
