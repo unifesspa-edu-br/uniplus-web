@@ -18,6 +18,7 @@ import {
   type ArquivoReenviadoDto,
   type ItemDoReexameDto,
   type ReexameAbertoDto,
+  type ReexameConcluidoDto,
 } from '@uniplus/shared-data/selecao';
 import { esperarUmTurno } from '@uniplus/shared-testing';
 import { of, type Observable } from 'rxjs';
@@ -116,6 +117,11 @@ export function urlDoReexame(recursoId = 'r1'): string {
 }
 
 export const URL_DO_REEXAME = urlDoReexame();
+export const CORPO_CONCLUIDO: ReexameConcluidoDto = {
+  recursoId: 'r1',
+  concluidoEm: '2027-01-12T15:00:00Z',
+  aguardandoVerificacao: 0,
+};
 
 export function rotaDoReexame(recursoId = 'r1'): ParamMap {
   return convertToParamMap({
@@ -165,6 +171,10 @@ export class ReexameNaTela {
 
   pedidoDoReexame(url = URL_DO_REEXAME) {
     return this.http.expectOne(url);
+  }
+
+  pedidoDaConclusao(recursoId = 'r1') {
+    return this.http.expectOne(`${urlDoReexame(recursoId)}/conclusao`);
   }
 
   async abrirReexame(reexame: ReexameAbertoDto = reexameAberto()): Promise<this> {
@@ -220,9 +230,77 @@ export class ReexameNaTela {
     return cartao;
   }
 
+  motivoDo(controle: HTMLElement): string {
+    const ids = controle.getAttribute('aria-describedby')?.split(' ') ?? [];
+    const textos = ids.map((id) => document.getElementById(id)?.textContent ?? '');
+    return textos.join(' ').replace(/\s+/g, ' ').trim();
+  }
+
+  async escrever(campo: HTMLInputElement | HTMLTextAreaElement, texto: string): Promise<void> {
+    campo.value = texto;
+    campo.dispatchEvent(new Event('input'));
+    await this.assentar();
+  }
+
+  async escolher(campo: HTMLSelectElement, valor: string): Promise<void> {
+    campo.value = valor;
+    campo.dispatchEvent(new Event('change'));
+    await this.assentar();
+  }
+
+  async decidir(titulo: string, opcao: 'Aceito' | 'Não aceito'): Promise<void> {
+    const cartao = this.documento(titulo);
+    const rotulo = Array.from(cartao.querySelectorAll('label.radio')).find(
+      (label) => label.textContent?.trim() === opcao,
+    );
+    const radio = rotulo?.querySelector<HTMLInputElement>('input[type="radio"]');
+    if (!radio) throw new Error(`Sem a opção ${opcao} em ${titulo}`);
+    radio.click();
+    await this.assentar();
+  }
+
+  async aceitar(titulo: string): Promise<void> {
+    await this.decidir(titulo, 'Aceito');
+  }
+
+  async naoAceitar(titulo: string, texto = 'Documento ilegível.', motivoId = 'ilegivel') {
+    await this.decidir(titulo, 'Não aceito');
+    const cartao = this.documento(titulo);
+    const select = cartao.querySelector<HTMLSelectElement>('ui-select select');
+    if (!select) throw new Error(`Sem o motivo de ${titulo}`);
+    await this.escolher(select, motivoId);
+    const area = cartao.querySelector<HTMLTextAreaElement>('ui-textarea textarea');
+    if (!area) throw new Error(`Sem o texto de ${titulo}`);
+    await this.escrever(area, texto);
+  }
+
+  async preencherData(titulo: string, valor: string): Promise<void> {
+    const campo = this.documento(titulo).querySelector<HTMLInputElement>('input[type="date"]');
+    if (!campo) throw new Error(`Sem a data de ${titulo}`);
+    await this.escrever(campo, valor);
+  }
+
+  async responderConclusao(
+    pedido: TestRequest,
+    corpo: ReexameConcluidoDto = CORPO_CONCLUIDO,
+  ): Promise<void> {
+    pedido.flush(corpo, { status: 201, statusText: 'Created' });
+    await this.assentar();
+  }
+
+  async relerCom(reexame: ReexameAbertoDto, url = URL_DO_REEXAME): Promise<void> {
+    this.pedidoDoReexame(url).flush(reexame);
+    await this.assentar();
+  }
+
+  async perderResposta(pedido: TestRequest): Promise<void> {
+    pedido.error(new ProgressEvent('error'));
+    await this.assentar();
+  }
+
   async recusar(pedido: TestRequest, status: number, corpo: object): Promise<void> {
     pedido.flush(
-      { status, title: 'Recusa', code: 'uniplus.teste.recusa', ...corpo },
+      { status, title: 'Recusa', code: 'uniplus.internal.unexpected', ...corpo },
       { status, statusText: 'Recusa', headers: { 'Content-Type': 'application/problem+json' } },
     );
     await this.assentar();

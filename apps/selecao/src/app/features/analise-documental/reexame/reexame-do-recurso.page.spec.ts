@@ -78,7 +78,11 @@ describe('reexame do recurso em leitura', () => {
   });
 
   it('mostra o título, o aviso fixo, a situação pendente e o documento em leitura', async () => {
-    tela = await new ReexameNaTela().abrirReexame();
+    tela = await new ReexameNaTela().abrirReexame(
+      reexameAberto({
+        itens: [reenviado({ situacaoDoReexame: DOCUMENTO_AGUARDANDO_VERIFICACAO })],
+      }),
+    );
 
     expect(tela.um('h1').textContent?.trim()).toBe('Reexame de recurso');
     expect(tela.texto()).toContain(NAO_DECIDE);
@@ -90,7 +94,7 @@ describe('reexame do recurso em leitura', () => {
     expect(tela.titulos('h3')).toEqual(['Pessoa candidata']);
     expect(tela.titulos('h4')).toEqual(['Comprovante de renda']);
     const cartao = tela.documento('Comprovante de renda').textContent ?? '';
-    expect(cartao).toContain('Aguardando a conclusão da banca');
+    expect(cartao).toContain('Aguardando a verificação de segurança');
     expect(cartao).toContain('Por que não foi aceito no parecer');
     expect(cartao).toContain('A primeira folha não se lê.');
     expect(cartao).toContain('Motivo ilegivel');
@@ -115,9 +119,16 @@ describe('reexame do recurso em leitura', () => {
       },
       arquivos: [],
       recusa: null,
+      situacaoDoReexame: DOCUMENTO_AGUARDANDO_VERIFICACAO,
     });
     tela = await new ReexameNaTela().abrirReexame(
-      reexameAberto({ cpf: '52998224725', itens: [reenviado({ recusa: null }), familiar] }),
+      reexameAberto({
+        cpf: '52998224725',
+        itens: [
+          reenviado({ recusa: null, situacaoDoReexame: DOCUMENTO_AGUARDANDO_VERIFICACAO }),
+          familiar,
+        ],
+      }),
     );
 
     expect(tela.titulos('h3')).toEqual(['Pessoa candidata', 'Integrante 1']);
@@ -197,7 +208,7 @@ describe('reexame do recurso em leitura', () => {
   });
 
   it.each([
-    { situacao: DOCUMENTO_PENDENTE, estado: 'Aguardando a conclusão da banca' },
+    { situacao: DOCUMENTO_PENDENTE, estado: 'Sem acesso' },
     { situacao: DOCUMENTO_AGUARDANDO_VERIFICACAO, estado: 'Aguardando a verificação de segurança' },
     {
       situacao: DOCUMENTO_NAO_REEXAMINADO,
@@ -235,7 +246,7 @@ describe('reexame do recurso em leitura', () => {
     expect(tela.botao(ABRIR)).toBeTruthy();
     expect(cartao.textContent).toContain('Arquivo 1');
     expect(cartao.textContent).toContain('(PDF, 470,8 KB)');
-    expect(cartao.textContent).toContain('Aguardando a conclusão da banca');
+    expect(cartao.textContent).toContain('Situação da entrega: Entregue');
     expect(cartao.textContent).toContain('Arquivo 2: Em verificação');
     expect(cartao.textContent).toContain('Arquivo 3: Recusado na verificação');
     expect(cartao.textContent).toContain('Arquivo 4: Não recebido');
@@ -354,7 +365,7 @@ describe('reexame do recurso em leitura', () => {
     tela = await new ReexameNaTela().abrirReexame();
     await tela.clicar('Atualizar reexame');
     await tela.recusar(tela.pedidoDoReexame(), 404, {
-      code: 'uniplus.selecao.reexame.nao_encontrado',
+      code: 'uniplus.selecao.recurso.reexame_nao_encontrado',
     });
 
     expect(tela.texto()).toContain('Este reexame saiu da tela');
