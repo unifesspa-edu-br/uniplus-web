@@ -35,6 +35,7 @@ mkdir -p "$FIXTURE_DIR/assets"
 printf '%s\n' '<!doctype html><html><head><base href="/"></head><body>Uni+</body></html>' \
   > "$FIXTURE_DIR/index.html"
 printf '%s\n' 'console.log("asset-ok");' > "$FIXTURE_DIR/assets/main.js"
+printf '%s\n' 'console.log("abertura-ok");' > "$FIXTURE_DIR/assets/acompanhar-abertura.js"
 printf '%s\n' '{"apiUrl":"https://api.invalid"}' > "$FIXTURE_DIR/assets/runtime-config.json"
 printf '%s\n' '<!doctype html><title>silent</title>' > "$FIXTURE_DIR/assets/silent-check-sso.html"
 
@@ -47,6 +48,7 @@ run_case() {
   local headers
   local asset
   local config
+  local script_headers
 
   CONTAINERS+=("$container")
   docker run -d --rm --name "$container" -P \
@@ -95,6 +97,14 @@ run_case() {
   grep -Fq 'asset-ok' <<<"$asset"
   config="$(curl --fail --silent --show-error "http://127.0.0.1:$host_port${base_href}assets/runtime-config.json")"
   grep -Fq 'apiUrl' <<<"$config"
+  if ! script_headers="$(curl --fail --silent --show-error --dump-header - --output /dev/null \
+    "http://127.0.0.1:$host_port${base_href}assets/acompanhar-abertura.js")" \
+    || ! grep -Eq '^HTTP/[0-9.]+ 200' <<<"$script_headers" \
+    || ! grep -qi '^cache-control: no-cache' <<<"$script_headers" \
+    || grep -Fqi 'immutable' <<<"$script_headers"; then
+    docker logs "$container" >&2 || true
+    exit 1
+  fi
   docker exec "$container" nginx -t >/dev/null
 
   echo "ok   $name ($base_href)"

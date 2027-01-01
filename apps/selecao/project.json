@@ -22,6 +22,11 @@
             "glob": "**/*",
             "input": "libs/shared-ui/src/assets",
             "output": "assets/shared-ui"
+          },
+          {
+            "glob": "acompanhar-abertura.js",
+            "input": "libs/shared-core/src/lib/dom",
+            "output": "assets"
           }
         ],
         "styles": ["apps/selecao/src/styles.css"],
