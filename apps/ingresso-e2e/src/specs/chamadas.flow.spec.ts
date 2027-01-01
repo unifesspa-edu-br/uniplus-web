@@ -217,6 +217,83 @@ test.describe('chamadas do Ingresso', () => {
     await expect(aviso).toContainText('Heteroidentificação, na etapa Entrevista');
   });
 
+  /** A chamada publicada como a API a devolve; o teste segura o POST e responde com ela. */
+  const CHAMADA_PUBLICADA = {
+    id: '01960000-0000-7000-0000-0000000005c1',
+    numero: 2,
+    versaoConfiguracaoId: '01960000-0000-7000-0000-0000000005b1',
+    dataPublicacao: '2027-01-28T15:00:00Z',
+    inicioDoEnvio: '2027-01-29T11:00:00Z',
+    fimDoEnvio: '2027-02-02T21:00:00Z',
+    totalDeConvocados: 30,
+    avisosSobreAsBancas: { analisesSemBancaPrevista: [], analisesSemBancaPronta: [] },
+  };
+
+  /** Adianta o relógio em passos de 5 s até a conta perder a consulta, sem chegar aos 60 s sem resposta. */
+  async function avancarAteFaltaDeConsulta(page: Page): Promise<void> {
+    const falta = page.getByRole('alert').filter({ hasText: 'Falta acesso para publicar' });
+    for (let passo = 0; passo < 10; passo += 1) {
+      if (await falta.isVisible()) return;
+      await page.clock.runFor('00:05');
+    }
+    await expect(falta).toBeVisible();
+  }
+
+  test('perde a consulta durante o envio: avisa a publicação e explica o que falta', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await mockPermissoesEfetivas(page, PERMISSOES_DE_QUEM_PUBLICA);
+    await simularOEnvioDoAto(page);
+    let soltar!: () => void;
+    const segurado = new Promise<void>((resolver) => {
+      soltar = resolver;
+    });
+    await page.route('**/chamadas', async (route) => {
+      if (route.request().method() === 'POST') {
+        await segurado;
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/vnd.uniplus.chamada.v1+json',
+          body: JSON.stringify(CHAMADA_PUBLICADA),
+        });
+      } else {
+        await route.fallback();
+      }
+    });
+
+    await page.goto(`${ENDERECO_DA_FASE}/nova`);
+    await page.getByLabel('Início do envio').fill('2027-01-29T08:00');
+    await page.getByLabel('Fim do envio').fill('2027-02-02T18:00');
+    await preencherOAto(page);
+
+    // O acesso dura 300 s no realm de teste e o app renova 60 s antes de vencer (antecedenciaDaRenovacaoEmSegundos):
+    // 200 = 300 - 60 - 40, sobrando 40 s de folga para o tempo real gasto no preenchimento.
+    await page.clock.runFor('03:20');
+
+    await page.getByRole('button', { name: 'Publicar chamada' }).click();
+    const dialogo = page.getByRole('dialog', { name: 'Publicar a chamada?' });
+    await dialogo.getByRole('button', { name: 'Confirmar a publicação' }).click();
+
+    await mockPermissoesEfetivas(
+      page,
+      PERMISSOES_DE_QUEM_PUBLICA.filter((codigo) => codigo !== 'ingresso:chamadas:consultar'),
+    );
+    await avancarAteFaltaDeConsulta(page);
+    // Enquanto o envio está sem resposta, a janela de confirmação continua na tela.
+    await expect(dialogo).toBeVisible();
+
+    soltar();
+    const falta = page.getByRole('alert').filter({ hasText: 'Falta acesso para abrir a chamada' });
+    await expect(falta).toContainText(
+      'A 2ª chamada foi publicada. Para abri-la, a sua conta precisa da permissão «Consultar chamadas».',
+    );
+    await expect(falta).toContainText('Peça o acesso à gestão de acessos.');
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await expect(page).toHaveURL(new RegExp(`${ENDERECO_DA_FASE}/nova$`));
+    await semViolacoes(page);
+  });
+
   test('sem consultar chamadas, quem publica não abre a preparação', async ({ page }) => {
     await mockPermissoesEfetivas(page, ['ingresso:chamadas:publicar']);
 
