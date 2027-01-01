@@ -27,6 +27,7 @@ export class ApiDaPresenca {
   status = 201;
   recusa: object = {};
   semResposta = false;
+  respostaDeSucesso: object = { id: SESSAO_PRESENCIAL.id, versaoDaSessao: 2 };
 
   async responder(route: Route): Promise<void> {
     const pedido = route.request();
@@ -46,8 +47,7 @@ export class ApiDaPresenca {
   }
 
   private resposta() {
-    const corpo =
-      this.status === 201 ? { id: SESSAO_PRESENCIAL.id, versaoDaSessao: 2 } : this.recusa;
+    const corpo = this.status === 201 ? this.respostaDeSucesso : this.recusa;
     return {
       status: this.status,
       headers: CABECALHOS,
@@ -92,4 +92,25 @@ export async function prepararPresenca(
 export async function abrirPresenca(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Registrar presença' }).click();
   await expect(page.getByRole('dialog', { name: 'Registrar presença' })).toBeVisible();
+}
+
+export const SEGUNDA_SESSAO_COM_PRESENCA: SessaoAgendadaDto = {
+  ...SESSAO_COM_PRESENCA,
+  id: '00000000-0000-4000-8000-00000000e102',
+  versaoDaSessao: 3,
+  participantes: [{ participacaoId: 'x4', convocacaoId: 'v4', numeroInscricao: '20270000789' }],
+};
+
+export async function prepararFaltas(page: Page): Promise<ApiDaPresenca> {
+  const servidor = new ServidorDasSessoes({
+    sessoes: [SESSAO_COM_PRESENCA, SEGUNDA_SESSAO_COM_PRESENCA],
+  });
+  const api = new ApiDaPresenca();
+  api.respostaDeSucesso = [];
+  await servidor.instalar(page);
+  await simularResumo(page, true);
+  await page.route(/\/api\/.*\/chamadas\/[^/]+\/presencas$/, (route) => api.responder(route));
+  await page.goto(URL_DA_AGENDA);
+  await expect(page.getByRole('heading', { name: `Sessões — ${BANCA.nome}` })).toBeVisible();
+  return api;
 }
