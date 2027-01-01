@@ -249,3 +249,59 @@ it('não conta duas vezes o arquivo relido antes da confirmação local', async 
     'A lista de documentos foi alterada.',
   );
 });
+
+it('retira o anexo ausente na última versão e deixa de contar anexo não enviado', async () => {
+  const { tela, conflito, definirDocumentos } = await prepararTela();
+  const elemento = tela.nativeElement as HTMLElement;
+  const campo = elemento.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!campo) throw new Error('Campo de arquivo não apareceu.');
+  Object.defineProperty(campo, 'files', {
+    value: [new File(['arquivo'], 'arquivo.pdf', { type: 'application/pdf' })],
+  });
+  campo.dispatchEvent(new Event('change'));
+  await tela.whenStable();
+  tela.detectChanges();
+  expect(tela.componentInstance.temAnexosNaoEnviados()).toBe(true);
+  conflito.set(true);
+  tela.detectChanges();
+  definirDocumentos([]);
+  await carregar(tela);
+  expect(elemento.textContent).not.toContain('Arquivo 3');
+  expect(tela.componentInstance.temAnexosNaoEnviados()).toBe(false);
+});
+
+it('leva o foco ao aviso da versão mais nova quando o botão sai da tela', async () => {
+  const { tela } = await prepararTela();
+  const elemento = tela.nativeElement as HTMLElement;
+  document.body.appendChild(elemento);
+  try {
+    await carregar(tela);
+    const grupo = elemento.querySelector<HTMLElement>(
+      '[role="group"][aria-label="Versão mais nova enviada"]',
+    );
+    expect(grupo).not.toBeNull();
+    expect(grupo?.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(grupo);
+  } finally {
+    tela.destroy();
+    elemento.remove();
+  }
+});
+
+it('não tira o foco de outro campo ao carregar a última versão', async () => {
+  const { tela } = await prepararTela();
+  const elemento = tela.nativeElement as HTMLElement;
+  document.body.appendChild(elemento);
+  const texto = elemento.querySelector<HTMLInputElement>(
+    'input:not([type="file"]):not([type="checkbox"])',
+  );
+  try {
+    if (!texto) throw new Error('Campo do recurso não apareceu.');
+    texto.focus();
+    await carregar(tela);
+    expect(document.activeElement).toBe(texto);
+  } finally {
+    tela.destroy();
+    elemento.remove();
+  }
+});

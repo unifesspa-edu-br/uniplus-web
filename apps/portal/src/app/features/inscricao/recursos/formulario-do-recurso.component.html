@@ -72,15 +72,25 @@
       <p id="releitura-em-andamento" role="status">Carregando a última versão...</p>
     }
     @if (ultimaVersaoCarregada() && leitura.versaoGravada(); as versao) {
-      <ui-alert variant="info" heading="Há uma versão mais nova enviada">
-        A versão {{ versao.numero }} foi enviada em {{ instanteEmBelem(versao.enviadaEm) }}. Ao
-        enviar, o que está nesta página passa a valer.
-        @if (leitura.identificacao(); as identificacao) {
-          <a [routerLink]="caminhoDaVersao(identificacao, versao.numero)"
-            >Ver comprovante desta versão</a
-          >
-        }
-      </ui-alert>
+      <div
+        #avisoDaVersao
+        role="group"
+        tabindex="-1"
+        aria-label="Versão mais nova enviada"
+        aria-describedby="aviso-da-versao-mais-nova"
+      >
+        <div id="aviso-da-versao-mais-nova">
+          <ui-alert variant="info" heading="Há uma versão mais nova enviada" [dynamic]="false">
+            A versão {{ versao.numero }} foi enviada em {{ instanteEmBelem(versao.enviadaEm) }}. Ao
+            enviar, o que está nesta página passa a valer.
+            @if (leitura.identificacao(); as identificacao) {
+              <a [routerLink]="caminhoDaVersao(identificacao, versao.numero)"
+                >Ver comprovante desta versão</a
+              >
+            }
+          </ui-alert>
+        </div>
+      </div>
     }
     @if (envio.edicaoBloqueada()) {
       <p id="envio-sem-resposta" role="alert">

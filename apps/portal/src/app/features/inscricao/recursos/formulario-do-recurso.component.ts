@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,7 +14,10 @@ import {
 } from '@angular/core';
 import type { DecisaoContestadaDto } from '@uniplus/shared-data/selecao';
 import { RouterLink } from '@angular/router';
-import { FormularioDoCandidatoComponent } from '@uniplus/shared-inscricao/formulario';
+import {
+  FormularioDoCandidatoComponent,
+  type ArquivoEnviado,
+} from '@uniplus/shared-inscricao/formulario';
 import { AlertComponent, IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 import { conteudoIgualSemOrdemDeChaves } from '@uniplus/shared-utils';
 import { DecisoesDoRecursoComponent } from './decisoes-do-recurso.component';
@@ -25,7 +29,7 @@ import { DocumentosDoRecursoComponent } from './documentos-do-recurso.component'
 import { EnvioDeDocumentosDoRecurso } from './envio-de-documentos-do-recurso';
 import { decisoesDoEnvio } from './decisoes-do-recurso';
 import { instanteEmBelem } from '../instante-em-belem';
-import { VerificacaoDosAnexos } from './verificacao-dos-anexos';
+import { VerificacaoDosAnexos, retiradosEmOutraAba } from './verificacao-dos-anexos';
 import { focarUmaVezPorEntrega } from '../formulario/focar-uma-vez-por-entrega';
 
 @Component({
@@ -45,6 +49,7 @@ import { focarUmaVezPorEntrega } from '../formulario/focar-uma-vez-por-entrega';
 })
 export class FormularioDoRecursoComponent {
   private readonly injector = inject(Injector);
+  private readonly documento = inject(DOCUMENT);
   protected readonly leitura = inject(LeituraDoRecurso);
   protected readonly envio = inject(EnvioDoRecurso);
   private readonly envioDeDocumentos = inject(EnvioDeDocumentosDoRecurso);
@@ -57,6 +62,7 @@ export class FormularioDoRecursoComponent {
   private readonly formulario = viewChild(FormularioDoCandidatoComponent);
   private readonly resumo = viewChild<ElementRef<HTMLElement>>('resumo');
   private readonly resultado = viewChild<ElementRef<HTMLElement>>('resultado');
+  private readonly avisoDaVersao = viewChild<ElementRef<HTMLElement>>('avisoDaVersao');
   protected readonly marcadas = linkedSignal<readonly DecisaoContestadaDto[]>(
     () => this.leitura.partida()?.decisoesMarcadas ?? [],
   );
@@ -139,13 +145,33 @@ export class FormularioDoRecursoComponent {
     if (anexos?.ocupado()) return;
     this.documentosAlterados.set(false);
     const anteriores = this.idsDosDocumentos();
+    const visiveis = this.documentosNaTela()?.arquivosVisiveis() ?? [];
     this.verificacao.iniciarReleitura();
     if (!(await this.envio.carregarUltimaVersao())) return;
-    if (this.leitura.modo() !== 'soLeitura') {
-      anexos?.adotarDocumentosDoServidor();
-      this.documentosAlterados.set(anteriores !== this.idsDosDocumentos());
-    }
+    if (this.leitura.modo() !== 'soLeitura') this.adotarLeitura(anteriores, visiveis);
     this.ultimaVersaoCarregada.set(true);
+    this.focarAvisoDaVersao();
+  }
+
+  private adotarLeitura(anteriores: string, visiveis: readonly ArquivoEnviado[]): void {
+    const dados = this.leitura.documentos();
+    const anexos = this.anexos();
+    if (dados && anexos) {
+      const retirados = retiradosEmOutraAba(visiveis, dados);
+      if (retirados.length) anexos.registrarRetiradaEmOutraAba(retirados.map((a) => a.arquivoId));
+    }
+    anexos?.adotarDocumentosDoServidor();
+    this.documentosAlterados.set(anteriores !== this.idsDosDocumentos());
+  }
+
+  private focarAvisoDaVersao(): void {
+    afterNextRender(
+      () => {
+        if (this.documento.activeElement === this.documento.body)
+          this.avisoDaVersao()?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   private idsDosDocumentos(): string {
