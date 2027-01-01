@@ -14,9 +14,9 @@ describe('AnaliseDocumentalPage — abrir o cadastro', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   const links = (fixture: Fixture): (string | null)[] =>

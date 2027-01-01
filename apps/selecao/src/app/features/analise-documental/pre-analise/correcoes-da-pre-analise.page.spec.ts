@@ -18,8 +18,11 @@ describe('recusas e situação da pré-análise', () => {
     tela = new TelaDaPreAnalise();
   });
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each(['motivoId', 'explicacao'])('liga a recusa de %s ao campo', async (campo) => {

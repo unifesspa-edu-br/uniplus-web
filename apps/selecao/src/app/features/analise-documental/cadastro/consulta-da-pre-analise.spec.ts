@@ -27,8 +27,11 @@ describe('o que a pré-análise entregou, em consulta no cadastro', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('mostra no documento o motivo, a explicação, a data e a situação de cada pedido', async () => {

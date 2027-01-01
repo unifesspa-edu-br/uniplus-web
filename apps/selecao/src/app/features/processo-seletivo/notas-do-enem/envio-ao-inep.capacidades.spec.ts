@@ -30,9 +30,9 @@ describe('Partes do envio e capacidades', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
     vi.restoreAllMocks();
+    controller.verify();
   });
 
   async function gerarEnvio(): Promise<TestRequest> {

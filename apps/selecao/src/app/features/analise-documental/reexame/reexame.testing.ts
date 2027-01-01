@@ -307,8 +307,11 @@ export class ReexameNaTela {
   }
 
   desmontar(): void {
-    this.http.verify({ ignoreCancelled: true });
-    this.fixture.destroy();
-    document.body.replaceChildren();
+    try {
+      this.http.verify({ ignoreCancelled: true });
+    } finally {
+      this.fixture.destroy();
+      document.body.replaceChildren();
+    }
   }
 }

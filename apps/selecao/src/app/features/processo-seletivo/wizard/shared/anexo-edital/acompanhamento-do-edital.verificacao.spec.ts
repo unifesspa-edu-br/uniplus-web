@@ -64,8 +64,8 @@ describe('acompanhamento do edital na tela', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
+    http.verify();
   });
 
   function abrir() {

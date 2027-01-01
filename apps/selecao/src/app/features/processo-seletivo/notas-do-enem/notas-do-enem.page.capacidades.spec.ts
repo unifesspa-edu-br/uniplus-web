@@ -27,11 +27,14 @@ describe('NotasDoEnemPage — capacidades na banca', () => {
   });
 
   afterEach(() => {
-    controller
-      .match((pedido) => pedido.url.endsWith('/conflitos'))
-      .forEach((pedido) => pedido.flush([]));
-    controller.verify();
-    capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
+    try {
+      controller
+        .match((pedido) => pedido.url.endsWith('/conflitos'))
+        .forEach((pedido) => pedido.flush([]));
+      controller.verify();
+    } finally {
+      capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
+    }
   });
 
   async function abrirCom(capacidades: Partial<CapacidadesNaBanca>) {

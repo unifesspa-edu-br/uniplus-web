@@ -44,11 +44,14 @@ describe('PublicacoesDoProcessoPage — troca do processo durante a tentativa', 
   });
 
   afterEach(() => {
-    for (const req of pagina.controller.match(() => true).filter((r) => !r.cancelled)) {
-      req.flush(null, ERRO_503);
+    try {
+      for (const req of pagina.controller.match(() => true).filter((r) => !r.cancelled)) {
+        req.flush(null, ERRO_503);
+      }
+      pagina.controller.verify();
+    } finally {
+      vi.useRealTimers();
     }
-    pagina.controller.verify();
-    vi.useRealTimers();
   });
 
   it('a primeira falha do processo novo não é anunciada como nova tentativa repetida', async () => {

@@ -45,9 +45,12 @@ describe('confirmação do registro do reexame', () => {
   let tela: ReexameNaTela | undefined;
 
   afterEach(() => {
-    tela?.desmontar();
-    tela = undefined;
-    vi.restoreAllMocks();
+    try {
+      tela?.desmontar();
+    } finally {
+      tela = undefined;
+      vi.restoreAllMocks();
+    }
   });
 
   async function abrir(): Promise<ReexameNaTela> {

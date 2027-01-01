@@ -52,8 +52,8 @@ describe('Campos e grupos do desempate', () => {
   afterEach(() => {
     aviso.remove();
     passo.fixture.nativeElement.remove();
-    passo.controller.verify();
     vi.restoreAllMocks();
+    passo.controller.verify();
   });
 
   it('preserva as descrições das recusas nos campos desabilitados durante a releitura', () => {

@@ -23,9 +23,12 @@ describe('acessos e trocas de recurso do reexame', () => {
   let aba: ReturnType<typeof abaFalsa> = abaFalsa();
 
   afterEach(() => {
-    tela?.desmontar();
-    tela = undefined;
-    vi.restoreAllMocks();
+    try {
+      tela?.desmontar();
+    } finally {
+      tela = undefined;
+      vi.restoreAllMocks();
+    }
   });
 
   function comAba(): void {

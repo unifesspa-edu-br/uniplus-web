@@ -34,9 +34,9 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   const celulas = (fixture: Fixture, coluna: string): string[] =>

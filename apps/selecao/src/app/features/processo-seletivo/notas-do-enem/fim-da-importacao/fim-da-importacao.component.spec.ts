@@ -32,8 +32,8 @@ describe('FimDaImportacaoComponent', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     vi.useRealTimers();
+    controller.verify();
   });
 
   const texto = (): string =>

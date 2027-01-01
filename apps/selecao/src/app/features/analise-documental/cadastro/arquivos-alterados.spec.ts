@@ -16,8 +16,11 @@ const novo = item({ arquivos: [{ ...ARQUIVO, arquivoId: 'q2' }] });
 describe.each(['parecer', 'pré-análise'] as const)('arquivos alterados no %s', (tipo) => {
   let tela: ParecerNaTela | TelaDaPreAnalise;
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('conserva o texto e mostra o aviso após a troca', async () => {

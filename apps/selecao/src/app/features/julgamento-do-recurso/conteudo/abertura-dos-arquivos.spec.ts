@@ -81,8 +81,8 @@ describe('abertura dos arquivos do recurso', () => {
     await assentar();
   });
   afterEach(() => {
-    http.verify();
     vi.restoreAllMocks();
+    http.verify();
   });
 
   it('pede endereço novo para ver e baixar os arquivos das duas origens', async () => {

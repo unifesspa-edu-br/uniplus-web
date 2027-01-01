@@ -55,8 +55,11 @@ describe('confirmação da conclusão da pré-análise', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   const confirmacao = () => tela.um('sel-confirmar-conclusao-dialog dialog') as HTMLDialogElement;

@@ -95,8 +95,8 @@ async function tentarDeNovo(): Promise<TestRequest[]> {
 
 describe('Bancas e recurso da retificação: nova tentativa', () => {
   afterEach(() => {
-    http.verify();
     document.body.replaceChildren();
+    http.verify();
   });
 
   it('com a falha de um catálogo, pede só ele', async () => {

@@ -32,8 +32,8 @@ describe('PublicacoesDoProcessoPage — abrir o documento de um item de fase', (
   });
 
   afterEach(() => {
-    pagina.controller.verify();
     vi.restoreAllMocks();
+    pagina.controller.verify();
   });
 
   async function abrirOArquivoDoItem(): Promise<void> {

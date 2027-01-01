@@ -10,8 +10,11 @@ describe('acesso após recusa da gravação', () => {
     tela = new TelaDaGravacao();
   });
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('mantém a falha e permite gravar uma nova alteração quando o acesso é confirmado', async () => {

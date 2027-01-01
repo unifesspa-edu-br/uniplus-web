@@ -65,8 +65,8 @@ describe('RecursosSemBancaPage', () => {
   });
 
   afterEach(() => {
-    http.verify();
     document.body.replaceChildren();
+    http.verify();
   });
 
   const host = (): HTMLElement => fixture.nativeElement as HTMLElement;

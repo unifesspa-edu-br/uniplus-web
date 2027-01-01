@@ -28,8 +28,8 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     vi.useRealTimers();
+    controller.verify();
   });
 
   const texto = (): string => tela.texto();

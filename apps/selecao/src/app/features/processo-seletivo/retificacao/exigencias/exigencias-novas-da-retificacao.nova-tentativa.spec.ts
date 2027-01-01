@@ -120,8 +120,8 @@ async function tentarDeNovo(): Promise<TestRequest[]> {
 
 describe('Documentos incluídos na retificação: nova tentativa', () => {
   afterEach(() => {
-    http.verify();
     document.body.replaceChildren();
+    http.verify();
   });
 
   it('com a falha de um cadastro, pede só ele e mantém o botão sem repetir o pedido', async () => {

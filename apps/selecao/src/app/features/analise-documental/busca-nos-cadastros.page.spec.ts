@@ -52,9 +52,9 @@ describe('AnaliseDocumentalPage — busca', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   const elemento = () => fixture.nativeElement as HTMLElement;
@@ -287,9 +287,9 @@ describe('AnaliseDocumentalPage — busca de quem conduz a banca', () => {
   beforeEach(() => (http = montar().http));
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   it('marca para atribuir os cadastros do resultado', async () => {

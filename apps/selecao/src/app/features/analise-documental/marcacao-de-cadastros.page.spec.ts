@@ -39,9 +39,9 @@ describe('AnaliseDocumentalPage — marcação de quem conduz', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   const abrirConduzindo = (lista = cadastros(3)): Promise<Fixture> =>

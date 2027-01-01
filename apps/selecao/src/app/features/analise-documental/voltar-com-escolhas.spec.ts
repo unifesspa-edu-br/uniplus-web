@@ -37,10 +37,13 @@ describe('voltar com escolhas não enviadas', () => {
   let http: HttpTestingController;
 
   afterEach(() => {
-    http.verify();
-    harness.fixture.destroy();
-    document.body.replaceChildren();
-    vi.restoreAllMocks();
+    try {
+      http.verify();
+    } finally {
+      harness.fixture.destroy();
+      document.body.replaceChildren();
+      vi.restoreAllMocks();
+    }
   });
 
   async function assentar(): Promise<void> {

@@ -77,9 +77,12 @@ describe.each(TELAS)('voltar ao cadastro depois de o acesso terminar, $tela', (c
   let http: HttpTestingController;
 
   afterEach(() => {
-    http.verify({ ignoreCancelled: true });
-    harness.fixture.destroy();
-    document.body.replaceChildren();
+    try {
+      http.verify({ ignoreCancelled: true });
+    } finally {
+      harness.fixture.destroy();
+      document.body.replaceChildren();
+    }
   });
 
   const elemento = () => harness.fixture.nativeElement as HTMLElement;

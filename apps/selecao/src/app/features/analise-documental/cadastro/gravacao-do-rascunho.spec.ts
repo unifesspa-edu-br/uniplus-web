@@ -14,8 +14,11 @@ describe('gravação das marcações', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('junta os cliques em um só envio, com o que mudou e a versão do cadastro', async () => {

@@ -31,9 +31,9 @@ describe('AnaliseDocumentalPage — banca de pré-análise', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   it('sem poder assumir, diz os dois motivos possíveis, sem data de início da análise', async () => {

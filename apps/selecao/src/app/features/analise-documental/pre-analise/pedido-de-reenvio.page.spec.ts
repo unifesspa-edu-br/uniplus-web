@@ -26,8 +26,11 @@ describe('pedido de reenvio na pré-análise', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   const dialogo = () => tela.um('sel-pedir-reenvio-dialog');

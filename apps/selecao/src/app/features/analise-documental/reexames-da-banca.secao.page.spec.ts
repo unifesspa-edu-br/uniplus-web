@@ -41,9 +41,9 @@ describe('AnaliseDocumentalPage — quando a seção dos reexames aparece e até
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   async function falharNaPrimeiraLeitura(): Promise<Fixture> {

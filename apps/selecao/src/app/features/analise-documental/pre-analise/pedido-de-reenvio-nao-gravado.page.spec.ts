@@ -23,8 +23,11 @@ describe('pedido de reenvio que não foi gravado', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   const dialogo = () => tela.um('sel-pedir-reenvio-dialog');

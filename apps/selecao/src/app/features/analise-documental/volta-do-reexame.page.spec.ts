@@ -58,10 +58,13 @@ describe('AnaliseDocumentalPage — volta do reexame', () => {
   let http: HttpTestingController;
 
   afterEach(() => {
-    http?.verify({ ignoreCancelled: true });
-    harness?.fixture.destroy();
-    document.body.replaceChildren();
-    vi.useRealTimers();
+    try {
+      http?.verify({ ignoreCancelled: true });
+    } finally {
+      harness?.fixture.destroy();
+      document.body.replaceChildren();
+      vi.useRealTimers();
+    }
   });
 
   const elemento = () => harness.fixture.nativeElement as HTMLElement;

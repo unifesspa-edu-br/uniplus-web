@@ -36,9 +36,12 @@ describe('PublicarDocumentoComponent — arquivos do item de uma fase', () => {
   });
 
   afterEach(() => {
-    tela.controller.verify();
-    vi.restoreAllMocks();
-    TestBed.resetTestingModule();
+    try {
+      tela.controller.verify();
+    } finally {
+      vi.restoreAllMocks();
+      TestBed.resetTestingModule();
+    }
   });
 
   async function abrirComArquivo(modo: ModoDaPublicacao): Promise<void> {

@@ -54,8 +54,8 @@ describe('AnaliseDasBancasComponent — teclado e leitor de tela', () => {
   });
 
   afterEach(() => {
-    TestBed.inject(HttpTestingController).verify();
     raiz.remove();
+    TestBed.inject(HttpTestingController).verify();
   });
 
   it('não apresenta violações com a composição fechada', async () => {

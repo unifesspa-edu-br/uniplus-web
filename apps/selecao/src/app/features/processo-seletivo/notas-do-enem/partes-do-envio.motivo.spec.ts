@@ -33,8 +33,8 @@ describe('Motivo da baixa das partes', () => {
     controller = TestBed.inject(HttpTestingController);
   });
   afterEach(() => {
-    controller.verify();
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
+    controller.verify();
   });
   async function abrir(): Promise<void> {
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);

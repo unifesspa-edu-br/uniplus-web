@@ -63,8 +63,8 @@ describe('consulta da situação dos anexos do edital', () => {
     await tick();
   });
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
+    http.verify();
   });
 
   function iniciar(): void {

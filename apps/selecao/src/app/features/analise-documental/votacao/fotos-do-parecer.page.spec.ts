@@ -43,8 +43,11 @@ describe('CadastroDaVotacaoPage: fotos ao lado do parecer', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.unstubAllGlobals();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   const pedidoDaFoto = (id: string) =>

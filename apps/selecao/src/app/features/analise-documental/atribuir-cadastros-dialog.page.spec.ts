@@ -33,9 +33,9 @@ describe('AnaliseDocumentalPage — diálogo de atribuição', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   async function comDoisMarcados(): Promise<Fixture> {

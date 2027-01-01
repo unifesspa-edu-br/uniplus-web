@@ -15,10 +15,6 @@ import { RegraDeHomologacaoDaFase } from './regra-de-homologacao-da-fase';
 
 const posicao = { alternativa: 0, condicao: 0 };
 const apoio = document.createElement('div');
-afterEach(() => {
-  apoio.replaceChildren();
-  apoio.remove();
-});
 
 const operacoes: [string, (regra: RegraDeHomologacaoDaFase) => void][] = [
   ['declarar', (regra) => regra.declarar()],
@@ -38,6 +34,10 @@ describe('edição da regra de homologação', () => {
   let tela: ContextoDaFase;
   usarFase((montada) => {
     tela = montada;
+  });
+  afterEach(() => {
+    apoio.replaceChildren();
+    apoio.remove();
   });
 
   it.each(operacoes)('não escreve nem move o foco ao %s com a edição parada', async (_, operar) => {

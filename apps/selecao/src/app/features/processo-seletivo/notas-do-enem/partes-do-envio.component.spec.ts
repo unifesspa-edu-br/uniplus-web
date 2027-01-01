@@ -93,8 +93,8 @@ describe('PartesDoEnvioComponent', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     vi.restoreAllMocks();
+    controller.verify();
   });
 
   const partes = (): HTMLElement => {

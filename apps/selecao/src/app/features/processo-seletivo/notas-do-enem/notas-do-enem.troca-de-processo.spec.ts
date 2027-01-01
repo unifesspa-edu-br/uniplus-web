@@ -70,11 +70,14 @@ describe('NotasDoEnemPage — troca do processo durante a tentativa', () => {
   });
 
   afterEach(() => {
-    for (const req of controller.match(() => true).filter((r) => !r.cancelled)) {
-      req.flush(...ERRO);
+    try {
+      for (const req of controller.match(() => true).filter((r) => !r.cancelled)) {
+        req.flush(...ERRO);
+      }
+      controller.verify();
+    } finally {
+      vi.useRealTimers();
     }
-    controller.verify();
-    vi.useRealTimers();
   });
 
   it('a primeira falha do processo novo não é anunciada como nova tentativa repetida', async () => {
