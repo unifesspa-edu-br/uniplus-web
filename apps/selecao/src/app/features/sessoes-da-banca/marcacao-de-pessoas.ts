@@ -1,5 +1,9 @@
 import { Injectable, computed, inject, linkedSignal } from '@angular/core';
-import type { ParticipanteDoPedidoDto } from '@uniplus/shared-data/selecao';
+import type {
+  ParticipanteDoPedidoDto,
+  SessaoAgendadaDto,
+  ParticipanteDaSessaoDto,
+} from '@uniplus/shared-data/selecao';
 
 import { EstadoDaAgenda } from './estado-da-agenda';
 import type { PessoaConvocada } from './identificacao-da-pessoa';
@@ -12,6 +16,15 @@ export interface PessoaMarcada extends PessoaConvocada {
   /** De quem já está numa sessão e passa para outra: a participação e a sessão que deixa. */
   readonly participacaoAnteriorId?: string;
   readonly sessaoDeOrigemId?: string;
+  readonly sessaoDeOrigem?: {
+    readonly versaoDaSessao: number;
+    readonly inicio: string;
+    readonly termino: string;
+    readonly presenca: ParticipanteDaSessaoDto['presenca'];
+    readonly frequenciaDisponivel: boolean;
+    readonly registrarFalta: SessaoAgendadaDto['registrarFalta'];
+    readonly motivoParaPassarOuRemarcar: string | null;
+  };
   readonly exigeMotivoDaRemarcacao?: boolean;
 }
 

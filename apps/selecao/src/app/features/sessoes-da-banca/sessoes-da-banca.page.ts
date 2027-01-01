@@ -108,6 +108,14 @@ export class SessoesDaBancaPage {
       this.comandos.aberto()?.tipo === 'registrar' ||
       this.estado.linhas().some(({ sessao }) => !!sessao.registrarPresenca),
   );
+  protected readonly haMarcacaoPorFalta = computed(() =>
+    this.estado
+      .linhas()
+      .some(
+        ({ sessao }) =>
+          sessao.registrarPresenca != null && sessao.registrarFalta?.permitida === true,
+      ),
+  );
   protected readonly opcoesLimite = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly rotaDoAcompanhamento = rotaDoAcompanhamento;
   protected readonly titulo = computed(() => this.tituloDaPagina());

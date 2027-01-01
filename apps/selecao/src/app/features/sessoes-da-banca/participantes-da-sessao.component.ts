@@ -9,7 +9,7 @@ import { MarcacaoDePessoas, type PessoaMarcada } from './marcacao-de-pessoas';
 
 /**
  * Quem está na sessão. Na presencial, quem agenda pode marcar cada pessoa para passar a outra
- * sessão, se a API o permitir. Na videoconferência a própria sessão é que se altera.
+ * sessão, se a API o permitir. Quem registra frequência também pode marcar pessoas.
  */
 @Component({
   selector: 'sel-participantes-da-sessao',
@@ -30,11 +30,18 @@ export class ParticipantesDaSessaoComponent {
     const oferece = this.podeAgendar() && forma.codigo === FormaDaSessaoCodigo.PRESENCIAL;
     return oferece ? acoes?.passarParticipantes : undefined;
   });
-  protected readonly marcavel = computed(() => this.passagem() !== undefined);
+  private readonly podeRegistrarFalta = computed(() => {
+    const sessao = this.linha().sessao;
+    return sessao.registrarPresenca != null && sessao.registrarFalta?.permitida === true;
+  });
+  protected readonly marcavel = computed(
+    () => this.passagem() != null || this.podeRegistrarFalta(),
+  );
   protected readonly motivo = computed(() => {
-    const passagem = this.passagem();
-    if (!passagem || passagem.permitida) return null;
-    return passagem.motivo ?? 'Ninguém pode sair desta sessão.';
+    const passagem = this.linha().sessao.acoes?.passarParticipantes;
+    if (this.podeRegistrarFalta() || passagem?.permitida) return null;
+    if (!this.marcavel()) return null;
+    return passagem?.motivo ?? 'Ninguém pode sair desta sessão.';
   });
   protected readonly idDoMotivo = computed(() => `sel-passar-${this.linha().sessao.id}`);
 
@@ -44,14 +51,16 @@ export class ParticipantesDaSessaoComponent {
   }
 
   protected impedida(pessoa: ParticipanteDaSessaoDto): boolean {
-    if (this.motivo() !== null) return true;
-    if (this.motivoDaPessoa(pessoa) !== null) return true;
+    if (this.marcacao.marcada(pessoa.convocacaoId)) return false;
+    if (!this.podeRegistrarFalta() && this.motivoParaPassar(pessoa)) return true;
     return this.marcacao.cheia() && !this.marcacao.marcada(pessoa.convocacaoId);
   }
 
   protected descricao(pessoa: ParticipanteDaSessaoDto): string | null {
-    if (this.motivo() !== null) return this.idDoMotivo();
-    if (this.motivoDaPessoa(pessoa) !== null) return `sel-remarcar-${pessoa.participacaoId}`;
+    if (!this.impedida(pessoa)) return null;
+    if (!this.podeRegistrarFalta() && this.motivo() !== null) return this.idDoMotivo();
+    if (!this.podeRegistrarFalta() && this.motivoDaPessoa(pessoa) !== null)
+      return `sel-remarcar-${pessoa.participacaoId}`;
     return this.impedida(pessoa) ? 'sessoes-limite' : null;
   }
 
@@ -66,15 +75,38 @@ export class ParticipantesDaSessaoComponent {
 
   private marcada(pessoa: ParticipanteDaSessaoDto): PessoaMarcada {
     const { convocacaoId, numeroInscricao, nome, participacaoId } = pessoa;
-    const { id: sessaoDeOrigemId, chamadaId } = this.linha().sessao;
+    const sessao = this.linha().sessao;
     return {
       convocacaoId,
-      chamadaId,
+      chamadaId: sessao.chamadaId,
       numeroInscricao,
       nome,
       participacaoAnteriorId: participacaoId,
-      sessaoDeOrigemId,
+      sessaoDeOrigemId: sessao.id,
+      sessaoDeOrigem: this.dadosDaSessao(pessoa),
       exigeMotivoDaRemarcacao: pessoa.remarcar?.exigeMotivoDaRemarcacao === true,
     };
+  }
+
+  private dadosDaSessao(
+    pessoa: ParticipanteDaSessaoDto,
+  ): NonNullable<PessoaMarcada['sessaoDeOrigem']> {
+    const { versaoDaSessao, inicio, termino, registrarFalta, registrarPresenca } =
+      this.linha().sessao;
+    return {
+      versaoDaSessao,
+      inicio,
+      termino,
+      registrarFalta,
+      presenca: pessoa.presenca,
+      frequenciaDisponivel: registrarPresenca != null,
+      motivoParaPassarOuRemarcar: this.motivoParaPassar(pessoa),
+    };
+  }
+
+  private motivoParaPassar(pessoa: ParticipanteDaSessaoDto): string | null {
+    const acao = this.linha().sessao.acoes?.passarParticipantes;
+    if (acao?.permitida === false) return acao.motivo ?? 'Ninguém pode sair desta sessão.';
+    return this.motivoDaPessoa(pessoa) ?? (acao ? null : 'Ninguém pode sair desta sessão.');
   }
 }

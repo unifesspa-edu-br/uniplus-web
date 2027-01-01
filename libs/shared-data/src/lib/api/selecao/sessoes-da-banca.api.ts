@@ -15,6 +15,7 @@ import type {
   PedidoDeAlteracaoDto,
   PedidoDeInclusaoDto,
   PedidoDePresencasDto,
+  PedidoDeFaltasDto,
   SessaoGravadaDto,
 } from './sessoes-da-banca.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
@@ -93,6 +94,18 @@ export class SessoesDaBancaApi {
   ): Observable<ApiResult<SessaoGravadaDto>> {
     const url = this.rotaDaSessao(local, sessao, 'presencas');
     return this.gravarNaSessao(url, sessao, pedido, contexto);
+  }
+
+  registrarFaltas(
+    local: LocalDaBancaDeAvaliacao,
+    chamadaId: string,
+    pedido: PedidoDeFaltasDto,
+    contexto: HttpContext,
+  ): Observable<ApiResult<readonly SessaoGravadaDto[]>> {
+    const url = rotaDaBancaDeAvaliacao(this.basePath, local, 'chamadas', chamadaId, 'presencas');
+    return this.http.post<ApiResult<readonly SessaoGravadaDto[]>>(url, pedido, {
+      context: contextoDaGravacao(contexto),
+    });
   }
 
   tentarSalasDeNovo(
