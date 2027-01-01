@@ -151,20 +151,13 @@ export class RascunhoImportadoPage {
   protected readonly leituraDoDocumento = acompanharLeitura({
     falha: this.erroDaLeitura,
     pendente: computed(() => this.leitura.estado().tipo === 'carregando'),
+    registro: this.leitura.idDoRascunho,
     recarregar: () => {
       const estado = this.leitura.estado();
       if (estado.tipo === 'falha') this.problemaEmNovaTentativa.set(estado.problema);
       this.carregar();
     },
     destino: () => this.titulo()?.nativeElement,
-  });
-  // O aviso só fica na tela para o processo da tentativa; ao trocar de processo ele é limpo.
-  protected readonly avisoDaLeituraVisivel = computed(() => {
-    const fase = this.leituraDoDocumento.fase();
-    return (
-      this.erroDaLeitura() !== null ||
-      (fase === 'tentando' && this.problemaEmNovaTentativa() !== null)
-    );
   });
   // O problema exibido: o atual quando há falha, e o guardado durante a nova tentativa.
   protected readonly problemaParaExibir = computed(() => {
@@ -217,19 +210,13 @@ export class RascunhoImportadoPage {
     this.store.reset();
   }
   private focarTitulo(): void {
-    // Com tentativa em curso ou repetida do processo atual o foco é do botão; o título recebe o
-    // foco quando a leitura assenta. A fase de uma tentativa de outro processo já não segura o foco.
-    if (this.leituraDoDocumento.fase() !== 'inicial' && this.problemaEmNovaTentativa() !== null)
-      return;
+    if (this.leituraDoDocumento.fase() !== 'inicial') return;
     this.leitura.estado();
     this.titulo()?.nativeElement.focus();
   }
   private abrirRascunho(id: string): void {
     if (!this.podeAbrirRascunho(id)) return;
-    if (this.id && id !== this.id) {
-      this.descartarRascunho();
-      this.problemaEmNovaTentativa.set(null);
-    }
+    if (this.id && id !== this.id) this.descartarRascunho();
     this.id = id;
     this.store.processoSeletivoId.set(id);
     this.carregar();

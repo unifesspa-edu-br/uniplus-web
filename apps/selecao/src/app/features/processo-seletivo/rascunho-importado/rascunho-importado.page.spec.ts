@@ -1,5 +1,5 @@
 import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
-import { signal } from '@angular/core';
+import { type WritableSignal, signal } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
@@ -20,6 +20,14 @@ function problemaDeLeitura(status: number) {
     status,
     traceId: '',
   };
+}
+
+/** O `carregar` simulado grava o registro, como o serviço real, e marca a leitura em curso. */
+function simularCarregar(leitura: RascunhoAbertoService, estado: WritableSignal<unknown>): void {
+  vi.mocked(leitura.carregar).mockImplementation((id: string) => {
+    leitura.idDoRascunho.set(id);
+    estado.set({ tipo: 'carregando' });
+  });
 }
 
 it('apresenta título e situação do rascunho', async () => {
@@ -86,7 +94,7 @@ describe('falhas de leitura', () => {
     const tela = montarPagina(estado);
     const elemento = tela.nativeElement as HTMLElement;
     const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
-    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+    simularCarregar(leitura, estado);
 
     vi.mocked(leitura.carregar).mockClear();
     const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
@@ -109,7 +117,7 @@ describe('falhas de leitura', () => {
     const tela = montarPagina(estado);
     const elemento = tela.nativeElement as HTMLElement;
     const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
-    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+    simularCarregar(leitura, estado);
     vi.mocked(leitura.carregar).mockClear();
 
     const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
@@ -148,7 +156,7 @@ describe('falhas de leitura', () => {
     const tela = montarPagina(estado);
     const elemento = tela.nativeElement as HTMLElement;
     const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
-    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+    simularCarregar(leitura, estado);
     vi.mocked(leitura.carregar).mockClear();
 
     const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
@@ -177,7 +185,7 @@ describe('falhas de leitura', () => {
     const { tela, trocarPara } = montarPaginaTrocandoDeProcesso(estado);
     const elemento = tela.nativeElement as HTMLElement;
     const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
-    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+    simularCarregar(leitura, estado);
     vi.mocked(leitura.carregar).mockClear();
 
     const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
@@ -201,7 +209,7 @@ describe('falhas de leitura', () => {
     const { tela, trocarPara } = montarPaginaTrocandoDeProcesso(estado);
     const elemento = tela.nativeElement as HTMLElement;
     const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
-    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+    simularCarregar(leitura, estado);
     vi.mocked(leitura.carregar).mockClear();
 
     const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
@@ -217,8 +225,22 @@ describe('falhas de leitura', () => {
     tela.detectChanges();
     await tela.whenStable();
 
+    // A primeira falha do processo trocado não é uma tentativa repetida: o texto da nova tentativa
+    // sai da tela, e o leitor de tela não anuncia a frase.
+    expect(elemento.textContent).not.toContain('também falhou');
+    expect(elemento.querySelector('ui-situacao-da-nova-tentativa')?.textContent?.trim()).toBe('');
     // Sem tentativa própria do novo processo, o foco vai ao título, não para o corpo.
     expect(document.activeElement).toBe(elemento.querySelector('h1'));
+
+    // O botão do processo trocado funciona: a tentativa pedida nele corre.
+    const tentarDeNovo = elemento.querySelector('button') as HTMLButtonElement;
+    tentarDeNovo.focus();
+    tentarDeNovo.click();
+    tela.detectChanges();
+    expect(leitura.carregar).toHaveBeenLastCalledWith('outro');
+    expect(elemento.querySelector('ui-situacao-da-nova-tentativa')?.textContent).toContain(
+      'Tentando novamente',
+    );
   });
 });
 
