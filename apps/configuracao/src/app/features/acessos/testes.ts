@@ -8,12 +8,20 @@ import {
   TipoDeGovernancaCodigo,
   TipoDeOrigemCodigo,
 } from '@uniplus/shared-data/autorizacao';
-import { HttpErrorResponse, HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
-import { throwError } from 'rxjs';
+import {
+  HttpErrorResponse,
+  HttpHeaders,
+  HttpRequest,
+  HttpResponse,
+  type HttpEvent,
+} from '@angular/common/http';
+import { Injector, runInInjectionContext } from '@angular/core';
+import { throwError, type Observable } from 'rxjs';
 import {
   apiFailure,
   apiOk,
   apiResultInterceptor,
+  EnviosSemDesfecho,
   type ApiResult,
   type ProblemDetails,
 } from '@uniplus/shared-core/http';
@@ -64,6 +72,19 @@ function respostaComProblema(problema: ProblemDetails): HttpErrorResponse {
   });
 }
 
+function corpoFinal(origem: Observable<HttpEvent<unknown>>): ApiResult<never> | undefined {
+  let resultado: ApiResult<never> | undefined;
+  origem.subscribe((evento) => {
+    if (evento instanceof HttpResponse) resultado = evento.body as ApiResult<never>;
+  });
+  return resultado;
+}
+
+function contextoDeEnvio(): Injector {
+  const envios = { provide: EnviosSemDesfecho, useClass: EnviosSemDesfecho };
+  return Injector.create({ providers: [envios] });
+}
+
 /** A recusa como a tela a recebe: o problema do servidor depois de passar pelo interceptor. */
 export function recusaPeloInterceptor(
   code: string,
@@ -71,13 +92,12 @@ export function recusaPeloInterceptor(
   title: string,
 ): ApiResult<never> {
   const problema: ProblemDetails = { type: 'x', title, status, code, traceId: '' };
-  let resultado: ApiResult<never> | undefined;
-  apiResultInterceptor(new HttpRequest('GET', '/x'), () =>
-    throwError(() => respostaComProblema(problema)),
-  ).subscribe((evento) => {
-    if (evento instanceof HttpResponse) resultado = evento.body as ApiResult<never>;
-  });
-  return resultado as ApiResult<never>;
+  const eventos = runInInjectionContext(contextoDeEnvio(), () =>
+    apiResultInterceptor(new HttpRequest('GET', '/x'), () =>
+      throwError(() => respostaComProblema(problema)),
+    ),
+  );
+  return corpoFinal(eventos) as ApiResult<never>;
 }
 
 export function concedidas(...codigos: string[]) {

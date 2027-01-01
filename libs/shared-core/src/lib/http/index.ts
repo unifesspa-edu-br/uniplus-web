@@ -138,9 +138,18 @@ export {
   fraseDaFalhaDoEnvio,
   tituloDoAvisoDoEnvio,
 } from './mensagem-sem-resposta';
-export { problemaInesperado } from './leitura-do-problema';
+export { problemaDeRede, problemaInesperado } from './leitura-do-problema';
 
 export { EnvioDoComando, type RecusaDoComando } from './envio-do-comando';
+export { EnviosSemDesfecho, identificacaoDoEnvio } from './envios-sem-desfecho';
+export {
+  CODIGO_PEDIDO_NAO_ENVIADO,
+  MENSAGEM_PEDIDO_NAO_ENVIADO,
+  STATUS_PEDIDO_NAO_ENVIADO,
+  ehPedidoNaoEnviado,
+  pedidoNaoEnviado,
+} from './pedido-nao-enviado';
+export { ehMetodoDeEnvio } from './prazo-sem-resposta';
 export { PedidoIncerto } from './pedido-incerto';
 export {
   EnvioComDesfecho,

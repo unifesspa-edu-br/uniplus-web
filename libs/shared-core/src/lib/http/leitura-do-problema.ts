@@ -19,7 +19,8 @@ export function synthesizeOrParseProblem(error: HttpErrorResponse): ProblemDetai
     : problemaInesperado(error.status);
 }
 
-function problemaDeRede(): ProblemDetails {
+/** A falha de conexão ou de prazo: o servidor pode ter executado o pedido. */
+export function problemaDeRede(): ProblemDetails {
   return problemaDoCliente('', 0, CLIENT_PROBLEM_CODES.NETWORK_ERROR);
 }
 

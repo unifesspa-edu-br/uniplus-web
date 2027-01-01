@@ -6,11 +6,15 @@ import {
   HttpRequest,
   HttpResponse,
 } from '@angular/common/http';
+import { inject } from '@angular/core';
 import { catchError, map, Observable, of } from 'rxjs';
 import { ApiResult, apiFailure, apiOk } from './api-result';
+import { EnviosSemDesfecho, identificacaoDoEnvio } from './envios-sem-desfecho';
+import { deveRotacionarIdempotencyKey } from './idempotency';
 import { IDEMPOTENCY_KEY_TOKEN } from './idempotency-token';
 import { synthesizeOrParseProblem } from './leitura-do-problema';
 import { comPrazoSemResposta } from './prazo-sem-resposta';
+import type { ProblemDetails } from './problem-details';
 import { VENDOR_MIME_TOKEN, buildVendorMimeAccept } from './vendor-mime';
 
 /**
@@ -30,6 +34,9 @@ import { VENDOR_MIME_TOKEN, buildVendorMimeAccept } from './vendor-mime';
  *    `code: uniplus.client.network_error`.
  * 6. Em respostas de erro com body fora do contrato, sintetiza
  *    `code: uniplus.client.unexpected_response`.
+ * 7. Anota em `EnviosSemDesfecho` a chave de idempotência do envio que sai, e
+ *    a retira quando a resposta é definitiva: sucesso ou recusa que troca a
+ *    chave.
  *
  * O interceptor não loga `problem.detail` nem `errors[].message` — esses
  * campos podem conter PII residual e a invariante LGPD é nunca emiti-los
@@ -37,11 +44,14 @@ import { VENDOR_MIME_TOKEN, buildVendorMimeAccept } from './vendor-mime';
  */
 export const apiResultInterceptor: HttpInterceptorFn = (req, next) => {
   const requestWithHeaders = appendContextHeaders(req);
+  const envios = inject(EnviosSemDesfecho);
+  const envio = identificacaoDoEnvio(req);
+  if (envio !== null) envios.registrar(envio);
 
   return next(requestWithHeaders).pipe(
     comPrazoSemResposta(req),
-    map(envelopeSuccess),
-    catchError(envelopeFailure),
+    map((evento) => envelopeSuccess(evento, envio, envios)),
+    catchError((erro) => envelopeFailure(erro, envio, envios)),
   );
 };
 
@@ -67,25 +77,39 @@ function cabecalhoDeIdempotencia(req: HttpRequest<unknown>): Record<string, stri
   return idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {};
 }
 
-function envelopeSuccess(event: HttpEvent<unknown>): HttpEvent<unknown> {
+function envelopeSuccess(
+  event: HttpEvent<unknown>,
+  envio: string | null,
+  envios: EnviosSemDesfecho,
+): HttpEvent<unknown> {
   if (!(event instanceof HttpResponse)) {
     return event;
   }
+  if (envio !== null) envios.concluir(envio);
   const envelope: ApiResult<unknown> = apiOk(event.body, event.status, event.headers);
   return event.clone({ body: envelope });
 }
 
-function envelopeFailure(error: unknown): Observable<HttpEvent<unknown>> {
+function envelopeFailure(
+  error: unknown,
+  envio: string | null,
+  envios: EnviosSemDesfecho,
+): Observable<HttpEvent<unknown>> {
   if (!(error instanceof HttpErrorResponse)) {
     throw error;
   }
-  return of(respostaComFalha(error));
+  const problem = synthesizeOrParseProblem(error);
+  if (envio !== null && deveRotacionarIdempotencyKey(problem)) envios.concluir(envio);
+  return of(respostaComFalha(error, problem));
 }
 
-function respostaComFalha(error: HttpErrorResponse): HttpResponse<ApiResult<unknown>> {
+function respostaComFalha(
+  error: HttpErrorResponse,
+  problem: ProblemDetails,
+): HttpResponse<ApiResult<unknown>> {
   const headers = error.headers ?? new HttpHeaders();
   return new HttpResponse({
-    body: apiFailure(synthesizeOrParseProblem(error), error.status, headers),
+    body: apiFailure(problem, error.status, headers),
     status: error.status,
     statusText: error.statusText,
     headers,

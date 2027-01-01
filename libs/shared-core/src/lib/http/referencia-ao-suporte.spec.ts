@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { CODIGO_PEDIDO_NAO_ENVIADO } from './pedido-nao-enviado';
 import { CLIENT_PROBLEM_CODES, type ProblemDetails } from './problem-details';
 import { identificadorDoPedido, referenciaDaRecusa } from './referencia-ao-suporte';
 
@@ -63,7 +64,7 @@ describe('referenciaDaRecusa', () => {
     });
   });
 
-  it.each(Object.values(CLIENT_PROBLEM_CODES))(
+  it.each([...Object.values(CLIENT_PROBLEM_CODES), CODIGO_PEDIDO_NAO_ENVIADO])(
     'não leva ao suporte o código sintético do cliente %s',
     (codigo) => {
       expect(referenciaDaRecusa(problema(codigo, ''))).toBeNull();

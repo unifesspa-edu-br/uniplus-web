@@ -14,6 +14,7 @@ import { apiResultInterceptor } from './api-result.interceptor';
 import { AmbienteHttp, prepararAmbienteHttp } from './api-result.interceptor.testing';
 import { EnvioDoComando } from './envio-do-comando';
 import { CLIENT_PROBLEM_CODES } from './problem-details';
+import { ehMetodoDeEnvio } from './prazo-sem-resposta';
 
 const URL = '/api/ingresso/chamadas';
 const SEGUNDO = 1000;
@@ -161,5 +162,15 @@ describe('prazo sem resposta do servidor', () => {
     expect(repetido.request.body).toEqual(primeiro.body);
     repetido.flush({});
     expect(await segunda).toBe(true);
+  });
+});
+
+describe('ehMetodoDeEnvio', () => {
+  it.each(['POST', 'PUT', 'PATCH', 'DELETE'])('trata %s como envio', (metodo) => {
+    expect(ehMetodoDeEnvio(metodo)).toBe(true);
+  });
+
+  it.each(['GET', 'HEAD'])('a leitura por %s não é envio', (metodo) => {
+    expect(ehMetodoDeEnvio(metodo)).toBe(false);
   });
 });
