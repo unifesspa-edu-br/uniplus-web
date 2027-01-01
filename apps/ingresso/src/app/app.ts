@@ -14,6 +14,7 @@ import {
   AvisoDeSessaoPertoDeVencerComponent,
 } from '@uniplus/shared-ui/sessao';
 import { AceiteDoTermoComponent } from '@uniplus/shared-ui/aceite-do-termo';
+import { AvisoDeTelaNaoBaixadaComponent } from '@uniplus/shared-ui/aviso-de-tela-nao-baixada';
 import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
 
 @Component({
@@ -23,6 +24,7 @@ import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
     AceiteDoTermoComponent,
     AvisoDeSessaoEncerradaComponent,
     AvisoDeSessaoPertoDeVencerComponent,
+    AvisoDeTelaNaoBaixadaComponent,
     RouterOutlet,
     AuthErrorBannerComponent,
     LoginErrorBannerComponent,
@@ -50,6 +52,9 @@ import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
       (aceitar)="aceites.aceitar()"
       (continuarSem)="aceites.continuarSemAsAcoesDoPerfil()"
       (tentarNovamente)="aceites.tentarNovamente()"
+    />
+    <ui-aviso-de-tela-nao-baixada
+      [suspenso]="sessao.aberto() || vencimento.aberto() || aceites.estado().tipo !== 'fechada'"
     />
     <router-outlet />
   `,
