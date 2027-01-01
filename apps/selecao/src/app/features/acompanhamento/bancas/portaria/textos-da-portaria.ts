@@ -5,6 +5,10 @@ import { TEXTO_DA_RESPOSTA_INCERTA } from '../recusas-da-composicao';
 export const RECUSAS_DA_PORTARIA: TabelaDeRecusas = {
   prefixos: ['uniplus.selecao.portaria.', 'uniplus.selecao.banca.'],
   textos: {
+    pessoa_sem_conta:
+      'O CPF informado não tem uma conta ativa e única no Uni+. Peça à pessoa que acesse o Uni+ e tente novamente.',
+    conta_sem_email_institucional:
+      'A conta não tem e-mail institucional da Unifesspa. Peça à pessoa que use uma conta com esse e-mail.',
     limite_de_consultas_excedido:
       'Você atingiu o limite de consultas de conta por hora, que também vale para a inclusão. Aguarde antes de tentar de novo.',
   },
