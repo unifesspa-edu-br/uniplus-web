@@ -21,6 +21,9 @@
           <th scope="row" data-label="Data e horário de Belém">
             <div class="table-responsive__pilha">
               <span>{{ linha.periodo }}</span>
+              @if (linha.sessao.marcadaPeloSistema) {
+                <span class="tag">Marcada pelo Uni+</span>
+              }
               @if (linha.sessao.precisaRemarcar) {
                 <span class="tag tag--warning">Precisa remarcar</span>
               }

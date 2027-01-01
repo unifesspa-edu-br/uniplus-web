@@ -4,9 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CapacidadesNaBancaDoProcesso } from '../../acesso/capacidades-na-banca.service';
 import {
+  ACOES,
   BANCA,
   ENDERECO,
   RESUMO,
+  URL_DA_BANCA,
   assentar,
   celulas,
   clicar,
@@ -15,6 +17,7 @@ import {
   pedidoDaLista,
   pedidoDasSemSessao,
   pedidoDoResumo,
+  preencher,
   recusar,
   responder,
   sessaoPorVideo,
@@ -32,6 +35,39 @@ afterEach(() => {
 });
 
 describe('agenda das sessões: conteúdo', () => {
+  it('identifica apenas as sessões marcadas pelo Uni+, inclusive quando precisam remarcar', async () => {
+    const montagem = await montar();
+    await responder(montagem, {
+      sessoes: [sessaoPresencial(), sessaoPorVideo({ marcadaPeloSistema: true })],
+    });
+
+    expect(celulas(montagem.tela, 'Data e horário de Belém')).toEqual([
+      '03/02/2027, das 09:00 às 09:30',
+      '04/02/2027, das 09:00 às 09:30Marcada pelo Uni+Precisa remarcar',
+    ]);
+  });
+
+  it('permite mudar o horário de uma sessão marcada pelo Uni+', async () => {
+    const montagem = await montar();
+    await responder(montagem, {
+      sessoes: [sessaoPresencial({ marcadaPeloSistema: true, acoes: ACOES })],
+    });
+
+    const botao = document.querySelector<HTMLButtonElement>('sel-acoes-da-sessao button');
+    expect(botao?.textContent).toContain('Alterar');
+    expect(botao?.getAttribute('aria-disabled')).not.toBe('true');
+    await clicar(montagem.tela, 'Alterar');
+    preencher(montagem.tela, 'Início', '2027-02-03T09:10');
+    preencher(montagem.tela, 'Local', 'Sala 3');
+    await assentar(montagem.tela);
+    await clicar(montagem.tela, 'Salvar alteração', 'dialog[open]');
+    const pedido = montagem.http.expectOne(`${URL_DA_BANCA}/sessoes/s1/alteracoes`);
+    expect(pedido.request.body).toMatchObject({
+      inicio: '2027-02-03T09:10:00-03:00',
+      local: 'Sala 3',
+    });
+  });
+
   it('mostra cada sessão com o horário de Belém, a forma, a chamada e as inscrições', async () => {
     const montagem = await montar();
     await responder(montagem);
