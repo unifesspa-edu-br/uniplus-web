@@ -200,6 +200,18 @@ export const appRoutes: Routes = [
         data: { breadcrumb: 'Cadastro para análise' },
       },
       {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/analise-documental/reexames/:recursoId',
+        title: 'Reexame de recurso',
+        canActivate: [capacidadeNaBancaGuard(podeAnalisarDocumentos)],
+        canDeactivate: [saidaComTextoNaoEnviadoGuard],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import('./features/analise-documental/reexame/reexame-do-recurso.page').then(
+            (m) => m.ReexameDoRecursoPage,
+          ),
+        data: { breadcrumb: 'Reexame de recurso' },
+      },
+      {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/pre-analise',
         title: 'Pré-análise dos documentos',
         canActivate: [capacidadeNaBancaGuard(podePreAnalisar)],
