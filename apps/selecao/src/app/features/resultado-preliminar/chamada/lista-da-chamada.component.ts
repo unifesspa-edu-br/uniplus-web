@@ -15,20 +15,23 @@ import type {
 } from '@uniplus/shared-data/selecao';
 import { AlertComponent, acompanharLeitura } from '@uniplus/shared-ui/components';
 
+import { ArquivosParaAssinarComponent } from '../../processo-seletivo/publicacoes/documento-gerado/arquivos-para-assinar.component';
+import { documentoComArquivos } from '../../processo-seletivo/publicacoes/documento-gerado/documento-com-arquivos';
 import { DocumentoGerado } from '../../processo-seletivo/publicacoes/documento-gerado/documento-gerado.service';
 import { DocumentosGeradosComponent } from '../../processo-seletivo/publicacoes/documento-gerado/documentos-gerados.component';
+import { DownloadDosArquivos } from '../../processo-seletivo/publicacoes/documento-gerado/download-dos-arquivos.service';
 import { FechamentoDaLista } from './fechamento-da-lista.service';
 import { TEXTOS_DA_LISTA } from './textos-da-lista';
 
 /** A recusa da publicação que também diz que a lista fechada ficou para trás. */
 const LISTA_DESATUALIZADA = 'uniplus.selecao.documento_do_resultado.documento_desatualizado';
 
-/** A lista do resultado da chamada: fechar e acompanhar a geração. */
+/** A lista do resultado da chamada: fechar, acompanhar a geração e abrir os arquivos. */
 @Component({
   selector: 'sel-lista-da-chamada',
   standalone: true,
-  imports: [AlertComponent, DocumentosGeradosComponent],
-  providers: [DocumentoGerado, FechamentoDaLista],
+  imports: [AlertComponent, ArquivosParaAssinarComponent, DocumentosGeradosComponent],
+  providers: [DocumentoGerado, FechamentoDaLista, DownloadDosArquivos],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lista-da-chamada.component.html',
   styleUrl: './secao-da-conferencia.css',
@@ -55,6 +58,14 @@ export class ListaDaChamadaComponent {
     const apontada = impedimentos.some(({ codigo }) => codigo === LISTA_DESATUALIZADA);
     return apontada && lista?.id === this.gerado.documento()?.id;
   });
+  protected readonly listaPronta = computed(() =>
+    documentoComArquivos(this.gerado.documento(), this.desatualizada()),
+  );
+  protected readonly podeAbrir = computed(
+    () =>
+      this.conferencia().contaPodeAbrirArquivos === true &&
+      this.listaPronta()?.contaPodeAbrirArquivos === true,
+  );
   protected readonly leituraDoDocumento = acompanharLeitura({
     falha: this.gerado.falhaDoDocumento,
     pendente: this.gerado.lendoDocumento,
