@@ -28,7 +28,8 @@ export class ProtecaoDoCatalogoStore {
       : undefined;
   });
   private readonly leituraDoDetalhe = new LeituraDoDetalhe();
-  private readonly itemAbertoId = signal<string | null>(null);
+  /** O item aberto no detalhe; a leitura do detalhe acompanha este registro. */
+  readonly itemAbertoId = signal<string | null>(null);
 
   readonly itens = computed(() => {
     const resultado = this.lista.value();

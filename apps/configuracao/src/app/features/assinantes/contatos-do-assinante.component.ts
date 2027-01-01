@@ -49,6 +49,10 @@ export class ContatosDoAssinanteComponent {
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => (this.aberto() ? this.dados.falha() : null)),
     pendente: this.dados.carregando,
+    registro: computed(() => {
+      const assinante = this.assinante();
+      return assinante ? `${this.unidadeId() ?? ''}|${assinante.id}` : null;
+    }),
     recarregar: () => this.dados.reler(),
     destino: () => this.conteudo()?.nativeElement,
   });

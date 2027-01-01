@@ -38,6 +38,12 @@ export class LeituraDoDetalhe {
         };
   });
 
+  /** O item pedido, como texto único, para a nova tentativa não seguir para outro item. */
+  readonly registro = computed(() => {
+    const pedido = this.pedido();
+    return pedido === null ? null : `${pedido.cadastro}|${pedido.id}`;
+  });
+
   readonly detalhe = this.recurso.data;
   readonly carregando = this.recurso.isLoading;
   readonly naoEncontrado = computed(

@@ -148,6 +148,7 @@ export class ProtecaoDoCatalogoPage {
     recusada: this.naoEncontrado,
     recarregar: () => this.store.recarregarDetalhe(),
     destino: () => document.getElementById('cfg-protecao-dados-do-item'),
+    registro: this.store.itemAbertoId,
   });
 
   constructor() {

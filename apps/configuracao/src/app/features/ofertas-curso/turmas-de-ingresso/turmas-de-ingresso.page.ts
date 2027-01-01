@@ -73,6 +73,7 @@ export class TurmasDeIngressoPage {
     recusada: this.store.inexistente,
     recarregar: () => this.store.tentarNovamente(),
     destino: () => this.titulo().nativeElement,
+    registro: this.store.ofertaId,
   });
   protected readonly unidade = rotularUnidade;
   protected readonly programa = rotuloDoPrograma;

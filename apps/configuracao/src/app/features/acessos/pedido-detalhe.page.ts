@@ -105,6 +105,7 @@ export class PedidoDetalhePage {
     recusada: computed(() => this.store.recusa() !== null),
     recarregar: () => this.store.recarregar(),
     destino: () => this.host.nativeElement.querySelector<HTMLElement>('#cfg-pedido-titulo'),
+    registro: computed(() => this.store.id() ?? null),
   });
 
   protected readonly escopo = nomesDeEscopo();

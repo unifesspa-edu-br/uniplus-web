@@ -82,6 +82,7 @@ export class DadoEmEdicaoStore {
     recarregar: () => this.recarregar(),
     destino: () => document.getElementById(ID_DO_INICIO_DA_EDICAO),
     assunto: 'detalhes do dado',
+    registro: this.id,
   });
 
   /** A falha do servidor (5xx) ao ler o dado é avisada também por toast, como toda falha de leitura. */

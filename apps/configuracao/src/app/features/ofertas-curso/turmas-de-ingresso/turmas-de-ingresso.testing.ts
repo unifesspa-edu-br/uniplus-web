@@ -80,6 +80,12 @@ export class PaginaDasTurmas {
     );
   }
 
+  /** Navega para outra oferta, como o histórico faria reutilizando a página. */
+  async irPara(ofertaId: string): Promise<void> {
+    await this.harness.navigateByUrl(`/ofertas-curso/${ofertaId}/turmas`);
+    await this.propagar();
+  }
+
   async responder(turmas: readonly TurmaDeIngressoDto[] = TURMAS_DE_MEDICINA): Promise<void> {
     this.http.expectOne(URL_DA_OFERTA).flush(MEDICINA);
     this.http.expectOne(URL_DAS_TURMAS).flush(turmas);
