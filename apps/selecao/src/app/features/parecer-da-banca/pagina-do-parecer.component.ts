@@ -10,6 +10,7 @@ import {
   inject,
   input,
   model,
+  signal,
   untracked,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -56,6 +57,7 @@ export class PaginaDoParecerComponent {
   readonly idDoEstado = input.required<string>();
   /** A última conclusão anunciada a quem usa leitor de tela. */
   readonly anuncio = model.required<string>();
+  private readonly anuncioPendente = signal<string | null>(null);
   protected readonly avisos = contentChild.required<TemplateRef<unknown>>('avisos');
   protected readonly filtros = contentChild.required<TemplateRef<unknown>>('filtros');
   protected readonly acoes = contentChild.required<TemplateRef<unknown>>('acoes');
@@ -83,6 +85,20 @@ export class PaginaDoParecerComponent {
     effect(() => {
       if (this.estado().acesso() === 'negado') untracked(() => this.negarAcesso());
     });
+    effect(() => this.acompanharAnuncio());
+  }
+
+  private acompanharAnuncio(): void {
+    if (this.estado().lista.carregando()) {
+      untracked(() => this.anuncio.set(''));
+      return;
+    }
+    const pendente = this.anuncioPendente();
+    if (pendente === null) return;
+    untracked(() => {
+      this.anuncioPendente.set(null);
+      this.anuncio.set(pendente);
+    });
   }
 
   private negarAcesso(): void {
@@ -92,8 +108,8 @@ export class PaginaDoParecerComponent {
 
   /** Relê a lista, anuncia o que foi feito e devolve o foco ao título. */
   concluir(mensagem: string): void {
+    this.anuncioPendente.set(mensagem);
     this.estado().reler();
-    this.anuncio.set(mensagem);
     this.notificacao.success(mensagem);
     this.focarOTitulo();
   }
@@ -103,10 +119,10 @@ export class PaginaDoParecerComponent {
   }
 
   atualizarAposMudanca(): void {
+    const mensagem =
+      'A configuração ou a sua designação mudou. A lista foi atualizada; confira antes de repetir.';
+    this.anuncioPendente.set(mensagem);
     this.estado().atualizar();
-    this.anuncio.set(
-      'A configuração ou a sua designação mudou. A lista foi atualizada; confira antes de repetir.',
-    );
-    this.notificacao.warning(this.anuncio());
+    this.notificacao.warning(mensagem);
   }
 }

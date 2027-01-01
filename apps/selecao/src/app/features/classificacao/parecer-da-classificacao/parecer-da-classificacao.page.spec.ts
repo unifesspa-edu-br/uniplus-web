@@ -12,10 +12,14 @@ import {
   carregar,
   clicar,
   configurarTela,
+  confirmar,
+  cursoClassificado,
   dialogo,
+  escolherMotivo,
   inscricaoDesfavoravel,
   inscricaoFavoravel,
   pedidoDaLista,
+  pedidoDeParecer,
   recusar,
   responderLista,
   responderSituacao,
@@ -23,6 +27,9 @@ import {
   texto,
   type TelaDeTeste,
 } from './parecer-da-classificacao.testing';
+
+const TEXTO_DO_EMPATE =
+  'Nenhum parecer pode ser registrado neste cálculo. As pessoas empatadas que a sua banca avalia aparecem na lista com «Empate sem critério». O parecer só poderá ser dado quando houver um novo cálculo que chegue ao fim.';
 
 describe('parecer da classificação: o que a tela mostra', () => {
   it('pede primeiro as inscrições que precisam de parecer, do cálculo da situação', async () => {
@@ -130,9 +137,48 @@ describe('parecer da classificação: o que a tela mostra', () => {
         `#${acao.getAttribute('aria-describedby')}`,
       );
       expect(explicacao.textContent).toContain('O edital foi retificado depois do cálculo.');
+      expect(explicacao.textContent).not.toContain(TEXTO_DO_EMPATE);
       await clicar(tela, rotulo);
     }
     expect(dialogo(tela)).toBeNull();
+  });
+
+  it('no cálculo interrompido por empate, explica o que a banca pode fazer e liga os botões ao aviso', async () => {
+    configurarTela();
+    const tela = await carregar(
+      [
+        { ...inscricaoFavoravel('001'), cursos: [cursoClassificado({ empateSemCriterio: 1 })] },
+        { ...inscricaoFavoravel('002'), cursos: [cursoClassificado({ empateSemCriterio: 1 })] },
+      ],
+      situacaoDe({
+        situacao: {
+          codigo: 'INTERROMPIDA_POR_EMPATE',
+          rotulo: 'Classificação interrompida por empate na última vaga',
+        },
+        aceitaParecer: false,
+        motivoDeNaoAceitar: {
+          codigo: 'uniplus.selecao.classificacao.calculo_nao_chegou_ao_fim',
+          mensagem:
+            'Há 1 curso(s) com empate sem decisão na última vaga e 3 vaga(s) não calculada(s).',
+        },
+      }),
+    );
+
+    const conteudo = texto(tela);
+    expect(conteudo).toContain(
+      'Há 1 curso(s) com empate sem decisão na última vaga e 3 vaga(s) não calculada(s).',
+    );
+    expect(conteudo).toContain(TEXTO_DO_EMPATE);
+    expect(conteudo).toContain('Empate sem critério nº 1');
+    for (const rotulo of ['Dar parecer', 'Parecer favorável nesta página']) {
+      const acao = botao(tela, rotulo);
+      expect(acao.getAttribute('aria-disabled')).toBe('true');
+      const explicacao = tela.fixture.nativeElement.querySelector(
+        `#${acao.getAttribute('aria-describedby')}`,
+      );
+      expect(explicacao.textContent).toContain(TEXTO_DO_EMPATE);
+      expect(explicacao.textContent).not.toMatch(/Marlene|Helena|2027-/);
+    }
   });
 
   it('não oferece parecer quando o resultado já foi publicado', async () => {
@@ -270,5 +316,36 @@ describe('parecer da classificação: o que a tela mostra', () => {
     await clicar(tela, emConjunto);
 
     expect(dialogo(tela)).toBeNull();
+  });
+
+  it('anuncia a conclusão registrada e, na página seguinte, só o carregamento', async () => {
+    configurarTela();
+    const tela = await carregar([inscricaoFavoravel('001')], situacaoDe());
+    const regiao = (): string =>
+      tela.fixture.nativeElement
+        .querySelector('#estado-da-lista-de-pareceres')
+        ?.textContent.replace(/\s+/g, ' ')
+        .trim() ?? '';
+    await clicar(tela, 'Dar parecer');
+    await escolherMotivo(tela, 'favoravel');
+    await confirmar(tela);
+    pedidoDeParecer(tela).flush({
+      quantidadeDePareceres: 1,
+      decididoEm: '2026-12-23T12:00:00Z',
+    });
+    await atualizar(tela);
+    pedidoDaLista(tela).flush([inscricaoFavoravel('001')], {
+      headers: { Link: '</api/x?cursor=p2>; rel="next"', 'X-Total-Count': '2' },
+    });
+    await responderSituacao(tela);
+    expect(regiao()).toBe('1 parecer registrado.');
+
+    await clicar(tela, 'Próximo');
+    expect(regiao()).toBe('Carregando inscrições');
+    pedidoDaLista(tela).flush([inscricaoFavoravel('002')], {
+      headers: { 'X-Total-Count': '2' },
+    });
+    await atualizar(tela);
+    expect(regiao()).not.toContain('parecer registrado');
   });
 });

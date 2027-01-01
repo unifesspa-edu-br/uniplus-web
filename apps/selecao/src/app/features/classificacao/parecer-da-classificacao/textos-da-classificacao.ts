@@ -10,6 +10,9 @@ export const TEXTOS_DA_PAGINA_DA_CLASSIFICACAO: TextosDaPaginaDoParecer = {
   acessoNegado: 'Você não tem acesso ao parecer da classificação desta banca.',
 };
 
+export const TEXTO_DO_CALCULO_INTERROMPIDO_POR_EMPATE =
+  'Nenhum parecer pode ser registrado neste cálculo. As pessoas empatadas que a sua banca avalia aparecem na lista com «Empate sem critério». O parecer só poderá ser dado quando houver um novo cálculo que chegue ao fim.';
+
 const NOME_DO_PARECER: Readonly<Record<SentidoDoParecerCodigo, string>> = {
   FAVORAVEL: 'parecer favorável',
   DESFAVORAVEL: 'parecer desfavorável',
