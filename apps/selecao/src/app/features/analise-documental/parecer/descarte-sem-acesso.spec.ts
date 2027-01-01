@@ -106,7 +106,9 @@ describe('o acesso ao cadastro termina na análise documental', () => {
 
   function esperarRetirada(): void {
     expect(tela.todos('sel-cadastro-retirado')).toHaveLength(1);
-    expect(tela.todos('article, input, textarea, select, dialog[open]')).toHaveLength(0);
+    expect(
+      tela.todos('article, sel-decisao-registrada, input, textarea, select, dialog[open]'),
+    ).toHaveLength(0);
     expect(guardados()).toEqual([]);
     expect(gravar).not.toHaveBeenCalled();
   }

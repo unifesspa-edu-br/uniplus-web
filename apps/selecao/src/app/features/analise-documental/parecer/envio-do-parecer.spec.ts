@@ -255,7 +255,7 @@ describe('envio do parecer', () => {
     expect(tela.texto()).toContain('Falta o verso.');
     expect(tela.texto()).not.toContain('Comprovante de renda');
     expect(tela.texto()).not.toContain('Ampla concorrência');
-    expect(tela.todos('article, input, textarea, select')).toHaveLength(0);
+    expect(tela.todos('article, sel-decisao-registrada, input, textarea, select')).toHaveLength(0);
   });
 
   it('retirado pela recusa de um arquivo, o texto digitado continua à vista', async () => {
@@ -274,7 +274,7 @@ describe('envio do parecer', () => {
     );
 
     expect(tela.um('sel-texto-nao-registrado').textContent).toContain('Falta o verso.');
-    expect(tela.todos('article, input, textarea, select')).toHaveLength(0);
+    expect(tela.todos('article, sel-decisao-registrada, input, textarea, select')).toHaveLength(0);
   });
 
   it.each([
