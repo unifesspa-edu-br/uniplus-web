@@ -1,14 +1,16 @@
 import { DOCUMENT } from '@angular/common';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Subject, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import {
   RecursosDaInscricaoApi,
   SituacaoDoArquivoDoCandidatoCodigo,
   type DocumentoDoRecursoDto,
+  type FormularioDoRecursoDto,
 } from '@uniplus/shared-data/selecao';
 import type { ArquivoEnviado } from '@uniplus/shared-inscricao/formulario';
 import { okResult } from '@uniplus/shared-testing';
+import { DOCUMENTO_NAO_ACEITO } from './recurso.testing';
 import { VerificacaoDosAnexos, atualizarArquivo } from './verificacao-dos-anexos';
 
 const arquivo: ArquivoEnviado = {
@@ -41,16 +43,35 @@ const documento: DocumentoDoRecursoDto = {
   podeRetirar: true,
 };
 
+const RETIRADA = 'Arquivo 1: removido em outra aba ou aparelho.';
+
+function respostaDaRemocao(
+  origem: 'documentos' | 'naoAceito',
+  retirado: boolean,
+): Pick<FormularioDoRecursoDto, 'documentos' | 'documentosNaoAceitos'> {
+  const arquivoPresente = retirado ? [{ ...documento, retirado: true }] : [];
+  if (origem === 'documentos') return { documentos: arquivoPresente, documentosNaoAceitos: [] };
+  return {
+    documentos: [],
+    documentosNaoAceitos: [{ ...DOCUMENTO_NAO_ACEITO, arquivos: arquivoPresente }],
+  };
+}
+
 describe('verificação dos anexos do recurso', () => {
   const consultar = vi.fn();
   const arquivos = signal<readonly ArquivoEnviado[]>([]);
   const disponivel = signal(true);
+  const aoRetirar = vi.fn((ids: readonly string[]) => {
+    const retirados = new Set(ids);
+    arquivos.update((lista) => lista.filter((a) => !retirados.has(a.arquivoId)));
+  });
   let verificacao: VerificacaoDosAnexos;
   let documentoDaPagina: Document;
 
   beforeEach(() => {
     vi.useFakeTimers();
     consultar.mockReset();
+    aoRetirar.mockClear();
     arquivos.set([arquivo]);
     disponivel.set(true);
     TestBed.configureTestingModule({
@@ -67,6 +88,7 @@ describe('verificação dos anexos do recurso', () => {
         arquivos,
         disponivel,
         formulario: () => null,
+        aoRetirar,
       }),
     );
     TestBed.tick();
@@ -147,14 +169,23 @@ describe('verificação dos anexos do recurso', () => {
     arquivos.set([arquivo, { ...arquivo, arquivoId: 'outro' }]);
     TestBed.tick();
     await vi.advanceTimersByTimeAsync(2000);
-    primeira.next(okResult({ documentos: [documento], documentosNaoAceitos: [] }));
+    const emVerificacao = {
+      ...documento,
+      arquivoId: 'outro',
+      situacao: { codigo: 'EM_VERIFICACAO', rotulo: 'Em verificação' },
+    };
+    primeira.next(okResult({ documentos: [documento, emVerificacao], documentosNaoAceitos: [] }));
     primeira.complete();
+    arquivos.update((lista) => lista.map((a) => atualizarArquivo(a, verificacao.resultados())));
     const anuncio = verificacao.aviso();
     expect(anuncio).toContain('Verificado');
     TestBed.tick();
     await vi.advanceTimersByTimeAsync(4000);
     segunda.next(
-      okResult({ documentos: [{ ...documento, arquivoId: 'outro' }], documentosNaoAceitos: [] }),
+      okResult({
+        documentos: [documento, { ...documento, arquivoId: 'outro' }],
+        documentosNaoAceitos: [],
+      }),
     );
     expect(verificacao.aviso()).not.toBe(anuncio);
     expect(verificacao.aviso().trim()).toBe(anuncio.trim());
@@ -178,5 +209,129 @@ describe('verificação dos anexos do recurso', () => {
     TestBed.resetTestingModule();
     await vi.advanceTimersByTimeAsync(10000);
     expect(consultar).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['documento opcional, ausente', 'documentos', false],
+    ['documento opcional, retirado', 'documentos', true],
+    ['documento não aceito, ausente', 'naoAceito', false],
+    ['documento não aceito, retirado', 'naoAceito', true],
+  ] as const)('retira da lista quando %s', async (_nome, origem, retirado) => {
+    const resposta = new Subject<ReturnType<typeof okResult>>();
+    consultar.mockReturnValue(resposta);
+    await vi.advanceTimersByTimeAsync(1000);
+    resposta.next(okResult(respostaDaRemocao(origem, retirado)));
+    resposta.complete();
+    TestBed.tick();
+    expect(aoRetirar).toHaveBeenCalledWith(['arquivo']);
+    expect(verificacao.aviso()).toBe(RETIRADA);
+    expect(arquivos().map((a) => a.arquivoId)).not.toContain('arquivo');
+  });
+
+  it('anuncia junto a recusa e a retirada na mesma resposta', async () => {
+    const outro = { ...arquivo, arquivoId: 'outro' };
+    arquivos.set([arquivo, outro]);
+    consultar.mockReturnValue(
+      of(
+        okResult({
+          documentos: [
+            {
+              ...documento,
+              arquivoId: 'outro',
+              situacao: { codigo: 'RECUSADO', rotulo: 'Recusado' },
+              mensagem: 'Arquivo não aceito.',
+            },
+          ],
+          documentosNaoAceitos: [],
+        }),
+      ),
+    );
+    await vi.advanceTimersByTimeAsync(2000);
+    TestBed.tick();
+    expect(verificacao.aviso()).toBe(
+      'Arquivo 1: Recusado. Arquivo não aceito. Arquivo 1: removido em outra aba ou aparelho.',
+    );
+  });
+
+  it('para de consultar depois da retirada', async () => {
+    consultar.mockReturnValue(of(okResult({ documentos: [], documentosNaoAceitos: [] })));
+    await vi.advanceTimersByTimeAsync(1000);
+    TestBed.tick();
+    expect(aoRetirar).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(30000);
+    expect(consultar).toHaveBeenCalledOnce();
+  });
+
+  it('continua consultando quando outro arquivo segue em verificação', async () => {
+    const outro = { ...arquivo, arquivoId: 'outro' };
+    arquivos.set([arquivo, outro]);
+    consultar.mockReturnValue(
+      of(
+        okResult({
+          documentos: [
+            {
+              ...documento,
+              arquivoId: 'outro',
+              situacao: { codigo: 'EM_VERIFICACAO', rotulo: 'Em verificação' },
+            },
+          ],
+          documentosNaoAceitos: [],
+        }),
+      ),
+    );
+    await vi.advanceTimersByTimeAsync(2000);
+    TestBed.tick();
+    expect(aoRetirar).toHaveBeenCalledWith(['arquivo']);
+    await vi.advanceTimersByTimeAsync(30000);
+    expect(consultar.mock.calls.length).toBeGreaterThan(1);
+    expect(aoRetirar).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['em verificação', SituacaoDoArquivoDoCandidatoCodigo.EM_VERIFICACAO],
+    ['verificado', SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO],
+  ] as const)(
+    'não retira o arquivo confirmado durante a consulta, %s, e o retira na seguinte',
+    async (_nome, codigo) => {
+      const confirmado = { ...arquivo, arquivoId: 'confirmado', situacao: codigo };
+      const documentoEmVerificacao = {
+        ...documento,
+        situacao: { codigo: 'EM_VERIFICACAO', rotulo: 'Em verificação' },
+      };
+      const primeira = new Subject<ReturnType<typeof okResult>>();
+      const segunda = new Subject<ReturnType<typeof okResult>>();
+      consultar.mockReturnValueOnce(primeira).mockReturnValueOnce(segunda);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(consultar).toHaveBeenCalledTimes(1);
+      arquivos.set([arquivo, confirmado]);
+      primeira.next(okResult({ documentos: [documentoEmVerificacao], documentosNaoAceitos: [] }));
+      primeira.complete();
+      TestBed.tick();
+      expect(aoRetirar).not.toHaveBeenCalled();
+      expect(arquivos().some((a) => a.arquivoId === 'confirmado')).toBe(true);
+      await vi.advanceTimersByTimeAsync(10000);
+      expect(consultar).toHaveBeenCalledTimes(2);
+      segunda.next(okResult({ documentos: [documentoEmVerificacao], documentosNaoAceitos: [] }));
+      segunda.complete();
+      TestBed.tick();
+      expect(aoRetirar).toHaveBeenCalledWith(['confirmado']);
+    },
+  );
+
+  it('não anuncia como removido em outra aba o arquivo removido nesta aba durante a consulta', async () => {
+    const outro = { ...arquivo, arquivoId: 'outro' };
+    arquivos.set([arquivo, outro]);
+    const resposta = new Subject<ReturnType<typeof okResult>>();
+    consultar.mockReturnValue(resposta);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(consultar).toHaveBeenCalledOnce();
+    arquivos.set([outro]);
+    resposta.next(
+      okResult({ documentos: [{ ...documento, arquivoId: 'outro' }], documentosNaoAceitos: [] }),
+    );
+    resposta.complete();
+    TestBed.tick();
+    expect(aoRetirar).not.toHaveBeenCalled();
+    expect(verificacao.aviso()).not.toContain('removido em outra aba');
   });
 });

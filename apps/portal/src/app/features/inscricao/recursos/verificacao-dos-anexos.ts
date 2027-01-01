@@ -18,6 +18,7 @@ export interface RecursoAcompanhado {
   readonly arquivos: () => readonly ArquivoEnviado[];
   readonly disponivel: () => boolean;
   readonly formulario: () => FormularioDoRecursoDto | null;
+  readonly aoRetirar: (ids: readonly string[]) => void;
 }
 
 const SEM_RECURSO: RecursoAcompanhado = {
@@ -25,7 +26,22 @@ const SEM_RECURSO: RecursoAcompanhado = {
   arquivos: () => [],
   disponivel: () => false,
   formulario: () => null,
+  aoRetirar: () => undefined,
 };
+
+function documentosPresentes(f: FormularioDoRecursoDto): readonly DocumentoDoRecursoDto[] {
+  return [...f.documentos, ...f.documentosNaoAceitos.flatMap((d) => d.arquivos)].filter(
+    (d) => !d.retirado,
+  );
+}
+
+export function retiradosEmOutraAba(
+  visiveis: readonly ArquivoEnviado[],
+  formulario: FormularioDoRecursoDto,
+): readonly ArquivoEnviado[] {
+  const presentes = new Set(documentosPresentes(formulario).map((d) => d.arquivoId));
+  return visiveis.filter((a) => !presentes.has(a.arquivoId));
+}
 
 @Injectable()
 export class VerificacaoDosAnexos {
@@ -70,6 +86,7 @@ export class VerificacaoDosAnexos {
     if (!identificacao || !this.acompanhado.disponivel() || this.emCurso)
       return this.verificacao.adiar();
     this.emCurso = true;
+    const noInicio = new Set(this.acompanhado.arquivos().map((a) => a.arquivoId));
     this.api
       .obterFormulario(identificacao)
       .pipe(
@@ -77,7 +94,13 @@ export class VerificacaoDosAnexos {
         filter(this.respostaVale()),
         finalize(() => this.encerrarConsulta()),
       )
-      .subscribe({ next: (resultado) => this.receber(resultado), error: () => undefined });
+      .subscribe({ next: this.receberCom(noInicio), error: () => undefined });
+  }
+
+  private receberCom(
+    noInicio: ReadonlySet<string>,
+  ): (resultado: ApiResult<FormularioDoRecursoDto>) => void {
+    return (resultado) => this.receber(resultado, noInicio);
   }
 
   private respostaVale(): () => boolean {
@@ -91,20 +114,42 @@ export class VerificacaoDosAnexos {
     this.respondidas.update((n) => n + 1);
   }
 
-  private receber(resultado: ApiResult<FormularioDoRecursoDto>): void {
+  private receber(
+    resultado: ApiResult<FormularioDoRecursoDto>,
+    noInicio: ReadonlySet<string>,
+  ): void {
     if (!resultado.ok || !this.acompanhado.disponivel()) return;
-    const { documentos, documentosNaoAceitos } = resultado.data;
-    const outros = documentosNaoAceitos.flatMap((documento) => documento.arquivos);
     const resultados = new Map(this.resultados());
+    const avisos = this.incorporarPresentes(resultado.data, resultados);
+    this.resultados.set(resultados);
+    const retirados = this.retiradosDaConsulta(resultado.data, noInicio);
+    if (retirados.length) this.acompanhado.aoRetirar(retirados.map((a) => a.arquivoId));
+    this.anunciar([...avisos, ...retirados.map(avisoDaRetirada)]);
+  }
+
+  private incorporarPresentes(
+    formulario: FormularioDoRecursoDto,
+    resultados: Map<string, DocumentoDoRecursoDto>,
+  ): string[] {
     const arquivos = this.acompanhado.arquivos();
-    const avisos = [...documentos, ...outros]
+    return documentosPresentes(formulario)
       .map((documento) => this.incorporar(documento, arquivos, resultados))
       .filter(Boolean);
-    this.resultados.set(resultados);
-    if (avisos.length) {
-      const texto = avisos.join(' ');
-      this.aviso.set(this.aviso() === texto ? `${texto}\u00a0` : texto);
-    }
+  }
+
+  private retiradosDaConsulta(
+    formulario: FormularioDoRecursoDto,
+    noInicio: ReadonlySet<string>,
+  ): readonly ArquivoEnviado[] {
+    return retiradosEmOutraAba(this.acompanhado.arquivos(), formulario).filter((arquivo) =>
+      noInicio.has(arquivo.arquivoId),
+    );
+  }
+
+  private anunciar(textos: readonly string[]): void {
+    if (!textos.length) return;
+    const texto = textos.join(' ');
+    this.aviso.set(this.aviso() === texto ? `${texto}\u00a0` : texto);
   }
 
   private incorporar(
@@ -123,6 +168,10 @@ export class VerificacaoDosAnexos {
       return '';
     return `${documento.rotulo}: ${documento.situacao.rotulo}. ${documento.mensagem ?? ''}`;
   }
+}
+
+function avisoDaRetirada(arquivo: ArquivoEnviado): string {
+  return `${arquivo.rotulo}: removido em outra aba ou aparelho.`;
 }
 
 export function atualizarArquivo(
