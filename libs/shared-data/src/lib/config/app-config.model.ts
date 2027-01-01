@@ -73,6 +73,26 @@ function normalizarWebUrl(url: string | undefined, padrao: string): string {
   return (url ?? '').trim().replace(/\/+$/, '') || padrao;
 }
 
+/**
+ * Recusa a configuração sem os dados essenciais para abrir o aplicativo: o endereço da API e os
+ * dois campos do provedor usados no login. A mensagem cita o campo, nunca o valor recebido.
+ *
+ * @throws Error quando `apiUrl`, `oidc.issuerUrl` ou `oidc.clientId` não é texto preenchido, ou
+ * quando o bloco `oidc` não existe.
+ */
+export function conferirEnderecosObrigatorios(cfg: AppConfig): void {
+  exigirTextoPreenchido(cfg.apiUrl, 'apiUrl');
+  const oidc = resolveOidcConfig(cfg);
+  exigirTextoPreenchido(oidc.issuerUrl, 'oidc.issuerUrl');
+  exigirTextoPreenchido(oidc.clientId, 'oidc.clientId');
+}
+
+function exigirTextoPreenchido(valor: unknown, campo: string): void {
+  if (typeof valor !== 'string' || valor.trim().length === 0) {
+    throw new Error(`runtime-config.json deve informar "${campo}" com um texto preenchido.`);
+  }
+}
+
 export function resolveOidcConfig(cfg: AppConfig): OidcRuntimeConfig {
   if (!cfg.oidc) {
     throw new Error('runtime-config.json deve conter o bloco "oidc" com issuerUrl e clientId.');

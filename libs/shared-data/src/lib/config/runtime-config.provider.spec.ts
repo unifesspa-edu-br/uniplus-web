@@ -1,7 +1,9 @@
-import { APP_INITIALIZER } from '@angular/core';
+import { APP_INITIALIZER, ApplicationInitStatus } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { IR_A_PAGINA_INICIAL_PUBLICA } from '@uniplus/shared-auth/bootstrap';
+import { AuthService, IR_A_PAGINA_INICIAL_PUBLICA } from '@uniplus/shared-auth/bootstrap';
 import { AppConfigService } from './app-config.service';
 import { provideRuntimeConfig } from './runtime-config.provider';
 import { describe, expect, it, afterEach } from 'vitest';
@@ -100,6 +102,90 @@ describe('toAuthConfig — allowlist do geoApiUrl', () => {
       'https://oidc.example/auth/realms/unifesspa',
     ]);
   });
+});
+
+const CONFIG_COMPLETA: AppConfig = {
+  apiUrl: 'https://api.ficticia.invalid',
+  oidc: {
+    issuerUrl: 'https://login.ficticio.invalid/realms/unifesspa',
+    clientId: 'aplicativo-ficticio',
+    antecedenciaDaRenovacaoEmSegundos: 60,
+    periodoMaximoDaSessaoEmSegundos: 86400,
+  },
+};
+
+describe('inicializador do runtime-config', () => {
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+    TestBed.resetTestingModule();
+    vi.restoreAllMocks();
+  });
+
+  function prepararInicializador() {
+    const load = vi.fn();
+    const init = vi.fn().mockResolvedValue(undefined);
+    TestBed.configureTestingModule({
+      providers: [
+        provideRuntimeConfig(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AppConfigService, useValue: { load } },
+        { provide: AuthService, useValue: { init } },
+      ],
+    });
+    const inicializacao = TestBed.inject(ApplicationInitStatus).donePromise;
+    const requisicao = TestBed.inject(HttpTestingController).expectOne(
+      new URL('assets/runtime-config.json', document.baseURI).toString(),
+    );
+    return { inicializacao, requisicao, load, init };
+  }
+
+  it('completa a abertura com os três campos preenchidos', async () => {
+    const { inicializacao, requisicao, load, init } = prepararInicializador();
+
+    requisicao.flush(CONFIG_COMPLETA);
+    await inicializacao;
+
+    expect(load).toHaveBeenCalledWith(CONFIG_COMPLETA);
+    expect(init).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['apiUrl ausente', { ...CONFIG_COMPLETA, apiUrl: undefined }, 'apiUrl'],
+    ['apiUrl em branco', { ...CONFIG_COMPLETA, apiUrl: '   ' }, 'apiUrl'],
+    [
+      'oidc.issuerUrl ausente',
+      { ...CONFIG_COMPLETA, oidc: { ...CONFIG_COMPLETA.oidc, issuerUrl: undefined } },
+      'oidc.issuerUrl',
+    ],
+    [
+      'oidc.issuerUrl em branco',
+      { ...CONFIG_COMPLETA, oidc: { ...CONFIG_COMPLETA.oidc, issuerUrl: '' } },
+      'oidc.issuerUrl',
+    ],
+    [
+      'oidc.clientId ausente',
+      { ...CONFIG_COMPLETA, oidc: { ...CONFIG_COMPLETA.oidc, clientId: undefined } },
+      'oidc.clientId',
+    ],
+    [
+      'oidc.clientId em branco',
+      { ...CONFIG_COMPLETA, oidc: { ...CONFIG_COMPLETA.oidc, clientId: '  ' } },
+      'oidc.clientId',
+    ],
+  ])(
+    'interrompe a abertura com %s sem guardar a configuração nem iniciar o login',
+    async (_nome, config, campo) => {
+      const { inicializacao, requisicao, load, init } = prepararInicializador();
+      const falha = expect(inicializacao).rejects.toThrow(campo);
+
+      requisicao.flush(config);
+      await falha;
+
+      expect(load).not.toHaveBeenCalled();
+      expect(init).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('destino da página pública', () => {
