@@ -19,6 +19,8 @@
         [desativada]="!editavel()"
       />
     }
+  } @else {
+    <p>Análise sem lista de conferência.</p>
   }
   @if (cadastro.preAnalise && emPreparo()) {
     <sel-parecer-preliminar />
