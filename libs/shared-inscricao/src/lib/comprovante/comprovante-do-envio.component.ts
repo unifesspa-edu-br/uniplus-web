@@ -32,6 +32,7 @@ export class ComprovanteDoEnvioComponent {
   readonly fonte = input.required<FonteDoComprovante>();
   /** A ordem do envio, como veio do endereço. */
   readonly numero = input.required<string>();
+  readonly registro = input.required<string | null>();
   readonly recusas = input.required<RecusasDoComprovante>();
   readonly rotaDoEnvio = input.required<(numero: number) => readonly unknown[]>();
   readonly titulo = input.required<string>();

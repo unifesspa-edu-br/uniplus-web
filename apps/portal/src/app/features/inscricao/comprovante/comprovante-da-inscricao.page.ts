@@ -68,6 +68,7 @@ export class ComprovanteDaInscricaoPage {
       ? `Sua inscrição recebeu o número ${recibo.numeroInscricao}. Você pode corrigi-la até o fim do período de inscrição.`
       : '';
   });
+  protected readonly registro = computed(() => `${this.inscricaoId()}|${this.numero()}`);
   protected readonly recusas = RECUSAS_DO_CANDIDATO;
   protected readonly fonte = computed<FonteDoComprovante>(() => {
     const inscricaoId = this.inscricaoId();

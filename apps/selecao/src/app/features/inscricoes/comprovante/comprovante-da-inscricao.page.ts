@@ -33,6 +33,10 @@ export class ComprovanteDaInscricaoPage {
 
   protected readonly recusas = RECUSAS;
   protected readonly numero = computed(() => this.parametros().get('numero') ?? '');
+  protected readonly registro = computed(() => {
+    const p = this.parametros();
+    return `${p.get('id') ?? ''}|${p.get('inscricaoId') ?? ''}|${this.numero()}`;
+  });
   /** A inscrição de onde o comprovante é emitido, para voltar a ela. */
   protected readonly rotaDaInscricao = computed(() => [
     '/processo-seletivo',

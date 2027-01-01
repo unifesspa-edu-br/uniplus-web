@@ -146,6 +146,26 @@ describe('o comprovante de um envio da convocação', () => {
     expect(semEspacos(tela)).toContain('Envio 2 de 2');
   });
 
+  it('trocar o número durante a nova tentativa recomeça o acompanhamento', async () => {
+    irAoNumero('2');
+    await atender(...recusaDaApi(503, 'O sistema está ocupado.'));
+    [...tela.querySelectorAll('button')].find((b) => semEspacos(b) === 'Tentar novamente')?.click();
+    fixture.detectChanges();
+    const tentativa = pedido(2);
+
+    irAoNumero('3');
+    pedido(3).flush(...recusaDaApi(503, 'O sistema está ocupado.'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(tentativa.cancelled).toBe(true);
+    expect(semEspacos(tela)).not.toContain('também falhou');
+    const tentar = [...tela.querySelectorAll('button')].find(
+      (b) => semEspacos(b) === 'Tentar novamente',
+    );
+    expect(tentar?.getAttribute('aria-disabled')).toBeNull();
+  });
+
   it('não apresenta violação de acessibilidade', async () => {
     await abrir({ total: 3, vale: false, numeroSeguinte: 3 });
 
