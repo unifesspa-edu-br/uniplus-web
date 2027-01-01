@@ -70,6 +70,10 @@ export class PessoasDaAnaliseComponent {
   private readonly analiseId = computed(() => this.analise().bancaDeclaradaId);
   /** A conta, a fase e a análise; os filtros ficam de fora, para não desfazer a seleção. */
   private readonly escopo = computed(() => this.envios.escopo(this.local(), this.analiseId()));
+  protected readonly registro = computed(() => {
+    const local = this.local();
+    return `${local.processoId}|${local.faseId}|${this.analise().bancaDeclaradaId}`;
+  });
   protected readonly filtros = new FiltrosDaRelacao(this.escopo, this.analiseId);
   protected readonly resumo = new ResumoDaRelacao(this.escopo, () =>
     resumoDasConvocacoesRequest(

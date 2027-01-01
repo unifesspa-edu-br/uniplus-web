@@ -55,8 +55,10 @@ export class RecursosSemBancaPage {
   private readonly analises = useApiResource<AnalisesComBancasDoProcessoDto>(() =>
     this.podeConsultar() ? analisesComBancasDoProcessoRequest(this.basePath, this.id()) : undefined,
   );
-  protected readonly leitura = acompanharLeituraDaTela(this.analises, () =>
-    this.host.nativeElement.querySelector('h1'),
+  protected readonly leitura = acompanharLeituraDaTela(
+    this.analises,
+    () => this.host.nativeElement.querySelector('h1'),
+    { registro: this.id },
   );
   protected readonly fases = computed(() => fasesComBancas(this.analises.data()?.analises ?? []));
   protected readonly todasRecusadas = computed(() => {

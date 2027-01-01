@@ -69,6 +69,10 @@ export class DecisaoDasInscricoesPage {
     const bancaId = p.get('bancaId');
     return processoId && faseId && bancaId ? { processoId, faseId, bancaId } : null;
   });
+  protected readonly registro = computed(() => {
+    const local = this.local();
+    return local ? `${local.processoId}|${local.faseId}|${local.bancaId}` : null;
+  });
   protected readonly inscricao = signal<InscricaoADecidir | null>(null);
   protected readonly deferirAberto = signal(false);
   protected readonly indeferirAberto = signal(false);

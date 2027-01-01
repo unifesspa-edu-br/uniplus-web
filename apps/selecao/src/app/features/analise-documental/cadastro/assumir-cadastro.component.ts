@@ -140,6 +140,10 @@ export class AssumirCadastroComponent {
     falha: computed(() => textoDaFalhaDaLeitura(this.regras, this.problemI18n)),
     pendente: this.regras.isLoading,
     recarregar: () => this.regras.reload(),
+    registro: computed(() => {
+      const local = this.aberto().local;
+      return `${local.processoId}|${local.faseId}|${local.etapaId}|${local.bancaId}`;
+    }),
     destino: () => this.host.nativeElement.querySelector('button'),
   });
   /** Fica o último valor lido: a recusa continua na tela quando o resumo deixa de ser lido. */

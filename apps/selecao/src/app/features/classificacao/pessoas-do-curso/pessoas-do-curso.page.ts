@@ -102,8 +102,12 @@ export class PessoasDoCursoPage {
       ? undefined
       : detalheDoCalculoRequest(this.item(), this.basePath, this.calculoId()),
   );
-  protected readonly leituraDoCalculo = acompanharLeituraDaTela(this.detalhe, () =>
-    document.getElementById('pessoas-titulo'),
+  protected readonly leituraDoCalculo = acompanharLeituraDaTela(
+    this.detalhe,
+    () => document.getElementById('pessoas-titulo'),
+    {
+      registro: computed(() => `${this.id()}|${this.produtoId()}|${this.calculoId()}`),
+    },
   );
   protected readonly curso = computed(() => {
     const resultado = this.detalhe.value();
@@ -152,6 +156,9 @@ export class PessoasDoCursoPage {
     falha: computed(() => falhaDaConsulta(this.lista.situacao(), this.lista.problem())),
     pendente: this.lista.carregando,
     recarregar: () => this.lista.tentarNovamente(),
+    registro: computed(
+      () => `${this.id()}|${this.produtoId()}|${this.calculoId()}|${this.ofertaId()}`,
+    ),
     destino: () => document.getElementById('pessoas-titulo'),
     recusada: computed(() => this.vista() !== 'lista'),
   });

@@ -94,7 +94,12 @@ describe('troca durante a leitura das notas', () => {
           EnviosDasBancas,
           {
             provide: ConsultaDoAcompanhamento,
-            useValue: { situacao, abrir: vi.fn(), tentarNovamente: vi.fn() },
+            useValue: {
+              situacao,
+              processoId: signal<string | null>(null),
+              abrir: vi.fn(),
+              tentarNovamente: vi.fn(),
+            },
           },
         ],
       },
@@ -105,7 +110,12 @@ describe('troca durante a leitura das notas', () => {
           EnviosDasBancas,
           {
             provide: ConsultaDoAcompanhamento,
-            useValue: { situacao, abrir: vi.fn(), tentarNovamente: vi.fn() },
+            useValue: {
+              situacao,
+              processoId: signal<string | null>(null),
+              abrir: vi.fn(),
+              tentarNovamente: vi.fn(),
+            },
           },
         ],
       },

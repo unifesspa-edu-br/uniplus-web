@@ -73,6 +73,10 @@ export class PessoasSemSessaoComponent {
     }),
     pendente: this.lista.carregando,
     recarregar: () => this.lista.tentarNovamente(),
+    registro: computed(() => {
+      const local = this.estado.local();
+      return `${local.processoId}|${local.faseId}|${local.etapaId}|${local.bancaId}`;
+    }),
     destino: () => this.cabecalho(),
   });
 

@@ -87,6 +87,7 @@ export class InscricoesAindaSemLinhaComponent {
     }),
     pendente: this.lista.carregando,
     recarregar: () => this.lista.tentarNovamente(),
+    registro: this.notas.processoId,
     destino: () => document.getElementById('inscricoes-sem-linha-titulo'),
     recusada: computed(() => this.lista.situacao().estado === 'acesso-negado'),
   });

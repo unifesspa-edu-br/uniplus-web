@@ -100,6 +100,7 @@ export class InscricoesDoProcessoComponent {
     }),
     pendente: this.lista.carregando,
     recarregar: () => this.lista.tentarNovamente(),
+    registro: this.processoId,
     destino: () => document.getElementById('insc-page-titulo'),
     recusada: computed(() => {
       const estado = this.lista.situacao().estado;

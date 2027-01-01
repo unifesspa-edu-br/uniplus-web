@@ -128,6 +128,10 @@ export class SessoesDaBancaPage {
     this.estado.chamadaId() === null ? SEM_SESSAO : SEM_SESSAO_NA_CHAMADA,
   );
   protected readonly situacaoDaLista = computed(() => this.textoDaSituacao());
+  private readonly registroDoLocal = computed(() => {
+    const local = this.estado.local();
+    return `${local.processoId}|${local.faseId}|${local.etapaId}|${local.bancaId}`;
+  });
   protected readonly leituraDaLista = acompanharLeitura({
     assunto: 'sessões',
     falha: computed(() => {
@@ -136,6 +140,7 @@ export class SessoesDaBancaPage {
     }),
     pendente: this.estado.lista.carregando,
     recarregar: () => this.estado.lista.tentarNovamente(),
+    registro: this.registroDoLocal,
     destino: () => this.cabecalho(),
   });
   protected readonly leituraDoResumo = acompanharLeitura({
@@ -143,6 +148,7 @@ export class SessoesDaBancaPage {
     falha: this.estado.falhaDoResumo,
     pendente: this.estado.carregandoResumo,
     recarregar: () => this.estado.recarregarResumo(),
+    registro: this.registroDoLocal,
     destino: () => this.cabecalho(),
   });
 

@@ -52,8 +52,10 @@ export class PortariasDoProcessoComponent {
   private readonly recurso = useApiResource<readonly PortariaDto[]>(() =>
     portariasRequest(this.basePath, this.processoId()),
   );
-  protected readonly leitura = acompanharLeituraDaTela(this.recurso, () =>
-    this.host.nativeElement.querySelector('h3'),
+  protected readonly leitura = acompanharLeituraDaTela(
+    this.recurso,
+    () => this.host.nativeElement.querySelector('h3'),
+    { registro: this.processoId },
   );
   protected readonly portarias = computed(() => this.recurso.data() ?? null);
   protected readonly podeDesignar = computed(() =>

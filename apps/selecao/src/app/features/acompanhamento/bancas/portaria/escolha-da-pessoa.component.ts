@@ -80,8 +80,10 @@ export class EscolhaDaPessoaComponent {
       : portariaRequest(this.basePath, { processoId: this.processoId(), portariaId });
   });
   protected readonly leituraDaLista = acompanharLeituraDaTela(this.lista, () => this.destino());
-  protected readonly leituraDasPessoas = acompanharLeituraDaTela(this.detalhe, () =>
-    this.destino(),
+  protected readonly leituraDasPessoas = acompanharLeituraDaTela(
+    this.detalhe,
+    () => this.destino(),
+    { registro: this.portariaEscolhida },
   );
   protected readonly lendo = computed(() => this.lista.isLoading() || this.detalhe.isLoading());
   protected readonly semPortaria = computed(() => this.lista.data()?.length === 0);

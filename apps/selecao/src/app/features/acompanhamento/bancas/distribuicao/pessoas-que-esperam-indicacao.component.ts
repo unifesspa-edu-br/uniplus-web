@@ -97,6 +97,10 @@ export class PessoasQueEsperamIndicacaoComponent {
     ),
     pendente: this.recurso.isLoading,
     recarregar: () => this.recurso.reler(),
+    registro: computed(() => {
+      const local = this.local();
+      return `${local.processoId}|${local.faseId}|${this.analise().bancaDeclaradaId}`;
+    }),
     destino: () => this.host.nativeElement.closest('article')?.querySelector('h5') ?? null,
   });
 }

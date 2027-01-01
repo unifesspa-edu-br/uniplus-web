@@ -117,6 +117,10 @@ export class CadastroAbertoComponent {
     falha: this.leitura.falha,
     pendente: this.leitura.carregando,
     recarregar: () => this.leitura.tentarDeNovo(),
+    registro: computed(() => {
+      const local = this.local();
+      return `${local.processoId}|${local.faseId}|${local.etapaId}|${local.bancaId}|${this.avaliacaoId()}`;
+    }),
     destino: () => this.mensagemDaRetirada() ?? this.tituloDoParecerAssumido() ?? this.titulo(),
     recusada: computed(() => this.leitura.retirada() !== null),
   });

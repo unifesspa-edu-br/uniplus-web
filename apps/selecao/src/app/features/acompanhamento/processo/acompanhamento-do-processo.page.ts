@@ -91,6 +91,7 @@ function estadoDaEtapa(resultado: Awaited<ReturnType<typeof lerEtapaDoEnemPublic
     <sel-acompanhamento-do-processo
       [situacao]="consulta.situacao()"
       [destinoDoPainel]="rotaDoPainel"
+      [registro]="consulta.processoId()"
       [aba]="aba()"
       (abaChange)="trocarAba($event)"
       (tentarNovamente)="consulta.tentarNovamente()"

@@ -57,6 +57,7 @@ export class ResultadosPreliminaresPage {
   protected readonly leitura = acompanharLeituraDaTela(
     this.recurso,
     () => this.area()?.nativeElement,
+    { registro: this.id },
   );
   protected readonly resultados = computed(() => {
     const resposta = this.recurso.value();

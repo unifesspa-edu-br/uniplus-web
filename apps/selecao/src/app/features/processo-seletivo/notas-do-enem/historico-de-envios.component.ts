@@ -47,6 +47,7 @@ export class HistoricoDeEnviosComponent {
     falha: computed(() => mensagemDaFalha(this.notas.envios())),
     pendente: this.notas.relendoEnvios,
     recarregar: () => void this.notas.recarregarEnvios(),
+    registro: this.notas.processoId,
     destino: () => this.host.nativeElement.querySelector('h3'),
   });
 }

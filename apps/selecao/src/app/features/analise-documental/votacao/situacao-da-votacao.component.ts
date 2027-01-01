@@ -60,6 +60,7 @@ export class SituacaoDaVotacaoComponent {
     falha: this.leitura.falha,
     pendente: this.leitura.carregando,
     recarregar: () => this.leitura.tentarDeNovo(),
+    registro: this.leitura.registro,
     destino: () => this.host.nativeElement.ownerDocument.querySelector('h1'),
   });
 

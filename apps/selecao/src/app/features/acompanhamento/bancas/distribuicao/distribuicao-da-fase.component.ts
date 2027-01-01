@@ -65,8 +65,15 @@ export class DistribuicaoDaFaseComponent {
   private readonly recurso = useApiResource<AnalisesComBancasDto>(() =>
     analisesComBancasRequest(this.basePath, this.local()),
   );
-  protected readonly leitura = acompanharLeituraDaTela(this.recurso, () =>
-    this.host.nativeElement.querySelector('h4'),
+  protected readonly leitura = acompanharLeituraDaTela(
+    this.recurso,
+    () => this.host.nativeElement.querySelector('h4'),
+    {
+      registro: computed(() => {
+        const local = this.local();
+        return `${local.processoId}|${local.faseId}`;
+      }),
+    },
   );
 
   protected readonly analises = computed(() =>

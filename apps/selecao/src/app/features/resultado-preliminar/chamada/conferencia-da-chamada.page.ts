@@ -85,6 +85,12 @@ export class ConferenciaDaChamadaPage {
   protected readonly leitura = acompanharLeituraDaTela(
     this.recurso,
     () => this.area()?.nativeElement,
+    {
+      registro: computed(() => {
+        const chamada = this.chamada();
+        return `${chamada.processoId}|${chamada.faseId}|${chamada.chamadaId}|${chamada.produtoId}`;
+      }),
+    },
   );
   protected readonly conferencia = computed(() => {
     const resposta = this.recurso.value();

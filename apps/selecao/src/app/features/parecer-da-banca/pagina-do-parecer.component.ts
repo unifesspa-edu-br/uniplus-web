@@ -54,6 +54,7 @@ import { TEXTO_DO_RESULTADO_JA_PUBLICADO } from './recusas-do-ato';
 export class PaginaDoParecerComponent {
   readonly estado = input.required<EstadoDaPaginaDoParecer>();
   readonly processoId = input.required<string | null>();
+  readonly registro = input.required<string | null>();
   readonly idDoEstado = input.required<string>();
   /** A última conclusão anunciada a quem usa leitor de tela. */
   readonly anuncio = model.required<string>();
@@ -78,6 +79,7 @@ export class PaginaDoParecerComponent {
     }),
     pendente: computed(() => this.estado().lista.carregando()),
     recarregar: () => this.estado().reler(),
+    registro: this.registro,
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
 

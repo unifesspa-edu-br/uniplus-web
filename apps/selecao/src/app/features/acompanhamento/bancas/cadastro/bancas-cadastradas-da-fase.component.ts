@@ -101,8 +101,10 @@ export class BancasCadastradasDaFaseComponent {
       faseId: this.faseId(),
     }),
   );
-  protected readonly leitura = acompanharLeituraDaTela(this.recurso, () =>
-    this.host.nativeElement.querySelector('h3'),
+  protected readonly leitura = acompanharLeituraDaTela(
+    this.recurso,
+    () => this.host.nativeElement.querySelector('h3'),
+    { registro: computed(() => `${this.processoId()}|${this.faseId()}`) },
   );
   private readonly lidas = ultimaListaLida({
     chave: computed(() => `${this.processoId()}|${this.faseId()}`),

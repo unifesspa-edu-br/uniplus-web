@@ -101,6 +101,7 @@ export class RevisaoPassoComponent {
   protected readonly leituraDaProntidao = acompanharLeituraDaProntidao(
     this.prontidao,
     this.conferencia,
+    this.store.processoSeletivoId,
   );
 
   /** As recusas da publicação, a conferir de novo quando o rascunho mudou depois delas. */

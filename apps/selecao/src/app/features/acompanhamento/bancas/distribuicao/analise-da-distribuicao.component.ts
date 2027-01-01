@@ -107,6 +107,10 @@ export class AnaliseDaDistribuicaoComponent {
     falha: computed(() => (this.modo.historicoFalhou() ? FALHA_DO_HISTORICO : null)),
     pendente: this.modo.lendo,
     recarregar: () => void this.modo.reler(),
+    registro: computed(() => {
+      const local = this.local();
+      return `${local.processoId}|${local.faseId}|${this.analise().bancaDeclaradaId}`;
+    }),
     destino: () => this.host.nativeElement.querySelector('h5'),
   });
 

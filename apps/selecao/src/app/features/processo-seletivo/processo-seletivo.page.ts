@@ -195,6 +195,7 @@ export class ProcessoSeletivoPage {
     }),
     pendente: this.store.hidratando,
     recarregar: () => this.endereco.tentarNovamente(),
+    registro: this.endereco.idDaRota,
     destino: tituloDoPasso,
     recusada: computed(() => {
       const falha = this.store.falhaDeLeitura();

@@ -1,4 +1,4 @@
-import { effect, inject, untracked, DestroyRef, Injectable } from '@angular/core';
+import { effect, inject, signal, untracked, DestroyRef, Injectable } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,6 +27,8 @@ export class EnderecoDoEditor {
    * em rascunho, e o ato digitado continua a perder.
    */
   readonly atoDigitadoPendente: Signal<boolean> = atoDigitadoPendente(this.store);
+  /** O processo do endereço em tela; nulo em `/novo`. Muda antes de qualquer leitura do endereço. */
+  readonly idDaRota = signal<string | null>(null);
 
   /** Deve ser chamado no construtor da página: os efeitos e a assinatura seguem o ciclo de vida dela. */
   acompanhar(): void {
@@ -71,6 +73,7 @@ export class EnderecoDoEditor {
    * criação não relê nada — o editor já tem o que acabou de gravar.
    */
   private aoMudarOEndereco(id: string | null): void {
+    this.idDaRota.set(id);
     if (id === null) {
       this.aoEntrarEmProcessoNovo();
     } else if (id === this.store.processoSeletivoId()) {

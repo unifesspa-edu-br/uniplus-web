@@ -87,6 +87,7 @@ export class RecursosPage {
     falha: computed(() => falhaDaConsulta(this.lista.situacao(), this.lista.problem())),
     pendente: this.lista.carregando,
     recarregar: () => this.lista.tentarNovamente(),
+    registro: computed(() => `${this.id()}|${this.faseId()}|${this.bancaId()}`),
     destino: () => document.getElementById('recursos-titulo'),
     recusada: computed(() => this.vista() !== 'lista'),
   });

@@ -116,6 +116,10 @@ export class ListaDosCadastrosComponent {
     this.estado.relida() && !this.assuncao.recusa().incerta ? 'A lista foi atualizada.' : '',
   );
   protected readonly textoIncerto = this.assuncao.textoIncerto;
+  private readonly registroDoLocal = computed(() => {
+    const local = this.local();
+    return `${local.processoId}|${local.faseId}|${local.etapaId}|${local.bancaId}`;
+  });
   protected readonly leituraDaLista = acompanharLeitura({
     assunto: 'cadastros',
     falha: computed(() => {
@@ -124,6 +128,7 @@ export class ListaDosCadastrosComponent {
     }),
     pendente: this.estado.lista.carregando,
     recarregar: () => this.estado.lista.tentarNovamente(),
+    registro: this.registroDoLocal,
     destino: () => this.destinoDoFoco()(),
   });
   protected readonly leituraDaBusca = acompanharLeitura({
@@ -131,6 +136,7 @@ export class ListaDosCadastrosComponent {
     falha: this.estado.busca.falha,
     pendente: this.estado.busca.carregando,
     recarregar: () => this.estado.busca.tentarNovamente(),
+    registro: this.registroDoLocal,
     destino: () => this.destinoDoFoco()(),
   });
   protected readonly leituraDoResumo = acompanharLeitura({
@@ -138,6 +144,7 @@ export class ListaDosCadastrosComponent {
     falha: this.estado.falhaDoResumo,
     pendente: this.estado.carregandoResumo,
     recarregar: () => this.estado.recarregarResumo(),
+    registro: this.registroDoLocal,
     destino: () => this.destinoDoFoco()(),
   });
 

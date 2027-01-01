@@ -57,6 +57,7 @@ export class SituacaoDoCalculoComponent {
   protected readonly leitura = acompanharLeituraDaTela(
     this.recurso,
     () => this.area()?.nativeElement,
+    { registro: computed(() => `${this.item().processoId}|${this.item().produtoId}`) },
   );
 
   protected readonly vista = computed(() => {

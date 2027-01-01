@@ -62,6 +62,7 @@ export class EscolhaDaParteComponent {
     falha: computed(() => mensagemDaFalha(this.notas.enviosDoRetorno())),
     pendente: this.notas.relendoEnviosDoRetorno,
     recarregar: () => void this.notas.recarregarEnviosDoRetorno(),
+    registro: this.notas.processoId,
     destino: () => this.host.nativeElement.querySelector('select'),
   });
 

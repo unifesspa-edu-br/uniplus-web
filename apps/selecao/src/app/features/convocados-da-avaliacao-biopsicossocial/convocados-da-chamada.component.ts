@@ -92,7 +92,13 @@ export class ConvocadosDaChamadaComponent {
   });
 
   protected readonly titulo = () => this.host.nativeElement.querySelector('h2');
-  protected readonly leituraDoResumo = acompanharLeituraDaTela(this.resumo, this.titulo);
+  protected readonly registro = computed(() => {
+    const local = this.local();
+    return `${local.processoId}|${local.chamadaId}`;
+  });
+  protected readonly leituraDoResumo = acompanharLeituraDaTela(this.resumo, this.titulo, {
+    registro: this.registro,
+  });
 
   private readonly recusa = computed<RecusaDosConvocados | null>(() => {
     const resumo = this.leituraDoResumo.situacao();

@@ -38,6 +38,10 @@ export class LeituraDoAtoPublicado {
         : null,
     ),
     pendente: computed(() => this.estado()?.estado === 'lendo'),
+    registro: computed(() => {
+      const id = this.store.processoSeletivoId();
+      return this.store.emConsulta() ? id : null;
+    }),
     recarregar: () => this.tentarDeNovo(),
     destino: () => document.getElementById('anexo-edital-titulo'),
   });

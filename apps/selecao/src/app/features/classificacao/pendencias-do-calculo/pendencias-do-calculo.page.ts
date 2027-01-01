@@ -124,6 +124,7 @@ export class PendenciasDoCalculoPage {
     falha: computed(() => falhaDaConsulta(this.lista.situacao(), this.lista.problem())),
     pendente: this.lista.carregando,
     recarregar: () => this.lista.tentarNovamente(),
+    registro: computed(() => `${this.id()}|${this.produtoId()}`),
     destino: () => document.getElementById('pendencias-titulo'),
     recusada: computed(() => this.estadoDaLista() !== 'lista'),
   });

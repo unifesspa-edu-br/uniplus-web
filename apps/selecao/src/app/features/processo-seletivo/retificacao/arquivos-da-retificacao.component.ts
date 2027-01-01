@@ -65,6 +65,7 @@ export class ArquivosDaRetificacaoComponent {
     ),
     pendente: computed(() => this.arquivos.leitura() === 'lendo'),
     recarregar: () => void this.arquivos.lerAnexosDaVersaoVigente(this.processoSeletivoId()),
+    registro: this.processoSeletivoId,
     destino: () => this.host.nativeElement.querySelector('h2'),
   });
 

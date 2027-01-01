@@ -74,6 +74,7 @@ export class ItensDoResultadoPage {
   protected readonly leitura = acompanharLeituraDaTela(
     this.recurso,
     () => this.area()?.nativeElement,
+    { registro: this.processoId },
   );
   constructor() {
     acompanharTrilha(

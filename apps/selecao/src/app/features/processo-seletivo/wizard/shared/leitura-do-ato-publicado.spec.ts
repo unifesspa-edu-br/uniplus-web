@@ -107,6 +107,31 @@ describe('Leitura do ato publicado', () => {
     expect(leitura.estado()?.estado).toBe('falha');
   });
 
+  it('trocar o processo durante a nova tentativa recomeça o acompanhamento', async () => {
+    fixture.detectChanges();
+    const recusa = problema(500, 'erro', 'Falha');
+    controller.expectOne(rota(PROCESSO_ID, 'snapshot-vigente')).flush(recusa.body, recusa.opts);
+    await tick();
+    fixture.detectChanges();
+    expect(leitura.estado()?.estado).toBe('falha');
+
+    leitura.acompanhamento.tentar();
+    const pendente = controller.expectOne(rota(PROCESSO_ID, 'snapshot-vigente'));
+    fixture.detectChanges();
+    expect(leitura.acompanhamento.fase()).toBe('tentando');
+    store.processoSeletivoId.set('outro');
+    fixture.detectChanges();
+    await tick();
+    controller.expectOne(rota('outro', 'snapshot-vigente')).flush(recusa.body, recusa.opts);
+    await tick();
+    fixture.detectChanges();
+    pendente.flush(SNAPSHOT_DTO);
+
+    expect(leitura.estado()?.estado).toBe('falha');
+    expect(fixture.nativeElement.textContent).not.toContain('também falhou');
+    expect(leitura.acompanhamento.fase()).toBe('inicial');
+  });
+
   it('descarta a resposta atrasada do processo anterior', async () => {
     fixture.detectChanges();
     const anterior = controller.expectOne(rota(PROCESSO_ID, 'snapshot-vigente'));

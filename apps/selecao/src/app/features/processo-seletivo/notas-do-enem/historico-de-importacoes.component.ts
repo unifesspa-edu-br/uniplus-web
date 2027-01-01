@@ -84,6 +84,7 @@ export class HistoricoDeImportacoesComponent {
     falha: computed(() => mensagemDaFalha(this.notas.lotes())),
     pendente: this.notas.relendoLotes,
     recarregar: () => void this.notas.recarregarLotes(),
+    registro: this.notas.processoId,
     destino: () => this.elemento.nativeElement.querySelector('h3'),
   });
 

@@ -75,6 +75,7 @@ export class DetalheDaInscricaoPage {
     }),
     pendente: this.detalhe.carregando,
     recarregar: () => this.detalhe.tentarNovamente(),
+    registro: computed(() => `${this.detalhe.processoId()}|${this.detalhe.inscricaoId()}`),
     destino: () => this.host.nativeElement.querySelector('h1'),
     recusada: computed(() => this.detalhe.situacao().estado === 'nao-encontrada'),
   });

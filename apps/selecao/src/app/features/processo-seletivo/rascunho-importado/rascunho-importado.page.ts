@@ -182,6 +182,7 @@ export class RascunhoImportadoPage {
   protected readonly leituraDaProntidao = acompanharLeituraDaProntidao(
     this.prontidao,
     this.conferencia,
+    this.leitura.idDoRascunho,
   );
   protected readonly leituraDoCatalogo = acompanharLeitura({
     falha: this.catalogo.erro,

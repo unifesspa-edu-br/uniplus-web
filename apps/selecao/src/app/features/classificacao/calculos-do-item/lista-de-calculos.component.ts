@@ -23,6 +23,8 @@ export class ListaDeCalculosComponent {
   readonly lista = input.required<ListaPorCursor<CalculoDaClassificacaoDoItem>>();
   /** O cálculo cujos totais estão na tela. */
   readonly emTela = input.required<string | null>();
+  /** O item do edital cujos cálculos são lidos. */
+  readonly registro = input.required<string | null>();
   readonly verTotais = output<string>();
 
   protected readonly leitura = acompanharLeitura({
@@ -32,6 +34,7 @@ export class ListaDeCalculosComponent {
     }),
     pendente: computed(() => this.lista().carregando()),
     recarregar: () => this.lista().tentarNovamente(),
+    registro: this.registro,
     destino: () => document.getElementById('calculos-registrados'),
     recusada: computed(() => {
       const { estado } = this.lista().situacao();

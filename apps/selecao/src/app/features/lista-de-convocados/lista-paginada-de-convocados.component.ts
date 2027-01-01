@@ -40,6 +40,7 @@ export interface ListaIndisponivel {
 })
 export class ListaPaginadaDeConvocadosComponent {
   readonly lista = input.required<ListaPorCursor<unknown>>();
+  readonly registro = input.required<string | null>();
   readonly total = input.required<string>();
   /** Há busca ou filtro em uso: sem linhas, a lista não está vazia, só não há quem atenda. */
   readonly filtrando = input.required<boolean>();
@@ -68,6 +69,7 @@ export class ListaPaginadaDeConvocadosComponent {
     falha: computed(() => this.falhaDaLista()),
     pendente: computed(() => this.lista().carregando()),
     recarregar: () => this.lista().tentarNovamente(),
+    registro: this.registro,
     destino: () => this.destinoDoFoco()(),
     recusada: computed(() => this.indisponivel() !== null),
   });
