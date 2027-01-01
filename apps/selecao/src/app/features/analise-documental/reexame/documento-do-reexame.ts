@@ -1,6 +1,7 @@
 import {
   SituacaoDaEntregaCodigo,
   SituacaoDoArquivoNoReexameCodigo,
+  SituacaoDoDocumentoNoReexameCodigo,
   type ArquivoReenviadoDto,
   type ConclusaoDoDocumentoDto,
   type ItemDoReexameDto,
@@ -32,6 +33,21 @@ export interface DocumentoDoReexame extends DocumentoADecidir {
 
 export function documentosDoReexame(reexame: ReexameAbertoDto): readonly DocumentoDoReexame[] {
   return reexame.itens.map((item) => documentoDoReexame(item, reexame));
+}
+
+/** Só o documento pendente aceita decisão. */
+export function estaPendente({ situacaoDoReexame }: DocumentoDoReexame): boolean {
+  return situacaoDoReexame.codigo === SituacaoDoDocumentoNoReexameCodigo.PENDENTE;
+}
+
+/** Os títulos dos documentos que aguardam a verificação de segurança. */
+export function titulosAguardando(reexame: ReexameAbertoDto): readonly string[] {
+  return documentosDoReexame(reexame)
+    .filter(
+      ({ situacaoDoReexame }) =>
+        situacaoDoReexame.codigo === SituacaoDoDocumentoNoReexameCodigo.AGUARDANDO_VERIFICACAO,
+    )
+    .map(({ titulo }) => titulo);
 }
 
 function documentoDoReexame(item: ItemDoReexameDto, reexame: ReexameAbertoDto): DocumentoDoReexame {

@@ -17,7 +17,8 @@ export interface EmTela {
   readonly chaves: readonly string[];
 }
 
-function doDocumento(valores: ValoresDoDocumento = SEM_ESCOLHA): string {
+/** Os campos de um documento em forma comparável, sem os espaços das pontas. */
+export function retratoDoDocumento(valores: ValoresDoDocumento = SEM_ESCOLHA): string {
   return JSON.stringify([
     valores.resultado,
     valores.motivoId,
@@ -31,7 +32,7 @@ function doDocumento(valores: ValoresDoDocumento = SEM_ESCOLHA): string {
 
 function doParecer(valores: ValoresDoParecer, { itemIds, chaves }: EmTela): string {
   return JSON.stringify([
-    itemIds.map((id) => doDocumento(valores.documentos[id])),
+    itemIds.map((id) => retratoDoDocumento(valores.documentos[id])),
     chaves.map((chave) => valores.conferencia[chave] ?? null),
     valores.motivoFavoravelId,
     valores.textoDoAceite.trim(),
