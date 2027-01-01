@@ -47,7 +47,8 @@ export class DecisaoDoItem {
   private readonly escrita = inject(EscritaDoPerfil);
   private readonly problemas = inject(ProblemI18nService);
   private readonly notificacoes = inject(NotificationService);
-  private readonly chaves = new ChavesPorComando();
+  /** Trocada a cada revisão: a resposta pedida com a anterior deixa de valer. */
+  private chaves = new ChavesPorComando();
   private readonly campo = new CampoDoMotivo();
   readonly motivo = this.campo.controle;
   readonly tentou = this.campo.tentou;
@@ -61,6 +62,16 @@ export class DecisaoDoItem {
   );
   /** A falha que esconde a revisão até a próxima leitura bem-sucedida. */
   readonly falha = this.releitura.falha;
+
+  /** O que foi aberto ou enviado em uma revisão não passa para outra. */
+  abandonar(): void {
+    this.chaves = new ChavesPorComando();
+    this.aberto.set(false);
+    this.revogando.set(null);
+    this.erroDaRevogacao.set(null);
+    this.aviso.set(null);
+    this.releitura.abandonar();
+  }
 
   confirmar(revisaoId: string, item: ItemDaRevisaoDto): Promise<void> {
     return this.escrita.executar(
@@ -100,8 +111,9 @@ export class DecisaoDoItem {
   ): Promise<void> {
     this.aviso.set(null);
     this.erroDaRevogacao.set(null);
-    const { resultado } = await this.chaves.enviar(`${decisao}:${item.id}`, corpo, chamada);
-    this.desfecho(decisao, resultado);
+    const chaves = this.chaves;
+    const { resultado } = await chaves.enviar(`${decisao}:${item.id}`, corpo, chamada);
+    if (chaves === this.chaves) this.desfecho(decisao, resultado);
   }
 
   private desfecho(decisao: DecisaoSobreOItem, resultado: ApiResult<unknown>): void {

@@ -102,8 +102,13 @@ export class RevisaoDetalhePage {
   constructor() {
     effect(() => {
       const id = this.id();
-      untracked(() => this.store.id.set(id));
+      untracked(() => this.abrirRevisao(id));
     });
-    devolverFocoAoTitulo(this.escrita.gravando, ID_DO_TITULO);
+    devolverFocoAoTitulo(this.escrita.gravando, ID_DO_TITULO, this.id);
+  }
+
+  private abrirRevisao(id: string): void {
+    this.decisao.abandonar();
+    this.store.id.set(id);
   }
 }

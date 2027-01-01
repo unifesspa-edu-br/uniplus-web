@@ -48,7 +48,8 @@ export class ContencaoDoPerfil {
   private readonly problemas = inject(ProblemI18nService);
   private readonly notificacoes = inject(NotificationService);
   private readonly campo = new CampoDoMotivo();
-  private readonly chaves = new ChavesPorComando();
+  /** Trocada a cada perfil: a resposta pedida com a anterior deixa de valer. */
+  private chaves = new ChavesPorComando();
   readonly acao = signal<AcaoDaContencao>('suspender');
   readonly aberto = signal(false);
   readonly erro = signal<string | null>(null);
@@ -65,6 +66,14 @@ export class ContencaoDoPerfil {
     this.aberto.set(true);
   }
 
+  /** O que foi aberto ou enviado para um perfil não passa para outro. */
+  abandonar(): void {
+    this.chaves = new ChavesPorComando();
+    this.aberto.set(false);
+    this.erro.set(null);
+    this.campo.reiniciar();
+  }
+
   confirmar(perfilId: string): Promise<void> {
     const motivo = this.campo.exigir();
     if (motivo === null) return Promise.resolve();
@@ -79,9 +88,11 @@ export class ContencaoDoPerfil {
   private async enviar(perfilId: string, acao: AcaoDaContencao, motivo: string): Promise<void> {
     this.erro.set(null);
     const corpo = { motivo };
-    const { resultado } = await this.chaves.enviar(`${acao}:${perfilId}`, corpo, (contexto) =>
+    const chaves = this.chaves;
+    const { resultado } = await chaves.enviar(`${acao}:${perfilId}`, corpo, (contexto) =>
       CHAMADAS[acao](this.api, perfilId, corpo, contexto),
     );
+    if (chaves !== this.chaves) return;
     if (resultado.ok) this.concluir(acao, resultado.data);
     else this.mostrarRecusa(resultado.problem);
   }
