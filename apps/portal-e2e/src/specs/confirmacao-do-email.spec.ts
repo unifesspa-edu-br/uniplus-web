@@ -189,6 +189,7 @@ test('confirma pelo teclado em 320 px e zoom de 200%', async ({ page }) => {
   await avancarComTabAte(page, endereco(page));
   await avancarComTabAte(page, botao(page, 'Pedir código'));
   await page.keyboard.press('Enter');
+  await expect(codigo(page)).toBeVisible();
   await avancarComTabAte(page, codigo(page));
   await page.keyboard.type(CODIGO);
   await avancarComTabAte(page, botao(page, 'Confirmar código'));
