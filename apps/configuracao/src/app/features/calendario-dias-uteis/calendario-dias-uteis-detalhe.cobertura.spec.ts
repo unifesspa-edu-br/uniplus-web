@@ -13,6 +13,8 @@ describe('cobertura no detalhe', () => {
   let pagina: PaginaDoDetalhe;
   beforeEach(async () => {
     ligarRelogioControlado();
+    // Sem dias nem período coberto, a tela mostra os meses do ano corrente.
+    vi.setSystemTime(new Date('2026-09-01T12:00:00Z'));
     pagina = await montarDetalhe([{ ...DIA_ESTADUAL, data: '2027-01-01' }]);
   });
   afterEach(() => {
