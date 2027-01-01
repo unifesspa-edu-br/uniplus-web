@@ -16,7 +16,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { DesempatePassoComponent } from './wizard/passos/desempate/desempate.component';
 import { GravacaoDoDesempate } from './wizard/passos/desempate/gravacao-do-desempate.service';
 import { criterio } from './wizard/passos/desempate/desempate.component.testing';
@@ -43,7 +43,7 @@ describe('Fechamento do desempate pela página', () => {
   let requisicoes: SinalDeRequisicoes;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -58,7 +58,9 @@ describe('Fechamento do desempate pela página', () => {
         ),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
   });
 
   async function pedidoEsperado(m: ReturnType<typeof montar>, rota: string) {

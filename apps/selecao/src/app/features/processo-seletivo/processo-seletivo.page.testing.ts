@@ -1,5 +1,6 @@
 import { PROVEDORES_DE_CATALOGO_VAZIO } from './catalogos-vazios-do-assistente.testing';
 import { fornecerVocabulariosDaRegra } from './wizard/shared/deliberacao/vocabularios-da-regra.testing';
+import { VocabulariosDaRegra } from './wizard/shared/deliberacao/vocabularios-da-regra.service';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -110,11 +111,19 @@ export const PAGE_PROVIDERS = [
 ];
 
 /** Compila a página com os provedores que fecham o grafo de injeção sem HTTP real. */
+export function semVocabulariosDaRegraDaPagina(): void {
+  TestBed.overrideComponent(ProcessoSeletivoPage, {
+    remove: { providers: [VocabulariosDaRegra] },
+  });
+}
+
 export async function configurarPagina(): Promise<void> {
-  await TestBed.configureTestingModule({
+  TestBed.configureTestingModule({
     imports: [ProcessoSeletivoPage],
     providers: PAGE_PROVIDERS,
-  }).compileComponents();
+  });
+  semVocabulariosDaRegraDaPagina();
+  await TestBed.compileComponents();
 }
 
 export function montarPagina() {

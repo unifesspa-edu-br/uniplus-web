@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConducaoDoWizard } from './editor/conducao-do-wizard.service';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { CronogramaPassoComponent } from './wizard/passos/cronograma/cronograma.component';
 import { TIPOS_DE_FASE, ID_RESULTADO } from './wizard/passos/cronograma/cronograma.testing';
 import { GravacaoDasExigenciasDocumentais } from './wizard/shared/exigencias/gravacao-das-exigencias-documentais.service';
@@ -44,6 +44,7 @@ async function abrirNoCronogramaComARegra() {
       },
     ],
   });
+  semVocabulariosDaRegraDaPagina();
   const fixture = TestBed.createComponent(ProcessoSeletivoPage);
   const { store } = fixture.componentInstance;
   store.processoSeletivoId.set('processo-1');

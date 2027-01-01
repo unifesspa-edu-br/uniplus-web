@@ -1,5 +1,4 @@
 import { ModoDeDeliberacao } from '@uniplus/shared-data/selecao';
-import { proverVocabulariosDaDeliberacao } from './regra-de-deliberacao.testing';
 import { MODOS, CRITERIOS, ENCERRAMENTOS } from './regra-de-deliberacao.testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
@@ -53,7 +52,7 @@ describe('RegraDeDeliberacaoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [fornecerVocabulariosDaRegra(), proverVocabulariosDaDeliberacao()],
+      providers: [fornecerVocabulariosDaRegra()],
       imports: [RegraDeDeliberacaoComponent],
     }).compileComponents();
     fixture = TestBed.createComponent(RegraDeDeliberacaoComponent);

@@ -12,7 +12,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { IdentificacaoPassoComponent } from './wizard/passos/identificacao/identificacao.component';
 import { GravacaoDaIdentificacao } from './wizard/passos/identificacao/servicos/gravacao-da-identificacao.service';
 import {
@@ -37,7 +37,7 @@ describe('Repetição da identificação pelo rodapé', () => {
   let requisicoes: SinalDeRequisicoes;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -51,7 +51,9 @@ describe('Repetição da identificação pelo rodapé', () => {
         ),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
   });
 
   function montar() {

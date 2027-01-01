@@ -4,7 +4,11 @@ import { Subject, type Observable, of } from 'rxjs';
 import { apiFailure, apiOk } from '@uniplus/shared-core/http';
 import { OrigemCandidatosCodigo, ProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS, listarFundamentos } from './processo-seletivo.page.testing';
+import {
+  PAGE_PROVIDERS,
+  listarFundamentos,
+  semVocabulariosDaRegraDaPagina,
+} from './processo-seletivo.page.testing';
 import { ProcessoSeletivoStore } from './wizard/processo-seletivo.store';
 
 const MARABA = { codigoIbge: '1504208', nome: 'Marabá', uf: 'PA' } as const;
@@ -25,6 +29,7 @@ function abrirComCriar(criar: () => Observable<unknown>) {
       },
     ],
   });
+  semVocabulariosDaRegraDaPagina();
   const fixture = TestBed.createComponent(ProcessoSeletivoPage);
   const store = fixture.debugElement.injector.get(ProcessoSeletivoStore);
   fixture.detectChanges();

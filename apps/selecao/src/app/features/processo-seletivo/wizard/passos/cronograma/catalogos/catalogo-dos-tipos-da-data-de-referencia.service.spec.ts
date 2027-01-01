@@ -12,6 +12,7 @@ describe('CatalogoDosTiposDaDataDeReferencia', () => {
     buscar.mockReset();
     TestBed.configureTestingModule({
       providers: [
+        CatalogoDosTiposDaDataDeReferencia,
         {
           provide: VocabulariosDoPrazoEDaValidadeApi,
           useValue: { listarTiposDaDataDeReferencia: buscar },

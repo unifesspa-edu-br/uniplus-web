@@ -17,7 +17,7 @@ import { of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import { SinalDeRequisicoes } from './sinal-de-requisicoes.testing';
 import { ReleituraDoSnapshot } from './wizard/shared/releitura-do-snapshot.service';
 import { ROTULOS_DOS_PASSOS } from './wizard/processo-seletivo.data';
@@ -134,6 +134,7 @@ export async function configurarPagina(): Promise<SinalDeRequisicoes> {
     imports: [ProcessoSeletivoPage],
     providers: provedores(requisicoes),
   });
+  semVocabulariosDaRegraDaPagina();
   for (const passo of PASSOS_SEM_TELA) TestBed.overrideTemplate(passo, '');
   await TestBed.compileComponents();
   return requisicoes;

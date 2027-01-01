@@ -11,6 +11,7 @@ import {
   responderLeitura,
   rotaDoProcesso,
   tick,
+  semVocabulariosDaRegraNaPaginaDeRetificacao,
 } from '../retificacao.testing';
 import { catalogosDosNomes } from './catalogos-dos-nomes.testing';
 
@@ -40,6 +41,7 @@ export async function abrirPaginaParaOArquivo(
   nomes?: Parameters<typeof catalogosDosNomes>[0],
 ): Promise<PaginaComArquivo> {
   montarPagina(catalogosDosNomes(nomes));
+  semVocabulariosDaRegraNaPaginaDeRetificacao();
   const pagina = new PaginaComArquivo();
   responderLeitura(pagina.http, PROCESSO_ID, publicado);
   await pagina.atualizar();

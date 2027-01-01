@@ -12,6 +12,7 @@ describe('CatalogoDosEfeitosNaAnaliseDoDocumento', () => {
     buscar.mockReset();
     TestBed.configureTestingModule({
       providers: [
+        CatalogoDosEfeitosNaAnaliseDoDocumento,
         {
           provide: VocabulariosDoPrazoEDaValidadeApi,
           useValue: { listarEfeitosNaAnaliseDoDocumento: buscar },

@@ -1,7 +1,16 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal, type WritableSignal } from '@angular/core';
+import {
+  computed,
+  DestroyRef,
+  inject,
+  Injectable,
+  signal,
+  type WritableSignal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type ApiResult, ProblemI18nService, withVendorMime } from '@uniplus/shared-core/http';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import type { Observable } from 'rxjs';
 
 export interface OpcaoDaRegra {
   readonly codigo: string;
@@ -26,16 +35,19 @@ function estadoDaResposta(
     : { situacao: 'indisponivel', opcoes: [], mensagem: textos.mensagemDaFalha(resposta) };
 }
 
-@Injectable({ providedIn: 'root' })
+interface RegistroDaLista {
+  readonly caminho: string;
+  readonly recurso: string;
+  readonly estado: WritableSignal<EstadoDaLista>;
+}
+
+@Injectable()
 export class VocabulariosDaRegra {
   private readonly http = inject(HttpClient);
   private readonly textos = inject(ProblemI18nService);
   private readonly base = inject(SELECAO_BASE_PATH);
-  private readonly registros: {
-    caminho: string;
-    recurso: string;
-    estado: WritableSignal<EstadoDaLista>;
-  }[] = [];
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly registros: RegistroDaLista[] = [];
   readonly modos = this.ler('modos-deliberacao', 'modo-deliberacao');
   readonly criterios = this.ler('criterios-votacao', 'criterio-votacao');
   readonly desempates = this.ler('desempates-votacao', 'desempate-votacao');
@@ -90,19 +102,19 @@ export class VocabulariosDaRegra {
     return { situacao: 'indisponivel', opcoes: [], mensagem: this.textos.mensagemDaFalha(erro) };
   }
 
-  private carregar(lista: {
-    caminho: string;
-    recurso: string;
-    estado: WritableSignal<EstadoDaLista>;
-  }): void {
+  private carregar(lista: RegistroDaLista): void {
     lista.estado.set({ situacao: 'carregando', opcoes: [] });
-    this.http
+    this.requisitar(lista).subscribe({
+      next: (resposta) => lista.estado.set(estadoDaResposta(resposta, this.textos)),
+      error: (erro: unknown) => lista.estado.set(this.estadoDaFalha(erro)),
+    });
+  }
+
+  private requisitar(lista: RegistroDaLista): Observable<ApiResult<readonly OpcaoDaRegra[]>> {
+    return this.http
       .get<
         ApiResult<readonly OpcaoDaRegra[]>
       >(`${this.base}/api/selecao/vocabularios/${lista.caminho}`, { context: withVendorMime(lista.recurso, 1) })
-      .subscribe({
-        next: (resposta) => lista.estado.set(estadoDaResposta(resposta, this.textos)),
-        error: (erro: unknown) => lista.estado.set(this.estadoDaFalha(erro)),
-      });
+      .pipe(takeUntilDestroyed(this.destroyRef));
   }
 }

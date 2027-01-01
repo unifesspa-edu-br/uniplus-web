@@ -1,12 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RegraDeDeliberacaoComponent } from './regra-de-deliberacao.component';
-import {
-  ATO_INDIVIDUAL,
-  COLEGIADA,
-  CRITERIOS,
-  proverVocabulariosDaDeliberacao,
-} from './regra-de-deliberacao.testing';
+import { ATO_INDIVIDUAL, COLEGIADA, CRITERIOS } from './regra-de-deliberacao.testing';
 import { fornecerVocabulariosDaRegra } from './vocabularios-da-regra.testing';
 
 describe('motivo de indisponibilidade da deliberação', () => {
@@ -17,7 +12,7 @@ describe('motivo de indisponibilidade da deliberação', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [vocabularios, proverVocabulariosDaDeliberacao()],
+      providers: [vocabularios],
       imports: [RegraDeDeliberacaoComponent],
     }).compileComponents();
     fixture = TestBed.createComponent(RegraDeDeliberacaoComponent);

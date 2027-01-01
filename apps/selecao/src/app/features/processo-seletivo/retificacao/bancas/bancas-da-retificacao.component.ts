@@ -26,7 +26,6 @@ import { firstValueFrom } from 'rxjs';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
-import { VocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.service';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { ParteDeBancasDaRetificacaoComponent } from './parte-de-bancas-da-retificacao.component';
@@ -38,7 +37,6 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
   providers: [
     CatalogoDasConsequenciasDeIndeferimento,
     CatalogoDasOpcoesDoRecurso,
-    VocabulariosDaRegra,
     fornecerVocabularioDeTiposDeDecisao(),
     fornecerSubclassificacoesDosMotivos(),
   ],

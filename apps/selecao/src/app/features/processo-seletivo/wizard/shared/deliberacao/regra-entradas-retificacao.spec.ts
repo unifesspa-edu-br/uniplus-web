@@ -6,7 +6,6 @@ import { EntradasInvalidasDaRetificacao } from '../../../retificacao/entradas-in
 import { bancaParaDocumento, bancaParaModelo } from '../../documento/adaptadores/banca.adaptador';
 import { RegraDeDeliberacaoComponent } from './regra-de-deliberacao.component';
 import { fornecerVocabulariosDaRegra } from './vocabularios-da-regra.testing';
-import { proverVocabulariosDaDeliberacao } from './regra-de-deliberacao.testing';
 
 describe('entradas numéricas na retificação', () => {
   it.each(['suplentes', 'quorum'] as const)(
@@ -17,7 +16,6 @@ describe('entradas numéricas na retificação', () => {
         imports: [RegraDeDeliberacaoComponent],
         providers: [
           fornecerVocabulariosDaRegra(),
-          proverVocabulariosDaDeliberacao(),
           { provide: RetificacaoEmEdicao, useValue: { entradasInvalidas: entradas } },
         ],
       }).compileComponents();
@@ -69,7 +67,7 @@ describe('entradas numéricas na retificação', () => {
   it('mantém a emissão de texto inválido no wizard de criação', async () => {
     await TestBed.configureTestingModule({
       imports: [RegraDeDeliberacaoComponent],
-      providers: [fornecerVocabulariosDaRegra(), proverVocabulariosDaDeliberacao()],
+      providers: [fornecerVocabulariosDaRegra()],
     }).compileComponents();
     const fixture = TestBed.createComponent(RegraDeDeliberacaoComponent);
     const banca = {

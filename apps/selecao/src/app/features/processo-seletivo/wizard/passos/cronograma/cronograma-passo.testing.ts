@@ -68,7 +68,6 @@ import { RecusasDoServidorNasEtapas } from './servicos/recusas-do-servidor-nas-e
 import { ReleituraDosIdentificadores } from './servicos/releitura-dos-identificadores.service';
 import { UnidadesResponsaveisDasFases } from './servicos/unidades-responsaveis-das-fases.service';
 import { provideTiposDeDecisaoDaApi } from '../../shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
-import { proverVocabulariosDaDeliberacao } from '../../shared/deliberacao/regra-de-deliberacao.testing';
 import { provideSubclassificacoesDosMotivos } from '../../shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
 
 export const REGRA_DE_RECURSO: RegraCatalogoDto = {
@@ -109,7 +108,6 @@ const PROVEDORES = [
   { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
   provideTiposDeDecisaoDaApi(),
   provideSubclassificacoesDosMotivos(),
-  proverVocabulariosDaDeliberacao(),
   { provide: ORGANIZACAO_BASE_PATH, useValue: BASE },
   { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
 ];

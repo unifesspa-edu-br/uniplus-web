@@ -16,7 +16,7 @@ import { apiOk } from '@uniplus/shared-core/http';
 import { HttpHeaders } from '@angular/common/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoPage } from './processo-seletivo.page';
-import { PAGE_PROVIDERS } from './processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from './processo-seletivo.page.testing';
 import {
   BASE,
   CATALOGO,
@@ -44,7 +44,7 @@ describe('Repetição da prova presencial pelo rodapé', () => {
   let requisicoes: SinalDeRequisicoes;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -59,7 +59,9 @@ describe('Repetição da prova presencial pelo rodapé', () => {
         ),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
   });
 
   async function pedidoEsperado(m: ReturnType<typeof montar>, rota: string) {

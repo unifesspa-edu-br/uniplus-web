@@ -5,7 +5,7 @@ import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { ProcessosSeletivosApi, SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ProcessoSeletivoPage } from '../processo-seletivo.page';
-import { PAGE_PROVIDERS } from '../processo-seletivo.page.testing';
+import { PAGE_PROVIDERS, semVocabulariosDaRegraDaPagina } from '../processo-seletivo.page.testing';
 import {
   BASE,
   CATALOGO,
@@ -19,7 +19,7 @@ import { RepeticaoDaGravacao } from './repeticao-da-gravacao.service';
 
 describe('Repetição com a API', () => {
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [ProcessoSeletivoPage],
       providers: [
         ...PAGE_PROVIDERS,
@@ -28,7 +28,9 @@ describe('Repetição com a API', () => {
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
       ],
-    }).compileComponents();
+    });
+    semVocabulariosDaRegraDaPagina();
+    await TestBed.compileComponents();
   });
 
   it('envia apenas o pedido original e a releitura', async () => {

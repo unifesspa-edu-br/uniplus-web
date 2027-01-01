@@ -14,6 +14,7 @@ import {
   montarPagina,
   responderLeitura,
   tick,
+  semVocabulariosDaRegraNaPaginaDeRetificacao,
 } from '../retificacao.testing';
 
 const identificacao = { nome: 'Processo Exemplo', identificadorLegivel: 'processo-exemplo' };
@@ -106,6 +107,7 @@ describe('Resumo do arquivo na página de retificação', () => {
         ],
       }),
     );
+    semVocabulariosDaRegraNaPaginaDeRetificacao();
     pagina = iniciarPagina(false);
     responderLeitura(TestBed.inject(HttpTestingController), PROCESSO_ID, publicado);
     await atualizar();

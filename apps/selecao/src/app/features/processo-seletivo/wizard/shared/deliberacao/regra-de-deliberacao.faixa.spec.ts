@@ -1,19 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { RegraDeDeliberacaoComponent } from './regra-de-deliberacao.component';
-import {
-  REGRA_COM_FAIXA,
-  conferirDica,
-  digitarEApagar,
-  proverVocabulariosDaDeliberacao,
-} from './regra-de-deliberacao.testing';
+import { REGRA_COM_FAIXA, conferirDica, digitarEApagar } from './regra-de-deliberacao.testing';
 import { fornecerVocabulariosDaRegra } from './vocabularios-da-regra.testing';
 import { umaRecusa } from '../configuracao-do-recurso/prazo-do-recurso.testing';
 
 async function montarRegraComFaixaDeIntegrantes() {
   await TestBed.configureTestingModule({
     imports: [RegraDeDeliberacaoComponent],
-    providers: [fornecerVocabulariosDaRegra(), proverVocabulariosDaDeliberacao()],
+    providers: [fornecerVocabulariosDaRegra()],
   }).compileComponents();
   const tela = TestBed.createComponent(RegraDeDeliberacaoComponent);
   tela.componentRef.setInput('idBase', 'banca');
