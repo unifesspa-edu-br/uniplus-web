@@ -76,7 +76,7 @@ let semente = 0;
             @if (abrindo() === sala.campo) {
               <ui-spinner spinnerSize="sm" [decorativo]="true" />
             }
-            {{ sala.rotulo }}<span class="sr-only">, {{ linha().nome }}</span>
+            {{ sala.rotulo }}<span class="sr-only">, {{ linha().nome }}, abre em nova aba</span>
           </button>
         }
         @if (abrindo()) {
