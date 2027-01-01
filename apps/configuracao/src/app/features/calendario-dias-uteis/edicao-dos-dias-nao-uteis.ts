@@ -68,7 +68,9 @@ export class EdicaoDosDiasNaoUteis {
   readonly erro = signal<string | null>(null);
   private readonly recusa = signal('');
   /** Um envio por dia do calendário aberto: reabrir o mesmo dia retoma o envio sem desfecho. */
-  private readonly envio = new EnvioPendente<DadosDoDia>();
+  private envio = new EnvioPendente<DadosDoDia>();
+  /** Cresce quando o calendário aberto muda: a resposta do anterior deixa de valer. */
+  private geracao = 0;
 
   /** Dentro do diálogo: a recusa. */
   readonly anuncio = this.recusa.asReadonly();
@@ -78,6 +80,16 @@ export class EdicaoDosDiasNaoUteis {
     this.form.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.erro.set(null));
+  }
+
+  /** O digitado e o envio sem desfecho de um calendário não passam para outro. */
+  abandonar(): void {
+    this.geracao++;
+    this.envio = new EnvioPendente<DadosDoDia>();
+    this.travarOsCampos();
+    this.escrita.set(false);
+    this.aberto.set(false);
+    this.reiniciar();
   }
 
   /** A data vem do dia clicado na grade e não se edita: o campo fica à vista como contexto. */
@@ -149,8 +161,10 @@ export class EdicaoDosDiasNaoUteis {
     if (this.gravando()) {
       return;
     }
+    const geracao = this.geracao;
     this.escrita.set(true);
     operacao.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
+      if (geracao !== this.geracao) return;
       this.concluir(result);
       this.escrita.set(false);
     });

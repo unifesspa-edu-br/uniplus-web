@@ -26,12 +26,19 @@ export class EnvioNaJanela {
   private readonly escrita = inject(EscritaDoPerfil);
   private readonly problemas = inject(ProblemI18nService);
   private readonly notificacoes = inject(NotificationService);
-  private readonly chaves = new ChavesPorComando();
+  private chaves = new ChavesPorComando();
   /** O que mudou na revisão quando a API recusou a operação; fica à vista depois da releitura. */
   readonly aviso = signal<string | null>(null);
 
+  /** As chaves e o aviso de um perfil não passam para outro. */
+  abandonar(): void {
+    this.chaves = new ChavesPorComando();
+    this.aviso.set(null);
+  }
+
   /**
-   * Devolve a recusa da API, ou `null` quando a operação foi gravada. Cada comando guarda a própria
+   * Devolve a recusa da API, `null` quando a operação foi gravada, ou `undefined` quando o perfil
+   * aberto já é outro e a resposta não vale mais. Cada comando guarda a própria
    * chave até o resultado se resolver: repetir o mesmo comando reusa a chave, e outro comando entre
    * as duas tentativas não a descarta.
    */
@@ -39,9 +46,11 @@ export class EnvioNaJanela {
     comando: string,
     corpo: unknown,
     chamada: (contexto: HttpContext) => Observable<ApiResult<JanelaDeMigracaoDto>>,
-  ): Promise<ProblemDetails | null> {
+  ): Promise<ProblemDetails | null | undefined> {
     this.aviso.set(null);
-    const { resultado } = await this.chaves.enviar(comando, corpo, chamada);
+    const chaves = this.chaves;
+    const { resultado } = await chaves.enviar(comando, corpo, chamada);
+    if (chaves !== this.chaves) return undefined;
     return resultado.ok ? null : resultado.problem;
   }
 

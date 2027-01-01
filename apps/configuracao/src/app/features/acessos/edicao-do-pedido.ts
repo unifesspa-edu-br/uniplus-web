@@ -4,6 +4,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   type Signal,
   type WritableSignal,
 } from '@angular/core';
@@ -44,7 +45,9 @@ export class EdicaoDoPedido {
   private readonly problemas = inject(ProblemI18nService);
   private readonly notificacoes = inject(NotificationService);
   private readonly router = inject(Router);
-  readonly chave = new ChaveDeSubstituicao();
+  private chave = new ChaveDeSubstituicao();
+  /** Cresce quando o pedido aberto muda: a resposta do anterior deixa de valer. */
+  private geracaoDaDecisao = 0;
   readonly enviando = signal(false);
   /** Uma decisão foi aceita e o pedido ainda será relido; a página devolve o foco ao fim da leitura. */
   readonly decisaoConcluida = signal(false);
@@ -75,6 +78,7 @@ export class EdicaoDoPedido {
       this.store.id();
       this.esquecerAbertura();
       this.esquecerAnexo();
+      untracked(() => this.esquecerDecisao());
     });
     inject(DestroyRef).onDestroy(() => {
       this.esquecerAbertura();
@@ -144,7 +148,7 @@ export class EdicaoDoPedido {
     if (motivo === null) return;
     const feito = await this.decidir(() => this.enviarRecusa(motivo), this.erroDaRecusa);
     if (feito) this.recusando.set(false);
-    else if (!podeDecidir()) {
+    else if (feito === false && !podeDecidir()) {
       this.erro.set(this.erroDaRecusa());
       this.recusando.set(false);
     }
@@ -175,6 +179,21 @@ export class EdicaoDoPedido {
 
   private envioAtual(id: string | null, geracao: number): boolean {
     return this.geracaoDoAnexo === geracao && (this.store.id() ?? null) === id;
+  }
+
+  /** O que foi confirmado ou digitado para um pedido não passa para outro. */
+  private esquecerDecisao(): void {
+    this.geracaoDaDecisao++;
+    this.chave = new ChaveDeSubstituicao();
+    this.confirmando.set(false);
+    this.recusando.set(false);
+    this.enviando.set(false);
+    this.decisaoConcluida.set(false);
+    this.erro.set(null);
+    this.erroDaRecusa.set(null);
+    this.motivo.reset('');
+    this.tentouRecusar.set(false);
+    this.prazo.reset('');
   }
 
   private esquecerAbertura(): void {
@@ -239,13 +258,14 @@ export class EdicaoDoPedido {
 
   private async cancelar(): Promise<void> {
     if (this.indisponivel()) return;
-    await this.enquantoEnvia(async () => {
+    await this.enquantoEnvia(async (aindaVale) => {
       try {
         const resultado = await firstValueFrom(this.api.cancelar(this.store.id() ?? ''));
+        if (!aindaVale()) return;
         if (isApiOk(resultado)) await this.aoCancelar();
         else this.erro.set(this.texto(resultado.problem));
       } catch {
-        this.erro.set(FALHA_INESPERADA);
+        if (aindaVale()) this.erro.set(FALHA_INESPERADA);
       }
     });
   }
@@ -256,30 +276,40 @@ export class EdicaoDoPedido {
     await this.router.navigate(['/acessos/pedidos']);
   }
 
-  /** Executa uma decisão sobre o pedido e recarrega o que a API devolveu. */
-  private async decidir(enviar: () => EnvioDaDecisao, destinoDoErro = this.erro): Promise<boolean> {
+  /** Executa uma decisão e relê o pedido; `null` quando o pedido aberto já é outro. */
+  private async decidir(enviar: () => EnvioDaDecisao, destinoDoErro = this.erro) {
     if (this.indisponivel()) return false;
     this.erro.set(null);
-    return this.enquantoEnvia(async () => {
+    return this.enquantoEnvia(async (aindaVale) => {
       try {
         const { resultado } = await enviar();
-        if (resultado.ok) this.aoDecidir(resultado.data);
-        else this.aoRecusarADecisao(resultado.problem, destinoDoErro);
-        return resultado.ok;
+        return aindaVale() ? this.aplicarDecisao(resultado, destinoDoErro) : null;
       } catch {
+        if (!aindaVale()) return null;
         destinoDoErro.set(FALHA_INESPERADA);
         return false;
       }
     });
   }
 
+  private aplicarDecisao(
+    resultado: Awaited<EnvioDaDecisao>['resultado'],
+    destinoDoErro: WritableSignal<string | null>,
+  ): boolean {
+    if (resultado.ok) this.aoDecidir(resultado.data);
+    else this.aoRecusarADecisao(resultado.problem, destinoDoErro);
+    return resultado.ok;
+  }
+
   /** Marca o envio em andamento enquanto a escrita dura, para a tela bloquear outra decisão. */
-  private async enquantoEnvia<T>(escrita: () => Promise<T>): Promise<T> {
+  private async enquantoEnvia<T>(escrita: (aindaVale: () => boolean) => Promise<T>): Promise<T> {
+    const geracao = this.geracaoDaDecisao;
+    const aindaVale = () => geracao === this.geracaoDaDecisao;
     this.enviando.set(true);
     try {
-      return await escrita();
+      return await escrita(aindaVale);
     } finally {
-      this.enviando.set(false);
+      if (aindaVale()) this.enviando.set(false);
     }
   }
 

@@ -20,6 +20,12 @@ export class DecisaoDaRetida {
   /** O que a API recusou de cada concessão, pela concessão. */
   readonly erros = signal<ReadonlyMap<string, string>>(new Map());
 
+  abandonar(): void {
+    this.recusando.set(null);
+    this.confirmando.set(false);
+    this.erros.set(new Map());
+  }
+
   migrar(perfilId: string, item: ItemDaJanelaDto): Promise<void> {
     return this.enviar(perfilId, item, ResultadoDaMigracao.MIGRAR);
   }
@@ -59,6 +65,7 @@ export class DecisaoDaRetida {
     const recusa = await this.envio.enviar(`retida:${perfilId}:${concessaoId}`, corpo, (c) =>
       this.api.decidirRetida(perfilId, concessaoId, corpo, c),
     );
+    if (recusa === undefined) return;
     if (recusa === null) this.concluir(decisao);
     else this.registrarErro(concessaoId, this.envio.tratar(recusa));
   }

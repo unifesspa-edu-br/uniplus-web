@@ -48,7 +48,7 @@ export class DecisaoDaReclassificacao {
   private readonly escrita = inject(EscritaDoPerfil);
   private readonly problemas = inject(ProblemI18nService);
   private readonly notificacoes = inject(NotificationService);
-  private readonly chaves = new ChavesPorComando();
+  private chaves = new ChavesPorComando();
   readonly motivo = new CampoDoMotivo();
   readonly etapa = signal<EtapaDaVersao | undefined>(undefined);
   readonly alcance = signal<AlcanceDaDecisao>('marcadas');
@@ -66,6 +66,28 @@ export class DecisaoDaReclassificacao {
   readonly pedidoDeLeitura = signal(0);
   readonly superada = signal(false);
   readonly desfecho = signal<DesfechoDaDecisao | null>(null);
+
+  /** Nada escolhido, digitado ou enviado para uma reclassificação vale para outra. */
+  abandonar(): void {
+    this.chaves = new ChavesPorComando();
+    this.etapa.set(undefined);
+    this.alcance.set('marcadas');
+    this.marcadas.set(new Set());
+    this.pedindoMotivo.set(false);
+    this.motivo.reiniciar();
+    this.erro.set(null);
+    this.erroDasConcessoes.set(null);
+    this.superada.set(false);
+    this.desfecho.set(null);
+    this.esquecerPedidosDeFoco();
+  }
+
+  /** O componente remontado atende o pedido acima de zero: o da anterior levaria o foco na nova. */
+  private esquecerPedidosDeFoco(): void {
+    this.pedidoDeFocoNoErro.set(0);
+    this.pedidoDeFocoNasConcessoes.set(0);
+    this.pedidoDeLeitura.set(0);
+  }
 
   escolherAlcance(alcance: AlcanceDaDecisao): void {
     this.alcance.set(alcance);
@@ -165,14 +187,13 @@ export class DecisaoDaReclassificacao {
     corpo: Parameters<ReclassificacoesApi['decidir']>[1],
   ): Promise<void> {
     this.limparRecusas();
-    const { resultado } = await this.chaves.enviar(`decidir:${reclassificacao.id}`, corpo, (c) =>
+    const chaves = this.chaves;
+    const { resultado } = await chaves.enviar(`decidir:${reclassificacao.id}`, corpo, (c) =>
       this.api.decidir(reclassificacao.id, corpo, c),
     );
-    if (resultado.ok) {
-      this.concluir(desfechoDaDecisao(resultado.data, reclassificacao.concessoes));
-    } else {
-      this.recusar(resultado.problem);
-    }
+    if (chaves !== this.chaves) return;
+    if (resultado.ok) this.concluir(desfechoDaDecisao(resultado.data, reclassificacao.concessoes));
+    else this.recusar(resultado.problem);
   }
 
   private limparRecusas(): void {

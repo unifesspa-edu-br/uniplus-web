@@ -99,7 +99,6 @@ export class PedidoDetalhePage {
    * quando a leitura que se segue termina.
    */
   private focoDevidoAoTitulo = false;
-  private readonly chave = this.edicao.chave;
   protected readonly leitura = acompanharLeitura({
     falha: this.store.falha,
     pendente: this.store.carregando,
@@ -300,12 +299,7 @@ export class PedidoDetalhePage {
   private acompanharId(): void {
     effect(() => {
       const id = this.id();
-      untracked(() => {
-        this.store.id.set(id);
-        this.erro.set(null);
-        this.prazo.reset('');
-        this.chave.renovar();
-      });
+      untracked(() => this.store.id.set(id));
     });
   }
 
