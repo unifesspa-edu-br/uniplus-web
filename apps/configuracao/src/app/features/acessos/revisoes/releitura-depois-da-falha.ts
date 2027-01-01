@@ -34,6 +34,11 @@ export class ReleituraDepoisDaFalha {
     });
   }
 
+  /** A falha era da revisão que saiu da tela: não esconde nem avisa na que entra. */
+  abandonar(): void {
+    this.atual.set(null);
+  }
+
   iniciar(falha: FalhaDaDecisao): void {
     this.atual.set(falha);
     this.releitura.iniciar();

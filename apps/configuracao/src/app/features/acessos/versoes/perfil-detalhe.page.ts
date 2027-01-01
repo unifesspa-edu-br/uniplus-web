@@ -55,6 +55,8 @@ import { VersaoEmVigorComponent } from './versao-em-vigor.component';
 import { VersaoPendenteComponent } from './versao-pendente.component';
 import { devolverFocoAoTitulo } from './foco-ao-titulo';
 
+type DesfechoDaAbertura = Awaited<ReturnType<DocumentoDaVersaoService['abrir']>>;
+
 const ID_DO_TITULO = 'cfg-perfis-titulo';
 const ACAO_DE_RETOMADA: Readonly<Record<EtapaDaVersao, AcaoDaContencao>> = {
   [EtapaDaVersao.GESTAO_DE_ACESSOS]: 'retomar_gestao_de_acessos',
@@ -163,6 +165,8 @@ export class PerfilDetalhePage {
   });
   private destruida = false;
   private versaoDoEnvioGuardado: string | null = null;
+  /** Cresce quando o perfil aberto muda: o documento pedido no anterior deixa de valer. */
+  private geracaoDaAbertura = 0;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => (this.destruida = true));
@@ -174,13 +178,20 @@ export class PerfilDetalhePage {
       const perfil = this.perfil();
       untracked(() => this.esquecerEnvioSeMudou(perfil));
     });
-    devolverFocoAoTitulo(this.escrita.gravando, ID_DO_TITULO);
+    devolverFocoAoTitulo(this.escrita.gravando, ID_DO_TITULO, this.id);
     destacarAVersaoPendente(this.versaoPendenteDoLink);
   }
 
+  /** O que foi aberto, digitado ou enviado para um perfil não passa para outro. */
   private abrirPerfil(id: string): void {
+    this.geracaoDaAbertura++;
+    this.edicao.abandonar();
+    this.contencao.abandonar();
+    this.cancelamento.abandonar();
+    this.remocao.abandonar();
+    this.reenvio.abandonar();
+    this.escrita.erroDaAcao.set(null);
     this.store.id.set(id);
-    this.reenvio.esquecerArquivo();
   }
 
   /** A versão pendente trocou: o arquivo guardado e a falha do envio anterior não valem para ela. */
@@ -213,7 +224,15 @@ export class PerfilDetalhePage {
 
   protected async abrirDocumento(versaoId: string): Promise<void> {
     this.escrita.erroDaAcao.set(null);
-    const desfecho = await this.documentos.abrir(this.id(), versaoId, () => !this.destruida);
+    const id = this.id();
+    const geracao = this.geracaoDaAbertura;
+    const aindaVale = () =>
+      !this.destruida && geracao === this.geracaoDaAbertura && this.id() === id;
+    const desfecho = await this.documentos.abrir(id, versaoId, aindaVale);
+    if (aindaVale()) this.mostrarAbertura(desfecho);
+  }
+
+  private mostrarAbertura(desfecho: DesfechoDaAbertura): void {
     if (desfecho === 'bloqueada') {
       this.escrita.erroDaAcao.set(
         'O navegador bloqueou a abertura do documento. Libere as janelas e tente de novo.',

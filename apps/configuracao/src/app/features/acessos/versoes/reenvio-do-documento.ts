@@ -20,6 +20,14 @@ export class ReenvioDoDocumento {
   /** O arquivo guardado para a nova tentativa: o mesmo objeto repete o envio e a sua identificação. */
   readonly arquivoDoDocumento = signal<File | null>(null);
   private readonly registrarFase = (fase: FaseDoEnvio): void => this.fase.set(fase);
+  /** Cresce a cada troca de perfil: a resposta do envio pedido no anterior deixa de valer. */
+  private geracao = 0;
+
+  /** O arquivo e o desfecho do envio de um perfil não passam para outro. */
+  abandonar(): void {
+    this.geracao++;
+    this.esquecerArquivo();
+  }
 
   enviar(perfilId: string, versao: VersaoPendenteDto, arquivo: File | null): Promise<void> {
     if (arquivo === null) {
@@ -45,13 +53,14 @@ export class ReenvioDoDocumento {
     versao: VersaoPendenteDto,
     arquivo: File,
   ): Promise<void> {
+    const geracao = this.geracao;
     this.erro.set(null);
     try {
       const desfecho = await this.documento.reenviar(perfilId, versao, arquivo, this.registrarFase);
-      this.informarDesfechoDoEnvio(desfecho);
+      if (geracao === this.geracao) this.informarDesfechoDoEnvio(desfecho);
     } finally {
       this.fase.set(null);
-      this.escrita.recarregar();
+      if (geracao === this.geracao) this.escrita.recarregar();
     }
   }
 

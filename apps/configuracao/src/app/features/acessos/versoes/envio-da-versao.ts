@@ -49,7 +49,12 @@ export class EnvioDaVersao {
   private readonly perfis = inject(PerfisApi);
   private readonly versoes = inject(VersoesDoPerfilApi);
   private readonly documento = inject(DocumentoDaVersaoService);
-  private readonly chave = new ChaveDeSubstituicao();
+  private chave = new ChaveDeSubstituicao();
+
+  /** O envio sem desfecho não se repete: o próximo leva outra chave. */
+  abandonar(): void {
+    this.chave = new ChaveDeSubstituicao();
+  }
 
   async executar(plano: PlanoDeEnvio, aoAndar: ProgressoDoEnvio): Promise<DesfechoDoEnvio> {
     aoAndar('registrando', 0);

@@ -68,6 +68,8 @@ export class EdicaoDosPerfis {
   private readonly notificacoes = inject(NotificationService);
   /** Plano sem resposta definitiva (rede ou 5xx): a retentativa o repete igual, sob a mesma chave. */
   private planoPendente: PlanoDeEnvio | null = null;
+  /** Cresce a cada troca de perfil: a resposta do envio feito no anterior deixa de valer. */
+  private geracao = 0;
 
   readonly form = criarFormularioDePerfil();
   readonly formAberto = signal(false);
@@ -123,6 +125,15 @@ export class EdicaoDosPerfis {
 
   abrirProposta(perfil: PerfilDto): void {
     this.abrir(perfil);
+  }
+
+  /** Fecha o formulário e esquece o envio sem desfecho; a próxima abertura recomeça os campos. */
+  abandonar(): void {
+    this.geracao++;
+    this.envio.abandonar();
+    this.planoPendente = null;
+    this.envioEmAberto.set(false);
+    this.formAberto.set(false);
   }
 
   alternar(codigo: string): void {
@@ -234,9 +245,10 @@ export class EdicaoDosPerfis {
   }
 
   private async enviar(plano: PlanoDeEnvio): Promise<void> {
+    const geracao = this.geracao;
     try {
       const desfecho = await this.envio.executar(plano, (fase) => this.fase.set(fase));
-      this.aplicar(desfecho, plano);
+      if (geracao === this.geracao) this.aplicar(desfecho, plano);
     } finally {
       this.fase.set(null);
     }

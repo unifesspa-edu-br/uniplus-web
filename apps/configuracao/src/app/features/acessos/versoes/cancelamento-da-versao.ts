@@ -20,7 +20,8 @@ export class CancelamentoDaVersao {
   private readonly problemas = inject(ProblemI18nService);
   private readonly notificacoes = inject(NotificationService);
   private readonly campo = new CampoDoMotivo();
-  private readonly chave = new ChaveDeSubstituicao();
+  /** Trocada a cada perfil: a resposta pedida com a anterior deixa de valer. */
+  private chave = new ChaveDeSubstituicao();
   readonly aberto = signal(false);
   readonly erro = signal<string | null>(null);
   readonly tentou = this.campo.tentou;
@@ -32,6 +33,14 @@ export class CancelamentoDaVersao {
     this.campo.reiniciar();
     this.erro.set(null);
     this.aberto.set(true);
+  }
+
+  /** O que foi aberto ou enviado para um perfil não passa para outro. */
+  abandonar(): void {
+    this.chave = new ChaveDeSubstituicao();
+    this.aberto.set(false);
+    this.erro.set(null);
+    this.campo.reiniciar();
   }
 
   confirmar(perfilId: string, versaoId: string): Promise<void> {
@@ -46,9 +55,11 @@ export class CancelamentoDaVersao {
 
   private async cancelar(perfilId: string, versaoId: string, motivo: string): Promise<void> {
     this.erro.set(null);
-    const { resultado } = await comChave(this.chave, { perfilId, versaoId, motivo }, (contexto) =>
+    const chave = this.chave;
+    const { resultado } = await comChave(chave, { perfilId, versaoId, motivo }, (contexto) =>
       this.api.cancelar(perfilId, versaoId, motivo, contexto),
     );
+    if (chave !== this.chave) return;
     if (!resultado.ok) {
       this.mostrarRecusa(resultado.problem);
       return;

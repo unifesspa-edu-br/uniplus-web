@@ -39,6 +39,18 @@ export class RemocaoDePermissoes {
     categoria: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
   readonly quantidade = computed(() => this.selecionadas().size);
+  /** Cresce a cada troca de perfil: a resposta pedida no anterior deixa de valer. */
+  private geracao = 0;
+
+  /** O que foi aberto ou enviado para um perfil não passa para outro. */
+  abandonar(): void {
+    this.geracao++;
+    this.envio.abandonar();
+    this.aberto.set(false);
+    this.erro.set(null);
+    this.erroDasPermissoes.set(null);
+    this.conferencias.set(0);
+  }
 
   abrir(): void {
     if (this.escrita.gravando()) return;
@@ -82,15 +94,21 @@ export class RemocaoDePermissoes {
   }
 
   private async remover(perfilId: string): Promise<void> {
+    const geracao = this.geracao;
     const desfecho = await this.envio.executar(
       { tipo: 'remocao', perfilId, corpo: this.corpo() },
       () => undefined,
     );
+    if (geracao !== this.geracao) return;
     if (desfecho.tipo === 'recusado') {
       this.recusar(desfecho.problema);
       this.conferencias.update((n) => n + 1);
       return;
     }
+    this.concluir();
+  }
+
+  private concluir(): void {
     this.aberto.set(false);
     this.notificacoes.success('Permissões removidas');
     this.escrita.recarregar();
