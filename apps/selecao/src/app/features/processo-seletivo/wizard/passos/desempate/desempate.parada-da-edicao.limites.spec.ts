@@ -78,7 +78,7 @@ describe('Limites e descrições do desempate', () => {
   });
 
   it('anuncia o carregamento dos catálogos em cada critério', () => {
-    TestBed.inject(CatalogosDeClassificacao).carregando.set(true);
+    TestBed.inject(CatalogosDeClassificacao).desempate.carregando.set(true);
     passo.fixture.detectChanges();
     expect(raiz().querySelectorAll('#desemp-catalogos-carregando')).toHaveLength(1);
     const anuncio = elemento('#desemp-catalogos-carregando');
@@ -93,9 +93,9 @@ describe('Limites e descrições do desempate', () => {
 
   it('retira o anúncio dos catálogos após o carregamento', () => {
     const catalogos = TestBed.inject(CatalogosDeClassificacao);
-    catalogos.carregando.set(true);
+    catalogos.desempate.carregando.set(true);
     passo.fixture.detectChanges();
-    catalogos.carregando.set(false);
+    catalogos.desempate.carregando.set(false);
     passo.fixture.detectChanges();
     expect(raiz().querySelector('#desemp-catalogos-carregando')).toBeNull();
     for (let indice = 0; indice < 3; indice++) {

@@ -42,7 +42,7 @@
           [class.is-invalid]="recusaDe('regra') !== null"
           [attr.aria-invalid]="recusaDe('regra') !== null ? 'true' : null"
           [attr.aria-describedby]="descricaoDaRegra()"
-          [disabled]="catalogos.carregando() || !store.aceitaEdicao()"
+          [disabled]="catalogos.desempate.carregando() || !store.aceitaEdicao()"
           (change)="regraEscolhida.emit($any($event.target).value)"
         >
           <option value="|" [selected]="criterio().regraCodigo === ''">— escolher —</option>

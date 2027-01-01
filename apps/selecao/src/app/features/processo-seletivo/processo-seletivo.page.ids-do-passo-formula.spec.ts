@@ -64,7 +64,7 @@ it('mantém ids únicos e descrições existentes durante a edição parada e os
   const montagem = abrirFormula();
   const catalogos = montagem.fixture.debugElement.injector.get(CatalogosDeClassificacao);
   montagem.store.salvando.set(true);
-  catalogos.carregando.set(true);
+  catalogos.formula.carregando.set(true);
   catalogos.pesosCarregando.set(true);
   montagem.fixture.detectChanges();
   const pagina = montagem.fixture.nativeElement as HTMLElement;

@@ -62,7 +62,7 @@ export class DesempatePassoComponent {
   private readonly injector = inject(Injector);
 
   constructor() {
-    this.catalogos.carregar();
+    this.catalogos.desempate.carregar();
     this.dados.carregar();
   }
 

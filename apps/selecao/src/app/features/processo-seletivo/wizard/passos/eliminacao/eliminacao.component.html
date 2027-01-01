@@ -4,7 +4,10 @@
   e a ordem de alocação.
 </p>
 @if (!store.emConsulta()) {
-  <ui-falha-de-leitura titulo="Catálogos de regras" [leitura]="catalogos.leitura" />
+  @if (catalogos.eliminacao.carregando()) {
+    <span class="sr-only" [id]="idDoCarregamento">{{ textoDoCarregamento }}</span>
+  }
+  <ui-falha-de-leitura titulo="Catálogos de regras" [leitura]="catalogos.eliminacao.leitura" />
 }
 
 @for (aviso of avisoDoDesempatePorArea(); track aviso; let primeiro = $first) {

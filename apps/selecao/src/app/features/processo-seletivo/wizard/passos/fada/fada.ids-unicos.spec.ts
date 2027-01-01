@@ -61,7 +61,7 @@ describe('Identificadores do FADA na página', () => {
   it('resolve as descrições dos catálogos carregando', () => {
     const { fixture } = paginaDoFada();
     const injector = fixture.debugElement.query(By.directive(FadaPassoComponent)).injector;
-    injector.get(CatalogosDeClassificacao).carregando.set(true);
+    injector.get(CatalogosDeClassificacao).fada.carregando.set(true);
     injector.get(BasesLegaisDoFada).carregando.set(true);
     fixture.detectChanges();
     const pagina = fixture.nativeElement as HTMLElement;

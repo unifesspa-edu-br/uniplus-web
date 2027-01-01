@@ -128,13 +128,17 @@ async function configurarMontagem<T>(tipo: Type<T>, opcoes: OpcoesDaMontagem): P
   }).compileComponents();
 }
 
+function carregarAsRegras({ formula, eliminacao, fada, desempate }: CatalogosDeClassificacao) {
+  [formula, eliminacao, fada, desempate].forEach((regras) => regras.carregar());
+}
+
 function prepararMontagem(opcoes: OpcoesDaMontagem): ProcessoSeletivoStore {
   if (opcoes.config) TestBed.inject(AppConfigService).load(opcoes.config);
   const store = TestBed.inject(ProcessoSeletivoStore);
   opcoes.antesDeMontar?.(store);
   if (opcoes.comoSecao) {
     TestBed.inject(LeituraDoCadastroDePesos).iniciarLeitura();
-    TestBed.inject(CatalogosDeClassificacao).carregar();
+    carregarAsRegras(TestBed.inject(CatalogosDeClassificacao));
   }
 
   return store;

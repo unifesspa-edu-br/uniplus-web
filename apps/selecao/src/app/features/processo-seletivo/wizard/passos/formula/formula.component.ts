@@ -97,7 +97,7 @@ export class FormulaPassoComponent {
   readonly idsDosMotivos = IDS_DOS_MOTIVOS_DA_FORMULA;
   readonly bloqueios = bloqueiosDaFormula({
     edicaoParada: razaoDaEdicaoParada(this.parada.parada, this.parada.idDoMotivo),
-    catalogosCarregando: this.catalogos.carregando,
+    catalogosCarregando: this.catalogos.formula.carregando,
   });
   readonly textoDoCarregamentoDosCatalogos = TEXTO_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS;
   readonly invalidFields = signal<ReadonlySet<string>>(new Set());
@@ -124,7 +124,7 @@ export class FormulaPassoComponent {
 
   constructor() {
     this.cadastroDePesos.iniciarLeitura();
-    this.catalogos.carregar();
+    this.catalogos.formula.carregar();
   }
 
   /**

@@ -4,10 +4,10 @@
     ><select
       class="input"
       [id]="'elim-regra-' + indice()"
-      [disabled]="!store.aceitaEdicao()"
+      [disabled]="catalogos.eliminacao.carregando() || !store.aceitaEdicao()"
       [class.is-invalid]="recusasDaRegra().length > 0"
       [attr.aria-invalid]="recusasDaRegra().length > 0 ? 'true' : null"
-      [attr.aria-describedby]="idDaRecusaDaRegra()"
+      [attr.aria-describedby]="descricaoDaRegra()"
       (change)="escolherRegra($any($event.target).value)"
     >
       <option value="|" [selected]="regra().regraCodigo === ''">— escolher —</option>
