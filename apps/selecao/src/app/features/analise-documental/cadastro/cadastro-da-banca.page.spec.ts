@@ -5,7 +5,7 @@ import {
   FormaDoValorDoItemCodigo,
 } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { CadastroDaBancaPage } from './cadastro-da-banca.page';
 import { TelaDoCadastro, cadastroAberto } from './cadastro.testing';
@@ -99,6 +99,7 @@ describe('página do cadastro', () => {
 
   it('mostra as seções de mesmo código que vêm de formulários diferentes', async () => {
     const avisos = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    onTestFinished(() => avisos.mockRestore());
     const secao = (formularioCodigo: string, titulo: string) => ({
       formularioCodigo,
       codigo: 'FAMILIA',
@@ -125,7 +126,6 @@ describe('página do cadastro', () => {
     expect(tela.texto()).toContain('Família na inscrição');
     expect(tela.texto()).toContain('Família na matrícula');
     expect(avisos.mock.calls.join()).not.toContain('NG0955');
-    avisos.mockRestore();
   });
 
   it('mostra o que o sistema calculou à parte do que a pessoa declarou', async () => {

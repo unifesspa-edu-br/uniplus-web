@@ -1,6 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { envioAoInep, parteDoEnvio } from './envios-ao-inep.testing';
 import { NotasDoEnemDoProcesso } from './notas-do-enem-do-processo.service';
@@ -58,6 +58,16 @@ function recusaDaAPI(codigo: string, status: number): [string, object] {
   ];
 }
 
+/** Troca a função de `URL` só neste teste; a que não existia volta a não existir. */
+function trocarNaURL(nome: 'createObjectURL' | 'revokeObjectURL', substituta: unknown): void {
+  const original = Object.getOwnPropertyDescriptor(URL, nome);
+  Object.defineProperty(URL, nome, { configurable: true, writable: true, value: substituta });
+  onTestFinished(() => {
+    if (original) Object.defineProperty(URL, nome, original);
+    else Reflect.deleteProperty(URL, nome);
+  });
+}
+
 describe('PartesDoEnvioComponent', () => {
   let controller: HttpTestingController;
   let tela: TelaAberta;
@@ -69,11 +79,12 @@ describe('PartesDoEnvioComponent', () => {
     controller = TestBed.inject(HttpTestingController);
     blobsSalvos = [];
     nomesSalvos = [];
-    URL.createObjectURL = vi.fn((blob: Blob) => {
+    const criarEndereco = vi.fn((blob: Blob) => {
       blobsSalvos.push(blob);
       return 'blob:parte';
     });
-    URL.revokeObjectURL = vi.fn();
+    trocarNaURL('createObjectURL', criarEndereco);
+    trocarNaURL('revokeObjectURL', vi.fn());
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
     ) {

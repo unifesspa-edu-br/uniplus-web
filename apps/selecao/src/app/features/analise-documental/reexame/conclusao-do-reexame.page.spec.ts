@@ -11,6 +11,7 @@ import {
   concluido,
   concluirComSucesso,
   identidade,
+  observarArmazenamento,
 } from './conclusao-do-reexame.testing';
 import {
   AGUARDANDO_VERIFICACAO,
@@ -381,6 +382,7 @@ describe('conclusão do reexame', () => {
   it('não consulta sozinho, não guarda dados no navegador nem mostra quem concluiu', async () => {
     const titulo = document.title;
     const endereco = window.location.href;
+    const conferirQueNadaFoiGravado = observarArmazenamento();
     const t = await new ReexameNaTela().abrirComCorpo({
       ...reexameAberto({ situacao: CONCLUIDO, itens: [concluido()] }),
       concluidoPor: 'Marlene Teste',
@@ -388,11 +390,10 @@ describe('conclusão do reexame', () => {
     tela = t;
     expect(document.title).toBe(titulo);
     expect(window.location.href).toBe(endereco);
-    expect(localStorage.length).toBe(0);
-    expect(sessionStorage.length).toBe(0);
     expect(t.texto()).not.toContain('Marlene Teste');
     expect(t.texto()).not.toContain('concluído por');
     await new Promise((resolve) => setTimeout(resolve, 30));
     t.http.expectNone(() => true);
+    conferirQueNadaFoiGravado();
   });
 });

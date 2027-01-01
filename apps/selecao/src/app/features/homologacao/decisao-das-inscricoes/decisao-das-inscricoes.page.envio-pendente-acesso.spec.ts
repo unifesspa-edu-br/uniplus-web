@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { INSCRICOES_POR_PEDIDO, SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
+import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CapacidadesNaBancaDoProcesso } from '../../../acesso/capacidades-na-banca.service';
@@ -24,13 +24,6 @@ import {
   repetir,
 } from './decisao-das-inscricoes.testing';
 import { proverVocabulariosDaApuracao } from './vocabularios-da-apuracao.testing';
-
-// O limite real estoura o prazo ao desenhar todas as linhas; 1.000, 1.001 e 2.400
-// inscrições são verificadas sem tabela em pedido-de-deferimento.spec.ts e deferimento-em-conjunto.spec.ts.
-vi.mock('@uniplus/shared-data/selecao', async (original) => ({
-  ...(await original<typeof import('@uniplus/shared-data/selecao')>()),
-  INSCRICOES_POR_PEDIDO: 20,
-}));
 
 const url =
   '/api/selecao/processos-seletivos/processo/fases/fase/bancas/banca/apuracao-da-homologacao';
@@ -212,7 +205,7 @@ describe('Decisão das inscrições: envio pendente e acesso', () => {
 
   it('preserva o deferimento em conjunto ao atualizar a lista durante a verificação do acesso', async () => {
     const fixture = await abrir();
-    const inscricoes = Array.from({ length: INSCRICOES_POR_PEDIDO + 1 }, (_, i) => ({
+    const inscricoes = Array.from({ length: 3 }, (_, i) => ({
       inscricaoId: String(i),
       sugestao: { codigo: 'DEFERIR', rotulo: 'Deferir' },
     }));
@@ -233,7 +226,9 @@ describe('Decisão das inscrições: envio pendente e acesso', () => {
     const pedido = http.expectOne(
       (req) => req.method === 'POST' && req.url.endsWith('/decisoes-da-homologacao'),
     );
-    expect(pedido.request.body.inscricaoIds).toHaveLength(INSCRICOES_POR_PEDIDO);
+    expect(pedido.request.body.inscricaoIds).toEqual(
+      inscricoes.map(({ inscricaoId }) => inscricaoId),
+    );
     pedido.flush({}, { status: 500, statusText: 'Erro' });
     await atualizar(fixture);
     let resolver!: (valor: { estado: string; capacidades: typeof capacidades }) => void;

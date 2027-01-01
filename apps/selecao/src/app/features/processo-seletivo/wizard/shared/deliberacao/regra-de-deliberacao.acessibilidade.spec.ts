@@ -1,16 +1,21 @@
+import type { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { RegraDeDeliberacaoComponent } from './regra-de-deliberacao.component';
 import { ATO_INDIVIDUAL, COLEGIADA } from './regra-de-deliberacao.testing';
 import { fornecerVocabulariosDaRegra } from './vocabularios-da-regra.testing';
+import { VocabulariosDaRegra } from './vocabularios-da-regra.service';
+
+/** O estado dos vocabulários simulados deste teste, para o cenário trocar. */
+const estadoDasListas = (nome: 'pronta' | 'indisponivel') =>
+  TestBed.inject(VocabulariosDaRegra)[nome] as WritableSignal<boolean>;
 
 describe('Acessibilidade da deliberação', () => {
-  const vocabularios = fornecerVocabulariosDaRegra();
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RegraDeDeliberacaoComponent],
-      providers: [vocabularios],
+      providers: [fornecerVocabulariosDaRegra()],
     }).compileComponents();
   });
 
@@ -20,8 +25,8 @@ describe('Acessibilidade da deliberação', () => {
     ),
   )('não apresenta violações em %s, estado %s', async (regra, estado) => {
     const fixture = TestBed.createComponent(RegraDeDeliberacaoComponent);
-    vocabularios.useValue.pronta.set(estado !== 'carregando-opcoes');
-    vocabularios.useValue.indisponivel.set(false);
+    estadoDasListas('pronta').set(estado !== 'carregando-opcoes');
+    estadoDasListas('indisponivel').set(false);
     fixture.componentRef.setInput('idBase', 'banca');
     fixture.componentRef.setInput('regra', regra);
     fixture.componentRef.setInput('desabilitada', estado === 'parado');

@@ -5,9 +5,9 @@ import { provideRouter } from '@angular/router';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
-import { vi } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
 import { ImportacaoDeDocumentoComponent } from './importacao-de-documento.component';
-import { lerDocumentoEscolhido } from './leitura-do-documento-escolhido';
+import * as leitura from './leitura-do-documento-escolhido';
 
 function configurar(comNotificacao: boolean) {
   TestBed.configureTestingModule({
@@ -22,7 +22,9 @@ function configurar(comNotificacao: boolean) {
 }
 
 export function montar(comNotificacao = false) {
-  vi.mocked(lerDocumentoEscolhido).mockResolvedValue({ ok: true, texto: '{}' });
+  const lerDocumento = vi.spyOn(leitura, 'lerDocumentoEscolhido');
+  onTestFinished(() => lerDocumento.mockRestore());
+  lerDocumento.mockResolvedValue({ ok: true, texto: '{}' });
   configurar(comNotificacao);
   const fixture = TestBed.createComponent(ImportacaoDeDocumentoComponent);
   if (comNotificacao) document.body.appendChild(fixture.nativeElement);

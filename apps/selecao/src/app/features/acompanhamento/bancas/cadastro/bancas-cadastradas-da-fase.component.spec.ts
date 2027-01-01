@@ -265,10 +265,11 @@ describe('BancasCadastradasDaFaseComponent', () => {
 
   it('sem janela aberta antes, a recusa da leitura não puxa o foco', async () => {
     await montar();
+    const focado = document.activeElement;
     await recusarAReleitura(403);
 
     expect(textoDe(fixture)).toContain('Acesso negado');
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement).toBe(focado);
   });
 
   async function recusarAReleitura(status: number): Promise<void> {

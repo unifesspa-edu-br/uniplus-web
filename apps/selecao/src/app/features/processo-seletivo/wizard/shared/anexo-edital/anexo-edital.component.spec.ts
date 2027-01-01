@@ -51,7 +51,10 @@ describe('AnexoEditalComponent', () => {
     store.processoSeletivoId.set(PROCESSO_ID);
   });
 
-  afterEach(() => controller.verify());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    controller.verify();
+  });
 
   /** Escolhe o arquivo pelo campo, como o operador: quem recusa é o `ui-file-upload`. */
   function escolher(arquivo: File): void {
@@ -237,7 +240,6 @@ describe('AnexoEditalComponent', () => {
     expect(aba.opener).toBeNull();
     expect(JSON.stringify(store.draft())).not.toContain('X-Amz-Signature');
     expect(JSON.stringify(etapas.anexo() ?? {})).not.toContain('X-Amz-Signature');
-    abrir.mockRestore();
   });
 
   /**
@@ -247,13 +249,12 @@ describe('AnexoEditalComponent', () => {
    */
   it('avisa o bloqueio sem pedir a URL assinada', async () => {
     await anexarComSucesso();
-    const abrir = vi.spyOn(window, 'open').mockReturnValue(null);
+    vi.spyOn(window, 'open').mockReturnValue(null);
 
     await componente.abrirDocumento(DOCUMENTO_ID);
 
     expect(componente.erroDeAbertura()).toContain('bloqueou a abertura');
     controller.expectNone(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/acesso`);
-    abrir.mockRestore();
   });
 
   it('não pede acesso antes de o processo existir', async () => {
@@ -265,14 +266,13 @@ describe('AnexoEditalComponent', () => {
 
     expect(abrir).not.toHaveBeenCalled();
     controller.expectNone(`${ROTA_DOCUMENTOS}/${DOCUMENTO_ID}/acesso`);
-    abrir.mockRestore();
   });
 
   /** Recusa do servidor precisa aparecer, não sumir com a aba que não abriu. */
   it('fecha a aba e exibe a recusa quando o acesso falha', async () => {
     await anexarComSucesso();
     const aba = abaFalsa();
-    const abrir = vi.spyOn(window, 'open').mockReturnValue(aba);
+    vi.spyOn(window, 'open').mockReturnValue(aba);
 
     const promessa = componente.abrirDocumento(DOCUMENTO_ID);
     await tick();
@@ -292,7 +292,6 @@ describe('AnexoEditalComponent', () => {
     expect(aba.location.href).toBe('');
     expect(aba.fechada).toBe(true);
     expect(componente.erroDeAbertura()).toBeTruthy();
-    abrir.mockRestore();
   });
 
   /**
@@ -302,7 +301,7 @@ describe('AnexoEditalComponent', () => {
   it('descarta o acesso quando o editor trocou de processo', async () => {
     await anexarComSucesso();
     const aba = abaFalsa();
-    const abrir = vi.spyOn(window, 'open').mockReturnValue(aba);
+    vi.spyOn(window, 'open').mockReturnValue(aba);
 
     const promessa = componente.abrirDocumento(DOCUMENTO_ID);
     await tick();
@@ -315,7 +314,6 @@ describe('AnexoEditalComponent', () => {
 
     expect(aba.location.href).toBe('');
     expect(aba.fechada).toBe(true);
-    abrir.mockRestore();
   });
 
   /**
@@ -331,7 +329,7 @@ describe('AnexoEditalComponent', () => {
     expect(etapas.anexo()).toBeUndefined();
 
     const aba = abaFalsa();
-    const abrir = vi.spyOn(window, 'open').mockReturnValue(aba);
+    vi.spyOn(window, 'open').mockReturnValue(aba);
 
     const promessa = componente.abrirDocumento(DOCUMENTO_ID);
     await tick();
@@ -348,6 +346,5 @@ describe('AnexoEditalComponent', () => {
     detectar();
 
     expect(host.querySelector('.field__erro')?.textContent).toContain('não confirmado');
-    abrir.mockRestore();
   });
 });

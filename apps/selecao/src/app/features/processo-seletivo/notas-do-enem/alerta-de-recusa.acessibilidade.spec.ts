@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { AlertaDeRecusaComponent } from './alerta-de-recusa.component';
 import { explicarRecusa, type RecusaExplicada } from './recusas-do-enem';
@@ -26,11 +26,21 @@ const RECUSA = explicarRecusa(
   'importacao',
 );
 
-function montar(): HTMLElement {
+/** Dá ao navegador uma área de transferência e, ao fim do teste, devolve o que havia. */
+function simularAreaDeTransferencia(): void {
+  const original = Object.getOwnPropertyDescriptor(window.navigator, 'clipboard');
   Object.defineProperty(window.navigator, 'clipboard', {
     value: { writeText: vi.fn() },
     configurable: true,
   });
+  onTestFinished(() => {
+    if (original) Object.defineProperty(window.navigator, 'clipboard', original);
+    else Reflect.deleteProperty(window.navigator, 'clipboard');
+  });
+}
+
+function montar(): HTMLElement {
+  simularAreaDeTransferencia();
   const fixture = TestBed.createComponent(AnfitriaoComponent);
   fixture.componentInstance.recusa = RECUSA;
   fixture.detectChanges();

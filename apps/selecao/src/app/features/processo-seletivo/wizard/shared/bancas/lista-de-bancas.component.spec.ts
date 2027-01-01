@@ -1,6 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import axe from 'axe-core';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BancaDeclarada } from '../../modelos/banca.models';
 import type { RecusaOrdenada } from '../recusas/ordem-das-recusas';
 import { umaBancaDeclarada } from './banca-declarada.testing';
@@ -27,6 +27,10 @@ describe('ListaDeBancasComponent', () => {
       .find((b) => b.textContent?.includes('Acrescentar'))
       ?.click();
   };
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [ListaDeBancasComponent] }).compileComponents();
@@ -88,7 +92,6 @@ describe('ListaDeBancasComponent', () => {
       'bancas-recurso-ajuda bancas-tipo-erro',
     );
     expect(document.activeElement).toBe(raiz().querySelector('select'));
-    vi.useRealTimers();
   });
 
   it('explica, junto do seletor, quando a banca de análise de recursos é opcional e quando é obrigatória', () => {
@@ -138,7 +141,6 @@ describe('ListaDeBancasComponent', () => {
     botao('Retirar a Banca de entrevista 1')?.click();
     vi.runAllTimers();
     expect(document.activeElement).toBe(raiz().querySelector('select'));
-    vi.useRealTimers();
   });
 
   it('liga os botões ao aviso de ordem e não apresenta violações axe', async () => {

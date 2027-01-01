@@ -1,8 +1,6 @@
 import axe from 'axe-core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { escolher, concluirResposta, montar } from './importacao-de-documento.testing';
-
-vi.mock('./leitura-do-documento-escolhido', () => ({ lerDocumentoEscolhido: vi.fn() }));
 
 async function iniciarEnvio() {
   const { fixture, http } = montar();

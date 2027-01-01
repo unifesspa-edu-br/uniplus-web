@@ -143,18 +143,20 @@ describe('FocoDoEditor, aviso de pendências', () => {
 
   it('não faz nada quando não há aviso', async () => {
     montar('<div class="step-pane"><input aria-invalid="true" /></div>');
+    const focado = document.activeElement;
     await revelar();
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement).toBe(focado);
   });
 
   it('deixa o passo abrir a seção do campo recusado e não move o foco', async () => {
     const elementoDoEditor = montar('<div class="step-error"></div>');
     const revelarCampoInvalido = vi.fn(() => Promise.resolve(true));
 
+    const focado = document.activeElement;
     await revelar(() => ({ revelarCampoInvalido }) as unknown as PassoDoWizard);
 
     expect(revelarCampoInvalido).toHaveBeenCalled();
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement).toBe(focado);
     expect(elementoDoEditor.querySelector('.step-error')?.getAttribute('tabindex')).toBe('-1');
   });
 

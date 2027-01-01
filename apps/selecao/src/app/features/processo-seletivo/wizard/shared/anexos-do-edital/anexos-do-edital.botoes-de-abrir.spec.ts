@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { DocumentosEAtosDoProcessoApi } from '@uniplus/shared-data/selecao';
 import { of, Subject } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { NumeracaoDasRespostasRecusadas } from '../recusas/numeracao-das-respostas-recusadas';
 import { AlteracoesDaListaDeAnexos } from './alteracoes-da-lista-de-anexos.service';
@@ -51,8 +51,11 @@ function conferirNomes(botoes: HTMLButtonElement[], consulta: boolean): string[]
 }
 
 describe('nomes dos botões de abertura dos anexos', () => {
-  beforeEach(() => {
+  afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  beforeEach(() => {
     vi.spyOn(window, 'open').mockReturnValue({} as Window);
     TestBed.configureTestingModule({
       imports: [AnexosDoEditalComponent],

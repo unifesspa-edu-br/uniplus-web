@@ -168,9 +168,10 @@ describe('Ida ao campo do preenchimento das vagas', () => {
 
   it('espera o catálogo carregar antes de mover o foco', async () => {
     const c = montar({ regras: [], situacao: 'carregando' });
+    const focado = document.activeElement;
     await pedir(c, 'momento');
     expect(c.store.campoDasVagasEmFoco()).toBe('momento');
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement).toBe(focado);
     c.catalogo.regras.set([momento]);
     c.catalogo.situacao.set('pronta');
     await assentar(c);
@@ -179,10 +180,11 @@ describe('Ida ao campo do preenchimento das vagas', () => {
 
   it('descarta o pedido quando o passo aberto não é o de Vagas', async () => {
     const c = montar();
+    const focado = document.activeElement;
     c.store.campoDasVagasEmFoco.set('momento');
     await assentar(c);
     expect(c.store.campoDasVagasEmFoco()).toBeNull();
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement).toBe(focado);
   });
 });
 

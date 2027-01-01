@@ -34,6 +34,9 @@ const userContextStub = {
   firstDisplayName: signal('Admin'),
 };
 
+// O menu de acessibilidade da barra grava a preferência ao ser montado.
+afterEach(() => localStorage.removeItem('uniplus.a11y'));
+
 /** A navegação tem de espelhar as permissões das rotas: item visível que o guard recusa é um clique sem saída. */
 describe('LayoutComponent — navegação por permissão', () => {
   beforeEach(async () => {

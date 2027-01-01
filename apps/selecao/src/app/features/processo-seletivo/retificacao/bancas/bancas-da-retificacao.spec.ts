@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
 import type { BancaDeclarada } from '../../wizard/modelos/banca.models';
 import { ListaDeBancasComponent } from '../../wizard/shared/bancas/lista-de-bancas.component';
@@ -60,6 +60,9 @@ function montarLista() {
 describe('Bancas e recurso da retificação', () => {
   it('reserva a chave retirada e leva o foco à banca nova', () => {
     vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { tela, edicao } = montarLista();
     const raiz = tela.nativeElement as HTMLElement;
     const seletor = raiz.querySelector('select');
@@ -74,7 +77,6 @@ describe('Bancas e recurso da retificação', () => {
     expect(document.activeElement?.id).toBe('bancas-banca_2');
     expect(raiz.querySelector('label')?.getAttribute('for')).toBe('bancas-tipo');
     raiz.remove();
-    vi.useRealTimers();
   });
 
   it('muda o prazo sem substituir os demais campos do recurso', () => {

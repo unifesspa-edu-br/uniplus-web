@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 import { StatusArquivoEnviadoCodigo, type AnexoDoEditalDto } from '@uniplus/shared-data/selecao';
 import { usarRevisao } from './revisao-publicacao.testing';
 import {
@@ -46,6 +46,7 @@ function clicarParaConferir(id: string): void {
 async function conferirDocumento(id: string): Promise<void> {
   const aba = { location: { href: '' }, opener: null } as unknown as Window;
   const abrir = vi.spyOn(window, 'open').mockReturnValue(aba);
+  onTestFinished(() => abrir.mockRestore());
   clicarParaConferir(id);
   await flushMicrotasks();
   cenario.controller
@@ -53,7 +54,6 @@ async function conferirDocumento(id: string): Promise<void> {
     .flush({ url: `https://exemplo.test/${id}`, expiraEm: '2027-01-01T00:00:00Z' });
   await flushMicrotasks();
   expect(aba.location.href).toBe(`https://exemplo.test/${id}`);
-  abrir.mockRestore();
 }
 
 async function concluirPublicacao(): Promise<void> {

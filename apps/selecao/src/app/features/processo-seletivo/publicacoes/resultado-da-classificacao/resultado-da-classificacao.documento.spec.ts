@@ -4,7 +4,7 @@ import {
   SituacaoDoDocumentoDoResultadoCodigo,
   type ImpedimentosDaPublicacaoDto,
 } from '@uniplus/shared-data/selecao';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   DOCUMENTOS,
@@ -297,6 +297,7 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
     ) {
       baixados.push(this.href);
     });
+    onTestFinished(() => clique.mockRestore());
     await abrir(comDocumento('PRONTO'));
     await responder(`${DOCUMENTOS}/documento-1`, documento('PRONTO', 'Pronto'));
 
@@ -307,7 +308,6 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
     });
 
     expect(baixados).toEqual(['https://arquivos.exemplo/anexo-i.pdf']);
-    clique.mockRestore();
   });
 
   it('mostra quem assina como a consulta do documento informa', async () => {

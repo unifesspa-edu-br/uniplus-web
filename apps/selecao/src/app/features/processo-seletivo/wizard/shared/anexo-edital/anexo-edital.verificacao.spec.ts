@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { TestBed } from '@angular/core/testing';
 import { SELECAO_BASE_PATH, StatusArquivoEnviadoCodigo } from '@uniplus/shared-data/selecao';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { EnvioDoEdital } from '../envio-do-edital.service';
@@ -78,6 +78,10 @@ function acrescentarBotaoAPagina() {
   document.body.appendChild(botao);
   return botao;
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('anúncio da situação do edital', () => {
   it('mantém o foco e o item ao apresentar a mensagem e a recusa da API', async () => {
