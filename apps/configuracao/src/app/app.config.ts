@@ -1,6 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
+import { EstrategiaDeTituloDaPagina } from '@uniplus/shared-ui/titulo-da-pagina';
 import { provideAuth } from '@uniplus/shared-auth/bootstrap';
 import { authErrorInterceptor, tokenInterceptor } from '@uniplus/shared-auth/interceptors';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
@@ -13,6 +14,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(appRoutes, withComponentInputBinding()),
+    { provide: TitleStrategy, useExisting: EstrategiaDeTituloDaPagina },
     provideHttpClient(
       withInterceptors([
         tokenInterceptor,

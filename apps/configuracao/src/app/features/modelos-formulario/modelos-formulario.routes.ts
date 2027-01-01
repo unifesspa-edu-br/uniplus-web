@@ -10,6 +10,7 @@ import { permissaoGuard } from '@uniplus/shared-auth/guards';
 export const MODELOS_FORMULARIO_ROUTES: Routes = [
   {
     path: '',
+    title: 'Modelo de Formulário',
     loadComponent: () => import('./modelos-formulario.page').then((m) => m.ModelosFormularioPage),
   },
   {
@@ -22,6 +23,7 @@ export const MODELOS_FORMULARIO_ROUTES: Routes = [
   },
   {
     path: ':id',
+    title: 'Editar modelo de formulário',
     canActivate: [permissaoGuard(PERMISSAO.configuracao.modelosFormularioManter)],
     data: { breadcrumb: 'Editar modelo' },
     loadComponent: () =>
