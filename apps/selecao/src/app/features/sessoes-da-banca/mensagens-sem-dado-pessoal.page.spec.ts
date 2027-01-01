@@ -29,7 +29,12 @@ import {
 const DIALOGO = 'dialog[open]';
 const NOME = 'Pessoa de Exemplo';
 const NUMERO = SEM_SESSAO[0].numeroInscricao;
-const DADOS = [NOME, DADOS_PARA_QUEM_MARCA.gmail, NUMERO];
+const DADOS = [
+  NOME,
+  DADOS_PARA_QUEM_MARCA.gmail,
+  NUMERO,
+  DADOS_PARA_QUEM_MARCA.deficiencias[0].nome,
+];
 const PESSOA = { ...SEM_SESSAO[0], ...DADOS_PARA_QUEM_MARCA, nome: NOME };
 const PARTICIPANTE = {
   ...PESSOA,
@@ -115,6 +120,7 @@ async function conferir(operacao: string, sucesso: boolean): Promise<void> {
   const registros = (['log', 'info', 'warn', 'error', 'debug'] as const).map((metodo) =>
     vi.spyOn(console, metodo),
   );
+  const armazenamento = vi.spyOn(Storage.prototype, 'setItem');
   const montagem = await preparar(operacao);
   const aviso = vi.spyOn(TestBed.inject(NotificationService), 'success');
   await executar(montagem, operacao);
@@ -129,6 +135,11 @@ async function conferir(operacao: string, sucesso: boolean): Promise<void> {
   expect(mensagem?.trim()).toBeTruthy();
   if (!sucesso) expect(mensagem).toContain('Este é o envio anterior, sem confirmação');
   conferirDados(mensagem, registros);
+  for (const dado of DADOS) {
+    expect(inspect(armazenamento.mock.calls, { depth: Infinity })).not.toContain(dado);
+    expect(JSON.stringify(localStorage)).not.toContain(dado);
+    expect(JSON.stringify(sessionStorage)).not.toContain(dado);
+  }
 }
 
 function conferirDados(

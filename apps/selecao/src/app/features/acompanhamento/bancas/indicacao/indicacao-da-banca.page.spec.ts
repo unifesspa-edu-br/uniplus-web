@@ -1,5 +1,6 @@
 import { SituacaoDaConvocacaoCodigo } from '@uniplus/shared-data/selecao';
-import { afterEach, describe, expect, it } from 'vitest';
+import { inspect } from 'node:util';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { recusar, textoDe } from '../dialogos.testing';
 import {
@@ -35,7 +36,10 @@ const PERIODOS = [
 describe('IndicacaoDaBancaPage', () => {
   let pagina: PaginaMontada;
 
-  afterEach(() => pagina.http.verify());
+  afterEach(() => {
+    pagina.http.verify();
+    vi.restoreAllMocks();
+  });
 
   const tela = (): string => textoDe(pagina.fixture);
   const clicarEm = (texto: string) => clicarComPedidoAberto(pagina.fixture, texto);
@@ -123,6 +127,35 @@ describe('IndicacaoDaBancaPage', () => {
     responderRelacao(pagina.http, [PESSOAS[1]]);
     await assentarComPedidoAberto(pagina.fixture);
     expect(tela()).toContain('Total na análise: 1 pessoa.');
+  });
+
+  it('protege os dados da pessoa ao indicar e receber erro do servidor', async () => {
+    const registros = (['log', 'info', 'warn', 'error', 'debug'] as const).map((metodo) =>
+      vi.spyOn(console, metodo),
+    );
+    const armazenamento = vi.spyOn(Storage.prototype, 'setItem');
+    const pessoa = { ...PESSOAS[0], deficiencias: [{ codigo: 'FISICA', nome: 'Física' }] };
+    pagina = await abrirComPessoas(analiseParaIndicar(), [pessoa]);
+    expect(tela()).toContain(pessoa.nome);
+    expect(tela()).toContain('Física');
+    await marcar(pagina.fixture, UMA);
+    await clicarEm('Indicar banca para 1 pessoa');
+    await clicarEm('Confirmar indicação');
+    pagina.http.expectOne(INDICACOES).flush(null, { status: 500, statusText: 'Erro' });
+    await assentarComPedidoAberto(pagina.fixture);
+    const mensagem = document.querySelector('dialog[open] ui-recusa-no-dialogo')?.textContent;
+    const chamadas = inspect(
+      registros.map((registro) => registro.mock.calls),
+      { depth: Infinity },
+    );
+    expect(mensagem?.trim()).toBeTruthy();
+    for (const dado of [pessoa.nome, 'Física']) {
+      expect(mensagem).not.toContain(dado);
+      expect(chamadas).not.toContain(dado);
+      expect(inspect(armazenamento.mock.calls, { depth: Infinity })).not.toContain(dado);
+      expect(JSON.stringify(localStorage)).not.toContain(dado);
+      expect(JSON.stringify(sessionStorage)).not.toContain(dado);
+    }
   });
 
   it('confirma a banca e a quantidade e grava todas as pessoas de uma vez', async () => {
