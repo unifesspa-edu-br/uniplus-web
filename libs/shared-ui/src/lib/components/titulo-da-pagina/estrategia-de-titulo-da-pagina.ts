@@ -17,17 +17,36 @@ export class EstrategiaDeTituloDaPagina extends TitleStrategy {
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
     const pagina = rotasAtivas(snapshot.root);
-    const ultima = pagina.at(-1);
-    const nome =
-      ultima?.routeConfig?.title === undefined
-        ? undefined
-        : ultima.title?.replace(/(?: — Uni\+)+$/, '');
-    this.titulo.setTitle(nome ? `${nome} — Uni+` : 'Uni+');
-    if (nome && this.paginaAnterior && !mesmaPagina(this.paginaAnterior, pagina)) {
-      this.anunciador.dizer(nome);
+    const anterior = this.paginaAnterior;
+    // O nome pode ter sido atualizado com um dado já carregado; mudar só a consulta ou o fragmento não o desfaz.
+    if (anterior && mesmaRota(anterior, pagina)) {
+      return;
     }
     this.paginaAnterior = pagina;
+    const nome = nomeDaPagina(pagina.at(-1));
+    this.atualizarNome(nome);
+    if (nome && anterior && !mesmaPagina(anterior, pagina)) {
+      this.anunciador.dizer(nome);
+    }
   }
+
+  atualizarNome(nome: string | undefined): void {
+    this.titulo.setTitle(nome ? `${semSufixo(nome)} — Uni+` : 'Uni+');
+  }
+}
+
+function semSufixo(nome: string): string {
+  return nome.replace(/(?: — Uni\+)+$/, '');
+}
+
+function nomeDaPagina(rota: ActivatedRouteSnapshot | undefined): string | undefined {
+  return rota?.routeConfig?.title === undefined || rota.title === undefined
+    ? undefined
+    : semSufixo(rota.title);
+}
+
+function mesmaRota(anterior: ActivatedRouteSnapshot[], atual: ActivatedRouteSnapshot[]): boolean {
+  return anterior.at(-1)?.routeConfig === atual.at(-1)?.routeConfig && mesmaPagina(anterior, atual);
 }
 
 function rotasAtivas(raiz: ActivatedRouteSnapshot): ActivatedRouteSnapshot[] {

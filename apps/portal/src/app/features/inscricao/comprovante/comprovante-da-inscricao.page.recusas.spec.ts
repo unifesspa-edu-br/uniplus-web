@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
@@ -20,6 +21,15 @@ describe('ComprovanteDaInscricaoPage', () => {
 
   afterEach(() => {
     cenario.encerrar();
+  });
+
+  it('mostra no título o número carregado e o retira na recusa', async () => {
+    await cenario.abrir();
+    const titulo = TestBed.inject(Title);
+    expect(titulo.getTitle()).toBe('Comprovante de inscrição nº 2027-000042 — Uni+');
+    vi.spyOn(cenario.servico, 'comprovante').mockReturnValue(of(falha(404, 'nao_encontrado')));
+    await cenario.trocarPara('1');
+    expect(titulo.getTitle()).toBe('Comprovante de inscrição — Uni+');
   });
 
   describe('aviso de validade', () => {

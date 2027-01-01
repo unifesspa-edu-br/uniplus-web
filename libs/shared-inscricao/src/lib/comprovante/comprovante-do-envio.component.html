@@ -6,6 +6,7 @@
   [rotaDoEnvio]="rotaDoEnvio()"
   [titulo]="titulo()"
   [descricao]="descricao()"
+  (resultadoDaLeitura)="atualizarTitulo($event)"
   textoDoQueVale="A inscrição que vale é a última enviada."
 >
   <ng-container ngProjectAs="[inscAcaoDoDocumento]">

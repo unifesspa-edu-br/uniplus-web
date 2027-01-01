@@ -58,6 +58,24 @@ describe('EstrategiaDeTituloDaPagina', () => {
     expect(estrategia.aviso().texto).toBe('');
   });
 
+  it('atualiza o nome sem novo anúncio e mantém um único sufixo', async () => {
+    await router.navigateByUrl('/inicio');
+    await router.navigateByUrl('/pessoa/1');
+    const aviso = estrategia.aviso();
+    estrategia.atualizarNome('Comprovante de inscrição nº 2027-000042 — Uni+');
+    expect(titulo.getTitle()).toBe('Comprovante de inscrição nº 2027-000042 — Uni+');
+    expect(estrategia.aviso()).toEqual(aviso);
+  });
+
+  it('mantém o nome atualizado ao mudar só a consulta ou o fragmento', async () => {
+    await router.navigateByUrl('/pessoa/1');
+    estrategia.atualizarNome('Pessoa nº 1');
+    await router.navigateByUrl('/pessoa/1?pagina=2#secao');
+    expect(titulo.getTitle()).toBe('Pessoa nº 1 — Uni+');
+    await router.navigateByUrl('/pessoa/2');
+    expect(titulo.getTitle()).toBe('Pessoa — Uni+');
+  });
+
   it('não anuncia mudanças de consulta ou fragmento', async () => {
     await router.navigateByUrl('/inicio');
     await router.navigateByUrl('/inicio?pagina=2');

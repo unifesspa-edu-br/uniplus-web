@@ -114,6 +114,9 @@ test('relê o envio abortado e abre o último comprovante pelo teclado', async (
   await page.getByRole('button', { name: 'Enviar inscrição' }).click();
   await conferirAvisoEnviada(page);
   await abrirComprovantePeloTeclado(page);
+  await expect(page).toHaveTitle(
+    `Comprovante de inscrição nº ${comprovante(false, null).inscricao.envio.numeroInscricao} — Uni+`,
+  );
   expect(envios()).toBe(1);
   expect(await armazenamento(page)).toEqual(antes);
 });
