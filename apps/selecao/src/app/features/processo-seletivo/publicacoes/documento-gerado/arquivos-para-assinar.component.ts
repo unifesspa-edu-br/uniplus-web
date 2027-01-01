@@ -80,6 +80,7 @@ export class ArquivosParaAssinarComponent {
   readonly documento = input.required<DocumentoDoResultadoDto>();
   readonly podeBaixar = input(false);
   readonly publicado = input(false);
+  readonly classeDoTitulo = input('');
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly avisoDaSequencia = viewChild<ElementRef<HTMLElement>>('avisoDaSequencia');

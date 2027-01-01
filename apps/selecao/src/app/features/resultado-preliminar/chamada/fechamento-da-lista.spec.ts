@@ -104,6 +104,7 @@ describe('Fechamento da lista da chamada', () => {
     expect(tela.pedidos(PESSOAS)).toHaveLength(0);
     expect(andamento(tela)).toBe('Situação da lista: Pronto.');
     expect(tela.botao('Fechar a lista')).toBeUndefined();
+    expect(tela.botao('Baixar lista-da-chamada.pdf')).toBeDefined();
     expect(document.activeElement).toBe(tituloDaLista());
   });
 
