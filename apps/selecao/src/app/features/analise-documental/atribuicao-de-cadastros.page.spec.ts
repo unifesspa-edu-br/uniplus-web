@@ -17,6 +17,7 @@ import {
   pedidoDoResumo,
   recusar,
   responder,
+  responderReexamesVazios,
   texto,
   type Fixture,
   type Montagem,
@@ -242,6 +243,7 @@ describe('AnaliseDocumentalPage — atribuir e redistribuir', () => {
     await assentar(fixture);
     pedidoDaLista(http, urlDaOutra).flush(cadastros(1));
     pedidoDoResumo(http, urlDaOutra).flush(resumoDeQuemConduz());
+    responderReexamesVazios(http, urlDaOutra);
     pendente.flush({}, { status: 201, statusText: 'Created' });
     await assentar(fixture);
 

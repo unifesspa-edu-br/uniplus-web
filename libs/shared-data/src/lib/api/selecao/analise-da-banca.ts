@@ -11,7 +11,7 @@ export * from './cadastro-aberto.contrato';
 export * from './parecer-da-banca.api';
 export { ReexamesDeRecursoApi } from './reexames-de-recurso.api';
 export * from './reexames-de-recurso.contrato';
-export { reexameAbertoRequest } from './reexames-de-recurso.request';
+export { reexameAbertoRequest, reexamesDaBancaRequest } from './reexames-de-recurso.request';
 export * from './votacao-da-banca';
 export type { ComandoSobreOCadastro } from './comando-sobre-o-cadastro';
 export * from './conferencia-da-banca';

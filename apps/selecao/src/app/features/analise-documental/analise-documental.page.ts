@@ -24,6 +24,7 @@ import { rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo
 import { AcessoAAnalise } from './acesso-a-analise';
 import { ListaDosCadastrosComponent } from './lista-dos-cadastros.component';
 import { localDaRota } from './local-da-rota';
+import { ReexamesDaBancaComponent } from './reexame/reexames-da-banca.component';
 import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
 
 @Component({
@@ -36,6 +37,7 @@ import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
     PageHeaderComponent,
     SpinnerComponent,
     ListaDosCadastrosComponent,
+    ReexamesDaBancaComponent,
   ],
   providers: [AcessoAAnalise],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -9,12 +9,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BANCA,
   URL_DA_BANCA,
+  abrir,
   abrirCom,
   assentar,
   botoes,
   cadastro,
   clicar,
   montar,
+  pedidoDaLista,
+  pedidoDoResumo,
+  resumo,
   texto,
   type Fixture,
 } from './analise-documental.testing';
@@ -103,5 +107,18 @@ describe('AnaliseDocumentalPage — banca que decide por votação', () => {
 
     expect(texto(fixture)).toContain('Aguarda o parecer final');
     expect(elemento.querySelector('a[href*="/votacao/a2"]')).not.toBeNull();
+  });
+
+  it('não mostra a seção de reexame nem pede reexames à API', async () => {
+    const fixture = await abrir();
+    pedidoDaLista(http).flush([FALTA_UM_VOTO]);
+    pedidoDoResumo(http).flush(resumo());
+    await assentar(fixture);
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('sel-reexames-da-banca'),
+    ).toBeNull();
+    expect(texto(fixture)).not.toContain('Reexame de recurso');
+    http.expectNone((req) => req.url.endsWith('/reexames-de-recurso'));
   });
 });

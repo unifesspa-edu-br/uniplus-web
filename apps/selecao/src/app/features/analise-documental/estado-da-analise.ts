@@ -37,20 +37,17 @@ export class EstadoDaAnalise {
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
   readonly filtro = signal<FiltroDosCadastros>(SEM_FILTRO);
-  private readonly localPermitido = computed(() =>
-    this.acesso.situacao() === 'permitido' ? this.acesso.local() : null,
-  );
   readonly lista = new ListaPorCursor<CadastroDaBancaDto>({
     escopo: computed(() => this.escopoDaLista()),
     pedido: (pagina) => {
-      const local = this.localPermitido();
+      const local = this.acesso.localPermitido();
       return local
         ? cadastrosDaBancaRequest(this.basePath, local, this.filtro(), pagina)
         : undefined;
     },
   });
   readonly busca = new BuscaNosCadastros((termo) => {
-    const local = this.localPermitido();
+    const local = this.acesso.localPermitido();
     return local ? { local, filtro: this.filtro(), termo } : undefined;
   });
   /** O que a tabela mostra: o resultado da busca ou a página da lista. */
@@ -68,7 +65,7 @@ export class EstadoDaAnalise {
     return !this.carregando() && lida;
   });
   private readonly leituraDoResumo = useApiResource<ResumoDosCadastrosDaBancaDto>(() => {
-    const local = this.localPermitido();
+    const local = this.acesso.localPermitido();
     return local ? resumoDosCadastrosDaBancaRequest(this.basePath, local) : undefined;
   });
   readonly resumo = this.leituraDoResumo.data;
@@ -108,7 +105,7 @@ export class EstadoDaAnalise {
   }
 
   private escopoDaLista(): string | null {
-    const local = this.localPermitido();
+    const local = this.acesso.localPermitido();
     return local ? JSON.stringify([local, this.filtro()]) : null;
   }
 }

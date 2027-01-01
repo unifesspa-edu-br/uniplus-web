@@ -14,7 +14,7 @@ import {
 import { FormaDeEntregaDoArquivoCodigo } from './cadastro-aberto.contrato';
 import { ResultadoDoDocumentoCodigo } from './parecer-da-banca.contrato';
 import { ReexamesDeRecursoApi } from './reexames-de-recurso.api';
-import { reexameAbertoRequest } from './reexames-de-recurso.request';
+import { reexameAbertoRequest, reexamesDaBancaRequest } from './reexames-de-recurso.request';
 import { SELECAO_BASE_PATH } from './tokens';
 
 const LOCAL = { processoId: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b' };
@@ -58,6 +58,18 @@ describe('reexames de recurso', () => {
       version: 1,
     });
     expect(aberto.context?.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
+  });
+
+  it('a lista da banca pede a coleção com a janela, o total e o tipo de conteúdo próprio', () => {
+    const lista = reexamesDaBancaRequest('', LOCAL, { limit: 20 });
+
+    expect(lista.url).toBe(BASE);
+    expect(lista.params?.toString()).toBe('limit=20&include_total=true');
+    expect(lista.context?.get(VENDOR_MIME_TOKEN)).toEqual({
+      resource: 'reexame-de-recurso-da-banca',
+      version: 1,
+    });
+    expect(lista.context?.get(RECUSA_DE_PERMISSAO_TRATADA_NA_CHAMADA)).toBe(true);
   });
 
   it('pede o acesso ao arquivo reenviado com a forma de entrega e trata a recusa na chamada', async () => {

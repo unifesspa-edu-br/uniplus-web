@@ -29,6 +29,8 @@ export interface TrabalhoDaBanca {
   readonly emAndamento: string;
   readonly rotuloEmAndamento: string;
   readonly nomeDaLista: string;
+  /** Se a banca examina os recursos dos cadastros que indeferiu. */
+  readonly reexamina: boolean;
   /** Se esta tela atribui e redistribui os cadastros. */
   readonly distribui: boolean;
   /** Sem assumir, todo integrante vê todos os cadastros, e nenhum fica com uma só pessoa. */
@@ -65,6 +67,7 @@ export const ANALISE_DOCUMENTAL: TrabalhoDaBanca = {
   emAndamento: 'em análise',
   rotuloEmAndamento: 'Em análise',
   nomeDaLista: 'Cadastros da banca',
+  reexamina: true,
   distribui: true,
   seAssume: true,
   atende: fazAnalisePorUmaPessoa,
@@ -78,6 +81,7 @@ export const PRE_ANALISE: TrabalhoDaBanca = {
   emAndamento: 'em pré-análise',
   rotuloEmAndamento: 'Em pré-análise',
   nomeDaLista: 'Cadastros para pré-análise',
+  reexamina: false,
   distribui: false,
   seAssume: true,
   atende: ehBancaDePreAnalise,
@@ -91,6 +95,7 @@ export const VOTACAO_DA_BANCA: TrabalhoDaBanca = {
   emAndamento: 'em análise',
   rotuloEmAndamento: 'Em análise',
   nomeDaLista: 'Cadastros da banca',
+  reexamina: false,
   distribui: false,
   seAssume: false,
   atende: decidePorVotacao,

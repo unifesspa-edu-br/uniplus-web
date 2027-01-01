@@ -18,6 +18,7 @@ import {
   pedidoDoResumo,
   recusar,
   responder,
+  responderReexamesVazios,
   resumo,
   texto,
   type Fixture,
@@ -385,6 +386,7 @@ describe('o acesso à banca termina na lista de cadastros', () => {
     });
     pedidoDaLista(http, url).flush([daOutra]);
     pedidoDoResumo(http, url).flush(resumo());
+    responderReexamesVazios(http, url);
     await assentar(fixture);
 
     expect(guardados(TERMO)).toEqual([]);

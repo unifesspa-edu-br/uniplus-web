@@ -46,6 +46,7 @@ export type Fixture = ComponentFixture<AnaliseDocumentalPage>;
 export interface Montagem {
   readonly http: HttpTestingController;
   readonly trocarDeBanca: (bancaId: string) => void;
+  readonly trocarDeProcesso: (processoId: string) => void;
 }
 
 export function cadastro(parcial: Partial<CadastroDaBancaDto> = {}): CadastroDaBancaDto {
@@ -102,6 +103,7 @@ export function montar(banca = BANCA, extras: readonly Provider[] = []): Montage
   return {
     http: TestBed.inject(HttpTestingController),
     trocarDeBanca: (bancaId) => rota.next(convertToParamMap({ ...PARAMETROS, bancaId })),
+    trocarDeProcesso: (id) => rota.next(convertToParamMap({ ...PARAMETROS, id })),
   };
 }
 
@@ -130,6 +132,20 @@ export function pedidoDoResumo(http: HttpTestingController, urlDaBanca = URL_DA_
   return http.expectOne((req) => req.url === `${urlDaBanca}/resumo-das-avaliacoes`);
 }
 
+export function pedidoDosReexames(http: HttpTestingController, urlDaBanca = URL_DA_BANCA) {
+  return http.expectOne((req) => req.url === `${urlDaBanca}/reexames-de-recurso`);
+}
+
+/** Responde com lista vazia o pedido dos reexames da banca, quando ele existir. */
+export function responderReexamesVazios(
+  http: HttpTestingController,
+  urlDaBanca = URL_DA_BANCA,
+): void {
+  for (const pedido of http.match((req) => req.url === `${urlDaBanca}/reexames-de-recurso`)) {
+    pedido.flush([]);
+  }
+}
+
 export async function responder(
   fixture: Fixture,
   http: HttpTestingController,
@@ -138,6 +154,7 @@ export async function responder(
 ): Promise<void> {
   pedidoDaLista(http).flush(cadastros);
   pedidoDoResumo(http).flush(regras);
+  responderReexamesVazios(http);
   await assentar(fixture);
 }
 
@@ -160,6 +177,7 @@ export async function abrirComCorpos(
   const fixture = await abrir();
   pedidoDaLista(http).flush([...cadastros]);
   pedidoDoResumo(http).flush(regras);
+  responderReexamesVazios(http);
   await assentar(fixture);
   return fixture;
 }

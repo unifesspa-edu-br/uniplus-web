@@ -31,4 +31,6 @@
 />
 } @case ('permitido') { @if (acesso.local(); as local) {
 <sel-lista-dos-cadastros [local]="local" [destinoDoFoco]="titulo" />
-} } }
+@if (trabalho.reexamina) {
+<sel-reexames-da-banca [local]="local" />
+} } } }

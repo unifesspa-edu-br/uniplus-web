@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
 import type { BancaDeAvaliacaoDto, LocalDaBancaDeAvaliacao } from '@uniplus/shared-data/selecao';
 
@@ -58,6 +58,8 @@ export class AcessoAAnalise {
   private geracao = 0;
   readonly local = this.daRota.asReadonly();
   readonly situacao = this.atual.asReadonly();
+  /** A banca da rota, só enquanto a pessoa pode trabalhar nela. */
+  readonly localPermitido = computed(() => (this.atual() === 'permitido' ? this.daRota() : null));
   readonly banca = signal<BancaDeAvaliacaoDto | null>(null);
 
   iniciar(local: LocalDaBancaDeAvaliacao): void {
