@@ -5,10 +5,32 @@
     <meta name="google" content="notranslate" />
     <title>portal</title>
     <base href="/" />
+    <script src="assets/acompanhar-abertura.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
   </head>
   <body>
-    <ptl-root ngCspNonce="__CSP_NONCE__"></ptl-root>
+    <ptl-root ngCspNonce="__CSP_NONCE__">
+      <main
+        id="aviso-de-abertura"
+        class="container container--narrow"
+        style="display: var(--exibicao-do-aviso-de-abertura, block)"
+      >
+        <h1 id="titulo-do-aviso-de-abertura" class="u-h2">Não foi possível abrir o sistema</h1>
+        <p id="texto-do-aviso-de-abertura">
+          Verifique sua conexão com a internet e recarregue a página. Se o aviso continuar, tente de
+          novo mais tarde.
+        </p>
+        <form id="recarregar-a-pagina">
+          <button
+            type="submit"
+            class="btn"
+            aria-describedby="titulo-do-aviso-de-abertura texto-do-aviso-de-abertura"
+          >
+            Recarregar
+          </button>
+        </form>
+      </main>
+    </ptl-root>
   </body>
 </html>
