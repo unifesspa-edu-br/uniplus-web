@@ -12,6 +12,8 @@ import { TipoMotivoDeDecisaoCodigo } from './schema';
 export interface SubclassificacoesDosMotivos {
   /** O vocabulário do tipo; `null` no tipo que não tem subclassificação. */
   doTipo(tipo: string): Vocabulario<ItemDeVocabulario> | null;
+  /** Os vocabulários de todos os tipos, cada um com o próprio estado de leitura. */
+  readonly vocabularios: readonly Vocabulario<ItemDeVocabulario>[];
   /** O nome da subclassificação no tipo; o código desconhecido volta como veio. */
   rotulo(tipo: string, codigo: string): string;
   carregar(): void;
@@ -42,6 +44,7 @@ function lerSubclassificacoes(): SubclassificacoesDosMotivos {
   const doTipo = (tipo: string) => porTipo.get(tipo) ?? null;
   return {
     doTipo,
+    vocabularios: [...porTipo.values()],
     rotulo: (tipo, codigo) => doTipo(tipo)?.rotulo()(codigo) ?? codigo,
     carregar: () => porTipo.forEach((vocabulario) => vocabulario.carregar()),
     recarregar: () => porTipo.forEach((vocabulario) => vocabulario.recarregar()),

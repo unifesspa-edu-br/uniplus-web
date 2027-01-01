@@ -67,6 +67,13 @@ describe('subclassificações dos motivos de decisão', () => {
     expect(subclassificacoes.rotulo(ANALISE, 'OUTRA')).toBe('OUTRA');
   });
 
+  it('expõe os vocabulários dos dois tipos, para quem precisa do estado de cada um', () => {
+    expect(subclassificacoes.vocabularios).toEqual([
+      subclassificacoes.doTipo(ISENCAO),
+      subclassificacoes.doTipo(ANALISE),
+    ]);
+  });
+
   it('carregar não repete a leitura que deu certo, e recarregar repete as duas', () => {
     subclassificacoes.carregar();
     expect(listarDaAnalise).toHaveBeenCalledTimes(1);
