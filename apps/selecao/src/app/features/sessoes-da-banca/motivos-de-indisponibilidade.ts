@@ -15,6 +15,8 @@ export function motivoParaAgendar(
   chamadas: readonly ChamadaDaAgendaDto[] | undefined,
 ): string | null {
   if (pessoas.length === 0) return 'Marque quem vai participar da sessão.';
+  const impedimento = motivoParaPassarOuRemarcar(pessoas);
+  if (impedimento) return impedimento;
   const [{ chamadaId }] = pessoas;
   if (pessoas.some((pessoa) => pessoa.chamadaId !== chamadaId)) {
     return 'Marque só pessoas da mesma chamada.';
@@ -38,10 +40,15 @@ function motivoDaForma(
 export function motivoParaAlterar({ acoes, forma }: SessaoAgendadaDto): string | null {
   const dados = acoes?.alterarDados;
   if (!dados?.permitida) return dados?.motivo ?? 'Não é possível alterar esta sessão.';
-  if (forma.codigo === FormaDaSessaoCodigo.PRESENCIAL || acoes?.alterarHorario?.permitida) {
-    return null;
-  }
-  return acoes?.alterarHorario?.motivo ?? 'Não é possível alterar o horário.';
+  if (forma.codigo === FormaDaSessaoCodigo.PRESENCIAL) return null;
+  return motivoParaAlterarHorario(acoes?.alterarHorario);
+}
+
+function motivoParaAlterarHorario(
+  acao: NonNullable<SessaoAgendadaDto['acoes']>['alterarHorario'] | undefined,
+): string | null {
+  if (acao?.permitida) return null;
+  return acao?.motivo ?? 'Não é possível alterar o horário.';
 }
 
 /**
@@ -55,7 +62,16 @@ export function motivoParaIncluir(
   const acao = sessao.acoes?.incluirParticipantes;
   if (!acao?.permitida) return acao?.motivo ?? 'Não é possível incluir pessoas nesta sessão.';
   if (pessoas.length === 0) return 'Marque antes quem vai entrar nesta sessão.';
+  const impedimento = motivoParaPassarOuRemarcar(pessoas);
+  if (impedimento) return impedimento;
   return motivoDasMarcadas(pessoas, sessao);
+}
+
+function motivoParaPassarOuRemarcar(pessoas: readonly PessoaMarcada[]): string | null {
+  return (
+    pessoas.find((pessoa) => pessoa.sessaoDeOrigem?.motivoParaPassarOuRemarcar)?.sessaoDeOrigem
+      ?.motivoParaPassarOuRemarcar ?? null
+  );
 }
 
 function motivoDasMarcadas(

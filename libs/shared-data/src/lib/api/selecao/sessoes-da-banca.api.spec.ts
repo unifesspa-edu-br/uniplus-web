@@ -123,4 +123,16 @@ describe('cliente das sessões da banca', () => {
     });
     expect(etag).toBe('"6"');
   });
+
+  it('registra faltas na chamada com a chave e sem If-Match', () => {
+    const pedido = { sessoes: [] };
+    api.registrarFaltas(LOCAL, 'c1', pedido, withIdempotencyKey('chave')).subscribe();
+    const { request } = http.expectOne(`${BANCA}/chamadas/c1/presencas`);
+    expect([request.method, request.body]).toEqual(['POST', pedido]);
+    expect(request.headers.get('Idempotency-Key')).toBe('chave');
+    expect(request.headers.has('If-Match')).toBe(false);
+    expect(request.headers.get('Accept')).toBe(
+      'application/vnd.uniplus.sessao-da-banca-gravada.v1+json',
+    );
+  });
 });

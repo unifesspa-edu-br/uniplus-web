@@ -19,6 +19,7 @@ export type PedidoDeAgendamentoDto = Esquemas['AgendarSessaoDaBancaRequest'];
 export type PedidoDeAlteracaoDto = Esquemas['AlterarSessaoDaBancaRequest'];
 export type PedidoDeInclusaoDto = Esquemas['IncluirParticipantesNaSessaoRequest'];
 export type PedidoDePresencasDto = Esquemas['RegistrarPresencasRequest'];
+export type PedidoDeFaltasDto = Esquemas['RegistrarPresencasDaChamadaRequest'];
 export type InformarLinksDaSessaoRequest = Esquemas['InformarLinksDaSessaoRequest'];
 export type PresencaNaSessaoRequest = Esquemas['PresencaNaSessaoRequest'];
 export type SessaoGravadaDto = Esquemas['SessaoDaBancaGravadaDto'];

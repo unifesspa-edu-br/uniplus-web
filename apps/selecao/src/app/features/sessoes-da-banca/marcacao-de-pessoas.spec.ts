@@ -54,6 +54,9 @@ describe('marcação de pessoas', () => {
 
     expect(marcacao.pessoas()).toHaveLength(100);
     expect(marcacao.cheia()).toBe(true);
+    marcacao.alternar(pessoa(0));
+    expect(marcacao.marcada('v0')).toBe(false);
+    expect(marcacao.pessoas()).toHaveLength(99);
   });
 
   it('acaba quando a banca ou a chamada em vista muda', () => {

@@ -20,6 +20,24 @@ const pessoa = (convocacaoId: string, chamadaId: string) => ({
 });
 
 describe('por que não se agenda', () => {
+  it('mostra o impedimento de remarcar em agendar e incluir', () => {
+    const marcada = {
+      ...pessoa('a', 'c1'),
+      sessaoDeOrigem: {
+        versaoDaSessao: 1,
+        inicio: 'i',
+        termino: 't',
+        presenca: null,
+        frequenciaDisponivel: true,
+        registrarFalta: { permitida: true },
+        motivoParaPassarOuRemarcar: 'A remarcação não é permitida.',
+      },
+    };
+    expect(motivoParaAgendar([marcada], RESUMO.chamadas)).toBe('A remarcação não é permitida.');
+    expect(motivoParaIncluir([marcada], sessaoPresencial({ acoes: ACOES }))).toBe(
+      'A remarcação não é permitida.',
+    );
+  });
   it.each([
     [[pessoa('a', 'c1'), pessoa('b', 'c1')], RESUMO.chamadas, null],
     [[pessoa('a', 'c2')], RESUMO.chamadas, null],

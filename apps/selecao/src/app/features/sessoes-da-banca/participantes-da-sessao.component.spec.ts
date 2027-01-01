@@ -8,7 +8,11 @@ import { ParticipantesDaSessaoComponent } from './participantes-da-sessao.compon
 import { ACOES, sessaoPorVideo, sessaoPresencial } from './sessoes-da-banca.testing';
 
 function mostrar(sessao: SessaoAgendadaDto): string {
-  TestBed.configureTestingModule({ providers: [{ provide: MarcacaoDePessoas, useValue: {} }] });
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: MarcacaoDePessoas, useValue: { marcada: () => false, cheia: () => false } },
+    ],
+  });
   const fixture = TestBed.createComponent(ParticipantesDaSessaoComponent);
   fixture.componentRef.setInput('linha', linhaDaSessao(sessao, []));
   fixture.detectChanges();
@@ -21,6 +25,59 @@ function comPresenca(presenca: PresencaNaSessaoDto): SessaoAgendadaDto {
 }
 
 describe('presença dos participantes da sessão', () => {
+  it('não oferece marcação para registrar falta em videoconferência ainda não iniciada', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MarcacaoDePessoas, useValue: { marcada: () => false, cheia: () => false } },
+      ],
+    });
+    const fixture = TestBed.createComponent(ParticipantesDaSessaoComponent);
+    fixture.componentRef.setInput(
+      'linha',
+      linhaDaSessao(
+        sessaoPorVideo({
+          registrarPresenca: { permitida: true },
+          registrarFalta: { permitida: false, motivo: 'A sessão ainda não começou.' },
+        }),
+        [],
+      ),
+    );
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('input')).toBeNull();
+    expect(host.textContent).not.toContain('Ninguém pode sair desta sessão.');
+  });
+  it('quem registra falta marca em videoconferência mesmo sem poder remarcar', () => {
+    const marcacao = { marcada: () => false, cheia: () => false, alternar: vi.fn() };
+    TestBed.configureTestingModule({
+      providers: [{ provide: MarcacaoDePessoas, useValue: marcacao }],
+    });
+    const sessao = sessaoPorVideo({
+      registrarPresenca: { permitida: true },
+      registrarFalta: { permitida: true },
+    });
+    const pessoa = {
+      ...sessao.participantes[0],
+      remarcar: { permitida: false, motivo: 'Não pode remarcar.', exigeMotivoDaRemarcacao: false },
+    };
+    const fixture = TestBed.createComponent(ParticipantesDaSessaoComponent);
+    fixture.componentRef.setInput(
+      'linha',
+      linhaDaSessao({ ...sessao, participantes: [pessoa] }, []),
+    );
+    fixture.detectChanges();
+    const caixa = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input');
+    expect(caixa?.getAttribute('aria-disabled')).toBeNull();
+    caixa?.click();
+    expect(marcacao.alternar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sessaoDeOrigem: expect.objectContaining({
+          motivoParaPassarOuRemarcar: 'Não pode remarcar.',
+          versaoDaSessao: sessao.versaoDaSessao,
+        }),
+      }),
+    );
+  });
   it('impede a escolha de pessoa que não pode ser remarcada e mostra o motivo', () => {
     const marcacao = { marcada: () => false, cheia: () => false, alternar: vi.fn() };
     TestBed.configureTestingModule({

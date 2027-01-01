@@ -62,6 +62,8 @@
 } @if (estado.banca()?.podeAgendar) {
 <sel-pessoas-sem-sessao />
 <h2>Sessões agendadas</h2>
+} @else if (haMarcacaoPorFalta()) {
+<p id="sessoes-limite">Só é possível marcar 100 pessoas por vez.</p>
 }
 <p class="sr-only" role="status">{{ situacaoDaLista() }}</p>
 <ui-falha-de-leitura titulo="Não foi possível carregar as sessões" [leitura]="leituraDaLista" />

@@ -8,6 +8,7 @@ import {
   clicar,
   marcar,
   montar,
+  pedidoDaLista,
   responder,
   responderReleitura,
   sessaoPresencial,
@@ -49,6 +50,24 @@ async function relerComMotivo(montagem: Montagem): Promise<void> {
 }
 
 describe('marcação após registrar presença', () => {
+  it('mantém a marca ao mudar de página das sessões e voltar', async () => {
+    const sessao = sessaoPresencial({ acoes: acoesDaSessao(), registrarPresenca: PERMITIDA });
+    const montagem = await montar();
+    await responder(montagem, {
+      sessoes: [sessao],
+      link: '<https://api.exemplo.invalid?cursor=segunda>; rel="next"',
+    });
+    await marcar(montagem.tela, '20270000123');
+    await clicar(montagem.tela, 'Próximo', 'nav[aria-label="Paginação das sessões"]');
+    pedidoDaLista(montagem.http).flush([], {
+      headers: { Link: '<https://api.exemplo.invalid?cursor=primeira>; rel="prev"' },
+    });
+    await assentar(montagem.tela);
+    await clicar(montagem.tela, 'Anterior', 'nav[aria-label="Paginação das sessões"]');
+    pedidoDaLista(montagem.http).flush([sessao]);
+    await assentar(montagem.tela);
+    expect(marcada('20270000123')).toBe(true);
+  });
   it('desmarca somente quem teve registro enviado e usa os dados da nova leitura', async () => {
     const sessao = sessaoPresencial({ acoes: acoesDaSessao(), registrarPresenca: PERMITIDA });
     const montagem = await montar();
