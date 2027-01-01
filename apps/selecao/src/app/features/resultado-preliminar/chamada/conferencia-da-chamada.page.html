@@ -12,7 +12,7 @@
     <button
       type="button"
       class="btn btn--secondary"
-      [uiIndisponivelPeloMotivo]="lendo() ? 'conferencia-em-andamento' : null"
+      [uiIndisponivelPeloMotivo]="motivoParaNaoConferir()"
       (click)="conferirDeNovo()"
     >
       Conferir de novo
@@ -22,6 +22,10 @@
 
 @if (lendo()) {
 <p class="u-body-sm" id="conferencia-em-andamento">A conferência está em andamento.</p>
+} @else if (leitura.situacao() === 'falha' && conferencia()) {
+<p class="u-body-sm" id="conferencia-por-reler">
+  Os dados abaixo são da última leitura. Tente carregar de novo antes de fechar a lista.
+</p>
 }
 <p role="status" class="u-body-sm">{{ anuncio() }}</p>
 
@@ -31,7 +35,7 @@
     naoEncontrada="Resultado não encontrado ou sem permissão nesta fase"
   />
 
-  @if (leitura.situacao() === 'lida' && conferencia(); as dados) {
+  @if (conferencia(); as dados) {
   <ui-lista-de-dados variante="em-linha">
     @for (dado of resumo(); track dado.rotulo) {
     <ng-template uiDado [rotulo]="dado.rotulo" [valor]="dado.valor" />
@@ -39,6 +43,13 @@
   </ui-lista-de-dados>
 
   <sel-o-que-impede-publicar [impedimentos]="dados.impedimentos" />
+  <sel-lista-da-chamada
+    [chamada]="chamada()"
+    [conferencia]="dados"
+    [esperaDaConferencia]="esperaDaConferencia()"
+    (respondido)="relerDepoisDoFechamento()"
+    (acessoRecusado)="retirarSemAcesso($event)"
+  />
   <sel-bancas-do-resultado [bancas]="dados.bancas" />
   <sel-envio-dos-documentos [conferencia]="dados" />
   <sel-politica-da-chamada [politica]="dados.politicaDeDivulgacao" />

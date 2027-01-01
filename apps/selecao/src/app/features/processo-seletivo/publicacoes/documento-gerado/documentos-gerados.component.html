@@ -1,5 +1,7 @@
 <section aria-labelledby="resultado-documento-titulo">
-  <h2 #titulo id="resultado-documento-titulo" tabindex="-1">Documento do resultado</h2>
+  <h2 #titulo id="resultado-documento-titulo" tabindex="-1" [class]="classeDoTitulo()">
+    {{ textos().titulo }}
+  </h2>
 
   <p id="resultado-documento-andamento" role="status">{{ andamento() }}</p>
 
@@ -10,27 +12,21 @@
     <ui-alert variant="warning" heading="Os dados mudaram durante a geração" />
   }
   @if (desatualizado()) {
-    <ui-alert variant="warning" heading="Os dados mudaram depois que o documento foi gerado" />
+    <ui-alert variant="warning" [heading]="textos().desatualizado" />
   }
   @if (substituido()) {
-    <ui-alert
-      variant="warning"
-      heading="Há um documento mais recente. Use Conferir de novo para vê-lo."
-    />
+    <ui-alert variant="warning" [heading]="textos().substituido" />
   }
   @if (mensagensDaRecusa().length > 0) {
-    <ui-alert
-      variant="danger"
-      [heading]="mensagensDaRecusa() | tituloDoAviso: 'Não foi possível gerar o documento'"
-    >
-      <ul>
+    <ui-alert variant="danger" [heading]="mensagensDaRecusa() | tituloDoAviso: textos().recusa">
+      <ul class="wrap-anywhere">
         @for (mensagem of mensagensDaRecusa(); track mensagem) {
           <li>{{ mensagem }}</li>
         }
       </ul>
     </ui-alert>
   }
-  <ui-falha-de-leitura titulo="Não foi possível consultar o documento" [leitura]="leitura()" />
+  <ui-falha-de-leitura [titulo]="textos().falhaDaConsulta" [leitura]="leitura()" />
   @if (parouDeAcompanhar()) {
     <ui-alert variant="info" heading="A geração ainda não terminou">
       <span alertaAcoes>
@@ -46,7 +42,7 @@
       type="button"
       class="btn btn--primary"
       [attr.aria-disabled]="ocupado() ? 'true' : null"
-      [attr.aria-describedby]="ocupado() ? 'resultado-documento-andamento' : null"
+      [attr.aria-describedby]="ocupado() ? motivoDaEspera() : null"
       (click)="gerar.emit(); titulo.focus()"
     >
       {{ texto }}

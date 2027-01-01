@@ -12,10 +12,11 @@ import {
 import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 
 import { resumoDaRecusa } from '../../wizard/shared/resumo-da-recusa';
+import { TEXTOS_DO_DOCUMENTO } from './textos-do-documento-gerado';
 
 const { PRONTO, FALHOU, DESCARTADO, SUBSTITUIDO } = SituacaoDoDocumentoDoResultadoCodigo;
 
-/** O documento do resultado: pedir a geração e saber como anda. */
+/** O documento que o sistema gera: pedir a geração e saber como anda. */
 @Component({
   selector: 'sel-documentos-gerados',
   standalone: true,
@@ -24,6 +25,10 @@ const { PRONTO, FALHOU, DESCARTADO, SUBSTITUIDO } = SituacaoDoDocumentoDoResulta
   templateUrl: './documentos-gerados.component.html',
 })
 export class DocumentosGeradosComponent {
+  readonly textos = input(TEXTOS_DO_DOCUMENTO);
+  readonly classeDoTitulo = input('');
+  /** `id` do texto que diz por que o botão de gerar está indisponível. */
+  readonly motivoDaEspera = input('resultado-documento-andamento');
   readonly documento = input<DocumentoDoResultadoDto | null>(null);
   /** Há um documento pedido que ainda não foi lido. */
   readonly porLer = input(false);
@@ -42,11 +47,12 @@ export class DocumentosGeradosComponent {
   readonly atualizar = output<void>();
 
   protected readonly andamento = computed(() => {
-    if (this.pedindo()) return 'Pedindo a geração do documento…';
+    const textos = this.textos();
+    if (this.pedindo()) return textos.pedindo;
     const documento = this.documento();
-    if (documento !== null) return `Documento: ${documento.situacao.rotulo}.`;
+    if (documento !== null) return textos.situacao(documento);
     if (this.porLer() && this.leitura().visivel()) return '';
-    return this.porLer() ? 'Consultando o documento…' : 'Nenhum documento foi gerado.';
+    return this.porLer() ? textos.consultando : textos.nenhum;
   });
 
   protected readonly falhou = computed(() => this.documento()?.situacao.codigo === FALHOU);
@@ -62,9 +68,10 @@ export class DocumentosGeradosComponent {
    */
   protected readonly textoDeGerar = computed(() => {
     if (this.publicado() || this.porLer()) return null;
-    if (this.documento() === null) return 'Gerar documento';
+    if (this.documento() === null) return this.textos().gerar;
     const desatualizado = this.pronto() && this.desatualizado();
-    return this.falhou() || this.descartado() || desatualizado ? 'Gerar de novo' : null;
+    const refaz = this.falhou() || this.descartado() || desatualizado;
+    return refaz ? this.textos().gerarDeNovo : null;
   });
   private readonly pronto = computed(() => this.documento()?.situacao.codigo === PRONTO);
 

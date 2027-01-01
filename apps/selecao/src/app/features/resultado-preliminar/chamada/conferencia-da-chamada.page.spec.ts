@@ -202,4 +202,16 @@ describe('ConferenciaDaChamadaPage', () => {
     expect(tela.raiz().querySelector('table')).toBeNull();
     expect(tela.pedidos(PESSOAS)).toHaveLength(0);
   });
+
+  it('se a releitura falha, mantém os dados e não relê as pessoas', async () => {
+    const tela = await abrir(conferencia());
+
+    await tela.clicar('Conferir de novo');
+    const falha = { title: 'Indisponível', status: 500 };
+    await tela.responder(CONFERENCIA, falha, { status: 500 });
+
+    expect(linhas(tela)).toHaveLength(2);
+    expect(tela.texto()).toContain('Não foi possível carregar');
+    expect(tela.pedidos(PESSOAS)).toHaveLength(0);
+  });
 });
