@@ -37,7 +37,7 @@ import { ConfirmarPublicacaoDialogComponent } from './confirmar-publicacao-dialo
 import { consultarProposta } from './consulta-da-proposta';
 import { ConvocadosDaPropostaComponent } from './convocados-da-proposta.component';
 import { SEM_PROCESSO_PUBLICADO, acharFaseDasChamadas } from './fase-das-chamadas';
-import { faltamParaPublicar } from './permissoes-da-publicacao';
+import { faltamParaPublicar, NOME_DA_PERMISSAO_DE_CONSULTA } from './permissoes-da-publicacao';
 import { PeriodoDoEnvioComponent } from './periodo-do-envio.component';
 import { criarPublicacao } from './publicacao-da-chamada';
 import { TotaisDaPropostaComponent } from './totais-da-proposta.component';
@@ -99,6 +99,16 @@ export class PublicarChamadaPage {
   protected readonly acessosQueFaltam = computed(() => faltamParaPublicar(this.permissoes));
   private readonly chaveDaPagina = computed(() => `${this.processoId()}|${this.faseChave()}`);
   protected readonly publicacao = criarPublicacao(this.fase.endereco, this.chaveDaPagina);
+  protected readonly nomeDaConsulta = NOME_DA_PERMISSAO_DE_CONSULTA;
+  /** O envio já feito mostra o resultado, mesmo que a conta perca o acesso antes da resposta. */
+  protected readonly confirmacaoNaTela = computed(
+    () => this.acessosQueFaltam().length === 0 || this.publicacao.pedido.envio.enviando(),
+  );
+  /** O número da chamada publicada que a conta não pode abrir. */
+  protected readonly publicadaSemAbrir = linkedSignal<string, number | null>({
+    source: this.chaveDaPagina,
+    computation: () => null,
+  });
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
   private readonly avisosDaPublicacao = inject(AvisosDaPublicacao);
@@ -150,6 +160,7 @@ export class PublicarChamadaPage {
 
   constructor() {
     this.preencherComONumeroSugerido();
+    this.fecharAConfirmacaoSemAcesso();
     let anterior: string | null = null;
     effect(() => {
       const atual = this.chaveDaPagina();
@@ -177,19 +188,28 @@ export class PublicarChamadaPage {
   }
 
   protected abrirAPublicada(chamada: ChamadaPublicadaDto): void {
+    if (!this.permissoes.temAlguma(PERMISSAO.ingresso.chamadasConsultar)) {
+      this.publicadaSemAbrir.set(chamada.numero);
+      this.focarOTitulo();
+      return;
+    }
     this.avisosDaPublicacao.guardar(chamada);
     void this.router.navigate(['..', chamada.id], { relativeTo: this.rota });
   }
 
   /** A lista que mudou e o número usado pedem leitura nova antes de outra tentativa. */
   protected atualizarDepoisDaRecusa(codigos: readonly string[]): void {
+    if (this.acessosQueFaltam().length === 0) this.relerDepoisDaRecusa(codigos);
+    afterNextRender(() => this.focarDepoisDaRecusa(), { injector: this.injector });
+  }
+
+  private relerDepoisDaRecusa(codigos: readonly string[]): void {
     if (codigos.some((codigo) => codigo.endsWith('proposta_mudou'))) this.relerOsTotais();
     const numero = this.consulta.consultado();
     // A leitura dos totais recusa o número usado junto do campo e relê as chamadas.
     if (numero !== null && codigos.some((codigo) => codigo.endsWith('numero_ja_usado'))) {
       this.consulta.consultar(numero);
     }
-    afterNextRender(() => this.focarDepoisDaRecusa(), { injector: this.injector });
   }
 
   protected relerOsTotais(): void {
@@ -214,8 +234,22 @@ export class PublicarChamadaPage {
     });
   }
 
+  private fecharAConfirmacaoSemAcesso(): void {
+    effect(() => {
+      if (this.confirmacaoNaTela() || this.publicacao.aConfirmar() === null) return;
+      untracked(() => {
+        this.publicacao.aConfirmar.set(null);
+        this.focarOTitulo();
+      });
+    });
+  }
+
   private focarONumero(): void {
     afterNextRender(() => this.campo()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  private focarOTitulo(): void {
+    afterNextRender(() => this.titulo()?.focus(), { injector: this.injector });
   }
 
   private focarDepoisDaRecusa(): void {

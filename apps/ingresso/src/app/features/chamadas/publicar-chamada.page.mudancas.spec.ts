@@ -1,4 +1,6 @@
+import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
+import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   CHAMADA,
   PROCESSO_ID,
@@ -235,5 +237,157 @@ describe('mudanças durante a publicação da chamada', () => {
     expect(avisos[0].textContent).toContain('Confira quem assina.');
     expect(avisos[0].querySelector('[role="alert"]')?.getAttribute('aria-live')).toBe('assertive');
     expect(document.activeElement).toBe(tela.host.querySelector('#ing-numero'));
+  });
+
+  it('perde o acesso de publicar durante o envio: avisa e abre a chamada', async () => {
+    await abrir();
+    await preencher();
+    await clicar('Publicar chamada');
+    await clicar('Confirmar a publicação');
+    const envio = tela.api.expectOne((r) => r.url === ROTA_DAS_CHAMADAS && r.method === 'POST');
+    conceder(...permissoes.filter((p) => p !== 'ingresso:chamadas:publicar'));
+    await tela.propagar();
+    expect(tela.texto()).toContain('com 30 convocados');
+    const notificacoes = TestBed.inject(NotificationService);
+    envio.flush({ ...CHAMADA, id: 'publicada' }, { status: 201, statusText: 'Created' });
+    await tela.propagar();
+    expect(notificacoes.notifications().map((n) => n.title)).toContain('Chamada publicada');
+    expect(tela.navegar).toHaveBeenCalledWith(['..', 'publicada'], expect.anything());
+  });
+
+  it('perde o acesso durante o envio e a API recusa: mostra o motivo', async () => {
+    await abrir();
+    await preencher();
+    await clicar('Publicar chamada');
+    await clicar('Confirmar a publicação');
+    const envio = tela.api.expectOne((r) => r.url === ROTA_DAS_CHAMADAS && r.method === 'POST');
+    conceder(...permissoes.filter((p) => p !== 'ingresso:chamadas:publicar'));
+    await tela.propagar();
+    const tipo = 'https://erros.uniplus.unifesspa.edu.br/uniplus.ingresso.chamada';
+    envio.flush(
+      {
+        type: `${tipo}.sem_permissao_para_publicar`,
+        title: 'Recusado',
+        status: 403,
+        code: 'uniplus.ingresso.chamada.sem_permissao_para_publicar',
+        detail: 'Acesso recusado na unidade.',
+        traceId: 't1',
+      },
+      {
+        status: 403,
+        statusText: 'Forbidden',
+        headers: { 'Content-Type': 'application/problem+json' },
+      },
+    );
+    await tela.propagar();
+    const avisos = [...tela.host.querySelectorAll('ui-alert')].filter((aviso) =>
+      aviso.textContent?.includes('A chamada não foi publicada'),
+    );
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0].textContent).toContain('Acesso recusado na unidade.');
+    expect(document.activeElement).toBe(tela.host.querySelector('#ing-numero'));
+    const botoes = [...tela.host.querySelectorAll('button')];
+    expect(botoes.some((b) => b.textContent?.trim() === 'Publicar chamada')).toBe(false);
+  });
+
+  it('a proposta mudou e a conta perdeu o acesso: mostra o motivo sem reler os totais', async () => {
+    await abrir();
+    await preencher();
+    await clicar('Publicar chamada');
+    await clicar('Confirmar a publicação');
+    const envio = tela.api.expectOne((r) => r.url === ROTA_DAS_CHAMADAS && r.method === 'POST');
+    conceder(...permissoes.filter((p) => p !== 'ingresso:chamadas:publicar'));
+    await tela.propagar();
+    const tipo = 'https://erros.uniplus.unifesspa.edu.br/uniplus.ingresso.chamada';
+    envio.flush(
+      {
+        type: `${tipo}.proposta_mudou`,
+        title: 'Recusado',
+        status: 409,
+        code: 'uniplus.ingresso.chamada.proposta_mudou',
+        detail: 'A proposta mudou desde a consulta.',
+        traceId: 't1',
+      },
+      {
+        status: 409,
+        statusText: 'Conflict',
+        headers: { 'Content-Type': 'application/problem+json' },
+      },
+    );
+    await tela.propagar();
+    const avisos = [...tela.host.querySelectorAll('ui-alert')].filter((aviso) =>
+      aviso.textContent?.includes('A chamada não foi publicada'),
+    );
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0].textContent).toContain('A proposta mudou desde a consulta.');
+    expect(() => tela.api.expectOne((r) => r.url === rotaProposta)).toThrow();
+  });
+
+  it.each([
+    ['sem a permissão de consultar', permissoes.filter((p) => p !== 'ingresso:chamadas:consultar')],
+    ['sem nenhuma permissão', []],
+  ])('publicada sem poder consultar: avisa e explica o que falta — %s', async (_, codigos) => {
+    await abrir();
+    await preencher();
+    await clicar('Publicar chamada');
+    await clicar('Confirmar a publicação');
+    const envio = tela.api.expectOne((r) => r.url === ROTA_DAS_CHAMADAS && r.method === 'POST');
+    conceder(...codigos);
+    await tela.propagar();
+    envio.flush({ ...CHAMADA, id: 'publicada' }, { status: 201, statusText: 'Created' });
+    await tela.propagar();
+    const avisos = [...tela.host.querySelectorAll('ui-alert')].filter((aviso) =>
+      aviso.textContent?.includes('Falta acesso para abrir a chamada'),
+    );
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0].textContent).toContain(
+      'A 1ª chamada foi publicada. Para abri-la, a sua conta precisa da permissão «Consultar chamadas».',
+    );
+    expect(avisos[0].textContent).toContain('Peça o acesso à gestão de acessos.');
+    expect(document.activeElement).toBe(tela.host.querySelector('h1'));
+    expect(tela.navegar).not.toHaveBeenCalled();
+    const botoes = [...tela.host.querySelectorAll('button')];
+    expect(botoes.some((b) => b.textContent?.trim() === 'Publicar chamada')).toBe(false);
+  });
+
+  it('sem resposta e sem acesso: não oferece repetir; com o acesso de volta, repete com a mesma chave', async () => {
+    await abrir();
+    await preencher();
+    await clicar('Publicar chamada');
+    await clicar('Confirmar a publicação');
+    const primeiro = tela.api.expectOne((r) => r.url === ROTA_DAS_CHAMADAS && r.method === 'POST');
+    conceder(...permissoes.filter((p) => p !== 'ingresso:chamadas:publicar'));
+    await tela.propagar();
+    expect(tela.texto()).toContain('com 30 convocados');
+    primeiro.error(new ProgressEvent('error'));
+    await tela.propagar();
+    expect(tela.texto()).not.toContain('com 30 convocados');
+    expect(document.activeElement).toBe(tela.host.querySelector('h1'));
+    const botoes = [...tela.host.querySelectorAll('button')];
+    expect(botoes.some((b) => b.textContent?.trim() === 'Repetir a publicação')).toBe(false);
+    conceder(...permissoes);
+    await tela.propagar();
+    await clicar('Repetir a publicação');
+    await clicar('Repetir envio');
+    const repetido = tela.api.expectOne((r) => r.url === ROTA_DAS_CHAMADAS && r.method === 'POST');
+    expect(repetido.request.headers.get('Idempotency-Key')).toBe(
+      primeiro.request.headers.get('Idempotency-Key'),
+    );
+    repetido.flush({ ...CHAMADA, id: 'publicada' }, { status: 201, statusText: 'Created' });
+    await tela.propagar();
+  });
+
+  it('perde o acesso com a confirmação aberta: fecha e não reabre', async () => {
+    await abrir();
+    await preencher();
+    await clicar('Publicar chamada');
+    expect(tela.texto()).toContain('com 30 convocados');
+    conceder(...permissoes.filter((p) => p !== 'ingresso:chamadas:publicar'));
+    await tela.propagar();
+    expect(tela.texto()).not.toContain('com 30 convocados');
+    expect(document.activeElement).toBe(tela.host.querySelector('h1'));
+    conceder(...permissoes);
+    await tela.propagar();
+    expect(tela.texto()).not.toContain('com 30 convocados');
   });
 });
