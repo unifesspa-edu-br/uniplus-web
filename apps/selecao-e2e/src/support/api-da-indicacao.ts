@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test';
+import type { PeriodoDeTrabalhoDto } from '@uniplus/shared-data/selecao';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
 import { CORS, SEM_CONTEUDO, problema } from './api-da-unidade-da-fase';
 import { isolarDaApi } from './isolar-da-api';
@@ -90,13 +91,23 @@ const BANCAS = [
     bancaId: 'banca-1',
     numero: 1,
     prontaParaReceber: true,
+    periodosDeTrabalho: [
+      { numeroDaChamada: 1, iniciaEm: '2027-02-01T12:00:00Z', terminaEm: '2027-02-01T14:00:00Z' },
+      { numeroDaChamada: 2, iniciaEm: '2027-02-02T12:00:00Z', terminaEm: '2027-02-02T14:00:00Z' },
+    ] satisfies readonly PeriodoDeTrabalhoDto[],
     integrantes: [
       { nome: 'Zilda Exemplo', funcao: { codigo: 'PRESIDENCIA', rotulo: 'Presidência' } },
       { nome: 'Bruno Exemplo', funcao: { codigo: 'VICE_PRESIDENCIA', rotulo: 'Vice-presidência' } },
       { nome: 'Ágata Exemplo', funcao: { codigo: 'INTEGRANTE', rotulo: 'Integrante' } },
     ],
   },
-  { bancaId: 'banca-2', numero: 2, prontaParaReceber: false, integrantes: [] },
+  {
+    bancaId: 'banca-2',
+    numero: 2,
+    prontaParaReceber: false,
+    integrantes: [],
+    periodosDeTrabalho: [],
+  },
 ];
 
 const MODO_MANUAL = {
@@ -116,6 +127,7 @@ function analises() {
     bancaDeclaradaId: ID_DA_ANALISE,
     etapaId: null,
     podeAlterar: true,
+    faseOrganizadaEmChamadas: true,
     rotulo: 'Banca de análise dos documentos',
     tipo: { codigo: 'BANCA_ANALISE_DOCUMENTAL', rotulo: 'Análise' },
     modalidades: [],

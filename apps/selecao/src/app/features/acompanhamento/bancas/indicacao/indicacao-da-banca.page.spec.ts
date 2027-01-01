@@ -27,6 +27,10 @@ import {
 
 const PREFIXO = 'uniplus.selecao.indicacao_de_banca.';
 const UMA = 'Inscrição 2027000001, chamada 1';
+const PERIODOS = [
+  { numeroDaChamada: 1, iniciaEm: '2027-02-01T12:00:00Z', terminaEm: '2027-02-01T14:00:00Z' },
+  { numeroDaChamada: 2, iniciaEm: '2027-02-02T12:00:00Z', terminaEm: '2027-02-02T14:00:00Z' },
+];
 
 describe('IndicacaoDaBancaPage', () => {
   let pagina: PaginaMontada;
@@ -39,6 +43,15 @@ describe('IndicacaoDaBancaPage', () => {
   async function confirmarAsDuas(): Promise<void> {
     pagina = await abrirComPessoas();
     await confirmarTodas(pagina.fixture);
+  }
+
+  async function abrirComHorarios(periodosDeTrabalho: typeof PERIODOS): Promise<HTMLElement> {
+    const analise = analiseParaIndicar();
+    const banca = { ...analise.bancas[0], periodosDeTrabalho };
+    pagina = await abrirComPessoas({ ...analise, bancas: [banca] });
+    await marcar(pagina.fixture, UMA);
+    await clicarEm('Indicar banca para 1 pessoa');
+    return pagina.fixture.nativeElement as HTMLElement;
   }
 
   it('mostra cada pessoa com o nome, a situação, a banca e o total', async () => {
@@ -282,6 +295,29 @@ describe('IndicacaoDaBancaPage', () => {
 
     expect(tela()).toContain(
       'Zilda Exemplo (Presidência), Bruno Exemplo (Vice-presidência), Pessoa sem nome informado.',
+    );
+  });
+
+  it('mostra somente os períodos da chamada na escolha e na confirmação', async () => {
+    const host = await abrirComHorarios(PERIODOS);
+    expect(host.querySelector('ui-escolha-com-explicacao')?.textContent).toContain(
+      '01/02/2027 às 09:00 a 01/02/2027 às 11:00',
+    );
+    expect(host.querySelector('ui-escolha-com-explicacao')?.textContent).not.toContain(
+      '02/02/2027',
+    );
+    expect(host.querySelectorAll('.indicacao__descricao')[1]?.textContent).toContain(
+      '01/02/2027 às 09:00 a 01/02/2027 às 11:00',
+    );
+  });
+
+  it('informa ausência de horários na chamada na escolha e na confirmação', async () => {
+    const host = await abrirComHorarios([PERIODOS[1]]);
+    expect(host.querySelector('ui-escolha-com-explicacao')?.textContent).toContain(
+      'Horários não informados',
+    );
+    expect(host.querySelectorAll('.indicacao__descricao')[1]?.textContent).toContain(
+      'Horários não informados',
     );
   });
 

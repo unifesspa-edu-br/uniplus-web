@@ -17,6 +17,7 @@ import {
   IndicacaoDaBancaApi,
   type AnaliseComBancasDto,
   type LocalDaChamada,
+  type BancaDaAnaliseDto,
   type ConvocacaoDaAnaliseDto,
 } from '@uniplus/shared-data/selecao';
 import {
@@ -29,7 +30,7 @@ import {
   recusaVista,
 } from '@uniplus/shared-ui/components';
 
-import { descricaoDaBanca } from './descricao-da-banca';
+import { descricaoDaBanca, horariosDaBanca } from './descricao-da-banca';
 import { EnviosDaIndicacao, type IndicacaoEnviada } from './envios-da-indicacao';
 import { convocacoesRecusadas, motivosPorPessoa } from './recusas-por-pessoa';
 import {
@@ -93,13 +94,16 @@ export class IndicarBancaDialogComponent {
   protected readonly naoProntas = computed(() =>
     this.analise()
       .bancas.filter((banca) => !banca.prontaParaReceber)
-      .map((banca) => ({ ...banca, descricao: descricaoDaBanca(banca) })),
+      .map((banca) => ({
+        ...banca,
+        descricao: this.descricaoDa(banca),
+      })),
   );
   protected readonly opcoes = computed(() =>
     this.prontas().map((banca) => ({
       codigo: banca.bancaId,
       rotulo: `Banca ${banca.numero}`,
-      descricao: descricaoDaBanca(banca),
+      descricao: this.descricaoDa(banca),
     })),
   );
   /** O que se envia: o pedido sem confirmação, se houver, ou a seleção. */
@@ -107,6 +111,13 @@ export class IndicarBancaDialogComponent {
     () => this.pedidoIncerto().pendente()?.pessoas ?? this.pessoas(),
   );
   private readonly numeroDaChamada = computed(() => this.doEnvio()[0]?.chamada.numero ?? null);
+  private readonly chamadaDosHorarios = computed(() =>
+    this.analise().faseOrganizadaEmChamadas ? this.numeroDaChamada() : null,
+  );
+  protected readonly descricaoDaEscolhida = computed(() => {
+    const banca = this.analise().bancas.find(({ bancaId }) => bancaId === this.escolhida());
+    return banca === undefined ? '' : this.descricaoDa(banca);
+  });
   private readonly numeroDaEscolhida = computed(
     () => this.prontas().find((banca) => banca.bancaId === this.escolhida())?.numero ?? null,
   );
@@ -137,6 +148,10 @@ export class IndicarBancaDialogComponent {
       if (this.aberto() && this.pedidoIncerto().aceitaSemDono())
         untracked(() => this.concluirRetomado());
     });
+  }
+
+  private descricaoDa(banca: BancaDaAnaliseDto): string {
+    return `${descricaoDaBanca(banca)}\n${horariosDaBanca(banca, this.chamadaDosHorarios())}`;
   }
 
   protected fechar(aberto: boolean): void {

@@ -21,6 +21,7 @@
     }
     @if (opcoes().length > 0) {
       <ui-escolha-com-explicacao
+        class="indicacao__descricao"
         [prefixoDoId]="idDoCorpo + '-banca'"
         legenda="Banca que receberá as pessoas"
         [opcoes]="opcoes()"
@@ -38,7 +39,7 @@
         @for (banca of naoProntas(); track banca.bancaId) {
           <li>
             Banca {{ banca.numero }}: a composição {{ composicaoQueImpede }}
-            <div class="field__hint">{{ banca.descricao }}</div>
+            <div class="field__hint indicacao__descricao">{{ banca.descricao }}</div>
           </li>
         }
       </ul>
@@ -47,6 +48,7 @@
       <p>
         <strong>{{ pergunta }}</strong> A indicação não se troca nesta tela.
       </p>
+      <p class="field__hint indicacao__descricao">{{ descricaoDaEscolhida() }}</p>
     }
     @if (motivo(); as texto) {
       <p class="field__hint" [id]="idDoMotivo">{{ texto }}</p>

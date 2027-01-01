@@ -90,6 +90,21 @@ test.describe('Indicação da banca pela unidade', () => {
     expect(servidor.indicacoes).toHaveLength(1);
   });
 
+  test('mostra os horários da chamada na escolha e na confirmação', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await abrir(page, servidorDaIndicacao());
+    await selecionarTodas(page);
+    const escolha = janela(page).locator('ui-escolha-com-explicacao');
+    const confirmacao = janela(page).locator('p.indicacao__descricao');
+    await expect(escolha).toContainText('01/02/2027 às 09:00 a 01/02/2027 às 11:00');
+    await expect(escolha).not.toContainText('02/02/2027');
+    await expect(confirmacao).toContainText('01/02/2027 às 09:00 a 01/02/2027 às 11:00');
+    for (const texto of [escolha, confirmacao]) {
+      expect(await texto.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    }
+    await conferirAcessibilidadeDaTela(page);
+  });
+
   test('na recusa diz que nada foi gravado, quem já tem banca, e atualiza a lista', async ({
     page,
   }) => {

@@ -126,7 +126,7 @@ test.describe('Recursos que aguardam banca', () => {
     await expect(indicar(page)).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByText('Pessoa Integrante')).toBeVisible();
     await expect(
-      page.getByText('01/01/2027 09:00 a 01/01/2027 11:00', { exact: true }),
+      page.getByText('Chamada 1: 01/01/2027 às 09:00 a 01/01/2027 às 11:00', { exact: true }),
     ).toBeVisible();
     await expect(page.getByText('Não pode receber este recurso.')).toBeVisible();
     await expect(page.getByRole('radio')).toHaveCount(1);
