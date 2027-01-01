@@ -8,7 +8,7 @@ import {
   type CalculoDaClassificacaoDoItem,
   type SituacaoDaClassificacaoDoItem,
 } from '@uniplus/shared-data/selecao';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { TrilhaContextual } from '../../../trilha-contextual';
 import {
   ITEM_PRELIMINAR,
@@ -21,6 +21,7 @@ import {
 } from '../classificacao.testing';
 import { CAUSAS_DO_VOCABULARIO, vocabularioDasCausas } from '../causas-do-vocabulario.testing';
 import { detalheDoCalculo } from '../totais-do-calculo/calculo.testing';
+import { CalculosDoItemPage } from './calculos-do-item.page';
 
 const TELA = `/processo-seletivo/p1/classificacao/${ITEM_PRELIMINAR}`;
 const CALCULOS = calculosDe(ITEM_PRELIMINAR);
@@ -169,6 +170,21 @@ describe('CalculosDoItemPage', () => {
     expect(tela.raiz().querySelector('sel-totais-do-calculo')).not.toBeNull();
     expect(document.activeElement?.hasAttribute('data-recusa-geral')).toBe(true);
     tela.raiz().remove();
+  });
+
+  it('a recusa que chega depois de a pessoa sair da tela não gera erro', async () => {
+    const calcular = vi.spyOn(
+      CalculosDoItemPage.prototype as unknown as { calcular(): Promise<void> },
+      'calcular',
+    );
+    onTestFinished(() => calcular.mockRestore());
+    const tela = await abrirComUmCalculo();
+
+    await tela.clicar(CALCULAR);
+    await tela.ir('/processo-seletivo/p1/classificacao');
+    await tela.responder(CALCULOS, { title: 'Recusado', status: 422 }, 422);
+
+    await expect(calcular.mock.results[0]?.value).resolves.toBeUndefined();
   });
 
   it('não oferece o cálculo a quem só consulta', async () => {
