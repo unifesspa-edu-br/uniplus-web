@@ -38,6 +38,7 @@ export const appRoutes: Routes = [
   {
     // Página de 403 — acessível sem permissão específica, só com sessão.
     path: 'acesso-negado',
+    title: 'Acesso negado',
     canActivate: [acessoNegadoGuard],
     component: AccessDeniedComponent,
   },
@@ -57,6 +58,7 @@ export const appRoutes: Routes = [
       {
         // Página contextual do acompanhamento: basta a sessão; a API decide a leitura do processo.
         path: 'acompanhamento/processos/:id',
+        title: 'Acompanhamento',
         loadComponent: () =>
           import('./features/acompanhamento/processo/acompanhamento-do-processo.page').then(
             (m) => m.AcompanhamentoDoProcessoPage,
@@ -65,6 +67,7 @@ export const appRoutes: Routes = [
       {
         // As pessoas de cada análise, para a unidade que cuida das bancas.
         path: 'acompanhamento/processos/:id/fases/:faseId/analises/:analiseId/indicacao',
+        title: 'Pessoas da análise',
         canActivate: [permissaoGuard(PERMISSAO.selecao.bancasIndicar)],
         loadComponent: () =>
           import('./features/acompanhamento/bancas/indicacao/indicacao-da-banca.page').then(
@@ -75,6 +78,7 @@ export const appRoutes: Routes = [
       {
         // Os recursos que nenhuma banca recebeu, para a unidade que cuida das bancas.
         path: 'acompanhamento/processos/:id/recursos-sem-banca',
+        title: 'Recursos que aguardam banca',
         canActivate: [
           permissaoGuard(PERMISSAO.selecao.bancasIndicar),
           permissaoGuard(PERMISSAO.selecao.bancasConsultar),
@@ -106,6 +110,7 @@ export const appRoutes: Routes = [
         // INEP chega aqui pela designação na banca, sem poder configurar o processo. A guarda lê de
         // novo ao trocar o processo, porque a página não é recriada.
         path: 'processo-seletivo/:id/notas-do-enem',
+        title: 'Notas do ENEM',
         canActivate: [capacidadeNaBancaGuard(podeEntrarNasNotasDoEnem)],
         runGuardsAndResolvers: 'paramsChange',
         loadComponent: () =>
@@ -116,6 +121,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/bancas/:bancaId/recursos/:julgamentoId',
+        title: 'Julgamento do recurso',
         canDeactivate: [saidaComTextoNaoEnviadoGuard],
         canActivate: [
           permissaoGuard(PERMISSAO.selecao.recursosJulgar),
@@ -128,6 +134,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/bancas/:bancaId/recursos',
+        title: 'Recursos',
         canActivate: [
           permissaoGuard(PERMISSAO.selecao.recursosJulgar),
           capacidadeNaBancaDeRecursoGuard,
@@ -139,6 +146,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/bancas/:bancaId/decisao-da-homologacao',
+        title: 'Decisão das inscrições',
         canActivate: [capacidadeNaBancaGuard(podeDecidirAHomologacao)],
         runGuardsAndResolvers: 'paramsChange',
         loadComponent: () =>
@@ -149,6 +157,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/bancas/:bancaId/parecer-da-classificacao',
+        title: 'Parecer da classificação',
         canActivate: [capacidadeNaBancaGuard(podeEmitirParecerDaClassificacao)],
         runGuardsAndResolvers: 'paramsChange',
         loadComponent: () =>
@@ -169,6 +178,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/analise-documental',
+        title: 'Cadastros da banca',
         canActivate: [capacidadeNaBancaGuard(podeAnalisarDocumentos)],
         runGuardsAndResolvers: 'paramsChange',
         loadComponent: () =>
@@ -179,6 +189,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/analise-documental/:avaliacaoId',
+        title: 'Cadastro para análise',
         canActivate: [capacidadeNaBancaGuard(podeAnalisarDocumentos)],
         canDeactivate: [saidaComTextoNaoEnviadoGuard],
         runGuardsAndResolvers: 'paramsChange',
@@ -190,6 +201,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/pre-analise',
+        title: 'Pré-análise dos documentos',
         canActivate: [capacidadeNaBancaGuard(podePreAnalisar)],
         runGuardsAndResolvers: 'paramsChange',
         providers: [{ provide: TRABALHO_DA_BANCA, useValue: PRE_ANALISE }],
@@ -201,6 +213,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/pre-analise/:avaliacaoId',
+        title: 'Cadastro para pré-análise',
         canActivate: [capacidadeNaBancaGuard(podePreAnalisar)],
         canDeactivate: [saidaComTextoNaoEnviadoGuard],
         runGuardsAndResolvers: 'paramsChange',
@@ -212,6 +225,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/votacao',
+        title: 'Cadastros da banca',
         canActivate: [capacidadeNaBancaGuard(podeVotarNaBanca)],
         runGuardsAndResolvers: 'paramsChange',
         providers: [{ provide: TRABALHO_DA_BANCA, useValue: VOTACAO_DA_BANCA }],
@@ -223,6 +237,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/votacao/:avaliacaoId',
+        title: 'Cadastro para votação',
         canActivate: [capacidadeNaBancaGuard(podeVotarNaBanca)],
         canDeactivate: [saidaComTextoNaoEnviadoGuard],
         runGuardsAndResolvers: 'paramsChange',
@@ -236,6 +251,7 @@ export const appRoutes: Routes = [
         // Antes de `processo-seletivo`: quem integra a banca consulta os convocados sem poder
         // configurar o processo.
         path: 'processo-seletivo/:id/convocados-da-avaliacao-biopsicossocial',
+        title: 'Convocados para a avaliação biopsicossocial',
         canActivate: [permissaoGuard(...PERMISSOES_DOS_CONVOCADOS_DA_BIOPSICOSSOCIAL)],
         loadComponent: () =>
           import(
@@ -255,6 +271,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/sessoes',
+        title: 'Sessões da banca',
         canActivate: [capacidadeNaBancaGuard(podeAbrirSessoes)],
         runGuardsAndResolvers: 'paramsChange',
         loadComponent: () =>
@@ -267,6 +284,7 @@ export const appRoutes: Routes = [
         // Antes de `processo-seletivo` pelo mesmo motivo: quem publica pela unidade da fase não
         // configura o processo.
         path: 'processo-seletivo/:id/publicacoes/:produtoId/resultado',
+        title: 'Resultado da classificação',
         canActivate: [permissaoGuard(PERMISSAO.selecao.documentosDaFasePublicar)],
         loadComponent: () =>
           import(

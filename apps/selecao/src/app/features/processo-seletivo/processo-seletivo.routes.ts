@@ -34,6 +34,7 @@ const EDITOR_PROCESSO_SELETIVO = 'editor-processo-seletivo';
 export const PROCESSO_SELETIVO_ROUTES: Routes = [
   {
     path: '',
+    title: 'Processos Seletivos',
     component: ProcessosSeletivosListaPage,
     data: {
       breadcrumb: 'Processo Seletivo',
@@ -41,6 +42,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
   },
   {
     path: 'novo',
+    title: 'Cadastro do processo seletivo',
     canActivate: CONFIGURAR_PROCESSO,
     component: ProcessoSeletivoPage,
     canDeactivate: [saidaComAtoDigitadoGuard],
@@ -53,6 +55,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
     // A simulação abre fora do editor, em nova aba: não reaproveita a tela do editor nem tem
     // ato digitado a perder.
     path: ':id/simulacao/:codigo',
+    title: 'Simulação do formulário',
     canActivate: CONFIGURAR_PROCESSO,
     loadComponent: () =>
       import('./simulacao/simulacao-do-processo.page').then((m) => m.SimulacaoDoProcessoPage),
@@ -62,6 +65,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
     // Publicações do processo: o que ele já publicou e a publicação de documento avulso. Fora do
     // editor, porque não há ato digitado a perder.
     path: ':id/publicacoes',
+    title: 'Publicações',
     canActivate: [permissaoGuard(...PERMISSOES_DAS_PUBLICACOES_DO_PROCESSO)],
     loadComponent: () =>
       import('./publicacoes/publicacoes-do-processo.page').then((m) => m.PublicacoesDoProcessoPage),
@@ -71,6 +75,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
     // A retificação do processo publicado edita em memória e não guarda nada: não reaproveita a
     // tela do editor. Só configurar, como a retificação não pede aprovação de outra pessoa.
     path: ':id/retificacao',
+    title: 'Retificar processo seletivo',
     canDeactivate: [saidaDaRetificacaoGuard],
     canActivate: CONFIGURAR_PROCESSO,
     loadComponent: () =>
@@ -79,6 +84,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
   },
   {
     path: 'rascunhos/:id',
+    title: 'Processo importado',
     canActivate: CONFIGURAR_PROCESSO,
     canDeactivate: [saidaDoRascunhoGuard],
     loadComponent: () =>
@@ -87,6 +93,7 @@ export const PROCESSO_SELETIVO_ROUTES: Routes = [
   },
   {
     path: ':id',
+    title: 'Cadastro do processo seletivo',
     canActivate: CONFIGURAR_PROCESSO,
     component: ProcessoSeletivoPage,
     canDeactivate: [saidaComAtoDigitadoGuard],
