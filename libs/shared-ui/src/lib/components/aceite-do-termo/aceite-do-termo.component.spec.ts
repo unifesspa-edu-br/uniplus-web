@@ -5,6 +5,7 @@ import {
   DeferBlockState,
   TestBed,
 } from '@angular/core/testing';
+import { esperarUmTurno } from '@uniplus/shared-testing';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EstadoDaJanelaDeAceite } from '../janela-de-aceite/janela-de-aceite.component';
@@ -45,7 +46,10 @@ describe('AceiteDoTermoComponent quando a janela do termo não chega', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => (fixture.nativeElement as HTMLElement).remove());
+  afterEach(() => {
+    (fixture.nativeElement as HTMLElement).remove();
+    vi.unstubAllGlobals();
+  });
 
   const tela = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const dialogo = (): HTMLDialogElement => tela().querySelector('dialog') as HTMLDialogElement;
@@ -69,11 +73,40 @@ describe('AceiteDoTermoComponent quando a janela do termo não chega', () => {
     expect(recarregar).not.toHaveBeenCalled();
   });
 
-  it('recarrega a página só pelo botão', () => {
-    botao('Recarregar').click();
+  it('recarrega a página só pelo botão, depois de o servidor responder', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
 
+    botao('Recarregar').click();
+    await esperarUmTurno();
+
+    expect(fetchMock).toHaveBeenCalledOnce();
     expect(recarregar).toHaveBeenCalledOnce();
     expect(continuarSem).not.toHaveBeenCalled();
+  });
+
+  it('recusa seguir sem o termo enquanto confere o servidor', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+
+    botao('Recarregar').click();
+    botao(CONTINUAR).click();
+    await esperarUmTurno();
+
+    expect(continuarSem).not.toHaveBeenCalled();
+    expect(recarregar).toHaveBeenCalledOnce();
+  });
+
+  it('não recarrega o termo quando o servidor não responde', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+    botao('Recarregar').click();
+    await esperarUmTurno();
+    fixture.detectChanges();
+
+    expect(recarregar).not.toHaveBeenCalled();
+    expect(tela().querySelector('[role="alert"]')?.textContent).toContain(
+      'O sistema não respondeu. Verifique sua conexão e tente de novo.',
+    );
   });
 
   it.each([
