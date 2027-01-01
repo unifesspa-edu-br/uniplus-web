@@ -1,5 +1,9 @@
 import { Signal, computed, inject } from '@angular/core';
-import { useApiResource, type ProblemDetails } from '@uniplus/shared-core/http';
+import {
+  useApiResource,
+  type ProblemDetails,
+  type UseApiResourceRef,
+} from '@uniplus/shared-core/http';
 import type { FaseDeChamadas } from '@uniplus/shared-data/ingresso';
 import {
   SELECAO_BASE_PATH,
@@ -121,11 +125,21 @@ export function lerProcessoPublicado(
     snapshotVigenteRequest(basePath, processoId()),
   );
   const lido = lidoDaResposta(recurso.data);
-  const leitura = acompanharLeituraDaTela(recurso, destino, {
+  const leitura = acompanharProcessoPublicado(recurso, processoId, lido, destino);
+  return { leitura, processo: computed(() => lido() ?? undefined) };
+}
+
+function acompanharProcessoPublicado(
+  recurso: UseApiResourceRef<SnapshotVigenteDto>,
+  processoId: Signal<string>,
+  lido: Signal<ProcessoPublicado | null | undefined>,
+  destino: () => HTMLElement | null | undefined,
+): LeituraDaTela {
+  return acompanharLeituraDaTela(recurso, destino, {
     ehAusencia: ehSemVersaoPublicada,
     ilegivel: computed(() => lido() === null),
+    registro: processoId,
   });
-  return { leitura, processo: computed(() => lido() ?? undefined) };
 }
 
 export interface FaseDaPagina {

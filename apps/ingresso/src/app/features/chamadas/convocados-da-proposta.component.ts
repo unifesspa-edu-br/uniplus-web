@@ -63,7 +63,13 @@ export class ConvocadosDaPropostaComponent {
       ofertaCursoId: this.curso().ofertaCursoId,
     });
   });
-  protected readonly leitura = acompanharLeituraDaTela(this.recurso, this.titulo);
+  private readonly registro = computed(() => {
+    const endereco = this.endereco();
+    return `${endereco.processoSeletivoId}|${endereco.faseId}|${this.numero()}|${this.curso()?.ofertaCursoId}`;
+  });
+  protected readonly leitura = acompanharLeituraDaTela(this.recurso, this.titulo, {
+    registro: this.registro,
+  });
   /** Só a lista que bate com os totais aparece: a outra não é a que se vai publicar. */
   protected readonly lista = computed(() => {
     const lida = this.recurso.data();
@@ -108,6 +114,7 @@ export class ConvocadosDaPropostaComponent {
     ),
     pendente: computed(() => this.leituraDosVinculos()?.estado === 'lendo'),
     recarregar: () => this.tentarVinculos(),
+    registro: this.registro,
     destino: this.titulo,
   });
 

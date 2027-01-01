@@ -4,6 +4,7 @@ import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { esperarUmTurno } from '@uniplus/shared-testing';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
@@ -40,7 +41,7 @@ export interface Tela<T> {
 }
 
 async function propagarEm<T>(fixture: ComponentFixture<T>): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve));
+  await esperarUmTurno();
   fixture.detectChanges();
   TestBed.tick();
   fixture.detectChanges();
