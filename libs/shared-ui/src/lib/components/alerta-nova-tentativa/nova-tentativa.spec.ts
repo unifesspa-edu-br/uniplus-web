@@ -254,3 +254,142 @@ describe('aviso de conclusão da nova tentativa', () => {
     expect(anunciar).not.toHaveBeenCalled();
   });
 });
+
+describe('acompanharNovaTentativa com registro', () => {
+  const registro = signal<string | null>('a');
+  const carregando = signal(false);
+  const falhou = signal(true);
+  const anunciar = vi.fn();
+  let disparos: number;
+  let botao: HTMLButtonElement;
+  let titulo: HTMLElement;
+  let tentativa: NovaTentativa;
+
+  const assentar = (): void => TestBed.tick();
+  const pedir = (): void => {
+    tentativa.executar(() => {
+      disparos += 1;
+      carregando.set(true);
+    });
+    assentar();
+  };
+  const terminar = (comFalha: boolean): void => {
+    falhou.set(comFalha);
+    carregando.set(false);
+    assentar();
+  };
+
+  beforeEach(() => {
+    registro.set('a');
+    carregando.set(false);
+    falhou.set(true);
+    disparos = 0;
+    anunciar.mockReset();
+    botao = document.createElement('button');
+    titulo = document.createElement('h1');
+    titulo.tabIndex = -1;
+    document.body.append(botao, titulo);
+    TestBed.configureTestingModule({
+      providers: [{ provide: AnuncioDaConclusao, useValue: { anunciar } }],
+    });
+    tentativa = TestBed.runInInjectionContext(() =>
+      acompanharNovaTentativa({
+        pendente: carregando,
+        falhou,
+        registro,
+        destino: () => titulo,
+        assunto: 'campi',
+      }),
+    );
+    assentar();
+  });
+
+  afterEach(() => {
+    botao.remove();
+    titulo.remove();
+  });
+
+  const pedirComFocoNoBotao = (): void => {
+    botao.focus();
+    pedir();
+  };
+
+  it('ao trocar o registro com a leitura sempre pendente, a falha do novo registro é a primeira dele', () => {
+    pedir();
+    // O novo registro é a primeira leitura: a pendência não cai durante a troca, e a falha dele
+    // não é uma tentativa pedida nele.
+    registro.set('b');
+    assentar();
+    terminar(true);
+
+    expect(tentativa.fase()).toBe('inicial');
+  });
+
+  it('ao trocar o registro, a fase volta ao início logo depois da troca, antes da atualização', () => {
+    pedir();
+    assentar();
+    registro.set('b');
+
+    expect(tentativa.fase()).toBe('inicial');
+  });
+
+  it('ao trocar o registro a partir da falha repetida, volta ao início', () => {
+    pedir();
+    terminar(true);
+    expect(tentativa.fase()).toBe('repetida');
+
+    registro.set('b');
+
+    expect(tentativa.fase()).toBe('inicial');
+  });
+
+  it('nova tentativa pedida no registro trocado falha como repetida', () => {
+    pedir();
+    terminar(true);
+    registro.set('b');
+    assentar();
+
+    pedir();
+    expect(disparos).toBe(2);
+    terminar(true);
+
+    expect(tentativa.fase()).toBe('repetida');
+  });
+
+  it('o registro igual durante a tentativa não muda nada', () => {
+    pedir();
+
+    registro.set('a');
+    assentar();
+
+    expect(tentativa.fase()).toBe('tentando');
+    terminar(true);
+    expect(tentativa.fase()).toBe('repetida');
+  });
+
+  it('com o registro trocado, o sucesso do novo registro não anuncia nem move o foco', () => {
+    pedirComFocoNoBotao();
+
+    registro.set('b');
+    falhou.set(false);
+    carregando.set(false);
+    assentar();
+    assentar();
+
+    expect(anunciar).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(botao);
+  });
+
+  it('com o registro indo a null junto com a queda da pendência, não há anúncio', () => {
+    pedirComFocoNoBotao();
+
+    registro.set(null);
+    falhou.set(false);
+    carregando.set(false);
+    assentar();
+    assentar();
+
+    expect(anunciar).not.toHaveBeenCalled();
+    expect(tentativa.fase()).toBe('inicial');
+  });
+});

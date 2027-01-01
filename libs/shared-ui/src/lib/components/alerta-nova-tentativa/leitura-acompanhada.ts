@@ -16,6 +16,8 @@ export interface OpcoesDaLeitura {
    * leitura que não marca `pendente` pode ser pedida de novo por aqui.
    */
   readonly pendente: Signal<boolean>;
+  /** O registro em leitura; ao trocar, a fase da nova tentativa volta ao início. */
+  readonly registro?: Signal<string | null>;
   /** Dispara a leitura; devolve `false` se nenhuma começou (ver `NovaTentativa.executar`). */
   readonly recarregar: () => void | boolean;
   /** Elemento estável que recebe o foco quando a tentativa dá certo. */
@@ -62,6 +64,7 @@ export function acompanharLeitura(opcoes: OpcoesDaLeitura): LeituraAcompanhada {
   const tentativa = acompanharNovaTentativa({
     pendente: computed(() => opcoes.pendente() || indisponibilidade.indisponivel()),
     falhou: computed(() => opcoes.falha() !== null),
+    registro: opcoes.registro,
     destino: opcoes.destino,
     assunto: opcoes.assunto,
     recusada: opcoes.recusada,

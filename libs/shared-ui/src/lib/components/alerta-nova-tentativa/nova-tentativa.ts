@@ -5,6 +5,7 @@ import {
   afterNextRender,
   effect,
   inject,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -38,6 +39,8 @@ export interface OpcoesDaNovaTentativa {
   readonly pendente: Signal<boolean>;
   /** `true` enquanto o alerta da falha está na tela. */
   readonly falhou: Signal<boolean>;
+  /** O registro em leitura; ao trocar, a fase da nova tentativa volta ao início. */
+  readonly registro?: Signal<string | null>;
   /** Elemento estável que recebe o foco quando a tentativa dá certo. */
   readonly destino: () => HTMLElement | null | undefined;
   /** O que é lido, quando a tela cuida de mais de uma leitura; entra no aviso de conclusão. */
@@ -59,30 +62,41 @@ export interface OpcoesDaNovaTentativa {
  * de desenhar o "tentando", sem que o desfecho dependa disso.
  */
 class ControleDaNovaTentativa {
-  private readonly atual: WritableSignal<FaseDaNovaTentativa> = signal('inicial');
-  readonly fase: Signal<FaseDaNovaTentativa> = this.atual.asReadonly();
-  private aguardando = false;
+  private readonly atual: WritableSignal<FaseDaNovaTentativa>;
+  readonly fase: Signal<FaseDaNovaTentativa>;
+  private readonly injector: Injector;
   private leituraVista = false;
 
   constructor(
+    registro: Signal<string | null> | undefined,
     private readonly pendente: Signal<boolean>,
     private readonly falhou: Signal<boolean>,
     private readonly foco: FocoDaNovaTentativa,
-    private readonly injector: Injector,
   ) {
+    this.injector = inject(Injector);
+    const fonte = registro ?? signal<string | null>(null);
+    this.atual = linkedSignal<string | null, FaseDaNovaTentativa>({
+      source: fonte,
+      computation: () => 'inicial',
+    });
+    this.fase = this.atual.asReadonly();
+    this.observarLeitura();
+  }
+
+  private observarLeitura(): void {
     effect(
       () => {
-        const emCurso = pendente();
-        falhou();
+        const emCurso = this.pendente();
+        this.falhou();
         untracked(() => (emCurso ? this.leituraComecou() : this.leituraTerminou()));
       },
-      { injector },
+      { injector: this.injector },
     );
   }
 
   /** Em curso: a leitura corre ou a pessoa acabou de pedi-la. */
   get emAndamento(): boolean {
-    return untracked(this.pendente) || this.aguardando;
+    return untracked(this.pendente) || this.atual() === 'tentando';
   }
 
   /** Sem leitura iniciada, ou com erro ao dispará-la, nada fica preso em `tentando`. */
@@ -103,14 +117,13 @@ class ControleDaNovaTentativa {
   private iniciar(): FaseDaNovaTentativa {
     const anterior = untracked(this.atual);
     this.foco.marcar();
-    this.aguardando = true;
+    this.leituraVista = false;
     this.atual.set('tentando');
     return anterior;
   }
 
   /** Sem leitura a acompanhar: fase e foco voltam ao que eram. */
   private desfazer(anterior: FaseDaNovaTentativa): void {
-    this.aguardando = false;
     this.leituraVista = false;
     this.foco.descartar();
     this.atual.set(anterior);
@@ -123,31 +136,32 @@ class ControleDaNovaTentativa {
 
   /** Depois da atualização: sem leitura vista, o desfecho vem numa macrotarefa seguinte. */
   private conferirSeComecou(): void {
-    if (!this.aguardando || this.leituraVista) return;
+    if (this.atual() !== 'tentando' || this.leituraVista) return;
     setTimeout(() => {
-      if (this.aguardando && !this.leituraVista && !untracked(this.pendente)) this.concluir();
+      const emCurso = this.atual() === 'tentando';
+      if (emCurso && !this.leituraVista && !untracked(this.pendente)) this.concluir();
     });
   }
 
   /** Uma leitura que ninguém pediu como nova tentativa apaga a falha repetida da anterior. */
   private leituraComecou(): void {
-    if (this.aguardando) this.leituraVista = true;
+    if (this.atual() === 'tentando') this.leituraVista = true;
     else if (this.atual() === 'repetida') this.atual.set('inicial');
   }
 
   private leituraTerminou(): void {
-    if (!this.aguardando || this.leituraVista) this.concluir();
+    if (this.atual() !== 'tentando' || this.leituraVista) this.concluir();
   }
 
   private concluir(): void {
     const comFalha = untracked(this.falhou);
-    if (this.aguardando) {
+    if (this.atual() === 'tentando') {
       this.atual.set(comFalha ? 'repetida' : 'inicial');
       this.foco.concluir(comFalha);
-    } else if (!comFalha) {
-      this.atual.set('inicial');
+    } else {
+      this.foco.descartar();
+      if (!comFalha) this.atual.set('inicial');
     }
-    this.aguardando = false;
     this.leituraVista = false;
   }
 }
@@ -162,8 +176,9 @@ class ControleDaNovaTentativa {
  */
 export function acompanharNovaTentativa(opcoes: OpcoesDaNovaTentativa): NovaTentativa {
   const injector = inject(Injector);
-  const foco = new FocoDaNovaTentativa(opcoes.destino, avisoDeConclusao(opcoes), injector);
-  const controle = new ControleDaNovaTentativa(opcoes.pendente, opcoes.falhou, foco, injector);
+  const { registro, pendente, falhou, destino } = opcoes;
+  const foco = new FocoDaNovaTentativa(destino, avisoDeConclusao(opcoes), injector);
+  const controle = new ControleDaNovaTentativa(registro, pendente, falhou, foco);
 
   return {
     fase: controle.fase,
