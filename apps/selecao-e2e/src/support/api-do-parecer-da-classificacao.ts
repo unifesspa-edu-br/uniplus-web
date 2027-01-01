@@ -195,15 +195,100 @@ function comOParecerDado(simulacao: SimulacaoDoParecer): readonly InscricaoComPa
   );
 }
 
+type EdicaoDoEnem = NonNullable<ParecerRelidoDto['cursos'][number]['edicoes']>[number];
+type ModalidadeDaInscricao = NonNullable<ParecerRelidoDto['cursos'][number]['modalidades']>[number];
+type NotaDaArea = NonNullable<EdicaoDoEnem['notasDasAreas']>[number];
+type CursoDaInscricao = InscricaoComParecerDto['cursos'][number];
+
+const MODALIDADES_DO_CURSO: readonly ModalidadeDaInscricao[] = [
+  { codigo: 'AMPLA_CONCORRENCIA', nome: 'Ampla concorrência' },
+];
+
+/** As cinco áreas do ENEM, com os códigos e rótulos que o resto do projeto usa. */
+const AREAS_DO_ENEM: readonly { codigo: string; rotulo: string }[] = [
+  { codigo: 'REDACAO', rotulo: 'Redação' },
+  { codigo: 'CIENCIAS_DA_NATUREZA', rotulo: 'Ciências da Natureza' },
+  { codigo: 'CIENCIAS_HUMANAS', rotulo: 'Ciências Humanas' },
+  { codigo: 'LINGUAGENS', rotulo: 'Linguagens' },
+  { codigo: 'MATEMATICA', rotulo: 'Matemática' },
+];
+
+/** A nota de cada uma das cinco áreas, na ordem de AREAS_DO_ENEM. */
+function cincoNotas(notas: readonly number[]): readonly NotaDaArea[] {
+  return AREAS_DO_ENEM.map((area, indice) => ({ area, nota: notas[indice], presente: true }));
+}
+
+/** A mesma causa que a inscrição eliminada já tem na simulação. */
+const [CAUSA_DA_REDACAO] = SITUACAO.gruposDeCausas[0].causas;
+
+/** Quem foi eliminado: nenhuma edição é usada; a que não serviu traz a causa, e a nota da Redação combina com ela. */
+const EDICAO_DA_ELIMINACAO: readonly EdicaoDoEnem[] = [
+  {
+    edicao: '2024',
+    situacao: { codigo: 'ELIMINADA', rotulo: 'Eliminada' },
+    valor: 380,
+    valorSemAcrescimo: 380,
+    usada: false,
+    motivoDaEscolha: null,
+    areaDoDesempate: null,
+    zeroPorAusencia: false,
+    causas: [CAUSA_DA_REDACAO],
+    notasDasAreas: cincoNotas([380, 540.5, 570, 610, 590]),
+  },
+];
+
+/** A edição não usada de quem se classificou: vale menos que a usada e não traz motivo da escolha. */
+const EDICAO_NAO_USADA: EdicaoDoEnem = {
+  edicao: '2023',
+  situacao: { codigo: 'VALIDA', rotulo: 'Válida' },
+  valor: 620.75,
+  valorSemAcrescimo: 600.25,
+  usada: false,
+  motivoDaEscolha: null,
+  areaDoDesempate: null,
+  zeroPorAusencia: false,
+  causas: [],
+  notasDasAreas: cincoNotas([600, 530.5, 560, 595, 615]),
+};
+
+/** A edição usada do curso em que a pessoa se classificou: vale a nota final e a nota sem acréscimo do curso. */
+function edicaoUsadaDoCurso(curso: CursoDaInscricao): EdicaoDoEnem {
+  return {
+    edicao: '2024',
+    situacao: { codigo: 'VALIDA', rotulo: 'Válida' },
+    valor: curso.notaFinal,
+    valorSemAcrescimo: curso.notaSemAcrescimo,
+    usada: true,
+    motivoDaEscolha: { codigo: 'MAIOR_NOTA', rotulo: 'Maior nota' },
+    areaDoDesempate: null,
+    zeroPorAusencia: false,
+    causas: [],
+    notasDasAreas: cincoNotas([640, 555.5, 580, 620, 605]),
+  };
+}
+
+/** A consulta devolve a inscrição pedida, com as notas e a modalidade que só ela traz. */
+function inscricaoComDadosDaLeitura(inscricao: InscricaoComParecerDto): ParecerRelidoDto {
+  return {
+    ...inscricao,
+    cursos: inscricao.cursos.map((curso) => ({
+      ...curso,
+      modalidades: MODALIDADES_DO_CURSO,
+      edicoes: curso.eliminada
+        ? EDICAO_DA_ELIMINACAO
+        : [EDICAO_NAO_USADA, edicaoUsadaDoCurso(curso)],
+    })),
+    textoComplementar: inscricao.parecer ? LINHAS_DO_PARECER.join('\n') : null,
+  };
+}
+
 async function lerUmParecer(route: Route, simulacao: SimulacaoDoParecer): Promise<void> {
   if (route.request().method() === 'OPTIONS') return route.fulfill(SEM_CONTEUDO);
   simulacao.leiturasDoParecer += 1;
-  const lido: ParecerRelidoDto = {
-    ...INSCRICOES[1],
-    parecer: PARECER_DADO,
-    textoComplementar: LINHAS_DO_PARECER.join('\n'),
-  };
-  await responderCom(route, lido, CABECALHOS);
+  const pedida = /pareceres-da-classificacao\/([0-9a-f-]{36})/.exec(route.request().url())?.[1];
+  const inscricao = comOParecerDado(simulacao).find((item) => item.inscricaoId === pedida);
+  if (!inscricao) return route.fulfill({ status: 404, headers: CORS });
+  await responderCom(route, inscricaoComDadosDaLeitura(inscricao), CABECALHOS);
 }
 
 /** O que a API faz com quem não pode ver: omite o número ou recusa a lista inteira. */

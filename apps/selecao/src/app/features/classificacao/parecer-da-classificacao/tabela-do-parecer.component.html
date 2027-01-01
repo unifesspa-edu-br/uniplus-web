@@ -67,17 +67,21 @@
                       <p>Há texto complementar.</p>
                     }
                     <p>Registrado em {{ parecer.decididoEm | dateBr: 'datetime' }}</p>
-                    <button
-                      type="button"
-                      class="btn btn--secondary btn--sm"
-                      [attr.aria-label]="'Ler o parecer da inscrição ' + linha.identificacao"
-                      (click)="lerParecer.emit(linha)"
-                    >
-                      Ler o parecer
-                    </button>
                   } @else {
-                    Sem parecer
+                    <p>Sem parecer</p>
                   }
+                  <button
+                    type="button"
+                    class="btn btn--secondary btn--sm"
+                    [attr.aria-label]="
+                      (linha.parecer ? 'Ver os dados e o parecer' : 'Ver os dados') +
+                      ' da inscrição ' +
+                      linha.identificacao
+                    "
+                    (click)="lerInscricao.emit(linha)"
+                  >
+                    {{ linha.parecer ? 'Ver os dados e o parecer' : 'Ver os dados' }}
+                  </button>
                 </div>
               </td>
               @if (mostraAcoes()) {

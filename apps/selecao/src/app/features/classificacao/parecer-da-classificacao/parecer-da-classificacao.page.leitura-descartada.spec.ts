@@ -71,7 +71,7 @@ describe('parecer da classificação: o texto lido sai da tela', () => {
     expect(leitura(tela)).toBeNull();
     await lerParecer(tela, '2027-002');
 
-    expect(textoDaLeitura(tela)).toContain('Parecer da inscrição 2027-002');
+    expect(textoDaLeitura(tela)).toContain('Dados e parecer da inscrição 2027-002');
     expect(texto(tela)).not.toContain(TEXTO);
     pedidoDaLeitura(tela, '002');
   });

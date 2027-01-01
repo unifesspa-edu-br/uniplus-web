@@ -40,20 +40,23 @@ function botoesDeLer(tela: TelaDeTeste): (string | null)[] {
   const botoes: NodeListOf<HTMLButtonElement> =
     tela.fixture.nativeElement.querySelectorAll('tbody button');
   return Array.from(botoes)
-    .filter((botao) => botao.textContent?.trim() === 'Ler o parecer')
+    .filter((botao) => botao.textContent?.trim().startsWith('Ver os dados'))
     .map((botao) => botao.getAttribute('aria-label'));
 }
 
 describe('parecer da classificação: ler o parecer já dado', () => {
   beforeEach(() => configurarTela());
 
-  it('oferece a leitura só onde há parecer, mesmo depois da publicação', async () => {
+  it('oferece a leitura em todas as linhas, mesmo depois da publicação', async () => {
     const tela = await carregar(
       [COM_PARECER, inscricaoFavoravel('002')],
       situacaoDe({ resultadoPublicado: true, aceitaParecer: false }),
     );
 
-    expect(botoesDeLer(tela)).toEqual(['Ler o parecer da inscrição 2027-001']);
+    expect(botoesDeLer(tela)).toEqual([
+      'Ver os dados e o parecer da inscrição 2027-001',
+      'Ver os dados da inscrição 2027-002',
+    ]);
     expect(tela.fixture.nativeElement.querySelector('th:last-child').textContent).toBe('Parecer');
   });
 
@@ -65,7 +68,7 @@ describe('parecer da classificação: ler o parecer já dado', () => {
     await lerParecer(tela);
 
     expect(pedidoDaLeitura(tela).request.params.toString()).toBe('calculoId=calculo-1');
-    expect(textoDaLeitura(tela)).toContain('Parecer da inscrição 2027-001');
+    expect(textoDaLeitura(tela)).toContain('Dados e parecer da inscrição 2027-001');
     expect(leitura(tela)?.querySelector('[role="status"]')?.textContent).toContain('Carregando');
     tela.http.verify();
   });

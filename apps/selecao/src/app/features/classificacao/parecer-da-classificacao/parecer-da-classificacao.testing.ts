@@ -183,14 +183,22 @@ export function textoDaLeitura(tela: TelaDeTeste): string {
   return leitura(tela)?.textContent?.replace(/\s+/g, ' ') ?? '';
 }
 
+/** A linha tem parecer ou não; o botão dos dois leva ao mesmo diálogo de leitura. */
+function botaoDaInscricao(tela: TelaDeTeste, numero: string): HTMLButtonElement {
+  const fim = `da inscrição ${numero}`;
+  const botoes: NodeListOf<HTMLButtonElement> = tela.fixture.nativeElement.querySelectorAll(
+    'button[aria-label^="Ver os dados"]',
+  );
+  const acao = Array.from(botoes).find((botao) => botao.getAttribute('aria-label')?.endsWith(fim));
+  if (!acao) throw new Error(`Botão não encontrado: ${fim}`);
+  return acao;
+}
+
 export async function lerParecer(
   tela: TelaDeTeste,
   numero = '2027-001',
 ): Promise<HTMLButtonElement> {
-  const nome = `Ler o parecer da inscrição ${numero}`;
-  const acao = tela.fixture.nativeElement.querySelector(
-    `button[aria-label="${nome}"]`,
-  ) as HTMLButtonElement;
+  const acao = botaoDaInscricao(tela, numero);
   acao.focus();
   acao.click();
   await atualizar(tela);

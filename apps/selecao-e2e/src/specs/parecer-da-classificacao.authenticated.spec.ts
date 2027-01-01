@@ -26,8 +26,10 @@ async function abrirComParecer(page: Page) {
   const simulacao = await mockarParecerDaClassificacao(page);
   simulacao.comParecer = true;
   await page.goto(URL);
-  const botao = page.getByRole('button', { name: 'Ler o parecer da inscrição 2027000002' });
-  const dialogo = page.getByRole('dialog', { name: 'Parecer da inscrição 2027000002' });
+  const botao = page.getByRole('button', {
+    name: 'Ver os dados e o parecer da inscrição 2027000002',
+  });
+  const dialogo = page.getByRole('dialog', { name: 'Dados e parecer da inscrição 2027000002' });
   await expect(botao).toBeVisible();
   return { simulacao, botao, dialogo };
 }
@@ -188,12 +190,44 @@ test('a banca lê o parecer pelo teclado, fecha com Esc e o foco volta ao botão
   const acima = await texto.evaluate(medirTrecho, primeira);
   const abaixo = await texto.evaluate(medirTrecho, segunda);
   expect(abaixo.top).toBeGreaterThanOrEqual(acima.bottom);
+  await expect(dialogo.getByText('Redação abaixo de 400 pontos').first()).toBeVisible();
+  const valorDaEdicaoUsada = dialogo
+    .getByRole('term')
+    .filter({ hasText: 'Edição usada' })
+    .locator('xpath=following-sibling::dd[1]');
+  await expect(valorDaEdicaoUsada).toHaveText('Não');
   expect((await runAxeWcagAA(page)).violations).toEqual([]);
 
   await page.keyboard.press('Escape');
   await expect(dialogo).toBeHidden();
   await expect(botao).toBeFocused();
   expect(simulacao.leiturasDoParecer).toBe(1);
+});
+
+test('a banca confere modalidade e nota de uma inscrição sem parecer pelo teclado', async ({
+  page,
+}) => {
+  await instalarPreferencia(page, 'contrast');
+  const simulacao = await mockarParecerDaClassificacao(page);
+  await page.goto(URL);
+  const botao = page.getByRole('button', { name: 'Ver os dados da inscrição 2027000001' });
+  await expect(botao).toBeVisible();
+  expect(simulacao.leiturasDoParecer).toBe(0);
+
+  await botao.focus();
+  await page.keyboard.press('Enter');
+  const dialogo = page.getByRole('dialog', { name: 'Dados e parecer da inscrição 2027000001' });
+  await expect(dialogo.getByText('Esta inscrição não tem parecer.')).toBeVisible();
+  await expect(dialogo.getByText('Ampla concorrência').first()).toBeVisible();
+  await expect(dialogo.getByText('620,75').first()).toBeVisible();
+
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expectSemRolagemLateral(dialogo.locator('.uni-dialog__body'));
+  expect((await runAxeWcagAA(page)).violations).toEqual([]);
+
+  await page.keyboard.press('Escape');
+  await expect(dialogo).toBeHidden();
+  await expect(botao).toBeFocused();
 });
 
 test('com parecer dado, os cursos, o botão e a leitura cabem em 320 px', async ({ page }) => {

@@ -1,6 +1,6 @@
 <ui-dialog
   [(visible)]="visivel"
-  [heading]="'Parecer da inscrição ' + pedida().identificacao"
+  [heading]="'Dados e parecer da inscrição ' + pedida().identificacao"
   [hasFooter]="false"
   (closed)="fechada.emit()"
 >
@@ -34,9 +34,13 @@
             [valor]="parecer.decididoEm | dateBr: 'datetime'"
           />
         </div>
+        @if (parecer.motivoDeNaoValer) {
+          <p>Os dados abaixo são do cálculo atual, e não do cálculo que este parecer avaliou.</p>
+        }
       } @else {
         <p>Esta inscrição não tem parecer.</p>
       }
+      <sel-cursos-da-inscricao-no-calculo [cursos]="inscricao.cursos" />
     }
   </div>
 </ui-dialog>
