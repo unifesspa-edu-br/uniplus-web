@@ -30,29 +30,17 @@
     @if (conteudo.resultadoContestado; as resultado) {
       <sel-resultado-contestado [resultado]="resultado" />
     }
-    @for (recurso of conteudo.recursos; track $index) {
+    @for (recurso of recursosEmBlocos(); track $index) {
       <h3>Recurso — versão {{ recurso.versao }}</h3>
       <p>Apresentado em {{ recurso.apresentadaEm | date: 'dd/MM/yyyy HH:mm' }}</p>
       @for (secao of recurso.secoes; track $index) {
         @if (secao.titulo) {
           <h4>{{ secao.titulo }}</h4>
         }
-        <dl>
-          @for (item of secao.itens; track $index) {
-            <dt>{{ item.rotulo }}</dt>
-            <dd class="resposta">
-              <insc-resposta-exibida
-                [exibido]="valorExibido(item.tipo.codigo, item.valor, item.componente.codigo)"
-              />
-            </dd>
-          }
-        </dl>
-        @for (grupo of secao.grupos; track $index) {
-          <h4>{{ grupo.rotulo }}</h4>
-          @for (ocorrencia of grupo.ocorrencias; track $index) {
-            <h5>{{ ocorrencia.titulo }}</h5>
+        @for (bloco of secao.blocos; track $index) {
+          @if (bloco.tipo === 'perguntas') {
             <dl>
-              @for (item of ocorrencia.itens; track $index) {
+              @for (item of bloco.itens; track $index) {
                 <dt>{{ item.rotulo }}</dt>
                 <dd class="resposta">
                   <insc-resposta-exibida
@@ -61,6 +49,25 @@
                 </dd>
               }
             </dl>
+          } @else {
+            <div role="group" [attr.aria-label]="bloco.grupo.rotulo">
+              <h4>{{ bloco.grupo.rotulo }}</h4>
+              @for (ocorrencia of bloco.grupo.ocorrencias; track $index) {
+                <h5>{{ ocorrencia.titulo }}</h5>
+                <dl>
+                  @for (item of ocorrencia.itens; track $index) {
+                    <dt>{{ item.rotulo }}</dt>
+                    <dd class="resposta">
+                      <insc-resposta-exibida
+                        [exibido]="
+                          valorExibido(item.tipo.codigo, item.valor, item.componente.codigo)
+                        "
+                      />
+                    </dd>
+                  }
+                </dl>
+              }
+            </div>
           }
         }
       }
