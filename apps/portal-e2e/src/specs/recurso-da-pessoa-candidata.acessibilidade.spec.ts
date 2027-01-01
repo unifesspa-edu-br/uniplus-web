@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import { horizontalOverflow, prepararSeletorDeArquivo, runAxeWcagAA } from '@uniplus/shared-e2e';
-import type { SituacaoDoArquivoDoCandidatoCodigo } from '@uniplus/shared-data/selecao';
 import {
   ARQUIVO_ID,
   EXIGENCIA_COMPLEMENTAR,
@@ -207,7 +206,7 @@ test('avisa a segunda aba ao salvar versão anterior e conserva o texto', async 
       tamanhoBytes: 7,
       confirmadoEm: '2027-01-27T14:05:09Z',
       situacao: {
-        codigo: 'EM_VERIFICACAO' as SituacaoDoArquivoDoCandidatoCodigo,
+        codigo: 'EM_VERIFICACAO',
         rotulo: 'Em verificação',
       },
       mensagem: null,
