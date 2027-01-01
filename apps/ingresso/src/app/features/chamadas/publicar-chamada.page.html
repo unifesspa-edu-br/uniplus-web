@@ -5,8 +5,15 @@
   [naoEncontrada]="semProcesso.titulo"
   [detalheNaoEncontrada]="semProcesso.detalhe"
 />
-
-@if (!publicacao.recusa().incerta && publicacao.recusa().gerais.length > 0) {
+@if (publicadaSemAbrir(); as numero) {
+<ui-alert variant="warning" heading="Falta acesso para abrir a chamada">
+  <p>
+    A {{ numero }}ª chamada foi publicada. Para abri-la, a sua conta precisa da permissão «{{
+    nomeDaConsulta }}».
+  </p>
+  <p>Peça o acesso à gestão de acessos.</p>
+</ui-alert>
+} @if (!publicacao.recusa().incerta && publicacao.recusa().gerais.length > 0) {
 <ui-alert variant="danger" heading="A chamada não foi publicada">
   <ui-recusa-do-campo [recusas]="publicacao.recusa().gerais" />
 </ui-alert>
@@ -106,14 +113,22 @@
   </ul>
   <p>Peça o acesso à gestão de acessos.</p>
 </ui-alert>
-} } } } } @if (acessosQueFaltam().length === 0) { @if (publicacao.pedido.retido(); as retido) {
+} } } } } @if (publicacao.pedido.retido(); as retido) { @if (acessosQueFaltam().length === 0) {
 <ui-alert variant="warning" heading="Publicação sem resposta">
   <p>{{ publicacao.pedido.aviso() }}</p>
 </ui-alert>
 <button type="button" class="btn btn--primary" (click)="publicacao.aConfirmar.set(retido)">
   Repetir a publicação
 </button>
-}
+} @else {
+<ui-alert variant="warning" heading="Publicação sem resposta">
+  <p>
+    Não sabemos se a {{ retido.corpo.numero }}ª chamada foi publicada, e falta acesso à sua conta
+    para repetir o envio. Confira na lista de chamadas, se puder consultá-la, ou peça o acesso à
+    gestão de acessos.
+  </p>
+</ui-alert>
+} } @if (confirmacaoNaTela()) {
 <ing-confirmar-publicacao-dialog
   [publicacao]="publicacao"
   (publicada)="abrirAPublicada($event)"
