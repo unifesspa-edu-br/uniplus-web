@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ApiResult } from '@uniplus/shared-core/http';
+import type { ComprovanteDaInscricaoDto } from '@uniplus/shared-data/selecao';
 import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 
 import {
@@ -173,6 +175,23 @@ describe('ComprovanteDaInscricaoPage', () => {
       expect(tela.textContent).toContain('Imprimir comprovante');
       expect(document.activeElement).toBe(tela.querySelector('h1'));
       expect(anunciar).not.toHaveBeenCalled();
+    });
+
+    it('trocar o número durante a nova tentativa recomeça o acompanhamento', async () => {
+      const pendente = new Subject<ApiResult<ComprovanteDaInscricaoDto>>();
+      let chamadas = 0;
+      vi.spyOn(cenario.servico, 'comprovante').mockImplementation(() => {
+        chamadas += 1;
+        return chamadas === 2 ? pendente : of(indisponivel());
+      });
+      const tela = await cenario.abrir('2');
+      botaoDeTentar(tela)?.click();
+      await cenario.atualizar();
+
+      await cenario.trocarPara('3');
+
+      expect(tela.textContent).not.toContain('também falhou');
+      expect(botaoDeTentar(tela)?.getAttribute('aria-disabled')).toBeNull();
     });
 
     it('503 seguido de recusa termina na explicação, sem botão e sem aviso de conclusão', async () => {

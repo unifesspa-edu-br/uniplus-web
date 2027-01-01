@@ -28,6 +28,7 @@ import { rotaDoComprovante } from './rota-do-comprovante';
       textoDoQueVale="O envio que vale é o último."
       [fonte]="fonte()"
       [numero]="numero()"
+      [registro]="registro()"
       [recusas]="recusas"
       [rotaDoEnvio]="rotaDoEnvio()"
     >
@@ -56,6 +57,9 @@ export class ComprovanteDaConvocacaoPage {
     formularioCodigo: this.codigo(),
   }));
 
+  protected readonly registro = computed(
+    () => `${this.processoId()}|${this.convocacaoId()}|${this.codigo()}|${this.numero()}`,
+  );
   protected readonly recusas = RECUSAS_DO_CANDIDATO;
   protected readonly fonte = computed<FonteDoComprovante<ComprovanteDaConvocacaoDto>>(() => {
     const formulario = this.formulario();

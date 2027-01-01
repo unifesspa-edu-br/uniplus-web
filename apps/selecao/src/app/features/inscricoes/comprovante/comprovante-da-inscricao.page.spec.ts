@@ -195,6 +195,35 @@ describe('ComprovanteDaInscricaoPage (Seleção)', () => {
     expect(texto()).not.toContain('Tentar novamente');
   });
 
+  it('trocar o número durante a nova tentativa recomeça o acompanhamento', async () => {
+    await abrirComResposta(null, 503);
+    const tentar = Array.from(tela().querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Tentar novamente',
+    );
+    expect(tentar).toBeDefined();
+    tentar?.click();
+    fixture.detectChanges();
+    const tentativa = controller.expectOne(urlDoComprovante(2));
+
+    parametros.next(parametrosDe('3'));
+    await propagar();
+    controller
+      .expectOne(urlDoComprovante(3))
+      .flush(
+        { type: 'about:blank', title: 'Recusa', status: 503, code: 'uniplus.recusa' },
+        { status: 503, statusText: 'Recusa' },
+      );
+    await propagar();
+
+    expect(tentativa.cancelled).toBe(true);
+    expect(texto()).not.toContain('também falhou');
+    expect(
+      Array.from(tela().querySelectorAll('button'))
+        .find((b) => b.textContent?.trim() === 'Tentar novamente')
+        ?.getAttribute('aria-disabled'),
+    ).toBeNull();
+  });
+
   it('liga o envio anterior e o seguinte pela rota da Seleção e relê ao trocar de envio', async () => {
     await abrirComResposta(comprovanteBase());
 

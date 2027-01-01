@@ -1,134 +1,27 @@
-import { HttpHeaders } from '@angular/common/http';
-import { Component, signal } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
-import { type Observable, of, Subject, throwError } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { type ApiResult, apiFailure, apiOk } from '@uniplus/shared-core/http';
+import type { ApiResult } from '@uniplus/shared-core/http';
 import type { ComprovanteDaInscricaoDto } from '@uniplus/shared-data/selecao';
-import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 import { EstrategiaDeTituloDaPagina } from '@uniplus/shared-ui/titulo-da-pagina';
 
-import { AcaoDaCorrecaoDirective } from './acao-da-correcao.directive';
-import { ComprovanteDoEnvioComponent } from './comprovante-do-envio.component';
+import { FUSO, comprovanteBase } from './comprovante-da-inscricao.testing';
+import {
+  abrir,
+  atualizar,
+  botaoDeTentar,
+  criar,
+  de,
+  falha,
+  fixture,
+  ok,
+  tela,
+  texto,
+} from './comprovante-do-envio.testing';
 import type { FonteDoComprovante } from './leitura-do-comprovante.component';
-import type { RecusasDoComprovante } from './recusas-do-comprovante';
 
-const SEM_CABECALHOS = new HttpHeaders();
-const FUSO = { id: 'America/Belem', nome: 'Belém (PA)' };
 const AVISO = 'Documento sem validade: inscrição cancelada em 07/11/2026 às 22:32:05';
-const NAO_ENCONTRADO = { titulo: 'Não achei', texto: 'Texto de não encontrado.' };
-const RECUSAS: RecusasDoComprovante = {
-  naoEncontrado: NAO_ENCONTRADO,
-  explicar: (problema) =>
-    problema.status === 403 ? { titulo: 'Sem acesso', texto: 'Texto de sem acesso.' } : null,
-};
-
-/** O envio 2 de 2 (o que vale) de Fernanda Drumond, persona fictícia do portal de documentação. */
-function comprovanteBase(): ComprovanteDaInscricaoDto {
-  return {
-    inscricao: {
-      inscricaoId: '0199e000-0000-7000-8000-0000000000e1',
-      numero: 2,
-      total: 2,
-      vale: true,
-      numeroAnterior: 1,
-      numeroSeguinte: null,
-      envio: {
-        numeroInscricao: '2027-000042',
-        enviadoEm: '2026-12-11T13:30:00Z',
-        fusoHorario: FUSO,
-        hashIntegridade: 'a'.repeat(64),
-      },
-      cancelamento: null,
-      prazoDaCorrecao: { fim: '2026-12-20T02:59:00Z', fusoHorario: FUSO, aberto: true },
-    },
-    processo: {
-      processoSeletivoId: '0199e000-0000-7000-8000-0000000000d1',
-      nomeDoProcesso: 'Medicina 2027',
-      identificadorDoProcesso: null,
-      unidadeAdministradora: 'Centro de Processos Seletivos',
-    },
-    candidato: {
-      nomeCivil: 'Fernanda Laura Nicole Drumond',
-      nomeSocial: null,
-      usaNomeSocial: false,
-      cpfMascarado: '***.598.363-**',
-    },
-    escolhasDeCurso: {
-      numeroDeOpcoesDeCurso: 1,
-      indicaCursoDaListaDeEspera: false,
-      opcoesDeCurso: [{ ordem: 1, nome: 'Direito — Campus Marabá', modalidades: null }],
-    },
-    formulario: { secoes: [], derivados: [], termosAceitos: [], documentos: [] },
-  };
-}
-
-const ok = (
-  alteracoes: Partial<ComprovanteDaInscricaoDto['inscricao']> = {},
-): ApiResult<ComprovanteDaInscricaoDto> => {
-  const base = comprovanteBase();
-  return apiOk({ ...base, inscricao: { ...base.inscricao, ...alteracoes } }, 200, SEM_CABECALHOS);
-};
-const falha = (status: number): ApiResult<ComprovanteDaInscricaoDto> =>
-  apiFailure(
-    { type: 'about:blank', title: 'Falha', status, code: 'x', traceId: '' },
-    status,
-    SEM_CABECALHOS,
-  );
-
-@Component({
-  standalone: true,
-  imports: [ComprovanteDoEnvioComponent, AcaoDaCorrecaoDirective],
-  template: `
-    <insc-comprovante-do-envio
-      titulo="Comprovante de teste"
-      descricao="Descrição de teste."
-      [fonte]="fonte()"
-      [numero]="numero()"
-      [recusas]="recusas"
-      [rotaDoEnvio]="rotaDoEnvio"
-    >
-      <a inscAcaoDoDocumento href="#volta">Voltar de teste</a>
-      <ng-template inscAcaoDaCorrecao let-c
-        ><a href="#corrigir">Corrigir {{ c.inscricao.numero }}</a></ng-template
-      >
-    </insc-comprovante-do-envio>
-  `,
-})
-class Hospedeiro {
-  readonly fonte = signal<FonteDoComprovante>(() => of(ok()));
-  readonly numero = signal('2');
-  readonly recusas = RECUSAS;
-  readonly rotaDoEnvio = (numero: number): readonly unknown[] => ['/envio', numero];
-}
-
-let fixture: ComponentFixture<Hospedeiro>;
-const tela = (): HTMLElement => fixture.nativeElement as HTMLElement;
-const texto = (): string => tela().textContent?.replace(/\s+/g, ' ') ?? '';
-
-async function atualizar(): Promise<void> {
-  fixture.detectChanges();
-  await fixture.whenStable();
-  await new Promise((resolver) => setTimeout(resolver));
-  fixture.detectChanges();
-}
-
-async function abrir(fonte?: FonteDoComprovante): Promise<Hospedeiro> {
-  TestBed.configureTestingModule({ providers: [provideRouter([])] });
-  fixture = TestBed.createComponent(Hospedeiro);
-  if (fonte) fixture.componentInstance.fonte.set(fonte);
-  await atualizar();
-  return fixture.componentInstance;
-}
-
-const de = (resultado: ApiResult<ComprovanteDaInscricaoDto>) => (): Observable<typeof resultado> =>
-  of(resultado);
-const botaoDeTentar = (): HTMLButtonElement | undefined =>
-  Array.from(tela().querySelectorAll('button')).find(
-    (b) => b.textContent?.trim() === 'Tentar novamente',
-  );
 const aviso = (): string | null =>
   tela().querySelector('.documento__aviso')?.textContent?.trim() ?? null;
 const href = (rotulo: string): string | null | undefined =>
@@ -315,10 +208,9 @@ describe('ComprovanteDoEnvioComponent', () => {
 
     it('o número que não é inteiro positivo usa o texto de não encontrado, sem ler', async () => {
       const fonte = vi.fn(de(ok()));
-      TestBed.configureTestingModule({ providers: [provideRouter([])] });
-      fixture = TestBed.createComponent(Hospedeiro);
-      fixture.componentInstance.fonte.set(fonte);
-      fixture.componentInstance.numero.set('abc');
+      const pagina = criar();
+      pagina.fonte.set(fonte);
+      pagina.numero.set('abc');
       await atualizar();
 
       expect(texto()).toContain('Não achei');
@@ -330,56 +222,6 @@ describe('ComprovanteDoEnvioComponent', () => {
 
       expect(botaoDeTentar()).toBeDefined();
       expect(texto()).not.toContain('Imprimir comprovante');
-    });
-  });
-
-  describe('nova tentativa depois da falha', () => {
-    const apertarTentarDeNovo = async (): Promise<void> => {
-      botaoDeTentar()?.click();
-      await atualizar();
-      await atualizar();
-    };
-
-    it('oferece nova tentativa quando a leitura termina fora do contrato HTTP', async () => {
-      const fonte = vi.fn(de(ok())).mockReturnValueOnce(throwError(() => new Error('Transporte')));
-      await abrir(fonte);
-
-      expect(texto()).toContain(
-        'O servidor não está respondendo no momento. Tente de novo em alguns minutos.',
-      );
-      await apertarTentarDeNovo();
-
-      expect(texto()).toContain('Imprimir comprovante');
-      expect(fonte).toHaveBeenCalledTimes(2);
-    });
-
-    it('a leitura que dá certo tira o alerta e deixa o foco no título, sem somar o aviso de conclusão', async () => {
-      const fonte = vi.fn(de(ok())).mockReturnValueOnce(of(falha(503)));
-      await abrir(fonte);
-      const anunciar = vi.spyOn(TestBed.inject(AnuncioDaConclusao), 'anunciar');
-      (botaoDeTentar() as HTMLButtonElement).focus();
-
-      await apertarTentarDeNovo();
-
-      expect(tela().querySelector('.alert__title')).toBeNull();
-      expect(texto()).toContain('Imprimir comprovante');
-      expect(document.activeElement).toBe(tela().querySelector('h1'));
-      expect(anunciar).not.toHaveBeenCalled();
-    });
-
-    it('503 seguido de recusa termina na explicação, sem botão e sem aviso de conclusão', async () => {
-      const fonte = vi
-        .fn(de(ok()))
-        .mockReturnValueOnce(of(falha(503)))
-        .mockReturnValueOnce(of(falha(403)));
-      await abrir(fonte);
-      const anunciar = vi.spyOn(TestBed.inject(AnuncioDaConclusao), 'anunciar');
-
-      await apertarTentarDeNovo();
-
-      expect(texto()).toContain('Sem acesso');
-      expect(botaoDeTentar()).toBeUndefined();
-      expect(anunciar).not.toHaveBeenCalled();
     });
   });
 });

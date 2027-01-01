@@ -76,6 +76,7 @@ export class LeituraDoComprovanteComponent<C extends ComprovanteDeUmEnvio> {
   readonly fonte = input.required<FonteDoComprovante<C>>();
   /** A ordem do envio, como veio do endereço. */
   readonly numero = input.required<string>();
+  readonly registro = input.required<string | null>();
   readonly recusas = input.required<RecusasDoComprovante>();
   readonly rotaDoEnvio = input.required<(numero: number) => readonly unknown[]>();
   readonly titulo = input.required<string>();
@@ -93,6 +94,7 @@ export class LeituraDoComprovanteComponent<C extends ComprovanteDeUmEnvio> {
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => (this.estado() === 'erro' ? this.erro() : null)),
     pendente: computed(() => this.estado() === 'carregando'),
+    registro: this.registro,
     recarregar: () => this.carregar(),
     destino: () => this.host.nativeElement.querySelector('h1'),
     recusada: computed(() => this.estado() === 'recusado'),
