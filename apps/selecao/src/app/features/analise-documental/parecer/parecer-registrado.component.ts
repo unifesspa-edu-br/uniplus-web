@@ -12,6 +12,7 @@ import { formatarDataBr } from '@uniplus/shared-utils';
 
 import type { DocumentoDoCadastro } from '../cadastro/documento-do-cadastro';
 import { marcacoesPorExtenso } from '../cadastro/conferencia';
+import { DecisaoRegistradaComponent } from '../../comum-das-bancas/decisao-registrada.component';
 
 const DOCUMENTO_FORA_DA_LISTA = 'Documento que não está mais no cadastro';
 
@@ -19,7 +20,7 @@ const DOCUMENTO_FORA_DA_LISTA = 'Documento que não está mais no cadastro';
 @Component({
   selector: 'sel-parecer-registrado',
   standalone: true,
-  imports: [ValorEmConsultaComponent],
+  imports: [ValorEmConsultaComponent, DecisaoRegistradaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './parecer-registrado.component.html',
 })
@@ -31,7 +32,6 @@ export class ParecerRegistradoComponent {
   /** Vazias onde o parecer não decide documento a documento nem tem lista de conferência. */
   readonly conferencia = input<readonly ItemDeConferenciaDto[]>([]);
   readonly documentos = input<readonly DocumentoDoCadastro[]>([]);
-  protected readonly codigo = ResultadoDoDocumentoCodigo;
 
   protected readonly resultado = computed(() =>
     this.parecer().resultado === ResultadoDaAnaliseCodigo.DEFERIDA ? 'Deferida' : 'Indeferida',
@@ -59,10 +59,6 @@ export class ParecerRegistradoComponent {
   protected motivo(motivoId: string | null | undefined): string | null {
     const motivo = this.motivos().find((item) => item.motivoDeDecisaoId === motivoId);
     return motivo?.descricao ?? null;
-  }
-
-  protected data(data: string): string {
-    return formatarDataBr(data);
   }
 
   protected titulo(itemId: string): string {

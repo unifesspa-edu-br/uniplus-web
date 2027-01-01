@@ -153,7 +153,9 @@ describe('o acesso ao cadastro termina na votação', () => {
 
   function esperarRetirada(...outros: string[]): void {
     expect(tela.todos('sel-cadastro-retirado')).toHaveLength(1);
-    expect(tela.todos('article, input, textarea, select, img, dialog[open]')).toHaveLength(0);
+    expect(
+      tela.todos('article, sel-decisao-registrada, input, textarea, select, img, dialog[open]'),
+    ).toHaveLength(0);
     expect(guardados(DOS_VOTOS, DO_PARECER, ...outros)).toEqual([]);
     expect(tela.texto()).not.toContain(DO_MEU_VOTO);
     expect(gravar).not.toHaveBeenCalled();

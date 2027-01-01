@@ -201,7 +201,9 @@ describe.each(TELAS)('voltar ao cadastro depois de o acesso terminar, $tela', (c
     await voltar();
 
     const novas = consultas();
-    expect(elemento().querySelectorAll('sel-cadastro-retirado, article')).toHaveLength(0);
+    expect(
+      elemento().querySelectorAll('sel-cadastro-retirado, article, sel-decisao-registrada'),
+    ).toHaveLength(0);
     expect(guardados()).toEqual([]);
     expect(novas.cadastro.cancelled).toBe(false);
   });

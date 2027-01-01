@@ -28,31 +28,11 @@
     @for (grupo of grupos(); track grupo.titulo) {
       <h3>{{ grupo.titulo }} ({{ grupo.itens.length }})</h3>
       @for (item of grupo.itens; track item.itemId) {
-        <article class="field-group form-grid form-grid--1col">
-          <h4>{{ titulo(item.itemId) }}</h4>
-          @if (item.dataDeEmissao) {
-            <ui-valor-em-consulta rotulo="Data de emissão" [valor]="data(item.dataDeEmissao)" />
-          }
-          @if (item.dataDeVencimento) {
-            <ui-valor-em-consulta
-              rotulo="Data de vencimento"
-              [valor]="data(item.dataDeVencimento)"
-            />
-          }
-          @if (item.motivoId) {
-            <ui-valor-em-consulta rotulo="Motivo" [valor]="motivo(item.motivoId)" />
-            <ui-valor-em-consulta rotulo="Texto da decisão" [valor]="item.texto" />
-            <ui-valor-em-consulta
-              rotulo="Itens do edital"
-              [valor]="item.itensDoEdital"
-              seVazio="Nenhum"
-            />
-          } @else if (item.resultado === codigo.NAO_ACEITO) {
-            <p>
-              O motivo e o texto desta decisão não aparecem para quem não pode abrir o documento.
-            </p>
-          }
-        </article>
+        <sel-decisao-registrada
+          [titulo]="titulo(item.itemId)"
+          [decisao]="item"
+          [motivo]="motivo(item.motivoId)"
+        />
       }
     }
     @if (marcacoes().length > 0) {

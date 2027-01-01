@@ -80,7 +80,7 @@ describe('alteração do parecer registrado', () => {
     esperarPreenchido();
     const registrado = tela.um('sel-parecer-registrado');
     expect(registrado.textContent).toContain('Indeferida');
-    expect(registrado.querySelectorAll('article')).toHaveLength(0);
+    expect(registrado.querySelectorAll('article, sel-decisao-registrada')).toHaveLength(0);
     expect(tela.texto()).toContain('Um novo registro substitui o anterior');
     expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
     expect(confirmar).not.toHaveBeenCalled();

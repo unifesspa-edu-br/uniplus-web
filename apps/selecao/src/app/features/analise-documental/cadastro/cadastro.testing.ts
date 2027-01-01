@@ -187,7 +187,7 @@ export class TelaDoCadastro<T> {
 
   /** O cartão do documento cujo título é o informado. */
   documento(titulo: string): HTMLElement {
-    const cartao = this.todos('article').find(
+    const cartao = this.todos('article, sel-decisao-registrada').find(
       (artigo) => artigo.querySelector('h4, h5')?.textContent?.trim() === titulo,
     );
     if (!cartao) throw new Error(`Sem o documento ${titulo}`);
