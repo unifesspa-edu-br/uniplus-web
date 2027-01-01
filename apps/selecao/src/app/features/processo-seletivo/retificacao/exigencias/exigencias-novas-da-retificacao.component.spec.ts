@@ -341,9 +341,10 @@ describe('Editor de exigências novas da retificação', () => {
     }
     tela.detectChanges();
     expect(conversao.faltas()[0].mensagem).toContain('Alterar documentos exigidos');
+    expect(conversao.faltas()[0].mensagem).toContain('Tentar novamente');
     expect(conversao.faltas()[0].mensagem).not.toContain('Aguarde');
     const botao = [...tela.nativeElement.querySelectorAll('button')].find((item) =>
-      (item as HTMLButtonElement).textContent?.includes('Tentar de novo'),
+      (item as HTMLButtonElement).textContent?.includes('Tentar novamente'),
     ) as HTMLButtonElement;
     botao.click();
     for (const pedido of http.match(() => true)) {

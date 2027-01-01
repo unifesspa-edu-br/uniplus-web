@@ -32,9 +32,8 @@ export class ConversaoDasExigenciasNovas {
   );
   readonly faltas = computed(() => {
     if (!this.temExigencias()) return [];
-    if (this.catalogo.erro() || this.versoes.estado().estado === 'falha') {
-      return [FALTA_DA_LEITURA];
-    }
+    if (this.versoes.estado().estado === 'falha') return [FALTA_DAS_VERSOES];
+    if (this.catalogo.erro()) return [FALTA_DOS_CADASTROS];
     if (this.falhou()) return [FALTA_DA_CONVERSAO];
     return this.preparacaoPendente() ? [FALTA_DA_PREPARACAO] : [];
   });
@@ -145,9 +144,15 @@ const FALTA_DA_PREPARACAO = {
   mostraAntesDoEnvio: true,
 };
 
-const FALTA_DA_LEITURA = {
+const FALTA_DAS_VERSOES = {
   campo: 'documentosIncluidos',
   mensagem:
-    'A leitura dos cadastros ou das versões anteriores falhou. Abra “Alterar documentos exigidos” e use “Tentar de novo”.',
+    'A leitura das versões anteriores falhou. Abra “Alterar documentos exigidos” e use “Tentar de novo”.',
+  mostraAntesDoEnvio: true,
+};
+const FALTA_DOS_CADASTROS = {
+  campo: 'documentosIncluidos',
+  mensagem:
+    'A leitura dos cadastros falhou. Abra “Alterar documentos exigidos” e use “Tentar novamente”.',
   mostraAntesDoEnvio: true,
 };

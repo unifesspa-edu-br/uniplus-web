@@ -7,6 +7,11 @@ import {
   inject,
   untracked,
 } from '@angular/core';
+import {
+  FalhaDeLeituraComponent,
+  IndicadorDaLeituraDirective,
+  acompanharLeitura,
+} from '@uniplus/shared-ui/components';
 import { ProcessoSeletivoStore } from '../../wizard/processo-seletivo.store';
 import { rascunhoInicial } from '../../wizard/rascunho-inicial';
 import { hidratarDraft } from '../../wizard/shared/hidratacao';
@@ -41,7 +46,7 @@ import type { FaseDoCronograma } from '../../wizard/processo-seletivo.models';
 
 @Component({
   selector: 'sel-exigencias-novas-da-retificacao',
-  imports: [DocumentosDaFaseComponent],
+  imports: [DocumentosDaFaseComponent, FalhaDeLeituraComponent, IndicadorDaLeituraDirective],
   providers: [
     ProcessoSeletivoStore,
     ...CATALOGOS_DO_CRONOGRAMA.filter((catalogo) => catalogo !== CatalogoDeDocumentos),
@@ -68,6 +73,12 @@ export class ExigenciasNovasDaRetificacaoComponent {
   private readonly conversao = inject(ConversaoDasExigenciasNovas);
   private readonly store = inject(ProcessoSeletivoStore);
   protected readonly situacao = inject(SituacaoDosCatalogosDoCronograma);
+  protected readonly leituraDosCadastros = acompanharLeitura({
+    falha: this.situacao.erro,
+    pendente: this.situacao.carregando,
+    recarregar: () => this.situacao.tentarNovamente(),
+    destino: () => document.getElementById('exigencias-da-retificacao-titulo'),
+  });
   protected readonly fase = inject(FaseEmEdicao);
   private readonly fasesDoDocumento = computed(() => this.edicao.documento()?.cronograma?.fases);
   protected readonly fasesNoSeletor = computed(() => {
