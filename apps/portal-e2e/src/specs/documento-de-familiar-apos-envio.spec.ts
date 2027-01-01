@@ -82,9 +82,6 @@ const FORMULARIO_DA_FAMILIA: FormularioAcrescentado = {
   },
 };
 
-/** Como o comprovante chama a única pessoa acrescentada, nas respostas e no documento dela. */
-const TITULO_DA_PESSOA = 'Integrante 1';
-
 let processoId: string;
 
 test.beforeAll(async () => {
@@ -130,17 +127,23 @@ async function conferirCampoEmTelaEstreita(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
-/** O nome está nas respostas; o documento aponta para a pessoa pelo mesmo título. */
-async function conferirDocumentoDaPessoa(page: Page): Promise<void> {
-  const respostas = secaoDoComprovante(page, TITULO_DA_PESSOA).last();
-  await expect(respostas).toContainText(PESSOA_DA_FAMILIA);
+/** Com o nome informado, o comprovante titula a pessoa por ele, e não pelo número. */
+async function conferirPessoaNasRespostas(page: Page): Promise<void> {
+  const respostas = secaoDoComprovante(page, 'Respostas da inscrição');
+  const titulo = page.getByRole('heading', { level: 5, name: PESSOA_DA_FAMILIA, exact: true });
+  await expect(respostas.getByRole('heading', { level: 5 })).toHaveText([PESSOA_DA_FAMILIA]);
+  const pessoa = respostas.locator('ui-secao-de-documento', { has: titulo }).last();
+  await expect(pessoa.locator('dd')).toHaveText([PESSOA_DA_FAMILIA]);
+}
 
+/** O documento aponta para a pessoa pelo mesmo nome das respostas. */
+async function conferirDocumentoDaPessoa(page: Page): Promise<void> {
   const documento = secaoDoComprovante(page, 'Documentos enviados').locator(
     'ui-secao-de-documento',
   );
   await expect(documento).toHaveCount(1);
   await expect(documento.getByRole('heading', { level: 3, name: 'RG' })).toBeVisible();
-  await expect(documento).toContainText(new RegExp(`Refere-se a\\s*${TITULO_DA_PESSOA}`));
+  await expect(documento).toContainText(new RegExp(`Refere-se a\\s*${PESSOA_DA_FAMILIA}`));
   const arquivo = documento.getByRole('listitem');
   await expect(arquivo).toHaveCount(1);
   await expect(arquivo).toContainText(/PDF · .+ · Código de verificação:/);
@@ -209,6 +212,7 @@ test('acrescenta uma pessoa à família depois do envio, anexa o documento e ree
     await esperarComprovanteDoEnvio(page);
     expect(page.url()).not.toBe(primeiroComprovante);
     await expect(comprovante(page)).toContainText('Envio 2 de 2');
+    await conferirPessoaNasRespostas(page);
     await conferirDocumentoDaPessoa(page);
   });
 });
