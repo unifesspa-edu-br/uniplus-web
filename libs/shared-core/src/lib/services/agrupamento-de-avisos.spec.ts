@@ -63,14 +63,15 @@ describe('incluirNaFila', () => {
     ).toBe(true);
   });
 
-  it('leva o grupo para o fim, com detalhe e referência da última ocorrência', () => {
+  it('leva o grupo para o fim, com a referência da última ocorrência', () => {
     const fila = [aviso(1, { detail: 'a' }), aviso(2, { title: 'Outro' })];
     const resultado = incluirNaFila(
       fila,
-      aviso(3, { detail: 'b', referencia: servidor(null, 'p'.repeat(32)) }),
+      aviso(3, { detail: 'a', referencia: servidor(null, 'p'.repeat(32)) }),
     );
     expect(resultado.fila.map((a) => a.id)).toEqual([2, 1]);
-    expect(resultado.fila[1].detail).toBe('b');
+    expect(resultado.fila[1].detail).toBe('a');
+    expect(resultado.fila[1].referencia).toEqual(servidor(null, 'p'.repeat(32)));
   });
 
   it('guarda o identificador anterior sem duplicar nem aceitar vazio', () => {
@@ -82,5 +83,40 @@ describe('incluirNaFila', () => {
     fila = incluirNaFila(fila, aviso(4, { referencia: servidor(null, '') })).fila;
     expect(fila[0].identificadoresAnteriores).toEqual([id2, id1]);
     expect(fila[0].ocorrencias).toBe(4);
+  });
+
+  it('não junta avisos de mesmo título com textos diferentes', () => {
+    let fila: readonly Notification[] = [];
+    for (const [indice, texto] of ['A', 'B', 'C'].entries()) {
+      fila = incluirNaFila(
+        fila,
+        aviso(indice + 1, { type: 'success', title: 'Item aprovado', detail: texto }),
+      ).fila;
+    }
+    expect(fila).toHaveLength(3);
+    expect(fila.map((a) => a.ocorrencias)).toEqual([1, 1, 1]);
+  });
+
+  it('aviso sem texto não se junta a aviso com texto', () => {
+    const semTexto = aviso(1);
+    const comTexto = aviso(2, { detail: 'Item aprovado' });
+    expect(incluirNaFila([semTexto], comTexto).fila).toHaveLength(2);
+    expect(incluirNaFila([comTexto], semTexto).fila).toHaveLength(2);
+  });
+
+  it('junta o mesmo tipo, título, texto e código do erro, com a contagem', () => {
+    const existente = aviso(1, { detail: 'mesmo texto', referencia: servidor('a.b', null) });
+    const { fila, repetido } = incluirNaFila(
+      [existente],
+      aviso(2, { detail: 'mesmo texto', referencia: servidor('a.b', null) }),
+    );
+    expect(repetido).toBe(true);
+    expect(fila).toHaveLength(1);
+    expect(fila[0].ocorrencias).toBe(2);
+  });
+
+  it('texto vazio e texto ausente se juntam', () => {
+    expect(incluirNaFila([aviso(1, { detail: '' })], aviso(2)).fila).toHaveLength(1);
+    expect(incluirNaFila([aviso(1)], aviso(2, { detail: '' })).fila).toHaveLength(1);
   });
 });

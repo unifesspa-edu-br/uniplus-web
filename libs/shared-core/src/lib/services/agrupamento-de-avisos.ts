@@ -11,9 +11,10 @@ function codigoDaReferencia(referencia: ReferenciaAoSuporte | undefined): string
   return referencia.origem === 'servidor' ? referencia.codigoDoErro : referencia.codigo;
 }
 
-/** Dois avisos são o mesmo quando têm o mesmo tipo, o mesmo título e o mesmo código do erro (ausente também vale como valor). */
+/** Dois avisos são o mesmo quando têm o mesmo tipo, título, texto e código do erro; texto vazio vale como ausente. */
 function chaveDeRepeticao(aviso: Notification): string {
-  return JSON.stringify([aviso.type, aviso.title, codigoDaReferencia(aviso.referencia)]);
+  const codigo = codigoDaReferencia(aviso.referencia);
+  return JSON.stringify([aviso.type, aviso.title, aviso.detail ?? '', codigo]);
 }
 
 function identificadorDoPedidoDe(referencia: ReferenciaAoSuporte | undefined): string | null {
@@ -34,11 +35,9 @@ function identificadoresAnteriores(existente: Notification, novo: Notification):
   return reunidos.filter((id, posicao) => id !== atual && reunidos.indexOf(id) === posicao);
 }
 
-/** Vale o detalhe do aviso mais recente: recusas diferentes têm título ou código diferentes, então não se juntam. */
 function agrupar(existente: Notification, novo: Notification): Notification {
   return {
     ...existente,
-    detail: novo.detail,
     referencia: novo.referencia,
     persistent: existente.persistent || novo.persistent,
     ocorrencias: existente.ocorrencias + novo.ocorrencias,
@@ -48,7 +47,7 @@ function agrupar(existente: Notification, novo: Notification): Notification {
 
 /**
  * Inclui o aviso na fila. Quando já há um aviso com a mesma chave, ele é mantido (mesmo `id`), vai
- * para a posição de mais novo e passa a mostrar os dados da última ocorrência.
+ * para a posição de mais novo e passa a mostrar a referência da última ocorrência.
  */
 export function incluirNaFila(fila: readonly Notification[], novo: Notification): FilaComAviso {
   const chave = chaveDeRepeticao(novo);

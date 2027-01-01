@@ -60,6 +60,21 @@ describe('NotificationHostComponent: fila e recolhimento', () => {
       expect(host.raiz.querySelector('.toast-mais')).toBeNull();
     });
 
+    it('mantém à vista avisos de mesmo título com textos diferentes', () => {
+      host = montarHost(false);
+      for (const texto of ['A', 'B', 'C', 'D', 'E']) {
+        host.service.success('Item aprovado', texto, { persistent: true });
+      }
+      host.fixture.detectChanges();
+      expect(titulos(host.raiz, '.toast-region')).toEqual([
+        'Item aprovado',
+        'Item aprovado',
+        'Item aprovado',
+      ]);
+      expect(mais(host.raiz).textContent?.trim()).toBe('Mais 2 avisos');
+      expect(host.raiz.querySelector('[data-testid="notification-host-contagem"]')).toBeNull();
+    });
+
     it('devolve um recolhido à vista quando um aviso com prazo expira', () => {
       host = montarHost(true);
       host.service.info('Antigo', undefined, { persistent: true });
@@ -166,6 +181,18 @@ describe('NotificationHostComponent: fila e recolhimento', () => {
       botao.focus();
       host.service.info('Aviso 2', 'Detalhe 2', { persistent: true });
       host.fixture.detectChanges();
+      expect(document.activeElement).toBe(botao);
+    });
+
+    it('não move o foco ao incluir outro de mesmo título e texto diferente', () => {
+      host = montarHost(false);
+      host.service.success('Item aprovado', 'A', { persistent: true });
+      host.fixture.detectChanges();
+      const botao = fecharDoCartao('Item aprovado') as HTMLElement;
+      botao.focus();
+      host.service.success('Item aprovado', 'B', { persistent: true });
+      host.fixture.detectChanges();
+      expect(host.raiz.querySelectorAll('ui-aviso')).toHaveLength(2);
       expect(document.activeElement).toBe(botao);
     });
   });

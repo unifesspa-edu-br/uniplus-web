@@ -56,15 +56,22 @@ describe('NotificationService: avisos repetidos e anúncio', () => {
     ]);
   });
 
-  it('na repetição anuncia a contagem, o título e o detalhe mais recente, e a sequência cresce', () => {
+  it('na repetição anuncia a contagem, o título e o detalhe, e a sequência cresce', () => {
     service.error('Falha', 'detalhe', { persistent: true });
-    service.error('Falha', 'outro detalhe', { persistent: true });
-    service.error('Falha', 'mais um', { persistent: true });
+    service.error('Falha', 'detalhe', { persistent: true });
+    service.error('Falha', 'detalhe', { persistent: true });
     expect(service.anuncios().at(-1)).toEqual({
-      texto: 'Repetido 3 vezes: Falha mais um',
+      texto: 'Repetido 3 vezes: Falha detalhe',
       assertivo: true,
       sequencia: 3,
     });
+  });
+
+  it('anúncios de mesmo título com textos diferentes não se marcam como repetidos', () => {
+    service.success('Item aprovado', 'A');
+    service.success('Item aprovado', 'B');
+    const textos = service.anuncios().map((anuncio) => anuncio.texto);
+    expect(textos).toEqual(['Item aprovado A', 'Item aprovado B']);
   });
 
   it('na repetição sem detalhe anuncia só a contagem e o título', () => {
