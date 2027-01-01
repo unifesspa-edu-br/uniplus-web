@@ -291,21 +291,20 @@ describe('SimuladorDeFormularioPage', () => {
     expect(tela().textContent).toContain('Nome social');
   });
 
-  const APRESENTACAO_URL = `${BASE}/api/configuracao/admin/modelos-formulario/${ID}/apresentacao`;
-  const recusar = (status: number, title: string): void =>
-    http.expectOne(APRESENTACAO_URL).flush(
-      { type: 'about:blank', title, status },
-      {
-        status,
-        statusText: 'Recusa',
-        headers: { 'Content-Type': 'application/problem+json' },
-      },
-    );
+  const urlDe = (id: string) =>
+    `${BASE}/api/configuracao/admin/modelos-formulario/${id}/apresentacao`;
+  const recusarDe = (id: string, status: number, title: string): void =>
+    http
+      .expectOne(urlDe(id))
+      .flush(
+        { type: 'about:blank', title, status },
+        { status, statusText: 'Recusa', headers: { 'Content-Type': 'application/problem+json' } },
+      );
 
   it('a falha ao carregar o modelo oferece tentar de novo e leva o foco ao seletor quando dá certo', async () => {
     await abrir(`/simulador?modelo=${ID}`);
     listaDeModelos();
-    recusar(503, 'Serviço indisponível');
+    recusarDe(ID, 503, 'Serviço indisponível');
     harness.detectChanges();
 
     expect(tela().querySelector('ui-alert')?.textContent).toContain(
@@ -327,7 +326,7 @@ describe('SimuladorDeFormularioPage', () => {
   it('o modelo que não existe mais mostra a recusa, sem nova tentativa, e o seletor segue disponível', async () => {
     await abrir(`/simulador?modelo=${ID}`);
     listaDeModelos();
-    recusar(404, 'Modelo não encontrado');
+    recusarDe(ID, 404, 'Modelo não encontrado');
     harness.detectChanges();
 
     expect(tela().querySelector('ui-alert')?.textContent).toContain('Modelo não encontrado');
@@ -359,6 +358,41 @@ describe('SimuladorDeFormularioPage', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
 
+    expect(botao('Tentar novamente')).toBeUndefined();
+    expect(document.activeElement).toBe(tela().querySelector('select'));
+  });
+
+  it('ao trocar de modelo durante a tentativa, a falha do novo modelo é a primeira dele', async () => {
+    const outro = '01960000-0000-7000-0000-0000000000a2';
+    await abrir(`/simulador?modelo=${ID}`);
+    listaDeModelos();
+    recusarDe(ID, 503, 'Serviço indisponível');
+    harness.detectChanges();
+    const tentar = botao('Tentar novamente');
+    tentar.focus();
+    tentar.click();
+    harness.detectChanges();
+    const pedidoAntigo = http.expectOne(urlDe(ID));
+    // A pessoa vai direto ao outro modelo com a leitura em curso; a leitura antiga é cancelada.
+    await abrir(`/simulador?modelo=${outro}`);
+    expect(pedidoAntigo.cancelled).toBe(true);
+    // O novo modelo também falha: a falha é a primeira dele, sem a frase da nova tentativa.
+    recusarDe(outro, 503, 'Serviço indisponível');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(tela().textContent).not.toContain('também falhou');
+    expect(tela().querySelector('ui-alert')?.textContent).toContain(
+      'Não foi possível carregar o modelo',
+    );
+    // O botão do novo modelo funciona: a tentativa pedida nele corre e dá certo.
+    const tentarDeNovo = botao('Tentar novamente');
+    tentarDeNovo.focus();
+    tentarDeNovo.click();
+    harness.detectChanges();
+    http.expectOne(urlDe(outro)).flush(APRESENTACAO);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(tela().textContent).toContain('Nome social');
     expect(botao('Tentar novamente')).toBeUndefined();
     expect(document.activeElement).toBe(tela().querySelector('select'));
   });

@@ -227,6 +227,7 @@ export class SimuladorDeFormularioPage {
       return erro?.naoEncontrado === false ? erro.mensagem : null;
     }),
     pendente: this.carregando,
+    registro: this.modeloId,
     recusada: computed(() => this.modeloNaoEncontrado() !== null),
     recarregar: () => this.iniciarCarga(),
     destino: seletorDoModelo,
