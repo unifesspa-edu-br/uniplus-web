@@ -98,9 +98,8 @@ export class ServidorDoParecer {
     await page.route(/\/capacidades-na-banca(\?.*)?$/, (route) =>
       this.entregar(route, () => ({ corpo: this.capacidades() })),
     );
-    await page.route(/\/bancas\/[^/]+\/(avaliacoes|resumo-das-avaliacoes)/, (route) =>
-      this.entregar(route, (pedido) => this.daBanca(pedido)),
-    );
+    const daBanca = /\/bancas\/[^/]+\/(avaliacoes|resumo-das-avaliacoes|reexames-de-recurso)/;
+    await page.route(daBanca, (route) => this.entregar(route, (pedido) => this.daBanca(pedido)));
   }
 
   recusarOProximoParecer(recusa: Resposta): void {
@@ -111,7 +110,7 @@ export class ServidorDoParecer {
     return this.recebidos.filter((p) => p.metodo === metodo && p.caminho.endsWith(sufixo));
   }
 
-  private async entregar(route: Route, responder: (pedido: PedidoRecebido) => Resposta) {
+  protected async entregar(route: Route, responder: (pedido: PedidoRecebido) => Resposta) {
     if (route.request().method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: CABECALHOS });
       return;
@@ -157,6 +156,7 @@ export class ServidorDoParecer {
     const depoisDaBanca = pedido.caminho.split(/\/bancas\/[^/]+\//)[1];
     const [recurso, id, acao] = depoisDaBanca.split('/');
     if (recurso === 'resumo-das-avaliacoes') return { corpo: this.resumo() };
+    if (recurso === 'reexames-de-recurso') return { corpo: [] };
     if (!id) return this.lista();
     const cadastro = this.cadastros.find((item) => item.id === id);
     if (!cadastro) return problema(404, 'uniplus.selecao.avaliacao.nao_encontrada', 'Não achado');

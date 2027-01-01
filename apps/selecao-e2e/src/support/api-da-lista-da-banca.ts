@@ -16,7 +16,7 @@ const CABECALHOS = {
 };
 
 const RECURSOS_DA_BANCA =
-  /\/bancas\/[^/]+\/(avaliacoes|resumo-das-avaliacoes|designacoes-em-exercicio|atribuicoes)/;
+  /\/bancas\/[^/]+\/(avaliacoes|resumo-das-avaliacoes|designacoes-em-exercicio|atribuicoes|reexames-de-recurso)/;
 
 export interface PedidoRecebido {
   readonly metodo: string;
@@ -55,6 +55,7 @@ export function problema(
 const RECURSOS: readonly (readonly [RegExp, string])[] = [
   [/capacidades-na-banca$/, 'capacidades-na-banca'],
   [/resumo-das-avaliacoes$/, 'resumo-dos-cadastros-da-banca'],
+  [/reexames-de-recurso$/, 'reexame-de-recurso-da-banca'],
   [/designacoes-em-exercicio$/, 'designacao-em-exercicio-na-banca'],
   [/atribuicoes$/, 'cadastros-atribuidos'],
   [/assuncao$/, 'cadastro-assumido'],
@@ -180,6 +181,7 @@ export class ServidorDaListaDaBanca {
   protected daBanca(pedido: PedidoRecebido): Resposta {
     const [recurso, id, acao] = pedido.caminho.split(/\/bancas\/[^/]+\//)[1].split('/');
     if (recurso === 'resumo-das-avaliacoes') return this.resumo();
+    if (recurso === 'reexames-de-recurso') return { corpo: [] };
     if (recurso === 'avaliacoes' && !id) return this.lista(pedido.consulta);
     if (id === 'busca') return this.busca(pedido.corpo as { readonly termo: string });
     if (acao === 'assuncao') return this.envio(() => this.assumir(id));
