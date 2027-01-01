@@ -118,9 +118,10 @@ describe('conclusão e reabertura da pré-análise', () => {
     expect(tela.todos<HTMLFieldSetElement>('fieldset').every((grupo) => grupo.disabled)).toBe(true);
   });
 
-  it('sem lista de conferência, a parte não aparece e conclui sem marcação', async () => {
+  it('sem lista de conferência, avisa, não mostra a parte e conclui sem marcação', async () => {
     const semLista = cadastroEmPreAnalise({ itensDeConferencia: [] });
     await tela.abrir(semLista);
+    expect(tela.texto()).toContain('Análise sem lista de conferência.');
     expect(tela.texto()).not.toContain('Lista de conferência');
 
     await confirmarAConclusao(semLista);
@@ -129,6 +130,27 @@ describe('conclusão e reabertura da pré-análise', () => {
     expect(envio.request.body).toEqual({ marcacoes: [], pedidos: [] });
     await tela.aceitar(envio);
     await tela.responder(concluida());
+  });
+
+  it('com itens na lista de conferência, não avisa que falta lista', async () => {
+    await tela.abrir();
+
+    expect(tela.texto()).not.toContain('Análise sem lista de conferência.');
+  });
+
+  it('enquanto o cadastro carrega, o aviso de análise sem lista não aparece', async () => {
+    await tela.assentar();
+
+    expect(tela.texto()).toContain('Carregando o cadastro');
+    expect(tela.texto()).not.toContain('Análise sem lista de conferência.');
+    await tela.responder(cadastroEmPreAnalise());
+  });
+
+  it('na pré-análise já concluída sem lista, o aviso aparece', async () => {
+    await tela.abrir({ ...concluida(), itensDeConferencia: [] });
+
+    expect(tela.texto()).toContain('Análise sem lista de conferência.');
+    expect(tela.texto()).not.toContain('Lista de conferência');
   });
 
   it('sem resposta, repete a conclusão com a mesma chave e não grava marcação', async () => {
