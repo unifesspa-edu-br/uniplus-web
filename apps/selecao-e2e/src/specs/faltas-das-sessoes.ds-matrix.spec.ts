@@ -4,6 +4,7 @@ import { ampliarPara200PorCento } from '../support/ampliacao';
 import { prepararFaltas } from '../support/api-da-presenca';
 import { marcarOpcao } from '../support/opcoes-do-design-system';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
+import { elementosForaDaLargura } from '../support/medicoes-do-dialogo';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
 async function indisponivel(page: Page): Promise<void> {
@@ -66,6 +67,21 @@ test.describe('Faltas das pessoas marcadas: acessibilidade @ds', () => {
       expect(await transbordo(page)).toBe(false);
       await ampliarPara200PorCento(page);
       expect(await transbordo(page)).toBe(false);
+    });
+  }
+
+  for (const [nome, abrir] of [
+    ['aberto', dialogoAberto],
+    ['com recusas', dialogoComRecusas],
+  ] as const) {
+    test(`diálogo ${nome}: cabe em 320 px e com ampliação de 200%`, async ({ page }) => {
+      await abrir(page);
+      await page.setViewportSize({ width: 320, height: 720 });
+      expect(await transbordo(page)).toBe(false);
+      expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
+      await ampliarPara200PorCento(page);
+      expect(await transbordo(page)).toBe(false);
+      expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
     });
   }
 });

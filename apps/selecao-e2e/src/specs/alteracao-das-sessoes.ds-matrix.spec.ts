@@ -9,6 +9,7 @@ import {
 import { ampliarPara200PorCento } from '../support/ampliacao';
 import { abrirAgenda } from '../support/api-das-sessoes-da-banca';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
+import { elementosForaDaLargura } from '../support/medicoes-do-dialogo';
 import { marcarOpcao } from '../support/opcoes-do-design-system';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
@@ -48,8 +49,10 @@ test.describe('Alteração das sessões: acessibilidade e largura @ds', () => {
 
       await page.setViewportSize({ width: 320, height: 720 });
       expect(await transbordo(page)).toBe(false);
+      expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
       await ampliarPara200PorCento(page);
       expect(await transbordo(page)).toBe(false);
+      expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
     });
   }
 });

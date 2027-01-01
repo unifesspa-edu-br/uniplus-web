@@ -9,6 +9,7 @@ import {
 } from '../support/api-do-cadastro-das-bancas';
 import { abrirAgenda } from '../support/api-das-sessoes-da-banca';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
+import { elementosForaDaLargura } from '../support/medicoes-do-dialogo';
 import { abrirDialogoComRecusas, SESSOES_COM_SALAS } from '../support/salas-da-agenda';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
@@ -50,4 +51,14 @@ test.describe('Salas e gravação da discussão: acessibilidade @ds', () => {
       expect(await transbordo(page)).toBe(false);
     });
   }
+
+  test('o diálogo de links cabe em 320 px e com ampliação de 200%', async ({ page }) => {
+    await abrirDialogoComRecusas(page);
+    await page.setViewportSize({ width: 320, height: 720 });
+    expect(await transbordo(page)).toBe(false);
+    expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
+    await ampliarPara200PorCento(page);
+    expect(await transbordo(page)).toBe(false);
+    expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
+  });
 });
