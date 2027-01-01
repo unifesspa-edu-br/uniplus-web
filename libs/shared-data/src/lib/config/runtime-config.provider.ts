@@ -27,7 +27,12 @@ import {
   SELECAO_BASE_PATH,
 } from '@uniplus/shared-data/tokens';
 import { AppConfigService } from './app-config.service';
-import { resolveOidcConfig, resolvePortalWebUrl, type AppConfig } from './app-config.model';
+import {
+  conferirEnderecosObrigatorios,
+  resolveOidcConfig,
+  resolvePortalWebUrl,
+  type AppConfig,
+} from './app-config.model';
 
 /**
  * Path único do runtime-config (ADR-0021). nginx serve este arquivo
@@ -139,6 +144,7 @@ function carregarRuntimeConfigEIniciarAutenticacao(
   return async () => {
     const cfg = await lerRuntimeConfig(backend);
     assertNaoEhPlaceholder(cfg);
+    conferirEnderecosObrigatorios(cfg);
     store.load(cfg);
     await auth.init(toAuthConfig(cfg));
   };
@@ -183,8 +189,8 @@ function urlsComBearer(cfg: AppConfig, issuerUrl: string): string[] {
  * `.invalid`.
  *
  * Ao detectar qualquer marcador, abortamos o bootstrap antes de
- * `store.load()` e `auth.init()` — falha visível no console + tela em
- * branco em vez de runtime quebrado em UX.
+ * `store.load()` e `auth.init()` — falha visível no console e aviso na
+ * página em vez de runtime quebrado em UX.
  */
 const PLACEHOLDER_MARKERS = ['PLACEHOLDER_', 'configmap-nao-montado.invalid'] as const;
 

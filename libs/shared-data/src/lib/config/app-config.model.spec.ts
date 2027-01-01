@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  conferirEnderecosObrigatorios,
   resolveConfiguracaoWebUrl,
   resolveOidcConfig,
   resolveIngressoWebUrl,
@@ -70,6 +71,49 @@ describe('resolvePortalWebUrl', () => {
     expect(resolvePortalWebUrl(null)).toBe('/portal');
     expect(resolvePortalWebUrl({ ...BASE, portalWebUrl: '   ' })).toBe('/portal');
     expect(resolvePortalWebUrl({ ...BASE, portalWebUrl: ' // ' })).toBe('/portal');
+  });
+});
+
+describe('conferirEnderecosObrigatorios', () => {
+  it('aceita a configuração com os três campos preenchidos', () => {
+    expect(() => conferirEnderecosObrigatorios(BASE)).not.toThrow();
+  });
+
+  it.each([undefined, '', '   '])('recusa apiUrl %j citando o campo', (apiUrl) => {
+    const config = { ...BASE, apiUrl } as unknown as AppConfig;
+
+    expect(() => conferirEnderecosObrigatorios(config)).toThrow('"apiUrl"');
+  });
+
+  it.each([undefined, '', '   '])('recusa oidc.issuerUrl %j citando o campo', (issuerUrl) => {
+    const config = { ...BASE, oidc: { ...BASE.oidc, issuerUrl } } as unknown as AppConfig;
+
+    expect(() => conferirEnderecosObrigatorios(config)).toThrow('"oidc.issuerUrl"');
+  });
+
+  it.each([undefined, '', '   '])('recusa oidc.clientId %j citando o campo', (clientId) => {
+    const config = { ...BASE, oidc: { ...BASE.oidc, clientId } } as unknown as AppConfig;
+
+    expect(() => conferirEnderecosObrigatorios(config)).toThrow('"oidc.clientId"');
+  });
+
+  it('não repete na mensagem o valor recebido', () => {
+    const config = { ...BASE, apiUrl: 987654 } as unknown as AppConfig;
+    let mensagem = '';
+    try {
+      conferirEnderecosObrigatorios(config);
+    } catch (erro) {
+      mensagem = (erro as Error).message;
+    }
+
+    expect(mensagem).toContain('"apiUrl"');
+    expect(mensagem).not.toContain('987654');
+  });
+
+  it('cita a falta do bloco oidc pelo erro de resolveOidcConfig', () => {
+    const config = { ...BASE, oidc: undefined } as unknown as AppConfig;
+
+    expect(() => conferirEnderecosObrigatorios(config)).toThrow('bloco "oidc"');
   });
 });
 
