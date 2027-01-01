@@ -133,17 +133,33 @@ function pedidoDaProposta(
   };
 }
 
+function registrosDaProposta(
+  endereco: PaginaDaProposta['endereco'],
+  consultado: Signal<number | null>,
+): { daFase: Signal<string | null>; daProposta: Signal<string | null> } {
+  const daFase = computed(() => {
+    const atual = endereco();
+    return atual ? `${atual.processoSeletivoId}|${atual.faseId}` : null;
+  });
+  const daProposta = computed(() => {
+    const fase = daFase();
+    return fase === null ? null : `${fase}|${consultado()}`;
+  });
+  return { daFase, daProposta };
+}
+
 /** Chamar em contexto de injeção. */
 export function consultarProposta(pagina: PaginaDaProposta): ConsultaDaProposta {
   const chamadas = lerChamadas(pagina);
   const { proximo, inicial, consultado } = numeroDaConsulta(pagina, chamadas);
   const recurso = lerProposta(pagina, consultado);
+  const registro = registrosDaProposta(pagina.endereco, consultado);
   return {
     ...recusasEm(recurso, chamadas),
     proximo,
     inicial,
     ...pedidoDaProposta(recurso, consultado),
-    lista: acompanharLeituraDaTela(chamadas, pagina.destino),
-    leitura: acompanharLeituraDaTela(recurso, pagina.destino),
+    lista: acompanharLeituraDaTela(chamadas, pagina.destino, { registro: registro.daFase }),
+    leitura: acompanharLeituraDaTela(recurso, pagina.destino, { registro: registro.daProposta }),
   };
 }

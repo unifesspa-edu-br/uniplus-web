@@ -7,6 +7,7 @@ import { AuthService, PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { authErrorInterceptor } from '@uniplus/shared-auth/interceptors';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { INGRESSO_BASE_PATH } from '@uniplus/shared-data/ingresso';
+import { esperarUmTurno } from '@uniplus/shared-testing';
 import { SELECAO_BASE_PATH, type SnapshotVigenteDto } from '@uniplus/shared-data/selecao';
 import { vi, type MockInstance } from 'vitest';
 
@@ -87,7 +88,7 @@ export interface Tela<T> {
 }
 
 async function propagarEm<T>(fixture: ComponentFixture<T>): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve));
+  await esperarUmTurno();
   fixture.detectChanges();
   TestBed.tick();
   fixture.detectChanges();

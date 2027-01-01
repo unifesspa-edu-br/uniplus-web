@@ -47,8 +47,13 @@ export class ConvocadosDaChamadaComponent {
     escopo: computed(() => (this.podeVer ? this.chamada().chamadaId : null)),
     pedido: (pagina) => convocacoesDaChamadaRequest(this.chamada(), this.basePath, pagina),
   });
-  protected readonly tela = acompanharListaNaTela(this.lista, () =>
-    this.elemento.nativeElement.querySelector('h2'),
+  protected readonly tela = acompanharListaNaTela(
+    this.lista,
+    () => this.elemento.nativeElement.querySelector('h2'),
+    computed(() => {
+      const chamada = this.chamada();
+      return `${chamada.processoSeletivoId}|${chamada.faseId}|${chamada.chamadaId}`;
+    }),
   );
   private readonly pediuAtualizacao = linkedSignal({
     source: this.chamada,

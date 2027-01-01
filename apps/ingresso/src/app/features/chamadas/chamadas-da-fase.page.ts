@@ -52,7 +52,9 @@ export class ChamadasDaFasePage {
     const endereco = this.fase.endereco();
     return endereco && chamadasDaFaseRequest(this.basePath, endereco);
   });
-  protected readonly leitura = acompanharLeituraDaTela(this.recurso, this.titulo);
+  protected readonly leitura = acompanharLeituraDaTela(this.recurso, this.titulo, {
+    registro: computed(() => `${this.processoId()}|${this.faseChave()}`),
+  });
   protected readonly chamadas = computed(() => this.recurso.data() ?? []);
   protected readonly instante = (valor: string) => formatarDataBr(valor, 'datetime');
 }

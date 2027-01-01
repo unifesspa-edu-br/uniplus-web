@@ -59,7 +59,7 @@ export function processoComPrevisao(previsao: Previsao) {
   };
 }
 
-function versaoPublicada(fases = processo().cronogramaFases) {
+export function versaoPublicada(fases = processo().cronogramaFases) {
   return {
     configuracao: {
       nome: processo().nome,

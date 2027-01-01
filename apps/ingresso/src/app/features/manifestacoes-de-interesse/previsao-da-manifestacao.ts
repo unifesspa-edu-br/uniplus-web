@@ -24,7 +24,12 @@ export function lerPrevisaoDaManifestacao(
 ) {
   const recurso = recursoDaManifestacao(endereco);
   return {
-    leitura: acompanharLeituraDaTela(recurso, destino),
+    leitura: acompanharLeituraDaTela(recurso, destino, {
+      registro: computed(() => {
+        const fase = endereco();
+        return fase ? `${fase.processoSeletivoId}|${fase.faseId}` : null;
+      }),
+    }),
     previsao: computed(() => recurso.data()?.manifestacaoDeInteresse),
   };
 }

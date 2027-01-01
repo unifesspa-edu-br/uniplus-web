@@ -30,17 +30,20 @@ export interface ListaNaTela {
   readonly temProxima: Signal<boolean>;
 }
 
-/** Chamar em contexto de injeção. */
+/**
+ * Chamar em contexto de injeção. Toda resposta atendida traz cabeçalhos: sem eles, nenhuma página
+ * chegou.
+ */
 export function acompanharListaNaTela<T>(
   lista: ListaPorCursor<T>,
   destino: () => HTMLElement | null | undefined,
+  registro?: Signal<string | null>,
 ): ListaNaTela {
   const situacao = computed(() => SITUACAO_DA_LEITURA[lista.situacao().estado]);
   const recusada = computed(() => RECUSAS.includes(situacao()));
   const motivo = computed(() => motivoDaLista(lista));
   return {
-    leitura: { situacao, motivo, falha: falhaDaLista(lista, recusada, destino) },
-    // Toda resposta atendida traz cabeçalhos: sem eles, nenhuma página chegou.
+    leitura: { situacao, motivo, falha: falhaDaLista(lista, recusada, destino, registro) },
     exibida: computed(() => lista.cabecalhos() !== null && !recusada()),
     temAnterior: computed(() => lista.cursores().anterior !== null),
     temProxima: computed(() => lista.cursores().proximo !== null),
@@ -51,11 +54,13 @@ function falhaDaLista<T>(
   lista: ListaPorCursor<T>,
   recusada: Signal<boolean>,
   destino: () => HTMLElement | null | undefined,
+  registro?: Signal<string | null>,
 ): LeituraAcompanhada {
   return acompanharLeitura({
     falha: computed(() => mensagemDaLista(lista.situacao())),
     pendente: lista.carregando,
     recarregar: () => lista.tentarNovamente(),
+    registro,
     destino,
     recusada,
   });

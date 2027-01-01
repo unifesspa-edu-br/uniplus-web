@@ -71,7 +71,9 @@ export class ChamadaDetalhePage {
     const endereco = this.fase.endereco();
     return endereco && chamadaDetalhadaRequest(this.basePath, endereco, this.chamadaId());
   });
-  protected readonly leitura = acompanharLeituraDaTela(this.recurso, this.titulo);
+  protected readonly leitura = acompanharLeituraDaTela(this.recurso, this.titulo, {
+    registro: computed(() => `${this.processoId()}|${this.faseChave()}|${this.chamadaId()}`),
+  });
   protected readonly chamada = this.recurso.data;
   protected readonly cabecalho = computed(() => {
     const lida = this.chamada();
