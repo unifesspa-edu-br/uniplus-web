@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { focoForaDaPaginaPorTras } from '@uniplus/shared-e2e';
 import { tabularAte } from './cenario-das-regras-de-comprovacao';
 
@@ -28,13 +28,13 @@ async function escrever(page: Page, seletor: string, valor: string): Promise<voi
  * relógio de 12 horas exige e o de 24 horas ignora. Só o Chromium precisa avançar com seta
  * após a data e os minutos; o Firefox avança sozinho.
  */
-async function informarData(
+export async function informarData(
   page: Page,
-  seletor: string,
+  seletor: string | Locator,
   data: string,
   horaDaManha?: string,
 ): Promise<void> {
-  const campo = page.locator(seletor);
+  const campo = typeof seletor === 'string' ? page.locator(seletor) : seletor;
   await tabularAte(page, campo);
   await conferirFocoVisivel(page);
   await page.keyboard.type(data);

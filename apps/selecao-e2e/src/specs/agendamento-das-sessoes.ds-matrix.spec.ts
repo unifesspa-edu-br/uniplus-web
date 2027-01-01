@@ -10,6 +10,7 @@ import { ampliarPara200PorCento } from '../support/ampliacao';
 import { abrirAgenda } from '../support/api-das-sessoes-da-banca';
 import { marcarOpcao } from '../support/opcoes-do-design-system';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
+import { elementosForaDaLargura } from '../support/medicoes-do-dialogo';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
 const COM_ACOES = {
@@ -65,4 +66,14 @@ test.describe('Agendamento das sessões: acessibilidade e largura @ds', () => {
       expect(await transbordo(page)).toBe(false);
     });
   }
+
+  test('o diálogo de agendar cabe em 320 px e com ampliação de 200%', async ({ page }) => {
+    await dialogoDeAgendar(page);
+    await page.setViewportSize({ width: 320, height: 720 });
+    expect(await transbordo(page)).toBe(false);
+    expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
+    await ampliarPara200PorCento(page);
+    expect(await transbordo(page)).toBe(false);
+    expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
+  });
 });

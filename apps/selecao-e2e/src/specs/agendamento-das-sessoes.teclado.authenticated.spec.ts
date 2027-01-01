@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ACOES, SEM_SESSAO, SESSAO_PRESENCIAL } from '../fixtures/sessoes-da-banca';
 import { abrirAgenda } from '../support/api-das-sessoes-da-banca';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
-import { conferirFocoVisivel } from '../support/teclado-do-rascunho-acessivel';
+import { conferirFocoVisivel, informarData } from '../support/teclado-do-rascunho-acessivel';
 
 const CENARIO = { sessoes: [{ ...SESSAO_PRESENCIAL, acoes: ACOES }], semSessao: SEM_SESSAO };
 
@@ -27,15 +27,6 @@ async function fecharEReabrir(page: Page, botao: Locator, dialogo: Locator): Pro
   await expect(dialogo).toBeVisible();
 }
 
-async function informarData(page: Page, campo: Locator, hora: string): Promise<void> {
-  await tabularAte(page, campo);
-  await page.keyboard.type('05052027');
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.type(hora);
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.type('A');
-}
-
 async function contorno(controle: Locator): Promise<string[]> {
   return controle.evaluate((elemento) => {
     const estilo = getComputedStyle(elemento);
@@ -58,8 +49,8 @@ test('agenda pelo teclado, anuncia o erro e devolve o foco ao fechar', async ({ 
   await expect(inicio).toHaveAccessibleDescription(/Informe o início\./);
   await expect(inicio).toHaveAttribute('aria-describedby', /\S+/);
   expect(servidor.gravacoes).toHaveLength(0);
-  await informarData(page, inicio, '0900');
-  await informarData(page, dialogo.getByLabel('Término'), '0930');
+  await informarData(page, inicio, '05052027', '0900');
+  await informarData(page, dialogo.getByLabel('Término'), '05052027', '0930');
   await expect(inicio).toHaveValue('2027-05-05T09:00');
   await expect(dialogo.getByLabel('Término')).toHaveValue('2027-05-05T09:30');
   await tabularAte(page, dialogo.getByRole('button', { name: 'Agendar sessão' }));

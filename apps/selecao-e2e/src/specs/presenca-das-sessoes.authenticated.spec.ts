@@ -6,6 +6,7 @@ import { ampliarPara200PorCento } from '../support/ampliacao';
 import { abrirPresenca, prepararPresenca, SESSAO_COM_PRESENCA } from '../support/api-da-presenca';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
+import { elementosForaDaLargura } from '../support/medicoes-do-dialogo';
 import { aviso } from '../support/tela-da-lista-da-banca';
 
 for (const largura of [1280, 320]) {
@@ -203,14 +204,16 @@ for (const largura of [1280, 320]) {
       await prepararPresenca(page);
       await abrirPresenca(page);
       expect(await transbordo(page)).toBe(false);
+      expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
       expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
-    });
-
-    test('diálogo cabe com ampliação de 200%', async ({ page }) => {
-      await prepararPresenca(page);
-      await abrirPresenca(page);
-      await ampliarPara200PorCento(page);
-      expect(await transbordo(page)).toBe(false);
     });
   });
 }
+
+test('diálogo cabe com ampliação de 200%', async ({ page }) => {
+  await prepararPresenca(page);
+  await abrirPresenca(page);
+  await ampliarPara200PorCento(page);
+  expect(await transbordo(page)).toBe(false);
+  expect(await elementosForaDaLargura(page.getByRole('dialog'))).toEqual([]);
+});
