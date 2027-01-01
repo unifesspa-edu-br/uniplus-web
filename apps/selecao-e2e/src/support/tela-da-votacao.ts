@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page, type Route } from '@playwright/test';
 import {
   ITEM_DA_VOTACAO,
   URL_DA_VOTACAO,
@@ -8,6 +8,7 @@ import {
 } from '../fixtures/votacao-da-banca';
 import { ENDERECO_DOS_ARQUIVOS } from './api-do-cadastro-da-banca';
 import { ServidorDaVotacao } from './api-da-votacao';
+import { novoSeguravelDaLeitura, segurarLeitura } from './api-do-rascunho-acessivel';
 
 export async function abrirListaDaVotacao(page: Page, servidor = new ServidorDaVotacao()) {
   await servidor.instalar(page);
@@ -102,16 +103,43 @@ const IMAGEM = Buffer.from(
   'base64',
 );
 
-export async function abrirParecerComFotos(page: Page): Promise<void> {
-  await page.route(`${ENDERECO_DOS_ARQUIVOS}/**`, (route) =>
-    route.fulfill({
-      body: IMAGEM,
-      contentType: 'image/png',
-      headers: { 'access-control-allow-origin': '*' },
-    }),
-  );
+const ARMAZENAMENTO = `${ENDERECO_DOS_ARQUIVOS}/**`;
+const CABECALHOS_DO_ARMAZENAMENTO = { 'access-control-allow-origin': '*' };
+
+function entregarImagem(route: Route): Promise<void> {
+  return route.fulfill({
+    body: IMAGEM,
+    contentType: 'image/png',
+    headers: CABECALHOS_DO_ARMAZENAMENTO,
+  });
+}
+
+async function abrirParecerCom(page: Page): Promise<void> {
   const votacao = votacaoApurada(true);
   const cadastro = cadastroComFotos();
   await abrirVotacao(page, new ServidorDaVotacao({ presidencia: true, votacao, cadastro }));
+}
+
+export async function abrirParecerComFotos(page: Page): Promise<void> {
+  await page.route(ARMAZENAMENTO, entregarImagem);
+  await abrirParecerCom(page);
   await expect(page.locator('sel-fotos-do-parecer img')).toHaveCount(3);
+}
+
+/**
+ * O armazenamento responde 500 para a primeira foto, só quando o teste liberar a resposta; as outras
+ * chegam, e a nova tentativa também.
+ */
+export async function abrirParecerComFotoQueNaoAbre(page: Page): Promise<() => void> {
+  const primeiraFoto = novoSeguravelDaLeitura();
+  segurarLeitura(primeiraFoto);
+  let pedidos = 0;
+  await page.route(ARMAZENAMENTO, async (route) => {
+    pedidos += 1;
+    if (pedidos > 1) return entregarImagem(route);
+    await primeiraFoto.espera;
+    return route.fulfill({ status: 500, headers: CABECALHOS_DO_ARMAZENAMENTO });
+  });
+  await abrirParecerCom(page);
+  return primeiraFoto.liberar;
 }
