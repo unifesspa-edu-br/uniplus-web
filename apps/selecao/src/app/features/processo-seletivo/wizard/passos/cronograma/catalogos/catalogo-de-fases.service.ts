@@ -10,6 +10,7 @@ import {
 
 import { nomeDaFasePeloCodigo } from '../../../../nome-da-fase';
 import { ordemSugeridaDasFases } from '../ordem-sugerida-das-fases';
+import { ConsultaDoConjunto } from './consulta-do-conjunto';
 import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
@@ -42,11 +43,20 @@ export class CatalogoDeFases {
     ordemSugeridaDasFases(this.fases(), this.precedencias()),
   );
 
+  private readonly consultas = {
+    fases: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.fasesApi.listar({ cursor })),
+    ),
+    precedencias: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.precedenciasApi.listar({ cursor })),
+    ),
+  };
+
   private readonly leitura = new LeituraDeCatalogo({
     buscar: () =>
       forkJoin({
-        fases: coletarPaginas((cursor) => this.fasesApi.listar({ cursor })),
-        precedencias: coletarPaginas((cursor) => this.precedenciasApi.listar({ cursor })),
+        fases: this.consultas.fases.ler(),
+        precedencias: this.consultas.precedencias.ler(),
       }).pipe(
         map(({ fases, precedencias }) => {
           this.problemas.set([
@@ -59,6 +69,7 @@ export class CatalogoDeFases {
         }),
       ),
     aplicar: (dados) => {
+      Object.values(this.consultas).forEach((consulta) => consulta.esquecer());
       this.fases.set(dados.fases);
       this.precedencias.set(dados.precedencias);
     },

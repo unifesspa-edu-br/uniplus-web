@@ -19,6 +19,7 @@ import { RegraCatalogoDto, RegrasCatalogoApi } from '@uniplus/shared-data/seleca
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 
 import { tituloDoPasso } from '../../shared/titulo-do-passo';
+import { ConsultaDoConjunto } from '../cronograma/catalogos/consulta-do-conjunto';
 import { ModalidadeDoCatalogo, rotulosPorCodigo } from './modalidades-da-distribuicao';
 
 /** Tipos do `rol_de_regras` que esta tela referencia. */
@@ -64,6 +65,23 @@ export class CatalogosDeDistribuicao {
 
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
+
+  private readonly consultas = {
+    ofertas: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.ofertasApi.listar({ cursor })),
+    ),
+    cursos: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.cursosApi.listar({ cursor })),
+    ),
+    modalidades: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.modalidadesApi.listar({ cursor })),
+    ),
+    referencias: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.reservaApi.listar({ cursor })),
+    ),
+    distribuicao: this.consultaDoTipo(TIPO_REGRA_DISTRIBUICAO),
+    ajuste: this.consultaDoTipo(TIPO_REGRA_AJUSTE),
+  };
 
   readonly leitura = acompanharLeitura({
     falha: this.erro,
@@ -204,17 +222,20 @@ export class CatalogosDeDistribuicao {
   // `sort` e a API já devolve por nome; `coletarPaginas`
   // segue o cursor, que carrega a ordenação assinada. Nada é reordenado aqui.
   private lerCatalogos(): Observable<CatalogosLidos> {
-    const lerRegras = (tipo: string) =>
-      coletarPaginas((cursor) => this.regrasApi.listar({ tipo, cursor }));
-
     return forkJoin({
-      ofertas: coletarPaginas((cursor) => this.ofertasApi.listar({ cursor })),
-      cursos: coletarPaginas((cursor) => this.cursosApi.listar({ cursor })),
-      modalidades: coletarPaginas((cursor) => this.modalidadesApi.listar({ cursor })),
-      referencias: coletarPaginas((cursor) => this.reservaApi.listar({ cursor })),
-      distribuicao: lerRegras(TIPO_REGRA_DISTRIBUICAO),
-      ajuste: lerRegras(TIPO_REGRA_AJUSTE),
+      ofertas: this.consultas.ofertas.ler(),
+      cursos: this.consultas.cursos.ler(),
+      modalidades: this.consultas.modalidades.ler(),
+      referencias: this.consultas.referencias.ler(),
+      distribuicao: this.consultas.distribuicao.ler(),
+      ajuste: this.consultas.ajuste.ler(),
     });
+  }
+
+  private consultaDoTipo(tipo: string) {
+    return new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.regrasApi.listar({ tipo, cursor })),
+    );
   }
 
   private guardarCatalogos(resultados: CatalogosLidos): void {
@@ -222,6 +243,7 @@ export class CatalogosDeDistribuicao {
       this.anunciarFalhaDosCatalogos(resultados);
       return;
     }
+    Object.values(this.consultas).forEach((consulta) => consulta.esquecer());
     const { ofertas, cursos, modalidades, referencias, distribuicao, ajuste } = resultados;
     this.ofertas.set(ofertas.data);
     this.cursos.set(cursos.data);

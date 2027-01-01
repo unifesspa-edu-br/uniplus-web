@@ -10,6 +10,7 @@ import {
 
 import type { DocumentoGrupo } from '../../../processo-seletivo.models';
 import { documentosPorCategoria } from '../documentos-por-categoria';
+import { ConsultaDoConjunto } from './consulta-do-conjunto';
 import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 /**
@@ -55,11 +56,18 @@ export class CatalogoDeDocumentos {
     () => new Map(this.categorias().map((categoria) => [categoria.id, categoria])),
   );
 
+  private readonly consultas = {
+    categorias: new ConsultaDoConjunto(() => this.categoriasApi.listar()),
+    tiposDocumento: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.tiposDocumentoApi.listar({ cursor })),
+    ),
+  };
+
   private readonly leitura = new LeituraDeCatalogo({
     buscar: () =>
       forkJoin({
-        categorias: this.categoriasApi.listar(),
-        tiposDocumento: coletarPaginas((cursor) => this.tiposDocumentoApi.listar({ cursor })),
+        categorias: this.consultas.categorias.ler(),
+        tiposDocumento: this.consultas.tiposDocumento.ler(),
       }).pipe(
         map(({ categorias, tiposDocumento }) => {
           if (!categorias.ok) return categorias;
@@ -71,6 +79,7 @@ export class CatalogoDeDocumentos {
         }),
       ),
     aplicar: (dados) => {
+      Object.values(this.consultas).forEach((consulta) => consulta.esquecer());
       this.categorias.set(dados.categorias);
       this.tiposDocumento.set(dados.tiposDocumento);
     },

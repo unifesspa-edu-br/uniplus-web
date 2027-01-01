@@ -4,6 +4,7 @@ import { forkJoin, map } from 'rxjs';
 import { coletarPaginas, type ApiResult } from '@uniplus/shared-core/http';
 import { RegraCatalogoDto, RegrasCatalogoApi } from '@uniplus/shared-data/selecao';
 
+import { ConsultaDoConjunto } from './consulta-do-conjunto';
 import { LeituraDeCatalogo } from './leitura-de-catalogo';
 
 const TIPO_REGRA_CONTAGEM = TipoRegraCodigo.CONVENCAO_CONTAGEM_PRAZO;
@@ -25,15 +26,23 @@ export class CatalogoDeRegras {
   readonly regrasContagem = signal<readonly RegraCatalogoDto[]>([]);
   readonly regrasConsolidacao = signal<readonly RegraCatalogoDto[]>([]);
 
+  private readonly consultas = {
+    recurso: this.consultaDoTipo(TIPO_REGRA_RECURSO),
+    procedimento: this.consultaDoTipo(TIPO_REGRA_PROCEDIMENTO),
+    contagem: this.consultaDoTipo(TIPO_REGRA_CONTAGEM),
+    consolidacao: this.consultaDoTipo(TIPO_REGRA_CONSOLIDACAO),
+  };
+
   private readonly leitura = new LeituraDeCatalogo({
     buscar: () =>
       forkJoin({
-        recurso: this.regrasDoTipo(TIPO_REGRA_RECURSO),
-        procedimento: this.regrasDoTipo(TIPO_REGRA_PROCEDIMENTO),
-        contagem: this.regrasDoTipo(TIPO_REGRA_CONTAGEM),
-        consolidacao: this.regrasDoTipo(TIPO_REGRA_CONSOLIDACAO),
+        recurso: this.consultas.recurso.ler(),
+        procedimento: this.consultas.procedimento.ler(),
+        contagem: this.consultas.contagem.ler(),
+        consolidacao: this.consultas.consolidacao.ler(),
       }).pipe(map(combinarRegras)),
     aplicar: (dados) => {
+      Object.values(this.consultas).forEach((consulta) => consulta.esquecer());
       this.regrasRecurso.set(dados.recurso);
       this.regrasProcedimento.set(dados.procedimento);
       this.regrasContagem.set(dados.contagem);
@@ -53,8 +62,10 @@ export class CatalogoDeRegras {
     this.leitura.recarregar();
   }
 
-  private regrasDoTipo(tipo: string) {
-    return coletarPaginas((cursor) => this.regrasApi.listar({ tipo, cursor }));
+  private consultaDoTipo(tipo: string) {
+    return new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.regrasApi.listar({ tipo, cursor })),
+    );
   }
 }
 
