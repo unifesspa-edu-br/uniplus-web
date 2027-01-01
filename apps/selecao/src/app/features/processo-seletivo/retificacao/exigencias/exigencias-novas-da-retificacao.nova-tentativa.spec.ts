@@ -25,6 +25,7 @@ import { VersoesAnteriores } from './versoes-anteriores.service';
 
 const ITEM = { codigo: 'X', rotulo: 'X', nome: 'X' };
 const FALHA = { status: 500, statusText: 'Erro' };
+const AVISO = 'Não foi possível carregar os cadastros necessários para incluir documentos';
 
 let tela: ComponentFixture<ExigenciasDaRetificacaoComponent>;
 let http: HttpTestingController;
@@ -124,7 +125,7 @@ describe('Documentos incluídos na retificação: nova tentativa', () => {
   });
 
   it('com a falha de um cadastro, pede só ele e mantém o botão sem repetir o pedido', async () => {
-    const falho = await abrirComFalha('tipos-banca');
+    const falho = await abrirComFalha('tipos-de-fase');
     const botao = botaoDeTentar();
 
     const repetidos = await tentarDeNovo();
@@ -137,7 +138,7 @@ describe('Documentos incluídos na retificação: nova tentativa', () => {
   });
 
   it('o foco fica no botão durante a leitura e vai ao título da parte quando o aviso sai', async () => {
-    await abrirComFalha('tipos-banca');
+    await abrirComFalha('tipos-de-fase');
     const botao = botaoDeTentar();
     botao?.focus();
 
@@ -148,5 +149,41 @@ describe('Documentos incluídos na retificação: nova tentativa', () => {
 
     expect(botaoDeTentar()).toBeUndefined();
     expect(document.activeElement?.id).toBe('exigencias-da-retificacao-titulo');
+  });
+
+  it.each([
+    'precedencias-fase',
+    'categorias-documento',
+    'tipos-documento',
+    'dados-candidato',
+    'consequencias-do-descumprimento',
+  ])('a falha de %s, que os documentos usam, avisa e pede só essa lista', async (trecho) => {
+    const falho = await abrirComFalha(trecho);
+
+    const repetidos = await tentarDeNovo();
+
+    expect(enderecos(repetidos)).toEqual([falho]);
+    responder(repetidos);
+  });
+
+  it.each(['tipos-banca', 'tipos-etapa', 'tipos-ato', 'guardas-da-vaga'])(
+    'a falha de %s, que os documentos não usam, não os impede',
+    async (trecho) => {
+      await abrirComFalha(trecho);
+
+      expect(raiz().textContent).not.toContain(AVISO);
+      expect(raiz().textContent).not.toContain('Carregando cadastros');
+    },
+  );
+
+  it('não espera uma lista que os documentos não usam', async () => {
+    const pedidos = abrir();
+    const pendentes = pedidos.filter((pedido) => pedido.request.url.includes('tipos-banca'));
+    responder(pedidos.filter((pedido) => !pendentes.includes(pedido)));
+    await atualizar();
+
+    expect(pendentes).toHaveLength(1);
+    expect(raiz().textContent).not.toContain('Carregando cadastros');
+    responder(pendentes);
   });
 });

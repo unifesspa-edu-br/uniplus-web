@@ -31,8 +31,13 @@
           }
         }
       </div>
-      @if (versoes.estado().estado === 'falha') {
-        <button type="button" class="btn btn--secondary btn--quebrar-linha" (click)="versoes.ler()">
+      @if (leituraDasVersoes.visivel()) {
+        <button
+          type="button"
+          class="btn btn--secondary btn--quebrar-linha"
+          [attr.aria-disabled]="leituraDasVersoes.pendente() ? 'true' : null"
+          (click)="leituraDasVersoes.tentar()"
+        >
           Tentar de novo
         </button>
       }

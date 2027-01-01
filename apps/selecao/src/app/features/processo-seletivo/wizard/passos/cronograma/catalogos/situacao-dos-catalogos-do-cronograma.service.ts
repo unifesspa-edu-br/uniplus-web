@@ -116,6 +116,20 @@ export class SituacaoDosCatalogosDoCronograma {
       ),
   });
 
+  /**
+   * A falha das subclassificações dos motivos, que podem falhar sozinhas: só os nomes delas faltam.
+   * A lista vazia que chegou bem não é falha aqui. O foco volta ao subtítulo do Cronograma.
+   */
+  readonly leituraDasSubclassificacoes = acompanharLeitura({
+    falha: computed(() => this.subclassificacoesRecusadas()[0]?.erro() ?? null),
+    pendente: computed(() =>
+      this.subclassificacoes.vocabularios.some((vocabulario) => vocabulario.carregando()),
+    ),
+    recarregar: () =>
+      this.subclassificacoesRecusadas().forEach((vocabulario) => vocabulario.recarregar()),
+    destino: () => document.getElementById('sel-cronograma-subtitulo'),
+  });
+
   carregar(): void {
     this.formatos.carregar();
     this.unidades.carregar();
@@ -131,6 +145,10 @@ export class SituacaoDosCatalogosDoCronograma {
    */
   tentarNovamente(): void {
     recarregarAsQueFalharam([...this.exigidosNestaTela(), ...this.subclassificacoes.vocabularios]);
+  }
+
+  private subclassificacoesRecusadas() {
+    return this.subclassificacoes.vocabularios.filter((vocabulario) => vocabulario.recusada());
   }
 
   private carregarDaEdicao(): void {

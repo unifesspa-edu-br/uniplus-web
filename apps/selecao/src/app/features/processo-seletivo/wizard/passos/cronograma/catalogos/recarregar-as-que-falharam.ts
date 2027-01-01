@@ -4,7 +4,12 @@ export interface LeituraRepetivel {
   recarregar(): void;
 }
 
-/** Pede de novo só as leituras que mostram erro, inclusive a lista que chegou vazia. */
+/** As leituras que mostram erro, inclusive a lista que chegou vazia. */
+export function queFalharam<T extends Pick<LeituraRepetivel, 'erro'>>(leituras: readonly T[]): T[] {
+  return leituras.filter((leitura) => leitura.erro() !== null);
+}
+
+/** Pede de novo só as leituras que mostram erro. */
 export function recarregarAsQueFalharam(leituras: readonly LeituraRepetivel[]): void {
-  leituras.filter((leitura) => leitura.erro() !== null).forEach((leitura) => leitura.recarregar());
+  queFalharam(leituras).forEach((leitura) => leitura.recarregar());
 }

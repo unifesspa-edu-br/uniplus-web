@@ -61,6 +61,10 @@
     titulo="Não foi possível carregar os motivos de decisão"
     [leitura]="motivosEscolhidos.leitura"
   />
+  <ui-falha-de-leitura
+    titulo="Não foi possível carregar as subclassificações dos motivos"
+    [leitura]="situacao.leituraDasSubclassificacoes"
+  />
 
   @if (linhaDoTempo().length === 0) {
     <p class="field__hint">Nenhuma fase na linha do tempo.</p>
