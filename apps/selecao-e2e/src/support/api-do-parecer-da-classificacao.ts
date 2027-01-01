@@ -146,7 +146,7 @@ function inscricao(
   };
 }
 
-const INSCRICOES: readonly InscricaoComParecerDto[] = [
+export const INSCRICOES: readonly InscricaoComParecerDto[] = [
   inscricao('00000000-0000-4000-8000-0000000000e0', '2027000001', false),
   inscricao(INSCRICOES_ELIMINADAS[0], '2027000002', true),
   inscricao(INSCRICOES_ELIMINADAS[1], '2027000003', true),

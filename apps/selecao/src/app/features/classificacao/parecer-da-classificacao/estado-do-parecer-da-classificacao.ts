@@ -65,13 +65,20 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
     const local = this.localPermitido();
     return local ? situacaoDosPareceresRequest(this.basePath, local) : undefined;
   });
+  private readonly resultadosPreservados = signal<readonly SituacaoDosPareceresDto[]>([]);
   readonly resultados = computed(() => this.situacao.data() ?? []);
   readonly releituraPendente = linkedSignal(() => {
     this.situacao.data();
     return false;
   });
   readonly resultado = computed(() => resultadoEmTela(this.resultados(), this.produtoEscolhido()));
-  readonly calculoId = computed(() => this.resultado()?.calculo?.id ?? null);
+  /** O cálculo anterior serve só para a lista manter o escopo enquanto a releitura não responde. */
+  private readonly calculoIdPreservado = computed(() => {
+    if (this.situacao.data() !== null || !this.situacao.isLoading()) return null;
+    const preservado = resultadoEmTela(this.resultadosPreservados(), this.produtoEscolhido());
+    return preservado?.calculo?.id ?? null;
+  });
+  readonly calculoId = computed(() => this.resultado()?.calculo?.id ?? this.calculoIdPreservado());
   readonly filtro = signal(FILTRO_INICIAL_DOS_PARECERES);
   readonly configuracaoMudou = signal(false);
   /** A lista foi pedida para um cálculo que já tinha sido substituído. */
@@ -102,6 +109,7 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
   /** Quem vê os botões de parecer; o cálculo que não aceita os mostra indisponíveis. */
   readonly mostraAcoes = computed(
     () =>
+      this.situacao.data() !== null &&
       !this.releituraPendente() &&
       !this.configuracaoMudou() &&
       !this.resultadoPublicado() &&
@@ -131,6 +139,7 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
     this.filtro.set(FILTRO_INICIAL_DOS_PARECERES);
     this.calculoRefeito.set(false);
     this.configuracaoMudou.set(false);
+    this.resultadosPreservados.set([]);
     this.lista.descartar();
     this.local.set(local);
     void this.banca.ler(local);
@@ -142,7 +151,7 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
     if (mudouConfiguracao({ problema, incerta: false })) this.configuracaoMudou.set(true);
     if (problema.code === CODIGO_DO_CALCULO_SUBSTITUIDO) {
       this.calculoRefeito.set(true);
-      this.situacao.reler();
+      this.relerSituacao();
     }
   }
 
@@ -153,12 +162,13 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
 
   /** O parecer para todas as inscrições do filtro; nulo quando o filtro não permite. */
   alvoDoFiltro(): AlvoDoParecer | null {
-    const calculoId = this.calculoId();
-    return calculoId
+    const resultado = this.resultado();
+    const calculoId = resultado?.calculo?.id;
+    return resultado && calculoId
       ? alvoDoFiltro({
           consulta: { calculoId, filtro: this.filtro() },
           quantidade: this.total() ?? 0,
-          grupos: this.resultado()?.gruposDeCausas ?? [],
+          grupos: resultado.gruposDeCausas,
         })
       : null;
   }
@@ -177,7 +187,8 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
 
   revalidarAcesso(): void {
     this.situacao.descartar();
-    this.situacao.reler();
+    this.resultadosPreservados.set([]);
+    this.relerSituacao();
     this.lista.descartar();
     this.banca.negar();
     this.tentarDeNovo();
@@ -187,12 +198,23 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
     this.configuracaoMudou.set(false);
     this.calculoRefeito.set(false);
     this.lista.recomecar();
-    this.situacao.reler();
+    this.relerSituacao();
     this.tentarDeNovo();
   }
 
   reler(): void {
     this.lista.reler();
+    this.relerSituacao();
+  }
+
+  /** A releitura de uma leitura em andamento troca o pedido e descarta o valor já carregado. */
+  private relerSituacao(): void {
+    if (this.situacao.isLoading()) {
+      const dados = this.situacao.data();
+      if (dados !== null) this.resultadosPreservados.set(dados);
+    } else {
+      this.resultadosPreservados.set([]);
+    }
     this.situacao.reler();
   }
 

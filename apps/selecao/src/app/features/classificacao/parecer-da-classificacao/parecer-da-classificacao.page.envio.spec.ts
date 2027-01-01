@@ -140,6 +140,21 @@ describe('parecer da classificação: envio', () => {
     repetido.flush(RECIBO);
   });
 
+  it('na recusa por cálculo que não chegou ao fim, manda fechar e conferir a lista', async () => {
+    const tela = await abrirDesfavoravel();
+    await confirmar(tela);
+    recusar(pedidoDeParecer(tela), 409, 'uniplus.selecao.classificacao.calculo_nao_chegou_ao_fim');
+    await atualizar(tela);
+
+    const conteudo = dialogo(tela).textContent;
+    expect(conteudo).toContain(
+      'O cálculo não chegou ao fim e não aceita parecer. Feche e confira a situação do cálculo na lista atualizada.',
+    );
+    expect(conteudo).not.toContain('Peça um novo cálculo');
+    pedidoDaLista(tela).flush([]);
+    await responderSituacao(tela);
+  });
+
   it('com o cálculo substituído, explica e lê a lista do cálculo novo', async () => {
     const tela = await abrirDesfavoravel();
     await confirmar(tela);

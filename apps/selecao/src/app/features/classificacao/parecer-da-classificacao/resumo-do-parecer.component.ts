@@ -19,8 +19,10 @@ import {
   SelectComponent,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
+import { SituacaoDaClassificacaoDoItemCodigo } from '@uniplus/shared-data/selecao';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
 import { EstadoDoParecerDaClassificacao } from './estado-do-parecer-da-classificacao';
+import { TEXTO_DO_CALCULO_INTERROMPIDO_POR_EMPATE } from './textos-da-classificacao';
 
 /** O resultado avaliado: o cálculo, por que não aceita parecer e quantos pareceres há. */
 @Component({
@@ -51,6 +53,12 @@ export class ResumoDoParecerComponent {
   );
   protected readonly semResultado = computed(
     () => this.estado.situacao.data()?.length === 0 && !this.estado.situacao.isLoading(),
+  );
+  protected readonly textoDoEmpate = TEXTO_DO_CALCULO_INTERROMPIDO_POR_EMPATE;
+  protected readonly calculoParadoNoEmpate = computed(
+    () =>
+      this.estado.resultado()?.situacao.codigo ===
+      SituacaoDaClassificacaoDoItemCodigo.INTERROMPIDA_POR_EMPATE,
   );
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => this.mensagemDaFalha()),

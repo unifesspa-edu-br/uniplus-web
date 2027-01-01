@@ -20,7 +20,7 @@ export const TABELA_DE_RECUSAS_DA_CLASSIFICACAO: TabelaDeRecusas = {
     calculo_substituido:
       'A classificação foi calculada de novo. Feche e confira a situação de cada parecer na lista atualizada.',
     calculo_nao_chegou_ao_fim:
-      'O cálculo não chegou ao fim e não aceita parecer. Peça um novo cálculo à unidade responsável.',
+      'O cálculo não chegou ao fim e não aceita parecer. Feche e confira a situação do cálculo na lista atualizada.',
     item_do_edital_repetido: 'O mesmo item do edital aparece mais de uma vez.',
     itens_do_edital_nao_admitidos: 'O parecer favorável não aceita itens do edital.',
     causas_diferentes:

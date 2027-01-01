@@ -10,6 +10,10 @@ import {
   MOTIVO_DESFAVORAVEL,
   mockarParecerDaClassificacao,
 } from '../support/api-do-parecer-da-classificacao';
+import {
+  mockarParecerDaClassificacaoComProximaPagina,
+  mockarParecerDaClassificacaoInterrompido,
+} from '../support/api-do-parecer-da-classificacao-cenarios';
 import { problema } from '../support/api-do-parecer-dos-documentos';
 import { instalarPreferencia } from '../support/tema';
 
@@ -258,4 +262,61 @@ test('tela e diálogo atendem WCAG AA e refluxo a 320 px', async ({ page }) => {
   await assertReflowContract(page);
   await abrirDesfavoravelDaPagina(page);
   expect((await runAxeWcagAA(page)).violations).toEqual([]);
+});
+
+test('o cálculo parado num empate orienta a banca e mantém os botões indisponíveis', async ({
+  page,
+}) => {
+  await mockarParecerDaClassificacaoInterrompido(page);
+  await page.goto(URL);
+  const aviso = page.getByRole('alert').filter({ hasText: 'Este cálculo não aceita parecer' });
+  await expect(aviso).toContainText(
+    'Há 1 curso(s) com empate sem decisão na última vaga e 3 vaga(s) não calculada(s).',
+  );
+  await expect(aviso).toContainText(
+    'Nenhum parecer pode ser registrado neste cálculo. As pessoas empatadas que a sua banca avalia aparecem na lista com «Empate sem critério». O parecer só poderá ser dado quando houver um novo cálculo que chegue ao fim.',
+  );
+  await expect(aviso).not.toContainText(/Marlene|Helena|2027-/);
+  const tabela = page.getByRole('table');
+  await expect(tabela.getByText('Marlene Fictícia')).toBeVisible();
+  await expect(tabela.getByText('Helena Fictícia')).toBeVisible();
+  await expect(tabela.getByText('Empate sem critério nº 1')).toHaveCount(2);
+  for (const nome of [
+    'Dar parecer na inscrição 2027000010',
+    'Dar parecer na inscrição 2027000011',
+    'Parecer favorável nesta página (2)',
+  ]) {
+    const acao = page.getByRole('button', { name: nome });
+    await expect(acao).toHaveAttribute('aria-disabled', 'true');
+    await expect(acao).toHaveAttribute('aria-describedby', 'calculo-sem-parecer');
+  }
+  expect((await runAxeWcagAA(page)).violations).toEqual([]);
+});
+
+test('depois de registrar um parecer, a página seguinte só anuncia o carregamento', async ({
+  page,
+}) => {
+  const simulacao = await mockarParecerDaClassificacaoComProximaPagina(page);
+  await page.goto(URL);
+  await expect(page.getByRole('table')).toBeVisible();
+  await page.getByRole('button', { name: 'Dar parecer na inscrição 2027000001' }).click();
+  const dialogo = page.getByRole('dialog');
+  await dialogo.getByLabel('Motivo').selectOption('00000000-0000-4000-8000-0000000000d1');
+  await dialogo.getByRole('button', { name: 'Registrar parecer favorável' }).click();
+  await expect.poll(() => simulacao.envios.length).toBe(1);
+  const anunciada = page.locator('#estado-da-lista-de-pareceres');
+  await expect(anunciada).toHaveText('1 parecer registrado.');
+  let liberar!: () => void;
+  const presa = new Promise<void>((resolve) => {
+    liberar = resolve;
+  });
+  await page.route(/pareceres-da-classificacao\?[^#]*cursor=/, async (route) => {
+    await presa;
+    await route.fallback();
+  });
+  await page.getByRole('button', { name: 'Próximo' }).click();
+  await expect(anunciada).toHaveText('Carregando inscrições');
+  liberar();
+  await expect(anunciada).toHaveText('');
+  await expect(anunciada).not.toContainText('parecer registrado');
 });

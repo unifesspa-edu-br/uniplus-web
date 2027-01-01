@@ -39,6 +39,9 @@
   } @else if (!resultado.aceitaParecer && !resultado.resultadoPublicado) {
     <ui-alert variant="warning" heading="Este cálculo não aceita parecer" [id]="idDoImpedimento()">
       {{ resultado.motivoDeNaoAceitar?.mensagem ?? resultado.situacao.rotulo }}
+      @if (calculoParadoNoEmpate()) {
+        {{ textoDoEmpate }}
+      }
     </ui-alert>
   }
   @if (resultado.totais; as totais) {
