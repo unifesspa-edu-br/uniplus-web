@@ -288,7 +288,7 @@ function comoComandoDoProdutoDaEtapa(
   return { atoCodigo: produto.atoCodigo, papel: produto.papel as ProdutoDaEtapaInput['papel'] };
 }
 
-function comoComandoDeBancaDaEtapa(banca: BancaDaEtapa): BancaDaEtapaInput {
+export function comoComandoDeBancaDaEtapa(banca: BancaDaEtapa): BancaDaEtapaInput {
   return {
     id: banca.id,
     tipoBancaId: banca.tipoBancaId,
