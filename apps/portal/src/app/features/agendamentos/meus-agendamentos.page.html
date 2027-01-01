@@ -19,6 +19,9 @@
     <ui-lista-de-dados>
       <ng-template uiDado rotulo="Processo seletivo" [valor]="sessao.processo" />
       <ng-template uiDado rotulo="Data e horário" [valor]="sessao.periodo" />
+      @if (sessao.tolerancia) {
+      <ng-template uiDado rotulo="Tolerância de atraso" [valor]="sessao.tolerancia" />
+      }
       <ng-template uiDado rotulo="Forma" [valor]="sessao.forma" />
       @if (sessao.sala.tipo === 'local') {
       <ng-template uiDado rotulo="Local" [valor]="sessao.sala.local" />

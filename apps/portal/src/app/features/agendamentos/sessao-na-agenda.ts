@@ -16,6 +16,7 @@ export interface SessaoNaAgenda {
   /** Instante ISO 8601 com fuso, que ordena a lista. */
   readonly inicio: string;
   readonly periodo: string;
+  readonly tolerancia: string | null;
   readonly forma: string;
   /** O processo não respondeu agora: o que se mostra é a consulta anterior. */
   readonly naoConfirmada?: boolean;
@@ -31,11 +32,26 @@ export function sessaoNaAgenda(
     chave,
     processo,
     etapa: sessao.nomeDaEtapa,
-    inicio: sessao.inicio,
-    periodo: formatarPeriodoBr(sessao.inicio, sessao.termino),
+    ...horarioDa(sessao),
     forma: sessao.forma.rotulo,
     sala: salaDa(sessao),
   };
+}
+
+function horarioDa(
+  sessao: SessaoDaInscricaoDto,
+): Pick<SessaoNaAgenda, 'inicio' | 'periodo' | 'tolerancia'> {
+  return {
+    inicio: sessao.inicio,
+    periodo: formatarPeriodoBr(sessao.inicio, sessao.termino),
+    tolerancia: textoDaTolerancia(sessao.toleranciaDeAtrasoDaPessoaCandidataEmMinutos),
+  };
+}
+
+function textoDaTolerancia(minutos: number | null | undefined): string | null {
+  if (minutos == null) return null;
+  if (minutos === 0) return 'Sem tolerância de atraso';
+  return `${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}`;
 }
 
 function salaDa({ forma, local, link }: SessaoDaInscricaoDto): SalaDaSessao {
