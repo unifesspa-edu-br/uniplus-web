@@ -54,6 +54,16 @@ function conferirFases(
   return resultado;
 }
 
+function bancasDasFasesConferem(
+  enviadas: Cronograma['fases'],
+  lidas: Cronograma['fases'],
+): boolean {
+  return enviadas.every((fase) => {
+    const lida = lidas.find((item) => item.tipoFaseId === fase.tipoFaseId);
+    return !lida || comOsIdentificadoresLidos(fase.bancasRequeridas, lida.bancasRequeridas).confere;
+  });
+}
+
 @Injectable()
 export class ReleituraDosIdentificadores {
   private readonly store = inject(ProcessoSeletivoStore);
@@ -99,7 +109,7 @@ export class ReleituraDosIdentificadores {
     }
     registrarUnidadesDasBancas(this.store, detalhe.data);
     if (escopo === 'fases') return this.mostrarFases(cronogramaDe(detalhe.data).fases);
-    return this.mostrarEtapas(etapasDe(detalhe.data));
+    return this.mostrarEtapas(etapasDe(detalhe.data), cronogramaDe(detalhe.data).fases);
   }
 
   private obterDetalhe(processoId: string, geracao: number) {
@@ -116,14 +126,19 @@ export class ReleituraDosIdentificadores {
     return this.resultadoDaConferencia(conferidas);
   }
 
-  private mostrarEtapas(lidas: Cronograma['etapas']): Resultado {
-    const conferidas = conferirEtapas(this.store.draft().cronograma.etapas, lidas);
-    this.store.projetarSecao('cronograma', { etapas: conferidas ?? lidas });
-    return this.resultadoDaConferencia(conferidas);
+  private mostrarEtapas(lidas: Cronograma['etapas'], fasesLidas: Cronograma['fases']): Resultado {
+    const cronograma = this.store.draft().cronograma;
+    const conferidas = conferirEtapas(cronograma.etapas, lidas);
+    const fasesDasBancasConferem = bancasDasFasesConferem(cronograma.fases, fasesLidas);
+    this.store.projetarSecao('cronograma', {
+      etapas: conferidas ?? lidas,
+      ...(fasesDasBancasConferem ? {} : { fases: fasesLidas }),
+    });
+    return this.resultadoDaConferencia(conferidas, fasesDasBancasConferem);
   }
 
-  private resultadoDaConferencia(conferidas: unknown): Resultado {
-    if (conferidas !== null) return 'confere';
+  private resultadoDaConferencia(conferidas: unknown, fasesConferem = true): Resultado {
+    if (conferidas !== null && fasesConferem) return 'confere';
     this.aviso.set(AVISO_DIVERGENCIA);
     return 'divergencia';
   }

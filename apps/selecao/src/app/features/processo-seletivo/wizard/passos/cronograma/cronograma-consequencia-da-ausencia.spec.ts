@@ -130,7 +130,7 @@ function montarReleitura(bancas: Awaited<ReturnType<typeof capturarBancasEnviada
     ...FASE_COM_RECURSO,
     codigo: 'AVALIACAO',
     tipoFase: { ...FASE_COM_RECURSO.tipoFase, origemId: ID_AVALIACAO, agrupaEtapas: true },
-    bancasRequeridas: [bancaDoServidor(bancas.bancaDaFase)],
+    bancasRequeridas: [{ ...bancaDoServidor(bancas.bancaDaFase), candidatosAtendidos: [] }],
   };
   return { etapaLida, faseLida };
 }
