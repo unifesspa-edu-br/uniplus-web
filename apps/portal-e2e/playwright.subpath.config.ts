@@ -46,5 +46,15 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'firefox',
+      testMatch: /falha-ao-abrir-subpath\.spec\.ts$/,
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      testMatch: /falha-ao-abrir-subpath\.spec\.ts$/,
+      use: { ...devices['Desktop Safari'] },
+    },
   ],
 });
