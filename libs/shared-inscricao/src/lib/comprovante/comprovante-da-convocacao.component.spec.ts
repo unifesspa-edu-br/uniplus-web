@@ -97,4 +97,47 @@ describe('o corpo do comprovante da convocação', () => {
 
     expect(texto(tela)).not.toContain('Vínculo de graduação');
   });
+
+  it('mostra a pergunta de ordem maior depois do grupo', () => {
+    fixture.componentRef.setInput('comprovante', {
+      ...COMPROVANTE,
+      formulario: {
+        ...formulario,
+        secoes: [
+          {
+            codigo: 'DADOS',
+            titulo: 'Dados do candidato',
+            itens: [resposta('Pergunta 0', 0), resposta('Pergunta 2', 2)],
+            grupos: [
+              {
+                codigo: 'FAMILIA',
+                rotulo: 'Composição familiar',
+                ordem: 1,
+                ocorrencias: [{ id: 'o1', titulo: 'Pessoa 1', itens: [] }],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+    const secao = [...tela.querySelectorAll('h3')]
+      .find((titulo) => titulo.textContent?.trim() === 'Dados do candidato')
+      ?.closest('ui-secao-de-documento') as HTMLElement;
+
+    expect(
+      [...secao.querySelectorAll('dt, h4, h5')].map((elemento) => elemento.textContent?.trim()),
+    ).toEqual(['Pergunta 0', 'Composição familiar', 'Pessoa 1', 'Pergunta 2']);
+  });
 });
+
+function resposta(rotulo: string, ordem: number) {
+  return {
+    rotulo,
+    descricao: '',
+    ordem,
+    tipo: { codigo: 'TEXTO' as const, rotulo: 'Texto' },
+    componente: { codigo: 'PADRAO' as const, rotulo: 'Padrão' },
+    valor: rotulo,
+  };
+}
