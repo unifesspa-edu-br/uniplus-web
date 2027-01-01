@@ -17,7 +17,7 @@ import {
 } from './periodo-do-cronograma';
 import { textoForaDoCronograma } from './textos-do-cadastro';
 
-function horarioPorExtenso(
+export function horarioPorExtenso(
   { numeroDaChamada, iniciaEm, terminaEm }: PeriodoDeTrabalhoDto,
   cronograma: PeriodoDoCronograma,
 ): string {

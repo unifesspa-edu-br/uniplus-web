@@ -18,6 +18,11 @@
   overflow-wrap: anywhere;
 }
 
+.indicacao__descricao {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* Na ficha da tela estreita, quem não pode ser marcado não mostra o campo vazio. */
 @media (max-width: 47.9375rem) {
   .table-responsive td.indicacao__caixa:empty {

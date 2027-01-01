@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,11 +21,12 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { descricaoDaBanca } from '../indicacao/descricao-da-banca';
+import { horarioPorExtenso } from '../cadastro/analises-na-tela';
+import { SEM_PERIODO } from '../cadastro/periodo-do-cronograma';
 
 @Component({
   selector: 'sel-indicacao-da-banca-do-recurso',
   standalone: true,
-  imports: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './indicacao-da-banca-do-recurso.component.html',
 })
@@ -38,6 +38,8 @@ export class IndicacaoDaBancaDoRecursoComponent {
   readonly cancelar = output<void>();
   protected readonly escolhida = signal<string | null>(null);
   protected readonly confirmando = signal(false);
+  protected readonly horarioPorExtenso = horarioPorExtenso;
+  protected readonly semPeriodo = SEM_PERIODO;
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly injector = inject(Injector);
   private readonly basePath = inject(SELECAO_BASE_PATH);

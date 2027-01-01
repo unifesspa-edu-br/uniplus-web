@@ -27,8 +27,7 @@
               </label>
               @for (periodo of banca.periodosDeTrabalho ?? []; track $index) {
                 <p>
-                  {{ periodo.iniciaEm | date: 'dd/MM/yyyy HH:mm' }} a
-                  {{ periodo.terminaEm | date: 'dd/MM/yyyy HH:mm' }}
+                  {{ horarioPorExtenso(periodo, semPeriodo) }}
                 </p>
               }
               @if (integrantes(banca); as nomes) {
