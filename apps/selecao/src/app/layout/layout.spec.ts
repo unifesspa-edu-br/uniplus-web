@@ -73,14 +73,18 @@ describe('LayoutComponent — navegação por permissão', () => {
   }
 
   it('oferece o painel a toda pessoa autenticada, sem permissão e sem grupo vazio', () => {
-    expect(rotulosDeNavegacao()).toEqual(['Painel de processos']);
+    expect(rotulosDeNavegacao()).toEqual(['Painel de processos', 'Minhas designações']);
     expect(titulosDeGrupo()).toEqual(['Acompanhamento']);
   });
 
   it('organiza Acompanhamento e Cadastro para quem pode configurar processo', () => {
     concedidas.set(['selecao:processos:configurar']);
 
-    expect(rotulosDeNavegacao()).toEqual(['Painel de processos', 'Processos seletivos']);
+    expect(rotulosDeNavegacao()).toEqual([
+      'Painel de processos',
+      'Minhas designações',
+      'Processos seletivos',
+    ]);
     expect(titulosDeGrupo()).toEqual(['Acompanhamento', 'Cadastro']);
   });
 
@@ -88,15 +92,19 @@ describe('LayoutComponent — navegação por permissão', () => {
     concedidas.set(['selecao:processos:configurar']);
     estadoDasPermissoes.set('carregando');
 
-    expect(rotulosDeNavegacao()).toEqual(['Painel de processos']);
+    expect(rotulosDeNavegacao()).toEqual(['Painel de processos', 'Minhas designações']);
     estadoDasPermissoes.set('carregada');
-    expect(rotulosDeNavegacao()).toEqual(['Painel de processos', 'Processos seletivos']);
+    expect(rotulosDeNavegacao()).toEqual([
+      'Painel de processos',
+      'Minhas designações',
+      'Processos seletivos',
+    ]);
   });
 
   it('não dá o cadastro a quem só acompanha processos', () => {
     concedidas.set(['selecao:processos:acompanhar']);
 
-    expect(rotulosDeNavegacao()).toEqual(['Painel de processos']);
+    expect(rotulosDeNavegacao()).toEqual(['Painel de processos', 'Minhas designações']);
   });
 
   it('tira o cadastro do menu quando as permissões somem (troca de sessão ou falha da consulta)', () => {
@@ -107,12 +115,12 @@ describe('LayoutComponent — navegação por permissão', () => {
       Array.from((fixture.nativeElement as HTMLElement).querySelectorAll(menuPrincipal)).map((a) =>
         a.textContent?.trim(),
       );
-    expect(links()).toEqual(['Painel de processos', 'Processos seletivos']);
+    expect(links()).toEqual(['Painel de processos', 'Minhas designações', 'Processos seletivos']);
 
     concedidas.set([]);
     fixture.detectChanges();
 
-    expect(links()).toEqual(['Painel de processos']);
+    expect(links()).toEqual(['Painel de processos', 'Minhas designações']);
   });
 
   it('não cria entrada de Homologação, Notas nem Classificação', () => {

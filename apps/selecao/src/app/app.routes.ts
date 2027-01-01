@@ -51,6 +51,15 @@ export const appRoutes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
+        path: 'minhas-designacoes',
+        title: 'Minhas designações',
+        data: { breadcrumb: 'Minhas designações' },
+        loadComponent: () =>
+          import('./features/minhas-designacoes/minhas-designacoes.page').then(
+            (m) => m.MinhasDesignacoesPage,
+          ),
+      },
+      {
         path: 'dashboard',
         loadChildren: () =>
           import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
