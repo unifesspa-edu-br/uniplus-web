@@ -4,6 +4,7 @@ import {
   ARQUIVO_ID,
   EXIGENCIA_COMPLEMENTAR,
   PRAZO_ID,
+  novaApiDoRecurso,
   simularRecurso,
 } from '../support/recurso-api-simulada';
 import {
@@ -234,4 +235,103 @@ test('avisa a segunda aba ao salvar versão anterior e conserva o texto', async 
     segunda.getByRole('button', { name: 'Enviar alteração', exact: true }),
   ).toBeEnabled();
   expect(respostas).toEqual([200, 412]);
+});
+
+test('remove o documento em outra aba, para a consulta, anuncia e deixa sair', async ({
+  page,
+  context,
+}) => {
+  await page.clock.install();
+  const api = novaApiDoRecurso();
+  await simularRecurso(page, api);
+  let leituras = 0;
+  page.on('request', (pedido) => {
+    if (pedido.method() === 'GET' && new URL(pedido.url()).pathname.endsWith('/formulario')) {
+      leituras++;
+    }
+  });
+  await abrirFormulario(page);
+  const documento = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Documento complementar', exact: true }) })
+    .last();
+  const escolha = prepararSeletorDeArquivo(page);
+  await page.getByRole('button', { name: /Enviar Documento complementar/ }).click();
+  await (
+    await escolha
+  ).setFiles({
+    name: 'documento.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('arquivo'),
+  });
+  await expect(documento.getByText('Arquivo 1 (documento.pdf)', { exact: true })).toBeVisible();
+  const segunda = await context.newPage();
+  await simularRecurso(segunda, api);
+  await abrirFormulario(segunda);
+  const documentoSegunda = segunda
+    .locator('section')
+    .filter({ has: segunda.getByRole('heading', { name: 'Documento complementar', exact: true }) })
+    .last();
+  await documentoSegunda.getByRole('button', { name: /Remover Arquivo 1/ }).click();
+  await expect(documento.getByText('Arquivo 1 (documento.pdf)', { exact: true })).toHaveCount(0, {
+    timeout: 15_000,
+  });
+  await expect(
+    page.getByText('Arquivo 1: removido em outra aba ou aparelho.', { exact: true }),
+  ).toBeVisible();
+  const leiturasAoSumir = leituras;
+  await page.clock.fastForward(11_000);
+  // Devolve o turno à página para que um pedido disparado pelo relógio seja contado.
+  await page.evaluate(() => Promise.resolve());
+  expect(leituras).toBe(leiturasAoSumir);
+  await page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('link', { name: 'Minhas inscrições' })
+    .click();
+  await expect(page).toHaveURL(/\/inscricao$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await segunda.close();
+});
+
+test('ao sumir o documento focado em outra aba, o foco vai ao botão de anexar', async ({
+  page,
+  context,
+}) => {
+  const api = novaApiDoRecurso();
+  await simularRecurso(page, api);
+  await abrirFormulario(page);
+  const documento = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Documento complementar', exact: true }) })
+    .last();
+  const anexar = page.getByRole('button', { name: /Enviar Documento complementar/ });
+  const escolha = prepararSeletorDeArquivo(page);
+  await anexar.click();
+  await (
+    await escolha
+  ).setFiles({
+    name: 'documento.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('arquivo'),
+  });
+  const remover = documento.getByRole('button', { name: /Remover Arquivo 1/ });
+  await remover.focus();
+  await expect(remover).toBeFocused();
+  const segunda = await context.newPage();
+  await simularRecurso(segunda, api);
+  await abrirFormulario(segunda);
+  const documentoSegunda = segunda
+    .locator('section')
+    .filter({ has: segunda.getByRole('heading', { name: 'Documento complementar', exact: true }) })
+    .last();
+  await documentoSegunda.getByRole('button', { name: /Remover Arquivo 1/ }).click();
+  await expect(documento.getByText('Arquivo 1 (documento.pdf)', { exact: true })).toHaveCount(0, {
+    timeout: 15_000,
+  });
+  await expect(anexar).toBeFocused();
+  expect(api.documentos).toEqual([]);
+  expect((await runAxeWcagAA(page, { include: 'ptl-formulario-do-recurso' })).violations).toEqual(
+    [],
+  );
+  await segunda.close();
 });
