@@ -62,12 +62,12 @@ describe('verificação dos anexos do recurso', () => {
     verificacao = TestBed.inject(VerificacaoDosAnexos);
     documentoDaPagina = TestBed.inject(DOCUMENT);
     TestBed.runInInjectionContext(() =>
-      verificacao.acompanhar(
-        () => ({ processoSeletivoId: 'processo', prazoDeRecursoId: 'prazo' }),
+      verificacao.acompanhar({
+        identificacao: () => ({ processoSeletivoId: 'processo', prazoDeRecursoId: 'prazo' }),
         arquivos,
         disponivel,
-        () => null,
-      ),
+        formulario: () => null,
+      }),
     );
     TestBed.tick();
   });

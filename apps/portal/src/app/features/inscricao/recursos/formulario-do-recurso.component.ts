@@ -117,12 +117,12 @@ export class FormularioDoRecursoComponent {
 
   constructor() {
     focarUmaVezPorEntrega(() => this.envio.recibo() && [this.envio.recibo()], this.resultado);
-    this.verificacao.acompanhar(
-      () => this.leitura.identificacao(),
-      () => this.documentosNaTela()?.arquivosVisiveis() ?? [],
-      this.consultaDisponivel,
-      () => this.leitura.documentos(),
-    );
+    this.verificacao.acompanhar({
+      identificacao: () => this.leitura.identificacao(),
+      arquivos: () => this.documentosNaTela()?.arquivosVisiveis() ?? [],
+      disponivel: this.consultaDisponivel,
+      formulario: () => this.leitura.documentos(),
+    });
     effect(() => {
       if (!this.envio.recusas()) return;
       afterNextRender(() => this.resumo()?.nativeElement.focus(), { injector: this.injector });
