@@ -1,10 +1,6 @@
-import { HttpTestingController, type TestRequest } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
-import { FileUploadComponent } from '@uniplus/shared-ui/components';
 import { Subject } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   CPF_FICTICIO,
@@ -15,7 +11,7 @@ import {
   recusar,
   textoDe,
 } from '../dialogos.testing';
-import { IncluirPessoaDialogComponent } from './incluir-pessoa-dialog.component';
+import { PreparacaoDaInclusao, PREFIXO } from './incluir-pessoa-dialog.testing';
 import {
   ENVIO_DO_TERMO,
   LOCAL_DA_PORTARIA,
@@ -23,83 +19,47 @@ import {
   ROTA_DA_CONTA,
   ROTA_DO_TERMO,
   armazenado,
-  armazenamentoSimulado,
   contaParaPortaria,
-  pdf,
-  provedoresDaInclusao,
 } from './portaria.testing';
 
-const PREFIXO = 'uniplus.selecao.portaria.';
 /** Outro CPF fictício válido; nenhuma pessoa real. */
 const OUTRO_CPF = '11144477735';
 const TEXTO_SEM_RESPOSTA =
   'Não recebemos a resposta do servidor ao registrar o arquivo do termo. O arquivo continua escolhido. Tente de novo: ele não é registrado duas vezes.';
 
 describe('IncluirPessoaDialogComponent', () => {
-  let fixture: ComponentFixture<IncluirPessoaDialogComponent>;
-  let http: HttpTestingController;
-  let armazenamento: ReturnType<typeof armazenamentoSimulado>;
-  let atualizar: ReturnType<typeof vi.fn<() => void>>;
+  let apoio: PreparacaoDaInclusao;
+  let fixture: PreparacaoDaInclusao['fixture'];
+  let http: PreparacaoDaInclusao['http'];
+  let armazenamento: PreparacaoDaInclusao['armazenamento'];
+  let atualizar: PreparacaoDaInclusao['atualizar'];
+  let abrir: PreparacaoDaInclusao['abrir'];
+  let elemento: PreparacaoDaInclusao['elemento'];
+  let consultar: PreparacaoDaInclusao['consultar'];
+  let anexar: PreparacaoDaInclusao['anexar'];
+  let darEndereco: PreparacaoDaInclusao['darEndereco'];
+  let incluirComTermo: PreparacaoDaInclusao['incluirComTermo'];
+  let prontaParaIncluir: PreparacaoDaInclusao['prontaParaIncluir'];
 
   beforeEach(async () => {
-    armazenamento = armazenamentoSimulado();
-    TestBed.configureTestingModule({ providers: provedoresDaInclusao(armazenamento) });
-    http = TestBed.inject(HttpTestingController);
-    atualizar = vi.fn<() => void>();
-    fixture = TestBed.createComponent(IncluirPessoaDialogComponent);
-    fixture.componentRef.setInput('portaria', LOCAL_DA_PORTARIA);
-    fixture.componentRef.setInput('numeroDaPortaria', '12/2027');
-    fixture.componentInstance.atualizar.subscribe(atualizar);
+    apoio = new PreparacaoDaInclusao();
+    ({
+      fixture,
+      http,
+      armazenamento,
+      atualizar,
+      abrir,
+      elemento,
+      consultar,
+      anexar,
+      darEndereco,
+      incluirComTermo,
+      prontaParaIncluir,
+    } = apoio);
     await abrir();
   });
 
   afterEach(() => http.verify());
-
-  async function abrir(): Promise<void> {
-    fixture.componentInstance.aberto.set(true);
-    await assentar(fixture);
-  }
-
-  const elemento = <T extends HTMLElement>(seletor: string): T | null =>
-    fixture.nativeElement.querySelector(seletor);
-
-  async function consultar(extra = {}, cpf = CPF_FICTICIO_COM_MASCARA): Promise<void> {
-    await escrever(fixture, 'CPF da pessoa', cpf);
-    await clicar(fixture, 'Consultar conta');
-    http.expectOne(ROTA_DA_CONTA).flush(contaParaPortaria(extra));
-    await assentar(fixture);
-  }
-
-  async function anexar(): Promise<void> {
-    fixture.debugElement
-      .query(By.directive(FileUploadComponent))
-      .triggerEventHandler('selectedFileChange', pdf());
-    await assentar(fixture);
-  }
-
-  async function preencher(): Promise<void> {
-    await escrever(fixture, 'Telefone com DDD', '(94) 99999-0000');
-    await escrever(fixture, 'E-mail de contato', 'fernanda@exemplo.test');
-    await anexar();
-    elemento<HTMLInputElement>('input[type="checkbox"]')?.click();
-    await assentar(fixture);
-  }
-
-  async function darEndereco(): Promise<void> {
-    http.expectOne(ROTA_DO_TERMO).flush(ENVIO_DO_TERMO);
-    await assentar(fixture);
-  }
-
-  async function incluirComTermo(): Promise<TestRequest> {
-    await clicar(fixture, 'Incluir');
-    await darEndereco();
-    return http.expectOne(ROTA_DAS_PESSOAS);
-  }
-
-  async function prontaParaIncluir(): Promise<void> {
-    await consultar();
-    await preencher();
-  }
 
   it('envia o PDF e depois inclui a pessoa, pronta para a próxima', async () => {
     await prontaParaIncluir();
