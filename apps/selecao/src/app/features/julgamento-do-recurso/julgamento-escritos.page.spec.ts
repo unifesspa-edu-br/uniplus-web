@@ -7,6 +7,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { SEM_CAPACIDADES } from '../../acesso/capacidades-na-banca';
 import { CapacidadesNaBancaDoProcesso } from '../../acesso/capacidades-na-banca.service';
@@ -236,6 +237,58 @@ describe('escritos no julgamento', () => {
     await abrir('outro');
     conferirCamposVazios();
   });
+
+  function devolver() {
+    preencher('#justificativa-devolucao', 'Texto da devolução');
+    clicar('Devolver proposta');
+    tela.detectChanges();
+    host()
+      .querySelectorAll<HTMLButtonElement>('sel-conducao [data-testid="confirm-dialog-confirm"]')[1]
+      .click();
+    return http.expectOne((pedido) => pedido.method === 'POST');
+  }
+
+  function votar() {
+    host().querySelector<HTMLInputElement>('input[name="sentido-do-voto"]')?.click();
+    tela.detectChanges();
+    clicar('Registrar voto');
+    tela.detectChanges();
+    host()
+      .querySelector<HTMLButtonElement>('sel-voto [data-testid="confirm-dialog-confirm"]')
+      ?.click();
+    return http.expectOne((pedido) => pedido.method === 'POST');
+  }
+
+  it.each(['devolver', 'votar'])(
+    'o envio sem resposta repete no mesmo endereço e não segue para outro julgamento: %s',
+    async (acao) => {
+      const enviar = acao === 'devolver' ? devolver : votar;
+      const falhar = async (pedido: ReturnType<typeof enviar>) => {
+        pedido.flush({}, { status: 500, statusText: 'Erro' });
+        await propagar();
+      };
+      await abrir('j');
+      const primeiro = enviar();
+      await falhar(primeiro);
+      const repetido = enviar();
+      expect(repetido.request.url).toBe(primeiro.request.url);
+      expect(repetido.request.body).toEqual(primeiro.request.body);
+      expect(repetido.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(
+        primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
+      );
+      await falhar(repetido);
+
+      await abrir('outro');
+      expect(host().textContent).not.toContain('Confira se ele foi gravado');
+      const seguinte = enviar();
+
+      expect(seguinte.request.url).toBe(primeiro.request.url.replace('/j/', '/outro/'));
+      expect(seguinte.request.context.get(IDEMPOTENCY_KEY_TOKEN)).not.toBe(
+        primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
+      );
+      await falhar(seguinte);
+    },
+  );
 
   it('orienta a conferir quando a devolução ficou sem confirmação', async () => {
     await abrir('j');
