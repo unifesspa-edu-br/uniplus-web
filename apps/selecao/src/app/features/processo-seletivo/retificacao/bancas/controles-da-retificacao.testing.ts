@@ -8,6 +8,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { provideTiposDeDecisaoDaApi } from '../../wizard/shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
+import { CatalogoDeMotivos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-motivos.service';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
 import { VocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.service';
@@ -152,22 +153,27 @@ function catalogoDeBancas() {
         { id: 'outro', codigo: { codigo: 'OUTRO', rotulo: 'Outro' } },
       ]),
       carregar: vi.fn(),
+      carregando: signal(false),
       erro: signal(null),
     },
   };
 }
 
-function catalogoDeConsequencias() {
-  const consequencias = signal([
+function consequenciasDoCatalogo() {
+  return signal([
     { codigo: ConsequenciaDoDescumprimentoCodigo.ELIMINA_DO_PROCESSO, rotulo: 'Indeferimento' },
   ]);
+}
+
+function catalogoDeConsequencias() {
   return {
     provide: CatalogoDasConsequenciasDeIndeferimento,
     useValue: {
       opcoes: signal([{ valor: 'ELIMINA_DO_PROCESSO', rotulo: 'Indeferimento' }]),
-      consequencias,
+      consequencias: consequenciasDoCatalogo(),
       situacao: signal('pronto'),
       carregar: vi.fn(),
+      carregando: signal(false),
       erro: signal(null),
     },
   };
@@ -198,6 +204,7 @@ function catalogoDeRecurso() {
       efeitosSuspensivos: opcoes,
       quemPodeRecorrer: opcoes,
       guardasDaVaga: opcoes,
+      leituras: [],
     },
   };
 }
@@ -251,6 +258,11 @@ function leituraDoAndamento() {
   };
 }
 
+/** O catálogo de motivos das bancas, com a leitura que nunca termina. */
+export function motivosDasBancas() {
+  return [{ provide: MotivosDeDecisaoApi, useValue: { listar: () => NEVER } }, CatalogoDeMotivos];
+}
+
 function vocabulariosDasBancas() {
   return [
     provideTiposDeDecisaoDaApi(),
@@ -265,7 +277,7 @@ function prepararProvedores() {
       RetificacaoEmEdicao,
       leituraDoAndamento(),
       ...vocabulariosDasBancas(),
-      { provide: MotivosDeDecisaoApi, useValue: { listar: () => NEVER } },
+      ...motivosDasBancas(),
       catalogoDeBancas(),
       catalogoDeConsequencias(),
       catalogoDeRecurso(),

@@ -354,7 +354,7 @@ describe('ParametrosDoRecursoComponent', () => {
       const { raiz } = montarParametrosDoRecurso({}, 'falham');
 
       expect(aviso(raiz)).toBe(
-        'As opções do recurso não carregaram. Use "Tentar de novo" no aviso do topo do passo.',
+        'As opções do recurso não carregaram. Use "Tentar novamente" no aviso do topo do passo.',
       );
     });
 

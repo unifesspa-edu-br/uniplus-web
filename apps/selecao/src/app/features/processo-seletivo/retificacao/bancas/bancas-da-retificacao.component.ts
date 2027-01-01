@@ -20,12 +20,12 @@ import {
   fornecerVocabularioDeTiposDeDecisao,
   VOCABULARIO_DE_TIPOS_DE_DECISAO,
 } from '@uniplus/shared-data/configuracao';
-import { coletarPaginas, isApiOk } from '@uniplus/shared-core/http';
-import { MotivosDeDecisaoApi, type MotivoDeDecisaoDto } from '@uniplus/shared-data/selecao';
-import { firstValueFrom } from 'rxjs';
+import { acompanharLeitura, FalhaDeLeituraComponent } from '@uniplus/shared-ui/components';
 import { CatalogoDeBancas } from '../../wizard/passos/cronograma/catalogos/catalogo-de-bancas.service';
 import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
 import { CatalogoDasOpcoesDoRecurso } from '../../wizard/passos/cronograma/catalogos/catalogo-das-opcoes-do-recurso.service';
+import { recarregarAsQueFalharam } from '../../wizard/passos/cronograma/catalogos/recarregar-as-que-falharam';
+import { CatalogoDeMotivos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-motivos.service';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recusas';
 import { ParteDeBancasDaRetificacaoComponent } from './parte-de-bancas-da-retificacao.component';
@@ -33,10 +33,11 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
 
 @Component({
   selector: 'sel-bancas-da-retificacao',
-  imports: [ParteDeBancasDaRetificacaoComponent],
+  imports: [FalhaDeLeituraComponent, ParteDeBancasDaRetificacaoComponent],
   providers: [
     CatalogoDasConsequenciasDeIndeferimento,
     CatalogoDasOpcoesDoRecurso,
+    CatalogoDeMotivos,
     fornecerVocabularioDeTiposDeDecisao(),
     fornecerSubclassificacoesDosMotivos(),
   ],
@@ -62,12 +63,10 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
       </button>
       <div id="retificacao-bancas-conteudo" [hidden]="!aberta()">
         @if (aberta() || (iniciou && edicao.entradasInvalidas.temAlguma())) {
-          @if (falhaDosCatalogos()) {
-            <p>Não foi possível carregar todas as opções de bancas e recurso.</p>
-            <button type="button" class="btn btn--secondary" (click)="recarregarCatalogos()">
-              Tentar de novo
-            </button>
-          }
+          <ui-falha-de-leitura
+            titulo="Não foi possível carregar todas as opções de bancas e recurso"
+            [leitura]="leituraDosCatalogos"
+          />
           @for (revisao of [edicao.revisaoDaEdicao()]; track 'revisao-' + revisao) {
             @for (fase of fases(); track $index) {
               <sel-parte-de-bancas-da-retificacao
@@ -88,12 +87,10 @@ import type { DiferencaDasBancas } from './diferencas-das-bancas';
               />
             }
           }
-          @if (falhaDosMotivos()) {
-            <p>Não foi possível carregar os motivos de decisão.</p>
-            <button type="button" class="btn btn--secondary" (click)="carregarMotivos()">
-              Tentar de novo
-            </button>
-          }
+          <ui-falha-de-leitura
+            titulo="Não foi possível carregar os motivos de decisão"
+            [leitura]="leituraDosMotivos"
+          />
         }
       </div>
     </section>
@@ -109,19 +106,35 @@ export class BancasDaRetificacaoComponent {
   private readonly bancas = inject(CatalogoDeBancas);
   private readonly consequencias = inject(CatalogoDasConsequenciasDeIndeferimento);
   private readonly recursos = inject(CatalogoDasOpcoesDoRecurso);
-  private readonly api = inject(MotivosDeDecisaoApi);
+  private readonly catalogoDeMotivos = inject(CatalogoDeMotivos);
   private readonly tiposDeDecisao = inject(VOCABULARIO_DE_TIPOS_DE_DECISAO);
   private readonly subclassificacoes = inject(SUBCLASSIFICACOES_DOS_MOTIVOS);
   protected readonly aberta = signal(false);
-  protected readonly falhaDosCatalogos = computed(
-    () =>
-      this.bancas.erro() !== null ||
-      this.consequencias.erro() !== null ||
-      this.recursos.erro() !== null,
+  private readonly catalogos = [
+    this.bancas,
+    this.consequencias,
+    ...this.recursos.leituras,
+    this.tiposDeDecisao,
+    ...this.subclassificacoes.vocabularios,
+  ];
+  protected readonly leituraDosCatalogos = acompanharLeitura({
+    falha: computed(
+      () => this.catalogos.find((catalogo) => catalogo.erro() !== null)?.erro() ?? null,
+    ),
+    pendente: computed(() => this.catalogos.some((catalogo) => catalogo.carregando())),
+    recarregar: () => recarregarAsQueFalharam(this.catalogos),
+    destino: () => this.tituloDaParte(),
+  });
+  protected readonly leituraDosMotivos = acompanharLeitura({
+    falha: this.catalogoDeMotivos.erro,
+    pendente: this.catalogoDeMotivos.carregando,
+    recarregar: () => this.catalogoDeMotivos.recarregar(),
+    destino: () => this.tituloDaParte(),
+  });
+  protected readonly motivos = this.catalogoDeMotivos.motivos;
+  protected readonly motivosCarregados = computed(
+    () => !this.catalogoDeMotivos.carregando() && this.catalogoDeMotivos.erro() === null,
   );
-  protected readonly motivos = signal<readonly MotivoDeDecisaoDto[]>([]);
-  protected readonly motivosCarregados = signal(false);
-  protected readonly falhaDosMotivos = signal(false);
   protected readonly fases = computed(() => this.edicao.documento()?.cronograma?.fases ?? []);
   protected readonly etapas = computed(() => this.edicao.documento()?.etapas ?? []);
 
@@ -235,24 +248,11 @@ export class BancasDaRetificacaoComponent {
     this.recursos.carregar();
     this.tiposDeDecisao.carregar();
     this.subclassificacoes.carregar();
-    void this.carregarMotivos();
+    this.catalogoDeMotivos.carregar();
   }
 
-  protected recarregarCatalogos(): void {
-    this.bancas.recarregar();
-    this.consequencias.recarregar();
-    this.recursos.recarregar();
-    this.tiposDeDecisao.recarregar();
-    this.subclassificacoes.recarregar();
-  }
-
-  protected async carregarMotivos(): Promise<void> {
-    const resultado = await firstValueFrom(
-      coletarPaginas((cursor) => this.api.listar({ apenasAtivos: false, cursor })),
-    );
-    this.motivosCarregados.set(isApiOk(resultado));
-    this.falhaDosMotivos.set(!isApiOk(resultado));
-    if (isApiOk(resultado)) this.motivos.set(resultado.data);
+  private tituloDaParte(): HTMLElement | null {
+    return this.elemento.nativeElement.querySelector<HTMLElement>('#retificacao-bancas-titulo');
   }
 }
 

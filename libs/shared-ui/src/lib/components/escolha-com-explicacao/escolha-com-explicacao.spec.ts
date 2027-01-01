@@ -193,7 +193,7 @@ describe('EscolhaComExplicacaoComponent', () => {
   describe('quando não há opção para escolher', () => {
     it.each<[SituacaoDasOpcoes, string]>([
       ['carregando', 'Carregando as opções…'],
-      ['falhou', 'As opções não carregaram. Use "Tentar de novo" no aviso do topo do passo.'],
+      ['falhou', 'As opções não carregaram. Use "Tentar novamente" no aviso do topo do passo.'],
       ['pronta', 'Nenhuma opção disponível.'],
     ])('no estado %s, o parágrafo de situação diz "%s"', (estado, mensagem) => {
       aplicar(fixture, { opcoes: [], situacao: estado });
