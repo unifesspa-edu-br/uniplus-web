@@ -189,7 +189,7 @@ export class PerfilDetalhePage {
     this.contencao.abandonar();
     this.cancelamento.abandonar();
     this.remocao.abandonar();
-    this.reenvio.abandonar();
+    this.reenvio.abrirPerfil(id);
     this.escrita.erroDaAcao.set(null);
     this.store.id.set(id);
   }

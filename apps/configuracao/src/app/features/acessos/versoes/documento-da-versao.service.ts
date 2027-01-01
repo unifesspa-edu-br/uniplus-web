@@ -2,7 +2,6 @@ import { SituacaoDoAnexo } from '@uniplus/shared-data/autorizacao';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
-  tituloDaFalha,
   falhaDoArmazenamento,
   type ProgressoDoEnvio,
   ProblemI18nService,
@@ -20,11 +19,10 @@ import {
   type EnvioDoDocumentoDto,
   type VersaoPendenteDto,
 } from '@uniplus/shared-data/autorizacao';
+import { textoDaFalha as traduzirFalha, type FalhaDoEnvio } from '../../../shared/escrita';
 import { EnvioPendente } from '../../../shared/escrita/envio-pendente';
 
-export type DesfechoDoDocumento =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly mensagem: string };
+export type DesfechoDoDocumento = { readonly ok: true } | ({ readonly ok: false } & FalhaDoEnvio);
 
 /** O registro ficou sem desfecho: a API pode ou não ter reservado o envio do documento. */
 type RegistroDoDocumento = { readonly fase: 'registro' };
@@ -99,8 +97,13 @@ export class DocumentoDaVersaoService {
     return abrirAcessoComRecusa(
       () => firstValueFrom(this.api.lerDocumento(perfilId, versaoId)),
       aindaVale,
-      (problema) => this.texto(problema),
+      (problema) => this.textoDaFalha({ problema }),
     );
+  }
+
+  /** Traduz a falha do envio e a avisa quando é do servidor; chamar só quando ela ainda vale. */
+  textoDaFalha(falha: FalhaDoEnvio): string {
+    return traduzirFalha(falha, this.problemas, this.notificacoes);
   }
 
   /**
@@ -139,10 +142,6 @@ export class DocumentoDaVersaoService {
   }
 
   private recusa(problema: ProblemDetails): DesfechoDoDocumento {
-    return { ok: false, mensagem: this.texto(problema) };
-  }
-
-  private texto(problema: ProblemDetails): string {
-    return tituloDaFalha(problema, this.problemas, this.notificacoes);
+    return { ok: false, problema };
   }
 }

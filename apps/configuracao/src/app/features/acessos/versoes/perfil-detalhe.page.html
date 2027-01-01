@@ -113,7 +113,7 @@
   [acoes]="acoes()!"
   [doLink]="pendenteEhADoLink()"
   [indisponivel]="escrita.gravando()"
-  [enviandoDocumento]="escrita.enviandoDocumento()"
+  [enviandoDocumento]="reenvio.perfilEmEnvio() === p.id"
   [erroDoDocumento]="reenvio.erro()"
   [arquivoDoDocumento]="reenvio.arquivoDoDocumento()"
   (abrirDocumento)="abrirDocumento(pendente.versaoId)"

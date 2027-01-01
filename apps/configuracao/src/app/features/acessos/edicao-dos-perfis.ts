@@ -17,6 +17,7 @@ import {
   marcarRecusaDoServidor,
 } from '../../shared/formulario';
 import { mensagemDaRecusa } from './falha-de-servidor';
+import { telaAberta } from '../../shared/escrita';
 import {
   CODIGO_NOME_DUPLICADO,
   type CampoDoPerfil,
@@ -31,6 +32,7 @@ import {
   diferencaDaVersao,
   type DestinoDaProposta,
 } from './versoes/diferenca-da-versao';
+import { DocumentoDaVersaoService } from './versoes/documento-da-versao.service';
 import { EnvioDaVersao, type DesfechoDoEnvio, type PlanoDeEnvio } from './versoes/envio-da-versao';
 import { EscritaDoPerfil } from './versoes/escrita-do-perfil';
 
@@ -63,6 +65,7 @@ const SUCESSO: Readonly<Record<PlanoDeEnvio['tipo'], string>> = {
 export class EdicaoDosPerfis {
   private readonly escrita = inject(EscritaDoPerfil);
   private readonly envio = inject(EnvioDaVersao);
+  private readonly documentos = inject(DocumentoDaVersaoService);
   private readonly catalogo = inject(CatalogoDePermissoesStore);
   private readonly problemas = inject(ProblemI18nService);
   private readonly notificacoes = inject(NotificationService);
@@ -70,6 +73,7 @@ export class EdicaoDosPerfis {
   private planoPendente: PlanoDeEnvio | null = null;
   /** Cresce a cada troca de perfil: a resposta do envio feito no anterior deixa de valer. */
   private geracao = 0;
+  private readonly aberta = telaAberta();
 
   readonly form = criarFormularioDePerfil();
   readonly formAberto = signal(false);
@@ -248,7 +252,7 @@ export class EdicaoDosPerfis {
     const geracao = this.geracao;
     try {
       const desfecho = await this.envio.executar(plano, (fase) => this.fase.set(fase));
-      if (geracao === this.geracao) this.aplicar(desfecho, plano);
+      if (this.aberta() && geracao === this.geracao) this.aplicar(desfecho, plano);
     } finally {
       this.fase.set(null);
     }
@@ -263,7 +267,7 @@ export class EdicaoDosPerfis {
     this.envioEmAberto.set(false);
     this.formAberto.set(false);
     if (desfecho.tipo === 'sem_documento') {
-      this.escrita.erroDaAcao.set(avisoDoDocumento(desfecho.mensagem));
+      this.escrita.erroDaAcao.set(avisoDoDocumento(this.documentos.textoDaFalha(desfecho)));
     } else {
       this.notificacoes.success(SUCESSO[plano.tipo]);
     }

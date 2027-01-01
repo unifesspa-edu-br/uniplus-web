@@ -19,7 +19,7 @@ import {
   escolherArquivoNoCampo,
 } from '../../shared/interacao-com-a-tela/interacao-com-a-tela.testing';
 import { PerfisPage } from './perfis.page';
-import { CLASSIFICACAO_DE_PROTECAO, TIPO_DE_GOVERNANCA, ok } from './testes';
+import { CLASSIFICACAO_DE_PROTECAO, TIPO_DE_GOVERNANCA, ok, traduzirFalha } from './testes';
 import { DocumentoDaVersaoService } from './versoes/documento-da-versao.service';
 import { ACESSO_EM_VIGOR } from './versoes/situacao-do-acesso.testing';
 
@@ -169,7 +169,10 @@ export const RECUSA_DO_NOME = {
 };
 
 export const api = { criar: vi.fn() };
-export const documento = { enviar: vi.fn() };
+export const documento = {
+  enviar: vi.fn(),
+  textoDaFalha: traduzirFalha,
+};
 export const notificacoes = { success: vi.fn(), errorFromProblem: vi.fn() };
 export const leituras = { perfis: vi.fn() };
 export const concedidasAgora = signal<readonly string[] | undefined>(undefined);

@@ -24,14 +24,19 @@ import {
   escolherNaLista,
   listaPorRotulo,
 } from '../../../shared/interacao-com-a-tela/interacao-com-a-tela.testing';
-import { ok, recusa } from '../testes';
+import { ok, recusa, traduzirFalha } from '../testes';
 import { DocumentoDaVersaoService } from './documento-da-versao.service';
 import { PerfilDetalhePage } from './perfil-detalhe.page';
 import { APROVACAO, ESCRITA, LEITURA, perfilDoDetalhe } from './perfis.testing';
 
 export const perfis = { remover: vi.fn(), criar: vi.fn() };
 export const versoes = { cancelar: vi.fn(), propor: vi.fn() };
-export const documento = { reenviar: vi.fn(), abrir: vi.fn(), enviar: vi.fn() };
+export const documento = {
+  reenviar: vi.fn(),
+  abrir: vi.fn(),
+  enviar: vi.fn(),
+  textoDaFalha: traduzirFalha,
+};
 export const notificacoes = { success: vi.fn(), errorFromProblem: vi.fn() };
 export const leitura = vi.fn();
 

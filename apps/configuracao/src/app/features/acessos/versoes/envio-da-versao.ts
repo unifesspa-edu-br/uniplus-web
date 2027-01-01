@@ -10,6 +10,7 @@ import {
 } from '@uniplus/shared-data/autorizacao';
 import { DocumentoDaVersaoService } from './documento-da-versao.service';
 import type { ProgressoDoEnvio } from '@uniplus/shared-core/http';
+import type { FalhaDoEnvio } from '../../../shared/escrita';
 
 /** O que a tela envia: um perfil novo, uma proposta de versão ou a retirada de permissões. */
 export type PlanoDeEnvio =
@@ -28,7 +29,7 @@ export type PlanoDeEnvio =
 
 export type DesfechoDoEnvio =
   | { readonly tipo: 'concluido' }
-  | { readonly tipo: 'sem_documento'; readonly mensagem: string }
+  | ({ readonly tipo: 'sem_documento' } & FalhaDoEnvio)
   | {
       readonly tipo: 'recusado';
       readonly problema: ProblemDetails;
@@ -91,8 +92,9 @@ export class EnvioDaVersao {
     aoAndar: ProgressoDoEnvio,
   ): Promise<DesfechoDoEnvio> {
     const desfecho = await this.documento.enviar(envio, arquivo, aoAndar);
-    return desfecho.ok
-      ? { tipo: 'concluido' }
+    if (desfecho.ok) return { tipo: 'concluido' };
+    return 'problema' in desfecho
+      ? { tipo: 'sem_documento', problema: desfecho.problema }
       : { tipo: 'sem_documento', mensagem: desfecho.mensagem };
   }
 }

@@ -13,7 +13,7 @@ import {
   type EtapaDaVersao,
   type ItemDaFilaDeVersoesDto,
 } from '@uniplus/shared-data/autorizacao';
-import { ok } from '../testes';
+import { ok, traduzirFalha } from '../testes';
 import {
   botaoComTexto,
   campoPorRotulo,
@@ -48,7 +48,10 @@ export const OUTRO: ItemDaFilaDeVersoesDto = {
 };
 
 export const versoes = { aprovar: vi.fn(), recusar: vi.fn() };
-export const documento = { abrir: vi.fn() };
+export const documento = {
+  abrir: vi.fn(),
+  textoDaFalha: traduzirFalha,
+};
 export const notificacoes = { success: vi.fn(), errorFromProblem: vi.fn() };
 export const leitura = vi.fn();
 

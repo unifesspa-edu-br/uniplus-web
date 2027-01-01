@@ -21,7 +21,7 @@ import {
   duasCausasDoCampo,
   mensagensDoControle,
 } from '../../shared/formulario/recusas.testing';
-import { CLASSIFICACAO_DE_PROTECAO, ok, recusa, recusaComCausas } from './testes';
+import { CLASSIFICACAO_DE_PROTECAO, ok, recusa, recusaComCausas, traduzirFalha } from './testes';
 import { CatalogoDePermissoesStore } from './versoes/catalogo-de-permissoes.store';
 import { DocumentoDaVersaoService } from './versoes/documento-da-versao.service';
 import { EnvioDaVersao } from './versoes/envio-da-versao';
@@ -70,7 +70,7 @@ function recusaDaApi(code: string, status: number, errors: ProblemDetails['error
 describe('EdicaoDosPerfis', () => {
   const perfis = { criar: vi.fn(), remover: vi.fn() };
   const versoes = { propor: vi.fn() };
-  const documento = { enviar: vi.fn() };
+  const documento = { enviar: vi.fn(), textoDaFalha: traduzirFalha };
   const notificacoes = { success: vi.fn(), errorFromProblem: vi.fn() };
   const leitura = { carregando: signal(false), mensagemDeErro: signal(null), recarregar: vi.fn() };
   const catalogo = { carregar: vi.fn() };

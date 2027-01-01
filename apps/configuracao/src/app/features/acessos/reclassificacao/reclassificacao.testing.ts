@@ -20,7 +20,7 @@ import {
 } from '@uniplus/shared-data/autorizacao';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import type { CodigoComRotulo } from '@uniplus/shared-ui/components';
-import { TIPO_DE_ESCOPO, ok } from '../testes';
+import { TIPO_DE_ESCOPO, ok, traduzirFalha } from '../testes';
 import { etapaDaVersao, sensibilidade, situacaoDaVersao } from '../versoes/enums-da-api.testing';
 import { DocumentoDaVersaoService } from '../versoes/documento-da-versao.service';
 import { ReclassificacaoDetalhePage } from './reclassificacao-detalhe.page';
@@ -50,7 +50,10 @@ export const TIPO_DE_DIVERGENCIA = {
 };
 
 export const api = { decidir: vi.fn() };
-export const documentos = { abrir: vi.fn() };
+export const documentos = {
+  abrir: vi.fn(),
+  textoDaFalha: traduzirFalha,
+};
 export const notificacoes = { success: vi.fn(), errorFromProblem: vi.fn() };
 export const leituras = vi.fn();
 

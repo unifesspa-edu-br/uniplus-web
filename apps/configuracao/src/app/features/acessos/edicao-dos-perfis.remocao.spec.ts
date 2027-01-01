@@ -7,7 +7,7 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PerfisApi, VersoesDoPerfilApi, type PerfilDto } from '@uniplus/shared-data/autorizacao';
 import { EdicaoDosPerfis } from './edicao-dos-perfis';
 import { PerfilFormularioComponent } from './perfil-formulario.component';
-import { CLASSIFICACAO_DE_PROTECAO, recusa } from './testes';
+import { CLASSIFICACAO_DE_PROTECAO, recusa, traduzirFalha } from './testes';
 import { CatalogoDePermissoesStore } from './versoes/catalogo-de-permissoes.store';
 import { DocumentoDaVersaoService } from './versoes/documento-da-versao.service';
 import { EnvioDaVersao } from './versoes/envio-da-versao';
@@ -83,7 +83,13 @@ describe('EdicaoDosPerfis — motivo e categoria da remoção', () => {
         { provide: LeituraDosPerfis, useValue: leitura },
         { provide: PerfisApi, useValue: perfis },
         { provide: VersoesDoPerfilApi, useValue: versoes },
-        { provide: DocumentoDaVersaoService, useValue: { enviar: vi.fn() } },
+        {
+          provide: DocumentoDaVersaoService,
+          useValue: {
+            enviar: vi.fn(),
+            textoDaFalha: traduzirFalha,
+          },
+        },
         {
           provide: CatalogoDePermissoesStore,
           useValue: {
