@@ -8,6 +8,8 @@ decision-makers:
 # ADR-0014: Idempotency-Key cliente via `HttpContext` + UUID v7, anexado pelo `apiResultInterceptor`
 
 > **Emenda (2026-11-17).** A chave só troca na recusa definitiva. A API guarda a resposta abaixo de 500 junto do hash do corpo, e repetir a chave com o corpo corrigido devolve `body_mismatch`. Por isso a chave troca em 4xx, exceto `processing_conflict`, e em 503 `espera_esgotada`. Em todo desfecho incerto ela fica mantida: 5xx, status 0, `processing_conflict` e resposta fora do contrato com 2xx ou 3xx. No sucesso ela é renovada. A regra vive num lugar só, na `shared-core`. A resposta ilegível de um comando concluído não gera um segundo efeito, e quem chama trata o desfecho incerto como possivelmente executado. Isto substitui a linha "Reset só em `result.ok`" das decisões binding.
+>
+> **Emenda (2027-01-01).** O envio que não saiu porque a renovação do acesso ficou sem resposta recebe recusa definitiva (`uniplus.client.pedido_nao_enviado`, status 424), então a chave troca e o formulário é liberado. A repetição de um envio já sem confirmação não sai de novo, mantém a chave e recebe `network_error` com status 0, como qualquer desfecho incerto.
 
 ## Contexto e enunciado do problema
 
