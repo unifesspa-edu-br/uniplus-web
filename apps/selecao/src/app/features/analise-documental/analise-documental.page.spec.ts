@@ -17,6 +17,7 @@ import {
   pedidoDoResumo,
   recusar,
   responder,
+  responderReexamesVazios,
   resumo,
   texto,
   type Fixture,
@@ -158,6 +159,7 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
     expect(primeira.request.params.has('atribuidaAMim')).toBe(false);
     primeira.flush([cadastro()]);
     pedidoDoResumo(http).flush(resumo());
+    responderReexamesVazios(http);
     await assentar(fixture);
 
     await escolher(fixture, 3, 'meus');
@@ -230,6 +232,7 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
     const fixture = await abrir();
     recusar(pedidoDaLista(http), 404, {});
     pedidoDoResumo(http).flush(resumo());
+    responderReexamesVazios(http);
     await assentar(fixture);
 
     expect(texto(fixture)).toContain('Ela não foi encontrada ou você não tem acesso a ela.');
@@ -242,6 +245,7 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
       code: 'uniplus.auth.impedido_por_inscricao_no_processo',
     });
     pedidoDoResumo(http).flush(resumo());
+    responderReexamesVazios(http);
     await assentar(fixture);
 
     expect(texto(fixture)).toContain('Você tem inscrição neste processo');
@@ -269,6 +273,7 @@ describe('AnaliseDocumentalPage — leitura e acesso', () => {
     const fixture = await abrir();
     recusar(pedidoDaLista(http), 500, {});
     pedidoDoResumo(http).flush(resumo());
+    responderReexamesVazios(http);
     await assentar(fixture);
     expect(texto(fixture)).toContain('Não foi possível carregar os cadastros');
 

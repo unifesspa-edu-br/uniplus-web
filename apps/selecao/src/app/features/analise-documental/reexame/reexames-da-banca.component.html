@@ -1,0 +1,83 @@
+@if (aparece()) {
+  <section class="form-grid form-grid--1col" aria-labelledby="titulo-dos-reexames">
+    <h2 id="titulo-dos-reexames" tabindex="-1">Reexame de recurso</h2>
+    @if (lista.recomecou()) {
+      <ui-alert variant="info" heading="A lista voltou à primeira página">
+        A lista mudou e a página anterior deixou de estar disponível.
+      </ui-alert>
+    }
+    <ui-falha-de-leitura titulo="Não foi possível carregar os reexames" [leitura]="leitura" />
+    @if (!acessoNegado()) {
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [attr.aria-disabled]="lista.carregando() ? 'true' : null"
+        (click)="atualizar()"
+      >
+        Atualizar reexames
+      </button>
+      @if (lista.itens().length > 0) {
+        <div class="table-responsive" role="region" tabindex="0" aria-label="Reexames de recurso">
+          <table>
+            <caption class="sr-only">
+              Reexames de recurso
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Inscrição</th>
+                <th scope="col">Nome</th>
+                <th scope="col">Chamada</th>
+                <th scope="col">Documentos reenviados</th>
+                <th scope="col">Fim do prazo</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (reexame of lista.itens(); track reexame.recursoId) {
+                <tr>
+                  <td data-label="Inscrição">{{ reexame.numeroInscricao }}</td>
+                  <td data-label="Nome">{{ reexame.nome ?? nomeNaoDisponivel }}</td>
+                  <td data-label="Chamada">{{ reexame.chamada.numero }}</td>
+                  <td data-label="Documentos reenviados">{{ reexame.documentos }}</td>
+                  <td data-label="Fim do prazo">{{ data(reexame.prazoEncerradoEm) }}</td>
+                  <td data-label="Situação">{{ reexame.situacao.rotulo }}</td>
+                  <td data-label="Ações">
+                    @if (lista.carregando()) {
+                      <span>Aguarde a lista carregar</span>
+                    } @else {
+                      <a
+                        class="btn btn--secondary btn--sm"
+                        [attr.aria-label]="
+                          'Abrir o reexame da inscrição ' +
+                          reexame.numeroInscricao +
+                          ', ' +
+                          (reexame.nome ?? nomeNaoDisponivel)
+                        "
+                        [routerLink]="[...rotaDaBanca(), 'reexames', reexame.recursoId]"
+                      >
+                        Abrir
+                      </a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <p role="status">{{ andamento() }}</p>
+      <ui-list-footer
+        navigationLabel="Paginação dos reexames"
+        [pageSizeOptions]="opcoesLimite"
+        [pageSize]="lista.limite()"
+        (pageSizeChange)="trocarLimite($event)"
+        [hasRows]="lista.itens().length > 0 || lista.cursores().anterior !== null"
+        [hasPrevious]="lista.cursores().anterior !== null"
+        [hasNext]="lista.cursores().proximo !== null"
+        (previous)="paginaAnterior()"
+        (next)="proximaPagina()"
+      />
+    }
+  </section>
+}

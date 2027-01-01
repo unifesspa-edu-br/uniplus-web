@@ -4,11 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   BANCA,
+  abrir,
   abrirCom,
+  assentar,
   botoes,
   cadastro,
   montar,
   motivoDo,
+  pedidoDaLista,
+  pedidoDoResumo,
   resumo,
   texto,
   type Montagem,
@@ -68,5 +72,18 @@ describe('AnaliseDocumentalPage — banca de pré-análise', () => {
     expect(texto(fixture)).not.toContain('Em análise');
     expect(texto(fixture)).not.toMatch(/Redistribuir|Atribuir/);
     expect(elemento.querySelector('a[href*="/pre-analise/a1"]')).not.toBeNull();
+  });
+
+  it('não mostra a seção de reexame nem pede reexames à API', async () => {
+    const fixture = await abrir();
+    pedidoDaLista(http).flush([cadastro()]);
+    pedidoDoResumo(http).flush(resumo());
+    await assentar(fixture);
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('sel-reexames-da-banca'),
+    ).toBeNull();
+    expect(texto(fixture)).not.toContain('Reexame de recurso');
+    http.expectNone((req) => req.url.endsWith('/reexames-de-recurso'));
   });
 });

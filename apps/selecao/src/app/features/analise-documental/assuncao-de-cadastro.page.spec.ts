@@ -19,6 +19,7 @@ import {
   pedidoDoResumo,
   recusar,
   responder,
+  responderReexamesVazios,
   resumo,
   texto,
   type Fixture,
@@ -112,6 +113,7 @@ describe('AnaliseDocumentalPage — assumir', () => {
     const fixture = await abrir();
     pedidoDaLista(http).flush([cadastro()]);
     recusar(pedidoDoResumo(http), 500, {});
+    responderReexamesVazios(http);
     await assentar(fixture);
 
     await conferirIndisponivel(fixture, 'As regras desta chamada não estão carregadas');
