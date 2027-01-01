@@ -1,0 +1,30 @@
+<ui-page-header heading="Reexame de recurso">
+  <div uiPageActions>
+    <a class="btn btn--tertiary" [routerLink]="rotaDaLista()">Voltar aos cadastros da banca</a>
+  </div>
+</ui-page-header>
+<div class="form-grid form-grid--1col">
+  <p>{{ avisoFixo }}</p>
+  @if (leitura.retirada(); as retirada) {
+  <sel-cadastro-retirado [retirada]="retirada" />
+  } @else {
+  <ui-falha-de-leitura titulo="Não foi possível carregar o reexame" [leitura]="acompanhamento" />
+  @if (leitura.reexame(); as reexame) {
+  <ui-valor-em-consulta rotulo="Situação" [valor]="reexame.situacao.rotulo" />
+  <p>{{ situacaoDoConjunto() }}</p>
+  @if (reexame.concluidoEm; as concluidoEm) {
+  <ui-valor-em-consulta rotulo="Concluído em" [valor]="data(concluidoEm)" />
+  } @for (id of [chave()]; track id) {
+  <sel-atualizacao
+    [rotulo]="rotuloDaAtualizacao"
+    [acao]="atualizar"
+    [textos]="textosDaAtualizacao"
+  />
+  }
+  <sel-identificacao-da-pessoa-candidata [pessoa]="reexame" />
+  <sel-documentos-do-reexame [documentos]="documentos()" />
+  <sel-documentos-nao-pedidos [respostas]="reexame.respostasQueDispensaram" />
+  } @else if (leitura.carregando()) {
+  <p role="status"><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando o reexame</p>
+  } }
+</div>
