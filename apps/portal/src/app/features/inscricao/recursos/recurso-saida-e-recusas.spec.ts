@@ -11,11 +11,19 @@ import {
   LEITURA_DE_MUNICIPIO_POR_CODIGO,
 } from '@uniplus/shared-ui/components';
 import { FORMULARIO_DE_INSCRICAO_MOCK } from '../formulario/inscricao-do-candidato.testing';
+import {
+  CONFIRMADO,
+  DESTINO,
+  respostaDoArmazenamento,
+} from '../formulario/envio-de-documentos-da-inscricao.testing';
 import { EnvioDoRecurso } from './envio-do-recurso';
 import { RecursoPage } from './recurso.page';
 import { CLASSIFICACAO } from './recurso.testing';
 
-async function abrir(recurso: { versaoAtual: number; ultimaVersaoEm: string } | null = null) {
+async function abrir(
+  recurso: { versaoAtual: number; ultimaVersaoEm: string } | null = null,
+  iniciarEnvioDeDocumento: () => unknown = () => NEVER,
+) {
   const apresentar = vi.fn();
   const api = {
     listar: () =>
@@ -51,14 +59,16 @@ async function abrir(recurso: { versaoAtual: number; ultimaVersaoEm: string } | 
         }),
       ),
     apresentar,
-    iniciarEnvioDeDocumento: () => NEVER,
+    iniciarEnvioDeDocumento,
+    confirmarEnvioDeDocumento: () => of(okResult(CONFIRMADO)),
+    removerArquivo: () => of(okResult(undefined)),
   };
   await TestBed.configureTestingModule({
     imports: [RecursoPage],
     providers: [
       provideRouter([]),
       { provide: RecursosDaInscricaoApi, useValue: api },
-      { provide: SignedUploadClient, useValue: {} },
+      { provide: SignedUploadClient, useValue: { enviar: () => respostaDoArmazenamento() } },
       { provide: BUSCA_DE_CEP, useValue: vi.fn() },
       { provide: BUSCA_DE_MUNICIPIOS, useValue: vi.fn() },
       { provide: LEITURA_DE_MUNICIPIO_POR_CODIGO, useValue: vi.fn() },
@@ -86,6 +96,23 @@ it('pede confirmação enquanto o anexo está em andamento, antes de haver mudan
   campo.dispatchEvent(new Event('change'));
   tela.detectChanges();
   expect(elemento.textContent).toContain('Enviando ou retirando anexo');
+  expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
+});
+
+it('continua pedindo confirmação depois de enviar e remover o anexo nesta aba', async () => {
+  const { tela, elemento } = await abrir(null, () => of(okResult(DESTINO)));
+  const campo = elemento.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!campo) throw new Error('O campo de anexo não apareceu.');
+  Object.defineProperty(campo, 'files', {
+    value: [new File(['arquivo'], 'comprovante.pdf', { type: 'application/pdf' })],
+  });
+  campo.dispatchEvent(new Event('change'));
+  await tela.whenStable();
+  tela.detectChanges();
+  expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
+  elemento.querySelector<HTMLButtonElement>('[data-remover]')?.click();
+  await tela.whenStable();
+  tela.detectChanges();
   expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
 });
 
