@@ -66,8 +66,10 @@ export class IndicacaoDaBancaPage {
   private readonly analises = useApiResource<AnalisesComBancasDto>(() =>
     analisesComBancasRequest(this.basePath, { processoId: this.id(), faseId: this.faseId() }),
   );
-  protected readonly leituraDasAnalises = acompanharLeituraDaTela(this.analises, () =>
-    this.host.nativeElement.querySelector('h1'),
+  protected readonly leituraDasAnalises = acompanharLeituraDaTela(
+    this.analises,
+    () => this.host.nativeElement.querySelector('h1'),
+    { registro: computed(() => `${this.id()}|${this.faseId()}`) },
   );
   /**
    * As últimas análises lidas ficam em tela enquanto a releitura está em curso ou falha, para não

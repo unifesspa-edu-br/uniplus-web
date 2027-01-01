@@ -162,6 +162,10 @@ export class LeituraDaImportacao {
       falha: computed(() => this.mensagemDaFalha()),
       pendente: this.recurso.isLoading,
       recarregar: () => this.atualizar(),
+      registro: computed(() => {
+        const etapa = this.etapa();
+        return `${etapa.processoSeletivoId}|${etapa.etapaId}`;
+      }),
       destino,
       recusada: computed(() => this.recusa() !== ''),
     });

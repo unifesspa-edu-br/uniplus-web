@@ -79,6 +79,10 @@ export class PessoasDoResultadoComponent {
     }),
     pendente: this.lista.carregando,
     recarregar: () => this.lista.tentarNovamente(),
+    registro: computed(() => {
+      const chamada = this.chamada();
+      return `${chamada.processoId}|${chamada.faseId}|${chamada.chamadaId}|${chamada.produtoId}`;
+    }),
     destino: () => document.getElementById('pessoas-titulo'),
     recusada: this.semAcesso,
   });

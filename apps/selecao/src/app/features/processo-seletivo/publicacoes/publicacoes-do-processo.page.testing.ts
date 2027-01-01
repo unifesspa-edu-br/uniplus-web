@@ -2,8 +2,8 @@ import { EnvironmentProviders, Provider } from '@angular/core';
 import { HttpInterceptorFn, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap, provideRouter, type ParamMap } from '@angular/router';
+import { of, type Observable } from 'rxjs';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
 import { apiResultInterceptor } from '@uniplus/shared-core/http';
 import { CONFIGURACAO_BASE_PATH } from '@uniplus/shared-data/configuracao';
@@ -23,7 +23,7 @@ import { problema } from './publicar-documento.component.testing';
 
 const BASE = 'http://localhost:5000';
 export const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
-const ROTA_PROCESSO = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
+export const ROTA_PROCESSO = `${BASE}/api/selecao/processos-seletivos/${PROCESSO_ID}`;
 export const ROTA_ATOS = `${ROTA_PROCESSO}/atos`;
 export const ROTA_TIPOS = `${BASE}/api/publicacoes/tipos-ato`;
 export const ROTA_PREVISTOS = `${ROTA_PROCESSO}/produtos-previstos`;
@@ -181,19 +181,24 @@ export function temCorrigir(linha: HTMLTableRowElement): boolean {
   return botao(linha, 'Corrigir') !== undefined;
 }
 
+const CAMINHOS_DA_PAGINA: (Provider | EnvironmentProviders)[] = [
+  provideRouter([]),
+  { provide: SELECAO_BASE_PATH, useValue: BASE },
+  { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
+  { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
+];
+
 function provedoresDaPagina(
   permissoes: () => readonly string[],
   interceptores: HttpInterceptorFn[],
+  paramMap: Observable<ParamMap>,
 ): (Provider | EnvironmentProviders)[] {
   return [
     { provide: PermissoesService, useValue: { tem: (c: string) => permissoes().includes(c) } },
     provideHttpClient(withInterceptors(interceptores)),
     provideHttpClientTesting(),
-    provideRouter([]),
-    { provide: SELECAO_BASE_PATH, useValue: BASE },
-    { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
-    { provide: CONFIGURACAO_BASE_PATH, useValue: BASE },
-    { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: PROCESSO_ID })) } },
+    ...CAMINHOS_DA_PAGINA,
+    { provide: ActivatedRoute, useValue: { paramMap } },
   ];
 }
 
@@ -204,10 +209,13 @@ export class PaginaDePublicacoes {
   fixture!: ComponentFixture<PublicacoesDoProcessoPage>;
   host!: HTMLElement;
 
-  constructor(interceptores: HttpInterceptorFn[] = [apiResultInterceptor]) {
+  constructor(
+    interceptores: HttpInterceptorFn[] = [apiResultInterceptor],
+    paramMap: Observable<ParamMap> = of(convertToParamMap({ id: PROCESSO_ID })),
+  ) {
     TestBed.configureTestingModule({
       imports: [PublicacoesDoProcessoPage],
-      providers: provedoresDaPagina(() => this.permissoesConcedidas, interceptores),
+      providers: provedoresDaPagina(() => this.permissoesConcedidas, interceptores, paramMap),
     });
     this.controller = TestBed.inject(HttpTestingController);
   }

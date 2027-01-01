@@ -150,6 +150,7 @@ export class JulgamentoPage {
     falha: computed(() => (this.recusada() ? null : this.mensagem())),
     pendente: this.consulta.isLoading,
     recarregar: () => this.consulta.reload(),
+    registro: this.identidade,
     destino: () => document.getElementById('julgamento-titulo'),
     recusada: this.recusada,
   });

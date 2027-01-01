@@ -198,6 +198,7 @@ export class AcompanhamentoDoProcessoComponent {
   readonly situacao = input.required<SituacaoApresentada>();
 
   readonly destinoDoPainel = input.required<string>();
+  readonly registro = input<string | null>(null);
 
   readonly tentarNovamente = output<void>();
 
@@ -224,6 +225,7 @@ export class AcompanhamentoDoProcessoComponent {
     }),
     pendente: computed(() => this.situacao().estado === 'lendo'),
     recarregar: () => this.tentarNovamente.emit(),
+    registro: this.registro,
     destino: () => this.host.nativeElement.querySelector('h1'),
     recusada: computed(() => SITUACOES_RECUSADAS.has(this.situacao().estado)),
   });

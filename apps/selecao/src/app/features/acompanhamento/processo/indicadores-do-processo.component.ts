@@ -49,6 +49,7 @@ export class IndicadoresDoProcessoComponent {
     }),
     pendente: computed(() => this.situacao().estado === 'lendo'),
     recarregar: () => this.consulta.tentarNovamente(),
+    registro: computed(() => this.processo().id),
     destino: () => null,
     recusada: computed(() =>
       ['recusado', 'nao-encontrado', 'sem-acesso'].includes(this.situacao().estado),

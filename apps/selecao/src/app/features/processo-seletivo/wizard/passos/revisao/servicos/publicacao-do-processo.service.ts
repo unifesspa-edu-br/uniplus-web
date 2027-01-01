@@ -95,6 +95,7 @@ export class PublicacaoDoProcesso {
         : null,
     ),
     pendente: computed(() => this.atoPublicado()?.estado === 'lendo'),
+    registro: computed(() => this.store.processoSeletivoId()),
     recarregar: () => this.relerAtoPublicado(),
     destino: () => document.getElementById('revisao-documento-titulo'),
   });

@@ -14,9 +14,14 @@ import { RevisaoPassoComponent } from './revisao.component';
 import {
   ATO_DO_PROCESSO,
   ATO_PUBLICADO,
+  CONFORMIDADE_LEGAL_VERDE,
+  CONFORMIDADE_VERDE,
   DOCUMENTO_ID,
   PROCESSO_DTO_MINIMO,
+  PROCESSO_ID,
   ROTA_ATOS,
+  ROTA_CONFORMIDADE,
+  ROTA_CONFORMIDADE_LEGAL,
   ROTA_DETALHE,
   ROTA_PUBLICACAO,
   ROTA_SNAPSHOT,
@@ -26,6 +31,7 @@ import {
   flushProntidaoVerde,
   montarOCenario,
   prepararCamposLocais,
+  publicacaoDe,
   responderLeituraDosAnexos,
   CenarioDaRevisao,
 } from './revisao.testing';
@@ -108,6 +114,38 @@ describe('RevisaoPassoComponent', () => {
       expect(texto()).toContain('Reitor da Unifesspa');
       expect(cenario.atosLidos).toHaveLength(2);
       await responderAtos();
+    });
+
+    it('trocar o processo durante a nova tentativa recomeça o acompanhamento do ato', async () => {
+      cenario.respostaDoAto = of(errorResult(mockProblemDetails({ status: 503 })));
+      await abrirPublicado();
+      responderDuasLeituras();
+      await flushMicrotasks();
+      fixture.detectChanges();
+      const publicacao = publicacaoDe(cenario);
+
+      const botoes = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));
+      botoes.find((item) => item.textContent?.includes('Tentar novamente'))?.click();
+      const pendente = controller.expectOne(ROTA_SNAPSHOT);
+      fixture.detectChanges();
+      expect(publicacao.leituraDoAto.fase()).toBe('tentando');
+      store.processoSeletivoId.set('outro');
+      void publicacao.lerAtoPublicado('outro');
+      fixture.detectChanges();
+      await flushMicrotasks();
+      const doOutro = (url: string) => url.replace(PROCESSO_ID, 'outro');
+      controller.match(doOutro(ROTA_SNAPSHOT)).forEach((pedido) => pedido.flush(SNAPSHOT_DTO));
+      await flushMicrotasks();
+      controller.match(doOutro(ROTA_ATOS)).forEach((pedido) => pedido.flush([ATO_DO_PROCESSO]));
+      controller.expectOne(doOutro(ROTA_CONFORMIDADE)).flush(CONFORMIDADE_VERDE);
+      controller.expectOne(doOutro(ROTA_CONFORMIDADE_LEGAL)).flush(CONFORMIDADE_LEGAL_VERDE);
+      pendente.flush(SNAPSHOT_DTO);
+      controller.match(ROTA_ATOS).forEach((pedido) => pedido.flush([ATO_DO_PROCESSO]));
+      await flushMicrotasks();
+      fixture.detectChanges();
+
+      expect(publicacao.leituraDoAto.fase()).toBe('inicial');
+      expect(texto()).not.toContain('também falhou');
     });
 
     it('mostra para leitura os anexos que o ato da versão vigente publicou', async () => {

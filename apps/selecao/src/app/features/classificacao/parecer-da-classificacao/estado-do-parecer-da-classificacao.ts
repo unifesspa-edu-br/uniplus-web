@@ -55,7 +55,9 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
   private readonly banca = inject(AcessoPelaBanca);
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly local = signal<LocalDaDecisao | null>(null);
-  private readonly produtoEscolhido = signal<string | null>(null);
+  private readonly escolhaDoProduto = signal<string | null>(null);
+  /** O resultado que a pessoa escolheu; nulo enquanto ela não escolher. */
+  readonly produtoEscolhido = this.escolhaDoProduto.asReadonly();
   readonly acesso = this.banca.situacao;
   readonly nomeDaBanca = this.banca.nomeDaBanca;
   private readonly localPermitido = computed(() =>
@@ -135,7 +137,7 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
   }
 
   iniciar(local: LocalDaDecisao): void {
-    this.produtoEscolhido.set(null);
+    this.escolhaDoProduto.set(null);
     this.filtro.set(FILTRO_INICIAL_DOS_PARECERES);
     this.calculoRefeito.set(false);
     this.configuracaoMudou.set(false);
@@ -175,7 +177,7 @@ export class EstadoDoParecerDaClassificacao implements EstadoDaPaginaDoParecer {
 
   /** As causas são de um cálculo: trocar de resultado desfaz o filtro por elas. */
   escolherResultado(produtoId: string): void {
-    this.produtoEscolhido.set(produtoId);
+    this.escolhaDoProduto.set(produtoId);
     this.calculoRefeito.set(false);
     this.aplicarFiltro({ grupoDeCausas: null });
   }

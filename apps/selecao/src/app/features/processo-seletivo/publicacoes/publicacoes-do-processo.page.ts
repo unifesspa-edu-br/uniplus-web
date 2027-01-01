@@ -85,6 +85,7 @@ export class PublicacoesDoProcessoPage {
     falha: computed(() => mensagemDaFalha(this.publicacoes.processo())),
     pendente: computed(() => estaLendo(this.publicacoes.processo())),
     recarregar: () => void this.publicacoes.recarregarProcesso(),
+    registro: this.publicacoes.processoId,
     destino: this.tituloDaPagina,
   });
   protected readonly leituraDosTipos = acompanharLeitura({
@@ -100,12 +101,14 @@ export class PublicacoesDoProcessoPage {
     falha: computed(() => mensagemDaFalha(this.publicacoes.previstos())),
     pendente: computed(() => estaLendo(this.publicacoes.previstos())),
     recarregar: () => void this.publicacoes.recarregarPrevistos(),
+    registro: this.publicacoes.processoId,
     destino: () => this.host.nativeElement.querySelector<HTMLElement>('#pub-page-previstos-titulo'),
   });
   protected readonly leituraDosAtos = acompanharLeitura({
     falha: computed(() => mensagemDaFalha(this.publicacoes.atos())),
     pendente: this.publicacoes.lendoAtos,
     recarregar: () => void this.publicacoes.recarregarAtos(),
+    registro: this.publicacoes.processoId,
     destino: () => this.host.nativeElement.querySelector<HTMLElement>('#pub-page-atos-titulo'),
   });
 

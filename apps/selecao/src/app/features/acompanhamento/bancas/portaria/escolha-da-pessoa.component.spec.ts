@@ -1,9 +1,16 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import { afterEach, describe, expect, it } from 'vitest';
+import { esperarUmTurno, ligarRelogioControlado, passarOTempo } from '@uniplus/shared-testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { assentar, escolher, provedoresDosDialogos, textoDe } from '../dialogos.testing';
+import {
+  assentar,
+  botaoComTexto,
+  escolher,
+  provedoresDosDialogos,
+  textoDe,
+} from '../dialogos.testing';
 import { PROCESSO } from '../bancas.testing';
 import { EscolhaDaPessoaComponent } from './escolha-da-pessoa.component';
 import {
@@ -16,6 +23,8 @@ import {
 } from './portaria.testing';
 
 const OUTRA = { ...PORTARIA, id: 'outra', numero: '13/2027' };
+const ROTA_DA_OUTRA = `${ROTA_DAS_PORTARIAS}/${OUTRA.id}`;
+const ERRO = [null, { status: 500, statusText: 'Internal Server Error' }] as const;
 
 describe('EscolhaDaPessoaComponent', () => {
   let fixture: ComponentFixture<EscolhaDaPessoaComponent>;
@@ -23,11 +32,23 @@ describe('EscolhaDaPessoaComponent', () => {
   const portaria = new FormControl('', { nonNullable: true });
   const pessoa = new FormControl('', { nonNullable: true });
 
+  const situacaoDaTentativa = (): string =>
+    (fixture.nativeElement as HTMLElement)
+      .querySelector('ui-situacao-da-nova-tentativa')
+      ?.textContent?.trim() ?? '';
+
   /** Roda os efeitos sem esperar a estabilidade: há leitura pendente. */
   async function avancar(): Promise<void> {
     fixture.detectChanges();
     TestBed.tick();
-    await new Promise((resolver) => setTimeout(resolver, 0));
+    await esperarUmTurno();
+  }
+
+  /** Roda os efeitos e o relógio controlado até a próxima leitura pendente aparecer. */
+  async function avancarNoRelogio(): Promise<void> {
+    fixture.detectChanges();
+    await passarOTempo(0);
+    fixture.detectChanges();
   }
 
   async function montar(portarias: readonly unknown[], semEstas: string[] = []): Promise<void> {
@@ -112,6 +133,38 @@ describe('EscolhaDaPessoaComponent', () => {
     await responderPessoas([PESSOA_ESCOLHIVEL]);
 
     expect(textoDe(fixture)).toContain('Ninguém desta portaria pode ser escolhido');
+  });
+
+  describe('com relógio controlado', () => {
+    beforeEach(() => ligarRelogioControlado());
+    afterEach(() => vi.useRealTimers());
+
+    it('a primeira falha da portaria nova não é anunciada como nova tentativa repetida', async () => {
+      await montar([PORTARIA, OUTRA]);
+      portaria.setValue(PORTARIA.id);
+      await avancarNoRelogio();
+      http.expectOne(ROTA_DA_PORTARIA).flush(...ERRO);
+      await avancarNoRelogio();
+
+      botaoComTexto(fixture, 'Tentar novamente').click();
+      await avancarNoRelogio();
+      const tentativaDaAntiga = http.expectOne(ROTA_DA_PORTARIA);
+
+      portaria.setValue(OUTRA.id);
+      await avancarNoRelogio();
+      if (!tentativaDaAntiga.cancelled) tentativaDaAntiga.flush(...ERRO);
+      http.expectOne(ROTA_DA_OUTRA).flush(...ERRO);
+      await avancarNoRelogio();
+
+      expect(textoDe(fixture)).not.toContain('também falhou');
+      expect(situacaoDaTentativa()).toBe('');
+
+      botaoComTexto(fixture, 'Tentar novamente').click();
+      await avancarNoRelogio();
+      http.expectOne(ROTA_DA_OUTRA).flush({ ...OUTRA, pessoas: [PESSOA_ESCOLHIVEL] });
+      await avancarNoRelogio();
+      expect(opcoesDePessoa()).toContain('Fernanda Teste');
+    });
   });
 
   it('avisa quando nenhuma portaria cobre a análise', async () => {

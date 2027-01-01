@@ -79,8 +79,15 @@ export class PessoaNoCalculoPage {
     const consulta = { ...item, ...curso, inscricaoId: this.inscricaoId() };
     return pessoaNoCalculoRequest(this.basePath, consulta);
   });
-  protected readonly leitura = acompanharLeituraDaTela(this.recurso, () =>
-    document.getElementById('pessoa-titulo'),
+  protected readonly leitura = acompanharLeituraDaTela(
+    this.recurso,
+    () => document.getElementById('pessoa-titulo'),
+    {
+      registro: computed(
+        () =>
+          `${this.id()}|${this.produtoId()}|${this.calculoId()}|${this.ofertaId()}|${this.inscricaoId()}`,
+      ),
+    },
   );
   private readonly pessoa = computed(() => {
     const resultado = this.recurso.value();

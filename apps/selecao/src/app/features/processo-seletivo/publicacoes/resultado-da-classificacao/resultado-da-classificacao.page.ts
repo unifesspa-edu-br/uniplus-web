@@ -81,10 +81,12 @@ export class ResultadoDaClassificacaoPage {
   });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly avisoDaRecusa = viewChild<ElementRef<HTMLElement>>('recusa');
+  private readonly registro = computed(() => `${this.id()}|${this.produtoId()}`);
   protected readonly leitura = acompanharLeitura({
     falha: this.situacao.falhaDaConferencia,
     pendente: this.situacao.conferindo,
     recarregar: () => void this.situacao.conferir(),
+    registro: this.registro,
     destino: () => this.tituloEmTela(),
     recusada: computed(() => this.situacao.recusaDaConferencia() !== null),
   });
@@ -92,12 +94,14 @@ export class ResultadoDaClassificacaoPage {
     falha: this.gerado.falhaDoDocumento,
     pendente: this.gerado.lendoDocumento,
     recarregar: () => void this.gerado.atualizarDocumento(),
+    registro: this.registro,
     destino: () => document.getElementById('resultado-documento-titulo'),
   });
   protected readonly leituraDoItem = acompanharLeitura({
     falha: this.itemLido.falha,
     pendente: this.itemLido.lendo,
     recarregar: () => void this.itemLido.reler(),
+    registro: this.registro,
     destino: () => this.tituloEmTela(),
   });
 

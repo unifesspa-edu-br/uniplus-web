@@ -118,9 +118,17 @@ export class CalculosDoItemPage {
       ? undefined
       : detalheDoCalculoRequest(this.item(), this.basePath, calculoId);
   });
+  protected readonly registro = computed(
+    () => `${this.item().processoId}|${this.item().produtoId}`,
+  );
+  protected readonly registroDosTotais = computed(() => {
+    const calculoId = this.emTela.id();
+    return calculoId === null ? null : `${this.registro()}|${calculoId}`;
+  });
   protected readonly leituraDosTotais = acompanharLeituraDaTela(
     this.detalhe,
     () => this.areaDosTotais()?.nativeElement,
+    { registro: this.registroDosTotais },
   );
   protected readonly calculo = computed(() => {
     const resultado = this.detalhe.value();

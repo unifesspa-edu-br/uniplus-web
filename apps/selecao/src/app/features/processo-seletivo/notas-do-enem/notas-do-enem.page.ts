@@ -59,6 +59,7 @@ export class NotasDoEnemPage {
     }),
     pendente: computed(() => this.notas.processo().estado === 'lendo'),
     recarregar: () => void this.notas.recarregarProcesso(),
+    registro: this.notas.processoId,
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
 

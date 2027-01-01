@@ -101,6 +101,10 @@ export class AtribuicaoDoRecursoComponent implements OnChanges {
     falha: computed(() => textoDaFalhaDaLeitura(this.pessoas, this.problemI18n)),
     pendente: this.pessoas.isLoading,
     recarregar: () => this.pessoas.reload(),
+    registro: computed(() => {
+      const local = this.local();
+      return `${local.processoId}|${local.faseId}|${local.bancaId}|${this.julgamentoId()}`;
+    }),
     destino: () => document.getElementById('pessoa-que-recebe'),
   });
   protected readonly opcoes = computed(() =>

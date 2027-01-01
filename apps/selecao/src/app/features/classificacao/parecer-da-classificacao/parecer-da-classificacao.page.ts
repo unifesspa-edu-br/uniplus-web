@@ -81,6 +81,12 @@ export class ParecerDaClassificacaoPage {
     const bancaId = p.get('bancaId');
     return processoId && faseId && bancaId ? { processoId, faseId, bancaId } : null;
   });
+  protected readonly registro = computed(() => {
+    const local = this.local();
+    return local
+      ? `${local.processoId}|${local.faseId}|${local.bancaId}|${this.estado.produtoEscolhido() ?? ''}`
+      : null;
+  });
   protected readonly alvo = signal<AlvoDoParecer | null>(null);
   protected readonly dialogoAberto = signal(false);
   protected readonly anuncio = signal('');

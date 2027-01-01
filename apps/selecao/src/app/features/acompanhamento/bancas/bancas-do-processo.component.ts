@@ -87,8 +87,10 @@ export class BancasDoProcessoComponent {
       ? analisesComBancasDoProcessoRequest(this.basePath, this.processoId())
       : undefined,
   );
-  protected readonly leitura = acompanharLeituraDaTela(this.recurso, () =>
-    this.host.nativeElement.querySelector('h3'),
+  protected readonly leitura = acompanharLeituraDaTela(
+    this.recurso,
+    () => this.host.nativeElement.querySelector('h3'),
+    { registro: this.processoId },
   );
 
   protected readonly analises = computed(() => this.recurso.data()?.analises ?? []);

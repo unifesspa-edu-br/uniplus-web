@@ -38,6 +38,13 @@ export class LeituraDaVotacao {
     return votacaoDaBancaRequest(this.basePath, pedido.local, pedido.avaliacaoId);
   });
 
+  /** O cadastro cuja votação está em tela; trocar de cadastro volta a nova tentativa ao início. */
+  readonly registro = computed<string | null>(() => {
+    const pedido = this.pedido();
+    if (!pedido) return null;
+    const { local, avaliacaoId } = pedido;
+    return `${local.processoId}|${local.faseId}|${local.etapaId}|${local.bancaId}|${avaliacaoId}`;
+  });
   readonly votacao = this.leitura.data;
   readonly carregando = this.leitura.isLoading;
   /** A recusa que tira o cadastro inteiro da tela; nulo nas demais. */

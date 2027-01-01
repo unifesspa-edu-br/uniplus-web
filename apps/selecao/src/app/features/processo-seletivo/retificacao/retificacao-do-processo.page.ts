@@ -210,6 +210,7 @@ export class RetificacaoDoProcessoPage {
     }),
     pendente: computed(() => this.leitura.estado().estado === 'lendo'),
     recarregar: () => void this.leitura.recarregar(),
+    registro: this.id,
     destino: () => this.host.nativeElement.querySelector('h1'),
     recusada: computed(() => this.recusa() !== null),
   });
@@ -220,6 +221,7 @@ export class RetificacaoDoProcessoPage {
     }),
     pendente: this.preliminares.lendo,
     recarregar: () => this.preliminares.tentarDeNovo(),
+    registro: this.id,
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
   protected readonly processo = computed(() => {

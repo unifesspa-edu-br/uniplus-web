@@ -109,6 +109,9 @@ export class ConteudoDoRecursoComponent {
     falha: computed(() => (this.recusada() || this.atualizacao() ? null : this.mensagem())),
     pendente: this.consulta.isLoading,
     recarregar: () => this.consulta.reload(),
+    registro: computed(
+      () => `${this.id()}|${this.faseId()}|${this.bancaId()}|${this.julgamentoId()}`,
+    ),
     destino: () => document.getElementById('conteudo-titulo'),
     recusada: this.recusada,
   });

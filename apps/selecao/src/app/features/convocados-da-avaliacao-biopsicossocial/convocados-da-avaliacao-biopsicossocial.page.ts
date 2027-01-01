@@ -75,7 +75,9 @@ export class ConvocadosDaAvaliacaoBiopsicossocialPage {
   private readonly injector = inject(Injector);
 
   private readonly leituraDaRota = leituraDasChamadas(this.id);
-  protected readonly leitura = acompanharLeituraDaTela(this.leituraDaRota, () => this.titulo());
+  protected readonly leitura = acompanharLeituraDaTela(this.leituraDaRota, () => this.titulo(), {
+    registro: this.id,
+  });
 
   protected readonly acessoNegado = computed(() =>
     recusaDoAcessoNegado(this.leituraDaRota.problem()),
