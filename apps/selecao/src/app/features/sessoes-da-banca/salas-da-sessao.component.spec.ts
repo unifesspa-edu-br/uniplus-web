@@ -62,7 +62,7 @@ describe('salas da sessão: os botões', () => {
     const fixture = montar();
 
     expect(botoes(fixture).map((botao) => botao.textContent?.trim())).toEqual([
-      'Abrir a sala da entrevista, sessão de 04/02/2027, das 09:00 às 09:30, inscrição 20270000789, Pessoa de Exemplo',
+      'Abrir a sala da entrevista, sessão de 04/02/2027, das 09:00 às 09:30, inscrição 20270000789, Pessoa de Exemplo, abre em nova aba',
     ]);
   });
 
