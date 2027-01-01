@@ -1,6 +1,10 @@
 import type { Page, Route } from '@playwright/test';
 import { mockPermissoesEfetivas, type JsonDaApi } from '@uniplus/shared-e2e';
-import type { PedidoDeDevolucaoDto, PedidoDeParecerDto } from '@uniplus/shared-data/selecao';
+import type {
+  ItemDeConferenciaDto,
+  PedidoDeDevolucaoDto,
+  PedidoDeParecerDto,
+} from '@uniplus/shared-data/selecao';
 import {
   BANCA,
   aberto,
@@ -38,6 +42,8 @@ export interface OpcoesDoParecer {
   /** A banca em que quem avalia não escolhe os cadastros. */
   readonly semEscolha?: boolean;
   readonly porVotacao?: boolean;
+  /** A lista de conferência da banca; sem ela, a lista padrão. */
+  readonly itensDeConferencia?: readonly JsonDaApi<ItemDeConferenciaDto>[];
 }
 
 export interface Resposta {

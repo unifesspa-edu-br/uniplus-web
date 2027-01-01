@@ -63,6 +63,11 @@ async function confirmacao(page: Page): Promise<void> {
   await expect(confirmacaoDaConclusao(page)).toBeVisible();
 }
 
+async function cadastroSemListaDeConferencia(page: Page): Promise<void> {
+  await abrirCadastro(page, new ServidorDaPreAnalise({ itens: [] }));
+  await expect(page.getByText('Análise sem lista de conferência.', { exact: true })).toBeVisible();
+}
+
 const TELAS: readonly (readonly [string, Abrir])[] = [
   ['a lista de cadastros', lista],
   ['o cadastro aberto', cadastroAberto],
@@ -71,6 +76,7 @@ const TELAS: readonly (readonly [string, Abrir])[] = [
   ['o parecer preliminar aberto', parecerAberto],
   ['o pedido de reenvio sem o motivo', pedidoSemMotivo],
   ['a confirmação da conclusão', confirmacao],
+  ['o cadastro sem lista de conferência', cadastroSemListaDeConferencia],
 ];
 
 test.describe('Pré-análise da banca: acessibilidade e largura @ds', () => {

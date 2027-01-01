@@ -55,6 +55,11 @@ async function parecerRegistrado(page: Page): Promise<void> {
   await abrirCadastro(page, new ServidorDoParecer({ cadastros, podeConduzir: true }));
 }
 
+async function parecerSemListaDeConferencia(page: Page): Promise<void> {
+  await abrirCadastro(page, new ServidorDoParecer({ itensDeConferencia: [] }));
+  await expect(page.getByText('Análise sem lista de conferência.', { exact: true })).toBeVisible();
+}
+
 const TELAS: readonly (readonly [string, Abrir])[] = [
   ['a lista de cadastros', lista],
   ['o cadastro aberto', cadastroAberto],
@@ -62,6 +67,7 @@ const TELAS: readonly (readonly [string, Abrir])[] = [
   ['o aceite de todos os documentos', aceiteDeTodos],
   ['as datas do documento aceito', datasDoDocumentoAceito],
   ['o parecer registrado', parecerRegistrado],
+  ['o parecer sem lista de conferência', parecerSemListaDeConferencia],
 ];
 
 test.describe('Análise documental: acessibilidade e largura @ds', () => {

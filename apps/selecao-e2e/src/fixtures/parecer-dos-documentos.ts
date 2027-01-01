@@ -211,8 +211,11 @@ function parecerVigente({ parecer }: CadastroSimulado) {
 }
 
 /** A consulta traz em cada item a marcação do parecer registrado, como a API. */
-function comAsMarcacoes({ parecer }: CadastroSimulado): readonly JsonDaApi<ItemDeConferenciaDto>[] {
-  return ITENS_DA_CONFERENCIA.map((item) => {
+function comAsMarcacoes(
+  { parecer }: CadastroSimulado,
+  itens: readonly JsonDaApi<ItemDeConferenciaDto>[] = ITENS_DA_CONFERENCIA,
+): readonly JsonDaApi<ItemDeConferenciaDto>[] {
+  return itens.map((item) => {
     const marcada = parecer?.marcacoes.find((marcacao) => marcacao.chave === item.chave);
     return marcada ? { ...item, resposta: marcada.resposta } : item;
   });
@@ -225,6 +228,8 @@ export interface CondicoesDoCadastro {
   readonly podeConduzir?: boolean;
   /** A banca decide por votação: a consulta não traz os motivos do parecer. */
   readonly porVotacao?: boolean;
+  /** A lista de conferência da banca; sem ela, a lista padrão. */
+  readonly itensDeConferencia?: readonly JsonDaApi<ItemDeConferenciaDto>[];
 }
 
 export const MOTIVO_DE_OUTRA_PESSOA =
@@ -272,7 +277,7 @@ export function aberto(
     atribuidaA: undefined,
     ...CONTEUDO,
     itens: itens(condicoes.contrachequeComDatas),
-    itensDeConferencia: comAsMarcacoes(cadastro),
+    itensDeConferencia: comAsMarcacoes(cadastro, condicoes.itensDeConferencia),
     ...acoes(cadastro, condicoes),
     ...parecerVigente(cadastro),
     ...ultimaDevolucao(cadastro),

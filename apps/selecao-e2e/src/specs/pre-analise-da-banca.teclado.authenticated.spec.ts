@@ -65,6 +65,31 @@ test.describe('Pré-análise: uso só pelo teclado', () => {
     });
   });
 
+  test('sem lista de conferência, conclui pelo teclado com foco visível', async ({ page }) => {
+    const servidor = await abrirLista(page, { itens: [] });
+    await abrirPeloTeclado(page);
+    await expect(
+      page.getByText('Análise sem lista de conferência.', { exact: true }),
+    ).toBeVisible();
+
+    const concluir = botaoDeConcluir(page);
+    await tabularAte(page, concluir);
+    await expect(concluir).toBeFocused();
+    expect(await temIndicacaoDeFoco(concluir)).toBe(true);
+    await page.keyboard.press('Enter');
+    const confirmar = confirmacaoDaConclusao(page).getByRole('button', { name: 'Concluir' });
+    await tabularAte(page, confirmar);
+    await expect(confirmar).toBeFocused();
+    expect(await temIndicacaoDeFoco(confirmar)).toBe(true);
+    await page.keyboard.press('Enter');
+
+    await expect(
+      page.locator('ui-alert').getByText('deixou de contar no seu limite'),
+    ).toBeVisible();
+    const [conclusao] = servidor.pedidos('POST', '/conclusoes');
+    expect(conclusao.corpo).toMatchObject({ marcacoes: [] });
+  });
+
   test('o foco é visível e volta ao botão quando o pedido é fechado', async ({ page }) => {
     await abrirLista(page);
     await abrirPeloTeclado(page);

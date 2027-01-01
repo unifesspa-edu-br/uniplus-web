@@ -6,6 +6,7 @@ import {
   ITENS_DA_CONFERENCIA,
   cadastroDisponivel,
 } from '../fixtures/parecer-dos-documentos';
+import { ServidorDoParecer } from '../support/api-do-parecer-dos-documentos';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import {
   TEXTO_DA_DECISAO,
@@ -63,6 +64,14 @@ function opcao(page: Page, titulo: string, nome: string): Locator {
   return documento(page, titulo).getByRole('radio', { name: nome, exact: true });
 }
 
+function temFocoVisivelNaOpcao(opcaoRadio: Locator): Promise<boolean> {
+  return opcaoRadio.evaluate((elemento) => {
+    const marca = elemento.parentElement?.querySelector('.radio__dot') ?? elemento;
+    const estilo = getComputedStyle(marca);
+    return estilo.outlineStyle !== 'none' || estilo.boxShadow !== 'none';
+  });
+}
+
 test.describe('Análise documental: uso só pelo teclado', () => {
   test('assume, abre, decide os documentos, marca a lista e registra', async ({ page }) => {
     const servidor = await abrirLista(page, { cadastros: [cadastroDisponivel()] });
@@ -106,6 +115,36 @@ test.describe('Análise documental: uso só pelo teclado', () => {
 
     await expect(valorDe(page, 'Resultado')).toHaveText('Indeferida');
     expect(servidor.pedidos('POST', '/pareceres')).toHaveLength(1);
+  });
+
+  test('sem lista de conferência, decide e registra pelo teclado com foco visível', async ({
+    page,
+  }) => {
+    const servidor = await abrirCadastro(page, new ServidorDoParecer({ itensDeConferencia: [] }));
+    await expect(
+      page.getByText('Análise sem lista de conferência.', { exact: true }),
+    ).toBeVisible();
+    const aceito = opcao(page, IDENTIDADE, 'Aceito');
+    await focar(page, aceito);
+    expect(await temFocoVisivelNaOpcao(aceito)).toBe(true);
+    await page.keyboard.press('Space');
+    await esperarNoGrupo(page, 'Aceitos (1)', aceito);
+    await teclarEm(page, opcao(page, CONTRACHEQUE, 'Não aceito'), 'Space');
+    await esperarNoGrupo(page, 'Não aceitos (1)', opcao(page, CONTRACHEQUE, 'Não aceito'));
+    await teclarEm(page, motivoDe(page, CONTRACHEQUE), 'ArrowDown');
+    await escreverEm(page, textoDe(page, CONTRACHEQUE), TEXTO_DA_DECISAO);
+    await teclarEm(page, opcao(page, IMPOSTO, 'Não aceito'), 'ArrowUp');
+    await expect(opcao(page, IMPOSTO, 'Aceito')).toBeChecked();
+    await esperarNoGrupo(page, 'Aceitos (2)', opcao(page, IMPOSTO, 'Aceito'));
+
+    const botao = botaoDeRegistrar(page);
+    await focar(page, botao);
+    expect(await temIndicacaoDeFoco(botao)).toBe(true);
+    await page.keyboard.press('Enter');
+
+    await expect(valorDe(page, 'Resultado')).toHaveText('Indeferida');
+    const [envio] = servidor.pedidos('POST', '/pareceres');
+    expect(envio.corpo).toMatchObject({ marcacoes: [] });
   });
 
   test('ver e baixar o arquivo têm foco visível e funcionam pelo teclado', async ({ page }) => {
