@@ -46,6 +46,7 @@ describe('SecoesDoComprovanteComponent', () => {
           {
             codigo: 'GRUPO',
             rotulo: 'Grupo',
+            ordem: 0,
             ocorrencias: [{ id: '1', titulo: 'Pessoa 1', itens: [] }],
           },
         ],

@@ -136,7 +136,7 @@ export const FERNANDA: InscricaoAdministrativaDto = {
         {
           codigo: 'FORMACAO',
           rotulo: 'Formação anterior',
-          ordem: 1,
+          ordem: 8,
           ocorrencias: [
             {
               id: 'o1',
