@@ -33,6 +33,8 @@ const ROTULOS = {
 
 type Situacao = keyof typeof ROTULOS;
 
+type Motivo = { readonly codigo: string; readonly rotulo: string };
+
 export interface Pessoa {
   readonly convocacaoId: string;
   readonly numeroInscricao: string;
@@ -42,6 +44,8 @@ export interface Pessoa {
   readonly cidadeDoLocalDeOferta: string;
   readonly chamada: { readonly id: string; readonly numero: number };
   readonly situacao: { readonly codigo: Situacao; readonly rotulo: string };
+  readonly motivosDaEsperaPorEntrevista: readonly Motivo[];
+  readonly motivosParaRemarcarEntrevista: readonly Motivo[];
   readonly banca?: { readonly id: string; readonly numero: number };
 }
 
@@ -59,6 +63,8 @@ function pessoa(convocacaoId: string, numeroInscricao: string, nome: string): Pe
     cidadeDoLocalDeOferta: 'Marabá',
     chamada: CHAMADA,
     situacao: situacao('ESPERA_INDICACAO'),
+    motivosDaEsperaPorEntrevista: [],
+    motivosParaRemarcarEntrevista: [],
   };
 }
 
