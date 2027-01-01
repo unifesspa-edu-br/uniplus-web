@@ -44,10 +44,12 @@ export function situacao(codigo: SituacaoDaConvocacaoCodigo) {
 }
 
 /** O que as pessoas de exemplo têm em comum. */
-const DO_CURSO = {
+const DADOS_COMUNS = {
   modalidade: { codigo: 'LB_PCD', nome: 'Cota de baixa renda' },
   curso: 'Física',
   cidadeDoLocalDeOferta: 'Marabá',
+  motivosDaEsperaPorEntrevista: [],
+  motivosParaRemarcarEntrevista: [],
 };
 
 function convocacao(
@@ -59,7 +61,7 @@ function convocacao(
     convocacaoId,
     numeroInscricao,
     nome: `Pessoa de Teste ${convocacaoId}`,
-    ...DO_CURSO,
+    ...DADOS_COMUNS,
     chamada,
     situacao: situacao(SituacaoDaConvocacaoCodigo.ESPERA_INDICACAO),
   };

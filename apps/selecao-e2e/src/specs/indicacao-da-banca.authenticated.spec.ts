@@ -38,6 +38,43 @@ async function navegarSemRecarregar(page: Page, rota: string): Promise<void> {
 const ROTULO_DA_ANALISE = 'Banca de análise dos documentos';
 
 test.describe('Indicação da banca pela unidade', () => {
+  test('mostra os motivos de entrevista em tela estreita', async ({ page }) => {
+    const servidor = servidorDaIndicacao();
+    servidor.pessoas[0] = {
+      ...servidor.pessoas[0],
+      motivosDaEsperaPorEntrevista: [
+        {
+          codigo: 'SEM_HORARIO_LIVRE',
+          rotulo: 'Sem horário livre',
+        },
+        {
+          codigo: 'SEM_DURACAO_NA_ANALISE',
+          rotulo: 'Sem duração da entrevista na análise',
+        },
+      ],
+      motivosParaRemarcarEntrevista: [
+        {
+          codigo: 'BANCA_INCOMPLETA',
+          rotulo: 'Banca incompleta no horário da entrevista',
+        },
+        {
+          codigo: 'ENVIO_PRORROGADO',
+          rotulo: 'Envio prorrogado para depois do dia marcado',
+        },
+      ],
+    };
+    await page.setViewportSize({ width: 320, height: 720 });
+    await abrir(page, servidor);
+    const celula = page.locator('[data-label="Situação"]').first();
+    await expect(celula).toContainText(
+      'Sem entrevista marcada: Sem horário livre; Sem duração da entrevista na análise',
+    );
+    await expect(celula).toContainText(
+      'Precisa de outro horário: Banca incompleta no horário da entrevista; Envio prorrogado para depois do dia marcado',
+    );
+    await conferirAcessibilidadeDaTela(page);
+  });
+
   test('confirma a banca e a quantidade, grava e tira as pessoas da lista', async ({ page }) => {
     const servidor = servidorDaIndicacao();
     await abrir(page, servidor);

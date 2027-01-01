@@ -72,6 +72,7 @@ const SESSAO_PRESENCIAL: SessaoAgendadaDto = {
   forma: { codigo: 'PRESENCIAL' as FormaDaSessaoDto['codigo'], rotulo: 'Presencial' },
   local: 'Sala 12 do bloco de teste',
   precisaRemarcar: false,
+  marcadaPeloSistema: false,
   participantes: [
     { participacaoId: 'x1', convocacaoId: 'v1', numeroInscricao: '20270000123' },
     { participacaoId: 'x2', convocacaoId: 'v2', numeroInscricao: '20270000456' },
@@ -92,6 +93,7 @@ const SESSAO_POR_VIDEO: SessaoAgendadaDto = {
   linkDaEntrevistaInformado: true,
   linkDaDiscussaoInformado: false,
   precisaRemarcar: true,
+  marcadaPeloSistema: false,
   participantes: [
     {
       participacaoId: 'x3',

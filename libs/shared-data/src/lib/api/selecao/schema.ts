@@ -6494,6 +6494,8 @@ export interface components {
             readonly chamada: components["schemas"]["ChamadaDaConvocacaoDto"];
             readonly situacao: components["schemas"]["SituacaoNaAnalise"];
             readonly banca?: null | components["schemas"]["BancaDaConvocacaoDto"];
+            readonly motivosDaEsperaPorEntrevista: readonly components["schemas"]["MotivoDaEsperaPorEntrevista"][];
+            readonly motivosParaRemarcarEntrevista: readonly components["schemas"]["MotivoParaRemarcarEntrevista"][];
             readonly deficiencias?: null | readonly components["schemas"]["TipoDeDeficienciaNaAnaliseDto"][];
         };
         readonly ConvocacaoDaInscricaoDto: {
@@ -12468,6 +12470,17 @@ export interface components {
          * @enum {string}
          */
         readonly MotivoDaEscolhaDaEdicaoCodigo: MotivoDaEscolhaDaEdicaoCodigo;
+        readonly MotivoDaEsperaPorEntrevista: {
+            readonly codigo: components["schemas"]["MotivoDaEsperaPorEntrevistaCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `SEM_HORARIO_LIVRE`: Sem horário livre
+         *     - `SEM_DURACAO_NA_ANALISE`: Sem duração da entrevista na análise
+         *     - `SEM_BANCA_COMPLETA`: Sem banca completa
+         * @enum {string}
+         */
+        readonly MotivoDaEsperaPorEntrevistaCodigo: MotivoDaEsperaPorEntrevistaCodigo;
         readonly MotivoDaFaltaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -12600,6 +12613,16 @@ export interface components {
             readonly descricao: string;
             readonly sentido: components["schemas"]["SentidoDoMotivo"];
         };
+        readonly MotivoParaRemarcarEntrevista: {
+            readonly codigo: components["schemas"]["MotivoParaRemarcarEntrevistaCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `BANCA_INCOMPLETA`: Banca incompleta no horário da entrevista
+         *     - `ENVIO_PRORROGADO`: Envio prorrogado para depois do dia marcado
+         * @enum {string}
+         */
+        readonly MotivoParaRemarcarEntrevistaCodigo: MotivoParaRemarcarEntrevistaCodigo;
         readonly MudancaDaFormaDeEncaminhamentoDto: {
             /** Format: int32 */
             readonly numero: number;
@@ -15056,6 +15079,7 @@ export interface components {
             readonly chamadaId: string;
             /** Format: int32 */
             readonly versaoDaSessao: number;
+            readonly marcadaPeloSistema: boolean;
             /** Format: date-time */
             readonly inicio: string;
             /** Format: date-time */
@@ -43810,6 +43834,11 @@ export enum MotivoDaEscolhaDaEdicaoCodigo {
     DESEMPATE_POR_AREA = "DESEMPATE_POR_AREA",
     EDICAO_MAIS_RECENTE = "EDICAO_MAIS_RECENTE"
 }
+export enum MotivoDaEsperaPorEntrevistaCodigo {
+    SEM_HORARIO_LIVRE = "SEM_HORARIO_LIVRE",
+    SEM_DURACAO_NA_ANALISE = "SEM_DURACAO_NA_ANALISE",
+    SEM_BANCA_COMPLETA = "SEM_BANCA_COMPLETA"
+}
 export enum MotivoDaIndicacaoDaNotaCodigo {
     SO_UMA_NOTA = "SO_UMA_NOTA",
     MAIOR_NOTA = "MAIOR_NOTA",
@@ -43833,6 +43862,10 @@ export enum MotivoDeRecusaDoArquivoCodigo {
     NAO_PASSOU_NA_VERIFICACAO_DE_SEGURANCA = "NAO_PASSOU_NA_VERIFICACAO_DE_SEGURANCA",
     NAO_E_O_ARQUIVO_GERADO = "NAO_E_O_ARQUIVO_GERADO",
     SEM_ASSINATURA = "SEM_ASSINATURA"
+}
+export enum MotivoParaRemarcarEntrevistaCodigo {
+    BANCA_INCOMPLETA = "BANCA_INCOMPLETA",
+    ENVIO_PRORROGADO = "ENVIO_PRORROGADO"
 }
 export enum NaturezaDaCorrecaoCodigo {
     RETIFICACAO = "RETIFICACAO",

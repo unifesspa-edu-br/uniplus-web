@@ -5,7 +5,11 @@
 import type { LocalDaFase } from './modo-de-distribuicao.contrato';
 import type { components } from './schema';
 
-export { SituacaoNaAnaliseCodigo as SituacaoDaConvocacaoCodigo } from './schema';
+export {
+  MotivoDaEsperaPorEntrevistaCodigo,
+  MotivoParaRemarcarEntrevistaCodigo,
+  SituacaoNaAnaliseCodigo as SituacaoDaConvocacaoCodigo,
+} from './schema';
 
 /** Quem está em exercício na banca; a API já entrega a presidência e a vice antes dos demais. */
 export type IntegranteEmExercicioDto = components['schemas']['IntegranteDaBancaDto'];

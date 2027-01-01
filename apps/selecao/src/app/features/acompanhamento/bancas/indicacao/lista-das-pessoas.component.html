@@ -74,7 +74,35 @@
           <td data-label="Curso">{{ pessoa.curso }}</td>
           <td data-label="Cidade">{{ pessoa.cidadeDoLocalDeOferta }}</td>
           <td data-label="Chamada">{{ pessoa.chamada.numero }}ª</td>
-          <td data-label="Situação">{{ pessoa.situacao.rotulo }}</td>
+          <td data-label="Situação">
+            <div class="table-responsive__pilha">
+              <span>{{ pessoa.situacao.rotulo }}</span>
+              @if (pessoa.motivosDaEsperaPorEntrevista.length) {
+                <p class="field__hint">
+                  Sem entrevista marcada:
+                  @for (
+                    motivo of pessoa.motivosDaEsperaPorEntrevista;
+                    track motivo.codigo;
+                    let ultimo = $last
+                  ) {
+                    {{ motivo.rotulo }}{{ ultimo ? '' : '; ' }}
+                  }
+                </p>
+              }
+              @if (pessoa.motivosParaRemarcarEntrevista.length) {
+                <p class="field__hint">
+                  Precisa de outro horário:
+                  @for (
+                    motivo of pessoa.motivosParaRemarcarEntrevista;
+                    track motivo.codigo;
+                    let ultimo = $last
+                  ) {
+                    {{ motivo.rotulo }}{{ ultimo ? '' : '; ' }}
+                  }
+                </p>
+              }
+            </div>
+          </td>
           <td data-label="Banca">
             @if (pessoa.banca; as banca) {
               Banca {{ banca.numero }}

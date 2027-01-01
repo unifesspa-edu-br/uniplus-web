@@ -55,6 +55,7 @@ export const SESSAO_PRESENCIAL: SessaoAgendadaDto = {
   forma: { codigo: 'PRESENCIAL' as FormaDaSessaoDto['codigo'], rotulo: 'Presencial' },
   local: 'Sala 12 do bloco de teste, térreo, ao lado da secretaria acadêmica',
   precisaRemarcar: false,
+  marcadaPeloSistema: false,
   participantes: [
     {
       participacaoId: 'x1',
@@ -77,6 +78,7 @@ export const SESSAO_POR_VIDEO: SessaoAgendadaDto = {
   linkDaEntrevistaInformado: false,
   linkDaDiscussaoInformado: false,
   precisaRemarcar: true,
+  marcadaPeloSistema: false,
   participantes: [
     {
       participacaoId: 'x4',
