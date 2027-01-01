@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
-import { URL_DA_AGENDA } from '../fixtures/sessoes-da-banca';
+import { SESSAO_POR_VIDEO, URL_DA_AGENDA } from '../fixtures/sessoes-da-banca';
 import { ampliarPara200PorCento } from '../support/ampliacao';
 import { problema } from '../support/api-da-lista-da-banca';
 import { ServidorDasSessoes, abrirAgenda } from '../support/api-das-sessoes-da-banca';
@@ -47,6 +47,17 @@ const TELAS: readonly (readonly [string, Abrir])[] = [
 test.describe('Sessões da banca: acessibilidade e largura @ds', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     await instalarPreferencia(page, temaDoProject(testInfo.project.name));
+  });
+
+  test('identifica a sessão marcada pelo Uni+ em 320 px sem violação de acessibilidade', async ({
+    page,
+  }) => {
+    await page.setViewportSize(LARGURA_MINIMA);
+    await abrirAgenda(page, { sessoes: [{ ...SESSAO_POR_VIDEO, marcadaPeloSistema: true }] });
+
+    await expect(page.getByText('Marcada pelo Uni+', { exact: true })).toBeVisible();
+    expect(await transbordo(page)).toBe(false);
+    expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
   });
 
   for (const [tela, abrir] of TELAS) {
