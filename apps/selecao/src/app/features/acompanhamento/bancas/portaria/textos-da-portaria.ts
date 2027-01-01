@@ -1,4 +1,6 @@
+import type { RecusaDoComando } from '@uniplus/shared-core/http';
 import type { TabelaDeRecusas } from '@uniplus/shared-ui/components';
+import { TEXTO_DA_RESPOSTA_INCERTA } from '../recusas-da-composicao';
 
 export const RECUSAS_DA_PORTARIA: TabelaDeRecusas = {
   prefixos: ['uniplus.selecao.portaria.', 'uniplus.selecao.banca.'],
@@ -25,6 +27,17 @@ export const FALTA_CONSULTAR = 'Consulte a conta pelo CPF antes de incluir.';
 export const FALTA_O_TELEFONE = 'Informe o telefone com DDD.';
 export const FALTA_O_EMAIL = 'Informe um e-mail de contato válido.';
 export const FALTA_O_TERMO = 'Escolha o PDF do termo assinado.';
+export const TEXTO_DO_TERMO_SEM_RESPOSTA =
+  'Não recebemos a resposta do servidor ao registrar o arquivo do termo. O arquivo continua escolhido. Tente de novo: ele não é registrado duas vezes.';
+
+export function textoDaRespostaIncerta(
+  recusaEmTela: RecusaDoComando | null,
+  recusaDoTermo: RecusaDoComando | null,
+): string {
+  const doTermo = recusaEmTela === recusaDoTermo && recusaDoTermo?.incerta === true;
+  return doTermo ? TEXTO_DO_TERMO_SEM_RESPOSTA : TEXTO_DA_RESPOSTA_INCERTA;
+}
+
 export const FALTA_CONFERIR = 'Confira a assinatura no PDF e marque a caixa.';
 export const PESSOA_JA_CONSTA = 'Esta pessoa já consta nesta portaria.';
 export const TERMO_APROVEITADO =

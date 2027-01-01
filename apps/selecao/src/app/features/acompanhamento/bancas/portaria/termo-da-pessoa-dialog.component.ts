@@ -28,12 +28,12 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { EnviosDasBancas } from '../envios-das-bancas';
-import { TEXTO_DA_RESPOSTA_INCERTA, TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
+import { TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
 import { CampoDoTermoComponent } from './campo-do-termo.component';
 import { pedeReleitura, recusouCom } from './inclusao-da-pessoa';
 import type { RetidoDoTermo } from './pedidos-da-portaria';
 import { termoAssinado } from './termo-assinado';
-import { RECUSAS_DA_PORTARIA } from './textos-da-portaria';
+import { RECUSAS_DA_PORTARIA, textoDaRespostaIncerta } from './textos-da-portaria';
 
 const CAMPO_DA_RECUSA = { termo_invalido: 'arquivo' };
 
@@ -68,7 +68,9 @@ export class TermoDaPessoaDialogComponent {
   protected readonly termo = termoAssinado();
   protected readonly conferido = signal(false);
   protected readonly idDoCorpo = `sel-termo-da-pessoa-${++semente}`;
-  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
+  protected readonly textoIncerto = computed(() =>
+    textoDaRespostaIncerta(this.recusaDaTela(), this.termo.recusa()),
+  );
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
 
   protected readonly pedido = computed<PedidoIncerto<RetidoDoTermo>>(
@@ -76,8 +78,9 @@ export class TermoDaPessoaDialogComponent {
   );
   protected readonly envio = computed(() => this.pedido().envio);
   protected readonly ocupado = computed(() => this.termo.enviando() || this.envio().enviando());
+  private readonly recusaDaTela = computed(() => this.envio().recusa() ?? this.termo.recusa());
   protected readonly recusa = computed(() =>
-    recusaVista(this.envio().recusa() ?? this.termo.recusa(), CAMPO_DA_RECUSA, RECUSAS_DA_PORTARIA),
+    recusaVista(this.recusaDaTela(), CAMPO_DA_RECUSA, RECUSAS_DA_PORTARIA),
   );
 
   constructor() {
@@ -100,11 +103,18 @@ export class TermoDaPessoaDialogComponent {
     if (retido !== null) return this.enviar(retido);
     this.conferido.set(true);
     if (!this.termo.pronto()) return this.focarARecusa();
+    this.esquecerRecusasDaTentativaAnterior();
     const pedido = this.pedido();
     const aindaVale = () => !this.destroyRef.destroyed && this.pedido() === pedido;
     const termo = await this.termo.obter(this.portaria(), aindaVale);
     if (termo !== undefined) await this.enviar({ termo, nome: this.pessoa().nome });
     else if (aindaVale()) this.focarARecusa();
+  }
+
+  private esquecerRecusasDaTentativaAnterior(): void {
+    if (this.pedido().retido() !== null) return;
+    this.envio().recomecar();
+    this.termo.esquecerRecusa();
   }
 
   private async enviar(retido: RetidoDoTermo): Promise<void> {

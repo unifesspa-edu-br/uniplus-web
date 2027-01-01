@@ -8,7 +8,7 @@
   <div [id]="idDoCorpo">
     <ui-recusa-no-dialogo
       [recusa]="recusa()"
-      [textoIncerto]="textoIncerto"
+      [textoIncerto]="textoIncerto()"
       [complemento]="pedido().aviso()"
     />
     @if (envio().incerta()) {

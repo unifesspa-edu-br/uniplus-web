@@ -38,7 +38,7 @@ import { formatCpfProgressive } from '@uniplus/shared-utils';
 
 import { ConsultaDaConta, esperaDoLimite, textoDaEspera } from '../consulta-da-conta';
 import { EnviosDasBancas } from '../envios-das-bancas';
-import { TEXTO_DA_RESPOSTA_INCERTA, TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
+import { TEXTO_DO_ENVIO_SEM_RESPOSTA } from '../recusas-da-composicao';
 import { CampoDoTermoComponent } from './campo-do-termo.component';
 import type { TermoEnviado } from './envio-do-termo';
 import { formularioDaPessoa } from './formulario-da-pessoa';
@@ -104,18 +104,19 @@ export class IncluirPessoaDialogComponent {
   protected readonly conferido = signal(false);
   protected readonly idDoCorpo = `sel-incluir-pessoa-${++semente}`;
   protected readonly textos = textos;
-  protected readonly textoIncerto = TEXTO_DA_RESPOSTA_INCERTA;
+  protected readonly textoIncerto = computed(() =>
+    textos.textoDaRespostaIncerta(this.recusaDaTela(), this.termo.recusa()),
+  );
   protected readonly textoSemResposta = TEXTO_DO_ENVIO_SEM_RESPOSTA;
 
   protected readonly pedido = computed(() => this.envios.daPortaria(this.portaria()).inclusao);
   protected readonly envio = computed(() => this.pedido().envio);
   protected readonly ocupado = computed(() => this.termo.enviando() || this.envio().enviando());
+  private readonly recusaDaTela = computed(
+    () => this.envio().recusa() ?? this.termo.recusa() ?? this.consulta.recusa(),
+  );
   protected readonly recusa = computed(() =>
-    recusaVista(
-      this.envio().recusa() ?? this.termo.recusa() ?? this.consulta.recusa(),
-      CAMPO_DA_RECUSA,
-      textos.RECUSAS_DA_PORTARIA,
-    ),
+    recusaVista(this.recusaDaTela(), CAMPO_DA_RECUSA, textos.RECUSAS_DA_PORTARIA),
   );
   protected readonly complemento = computed(
     () => this.pedido().aviso() || textoDaEspera(this.consulta.espera() ?? this.esperaDaInclusao()),
@@ -178,9 +179,16 @@ export class IncluirPessoaDialogComponent {
     this.conferido.set(true);
     const conta = this.consulta.conta();
     if (conta === null || !this.preenchida(conta)) return this.focarARecusa();
+    this.esquecerRecusasDaTentativaAnterior();
     const termo = conta.termoAproveitado ? null : await this.enviarArquivo();
     if (termo === undefined) return;
     await this.enviar({ pedido: pedidoDaPessoa(this.formulario, termo), nome: conta.nome });
+  }
+
+  private esquecerRecusasDaTentativaAnterior(): void {
+    if (this.pedido().retido() !== null) return;
+    this.envio().recomecar();
+    this.termo.esquecerRecusa();
   }
 
   private preenchida({ jaConstaNaPortaria, termoAproveitado }: ContaParaPortariaDto): boolean {

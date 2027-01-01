@@ -32,6 +32,8 @@ import {
 const PREFIXO = 'uniplus.selecao.portaria.';
 /** Outro CPF fictício válido; nenhuma pessoa real. */
 const OUTRO_CPF = '11144477735';
+const TEXTO_SEM_RESPOSTA =
+  'Não recebemos a resposta do servidor ao registrar o arquivo do termo. O arquivo continua escolhido. Tente de novo: ele não é registrado duas vezes.';
 
 describe('IncluirPessoaDialogComponent', () => {
   let fixture: ComponentFixture<IncluirPessoaDialogComponent>;
@@ -253,6 +255,76 @@ describe('IncluirPessoaDialogComponent', () => {
     expect(armazenamento.enviar).toHaveBeenCalledOnce();
     segundo.flush({ id: 'pessoa-1', nome: 'Fernanda Teste' });
     await assentar(fixture);
+  });
+
+  it('recusa da inclusão, outro PDF e registro sem resposta: mostra a falta de resposta do arquivo', async () => {
+    await prontaParaIncluir();
+    recusar(await incluirComTermo(), 422, [
+      { codigo: `${PREFIXO}termo_invalido`, mensagem: 'A API recusou o termo.' },
+    ]);
+    await assentar(fixture);
+    expect(textoDe(fixture)).toContain('A API recusou o termo.');
+
+    await anexar();
+    elemento<HTMLInputElement>('input[type="checkbox"]')?.click();
+    await assentar(fixture);
+    await clicar(fixture, 'Incluir');
+    recusar(http.expectOne(ROTA_DO_TERMO), 503);
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain(TEXTO_SEM_RESPOSTA);
+    expect(textoDe(fixture)).not.toContain('A API recusou o termo.');
+  });
+
+  it('registro sem resposta, nova consulta com termo aproveitado e inclusão sem resposta: mostra o texto da inclusão', async () => {
+    await prontaParaIncluir();
+    await clicar(fixture, 'Incluir');
+    recusar(http.expectOne(ROTA_DO_TERMO), 503);
+    await assentar(fixture);
+    expect(textoDe(fixture)).toContain(TEXTO_SEM_RESPOSTA);
+
+    await clicar(fixture, 'Consultar conta');
+    http.expectOne(ROTA_DA_CONTA).flush(contaParaPortaria({ termoAproveitado: true }));
+    await assentar(fixture);
+    expect(textoDe(fixture)).not.toContain(TEXTO_SEM_RESPOSTA);
+
+    await clicar(fixture, 'Incluir');
+    recusar(http.expectOne(ROTA_DAS_PESSOAS), 503);
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain(
+      'Não recebemos a resposta do servidor e não sabemos se a operação foi feita.',
+    );
+    expect(textoDe(fixture)).not.toContain(TEXTO_SEM_RESPOSTA);
+  });
+
+  it('sem resposta ao registrar o termo avisa, mantém arquivo e conferência e repete com a mesma chave', async () => {
+    await prontaParaIncluir();
+    await clicar(fixture, 'Incluir');
+    const primeiro = http.expectOne(ROTA_DO_TERMO);
+    recusar(primeiro, 503);
+    await assentar(fixture);
+
+    expect(textoDe(fixture)).toContain(TEXTO_SEM_RESPOSTA);
+    expect(textoDe(fixture)).not.toContain('atualize a composição da banca');
+    expect(elemento<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(true);
+    expect(textoDe(fixture)).toContain('termo.pdf');
+    expect(elemento('[role="alert"]')?.textContent).toContain(TEXTO_SEM_RESPOSTA);
+    expect(document.activeElement).toBe(elemento('[data-recusa-geral]'));
+
+    await clicar(fixture, 'Incluir');
+    const segundo = http.expectOne(ROTA_DO_TERMO);
+    expect(segundo.request.context.get(IDEMPOTENCY_KEY_TOKEN)).toBe(
+      primeiro.request.context.get(IDEMPOTENCY_KEY_TOKEN),
+    );
+    segundo.flush(ENVIO_DO_TERMO);
+    await assentar(fixture);
+
+    expect(armazenamento.enviar).toHaveBeenCalledOnce();
+    const inclusao = http.expectOne(ROTA_DAS_PESSOAS);
+    inclusao.flush({ id: 'pessoa-1', nome: 'Fernanda Teste' });
+    await assentar(fixture);
+    expect(atualizar).toHaveBeenCalledOnce();
   });
 
   it('não inclui quando a portaria muda enquanto o PDF é enviado', async () => {
