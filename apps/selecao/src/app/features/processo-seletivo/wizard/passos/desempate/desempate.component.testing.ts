@@ -24,6 +24,7 @@ import {
 import { CaraterEtapaCodigo, SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 
 import { CriterioDesempateConfigurado, EtapaPontuada } from '../../processo-seletivo.models';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
@@ -149,6 +150,7 @@ const PROVEDORES = [
   CadastroInicial,
   GravacaoDoProcesso,
   CatalogosDeClassificacao,
+  CatalogoDeDados,
   CatalogoDeFases,
   LeituraDoCadastroDePesos,
   ReleituraDoSnapshot,

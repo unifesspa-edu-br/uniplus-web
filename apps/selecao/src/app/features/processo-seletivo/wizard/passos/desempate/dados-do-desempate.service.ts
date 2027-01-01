@@ -1,17 +1,10 @@
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { isApiOk, ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
-import {
-  dadoComOperadores,
-  type DadoCandidatoComOperadores,
-  type DadoDoCatalogoDto,
-  DadosCandidatoApi,
-} from '@uniplus/shared-data/configuracao';
+import { computed, inject, Injectable } from '@angular/core';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { dadosParaGatilho } from '../../shared/gatilho-de-exigencia';
 import { tituloDoPasso } from '../../shared/titulo-do-passo';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 
 const EFEITO_DA_FALHA =
   'Sem esses dados, um critério que cita um dado do candidato aparece como desconhecido e a gravação do passo é recusada.';
@@ -27,18 +20,14 @@ const EFEITO_DA_FALHA_EM_CONSULTA = 'Os critérios que citam um dado aparecem pe
  */
 @Injectable()
 export class DadosDoDesempate {
-  private readonly api = inject(DadosCandidatoApi);
-  private readonly textos = inject(ProblemI18nService);
+  private readonly catalogo = inject(CatalogoDeDados);
   private readonly store = inject(ProcessoSeletivoStore);
-  private readonly destroyRef = inject(DestroyRef);
-
-  private readonly catalogo = signal<readonly DadoCandidatoComOperadores[]>([]);
 
   /**
    * Só um catálogo lido permite dizer que um dado saiu dele: enquanto a busca não responde, ou
    * quando falha, o vazio é falta de dado, não ausência do dado.
    */
-  readonly lido = signal(false);
+  readonly lido = computed(() => !this.pendente() && this.falha() === null);
 
   /**
    * A falha ao buscar o vocabulário, dita na tela em vez de engolida. Sem isto, um 500 passageiro
@@ -46,10 +35,10 @@ export class DadosDoDesempate {
    * dado fora do cadastro, a validação o recusava, e não havia na tela nem a explicação nem um
    * caminho de volta que não fosse recarregar a página.
    */
-  readonly falha = signal<string | null>(null);
+  readonly falha = this.catalogo.erro;
 
   /** Uma busca do vocabulário corre; sobe antes da requisição e cai junto de `falha`. */
-  readonly pendente = signal(false);
+  readonly pendente = this.catalogo.carregando;
 
   /** A falha com o que ela causa no passo, que muda quando o processo está só em consulta. */
   readonly leitura = acompanharLeitura({
@@ -63,7 +52,7 @@ export class DadosDoDesempate {
     destino: tituloDoPasso,
   });
 
-  readonly escolhiveis = computed(() => dadosParaGatilho(this.catalogo()));
+  readonly escolhiveis = computed(() => dadosParaGatilho(this.catalogo.dados()));
 
   readonly porCodigo = computed(
     () => new Map(this.escolhiveis().map((dado) => [dado.codigo, dado])),
@@ -71,28 +60,6 @@ export class DadosDoDesempate {
 
   /** Busca o vocabulário. A tela oferece nova tentativa. */
   carregar(): void {
-    this.falha.set(null);
-    this.pendente.set(true);
-    this.api
-      .listar()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (resultado) => this.concluir(resultado),
-        error: () => this.concluir(null),
-      });
-  }
-
-  private concluir(resultado: ApiResult<readonly DadoDoCatalogoDto[]> | null): void {
-    if (resultado !== null && isApiOk(resultado)) {
-      this.catalogo.set(resultado.data.map(dadoComOperadores));
-      this.lido.set(true);
-    } else {
-      this.falha.set(
-        resultado === null
-          ? this.textos.semResposta().title
-          : this.textos.resolve(resultado.problem).title,
-      );
-    }
-    this.pendente.set(false);
+    this.catalogo.carregar();
   }
 }

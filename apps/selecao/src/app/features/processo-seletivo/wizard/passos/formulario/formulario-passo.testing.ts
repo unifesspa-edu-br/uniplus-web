@@ -149,7 +149,7 @@ export class ContextoDoPasso {
   };
 }
 
-const PROVEDORES_DO_PASSO = [
+export const PROVEDORES_DO_PASSO = [
   provideRouter([]),
   ProcessoSeletivoStore,
   CadastroInicial,

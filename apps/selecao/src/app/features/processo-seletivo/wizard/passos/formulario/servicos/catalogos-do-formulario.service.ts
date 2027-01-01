@@ -1,11 +1,7 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { isApiOk, ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
+import { ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
 import {
-  dadoComOperadores,
-  type DadoCandidatoComOperadores,
-  type DadoDoCatalogoDto,
-  DadosCandidatoApi,
   VocabulariosDeConfiguracaoApi,
   TermosConsentimentoApi,
   type TermoConsentimentoDto,
@@ -19,6 +15,7 @@ import {
   type ReferenciasDosTermosDoFormulario,
 } from '../../../documento/formulario/referencias-dos-termos';
 import { tituloDoPasso } from '../../../shared/titulo-do-passo';
+import { CatalogoDeDados } from '../../cronograma/catalogos/catalogo-de-dados.service';
 
 const CONSEQUENCIA_DO_CATALOGO =
   'Sem esses dados não é possível acrescentar campos nem declarar condições.';
@@ -27,16 +24,19 @@ const CONSEQUENCIA_DOS_TERMOS = 'Sem eles não é possível exigir um termo novo
 /** O vocabulário de dados do candidato, os tipos de campo e os termos de consentimento que o formulário pode exigir. */
 @Injectable()
 export class CatalogosDoFormulario {
-  private readonly dadosApi = inject(DadosCandidatoApi);
+  private readonly dadosDoCandidato = inject(CatalogoDeDados);
   private readonly termosApi = inject(TermosConsentimentoApi);
   private readonly vocabulariosApi = inject(VocabulariosDeConfiguracaoApi);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly catalogo = signal<readonly DadoCandidatoComOperadores[]>([]);
+  readonly catalogo = this.dadosDoCandidato.dados.asReadonly();
 
-  readonly catalogoCarregando = signal(true);
-  readonly catalogoErro = signal<string | null>(null);
+  readonly catalogoCarregando = this.dadosDoCandidato.carregando.asReadonly();
+  readonly catalogoErro = computed(() => {
+    const erro = this.dadosDoCandidato.erro();
+    return erro === null ? null : `${erro} ${CONSEQUENCIA_DO_CATALOGO}`;
+  });
 
   /** Os tipos de campo da API: o cartão de cada item mostra o texto do código. */
   readonly tiposDeCampo = criarVocabulario(
@@ -68,23 +68,7 @@ export class CatalogosDoFormulario {
    * deixava o catálogo vazio pelo resto da sessão, e não havia como acrescentar campo.
    */
   carregarCatalogo(): void {
-    this.catalogoCarregando.set(true);
-    this.catalogoErro.set(null);
-    this.dadosApi
-      .listar()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((resultado) => this.receberCatalogo(resultado));
-  }
-
-  private receberCatalogo(resultado: ApiResult<readonly DadoDoCatalogoDto[]>): void {
-    this.catalogoCarregando.set(false);
-    if (!isApiOk(resultado)) {
-      this.catalogoErro.set(
-        `${this.problemI18n.resolve(resultado.problem).title} ${CONSEQUENCIA_DO_CATALOGO}`,
-      );
-      return;
-    }
-    this.catalogo.set(resultado.data.map(dadoComOperadores));
+    this.dadosDoCandidato.carregar();
   }
 
   /** Os termos de consentimento com as versões promovidas. */

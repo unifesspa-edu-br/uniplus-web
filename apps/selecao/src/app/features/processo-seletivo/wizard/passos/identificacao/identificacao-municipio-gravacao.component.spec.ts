@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { CatalogoDeUnidadesDoCadastro } from '../cronograma/catalogos/catalogo-de-unidades-do-cadastro.service';
 import { dtoComCronograma } from '../../shared/hidratacao.testing';
 import { problema, tick } from './identificacao-identificador.testing';
 import { IdentificacaoPassoComponent } from './identificacao.component';
@@ -38,6 +39,7 @@ describe('Correção do município de um processo em rascunho', () => {
         ProcessoSeletivoStore,
         CadastroInicial,
         GravacaoDoProcesso,
+        CatalogoDeUnidadesDoCadastro,
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: BASE },

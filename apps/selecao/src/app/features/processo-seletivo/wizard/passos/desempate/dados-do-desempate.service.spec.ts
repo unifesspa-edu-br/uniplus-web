@@ -6,7 +6,16 @@ import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { DadosDoDesempate } from './dados-do-desempate.service';
+
+const PROBLEMA_INFORMADO = {
+  type: 'about:blank',
+  title: 'Falha informada pela API',
+  status: 500,
+  code: 'uniplus.erro',
+  traceId: '',
+};
 
 describe('DadosDoDesempate', () => {
   let resposta: Subject<unknown>;
@@ -16,6 +25,7 @@ describe('DadosDoDesempate', () => {
     TestBed.configureTestingModule({
       providers: [
         ProcessoSeletivoStore,
+        CatalogoDeDados,
         DadosDoDesempate,
         {
           provide: DadosCandidatoApi,
@@ -32,7 +42,7 @@ describe('DadosDoDesempate', () => {
     expect(dados.pendente()).toBe(true);
     expect(dados.falha()).toBeNull();
 
-    resposta.next({ ok: false, problem: { status: 500, title: 'Falha informada pela API' } });
+    resposta.next({ ok: false, problem: PROBLEMA_INFORMADO });
     expect(dados.pendente()).toBe(false);
     expect(dados.falha()).toBe('Falha informada pela API');
     expect(dados.lido()).toBe(false);
@@ -51,7 +61,7 @@ describe('DadosDoDesempate', () => {
   it('apaga a falha ao tentar de novo e marca o catálogo como lido quando chega', () => {
     const dados = TestBed.inject(DadosDoDesempate);
     dados.carregar();
-    resposta.next({ ok: false, problem: { status: 500, title: 'Falha informada pela API' } });
+    resposta.next({ ok: false, problem: PROBLEMA_INFORMADO });
 
     dados.carregar();
     expect(dados.falha()).toBeNull();

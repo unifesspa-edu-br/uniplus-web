@@ -9,6 +9,7 @@ import {
   type ProcessoSeletivoDto,
 } from '@uniplus/shared-data/selecao';
 
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
@@ -38,6 +39,7 @@ const PROVEDORES = [
   CadastroInicial,
   GravacaoDoProcesso,
   CatalogosDeClassificacao,
+  CatalogoDeDados,
   CatalogoDeFases,
   LeituraDoCadastroDePesos,
   ReleituraDoSnapshot,

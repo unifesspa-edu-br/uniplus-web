@@ -99,7 +99,6 @@ import { anuncioDoAcrescimo } from './dados-calculados-no-processo';
     AplicacaoDeModelo,
     AplicacaoNoServidor,
     CatalogosDoFormulario,
-    CatalogoDasConsequenciasDeIndeferimento,
     GravacaoDosFormularios,
     GravacaoDasExigenciasDocumentais,
     RemocaoDoFormulario,

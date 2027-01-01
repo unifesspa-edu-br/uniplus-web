@@ -16,6 +16,7 @@ import { GravacaoDaIdentificacao } from './servicos/gravacao-da-identificacao.se
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { CatalogoDeUnidadesDoCadastro } from '../cronograma/catalogos/catalogo-de-unidades-do-cadastro.service';
 
 const BASE = 'http://localhost:5000';
 const PROCESSO_ID = '01960000-0000-7000-0000-0000000005aa';
@@ -53,6 +54,7 @@ describe('IdentificacaoPassoComponent', () => {
         ProcessoSeletivoStore,
         CadastroInicial,
         GravacaoDoProcesso,
+        CatalogoDeUnidadesDoCadastro,
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: BASE },

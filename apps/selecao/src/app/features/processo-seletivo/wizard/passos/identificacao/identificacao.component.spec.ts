@@ -12,6 +12,7 @@ import { GravacaoDaIdentificacao } from './servicos/gravacao-da-identificacao.se
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { CatalogoDeUnidadesDoCadastro } from '../cronograma/catalogos/catalogo-de-unidades-do-cadastro.service';
 import {
   recusaComReferencia,
   REFERENCIA_DA_RECUSA_DE_TESTE,
@@ -78,6 +79,7 @@ describe('IdentificacaoPassoComponent', () => {
         ProcessoSeletivoStore,
         CadastroInicial,
         GravacaoDoProcesso,
+        CatalogoDeUnidadesDoCadastro,
         provideHttpClient(withInterceptors([apiResultInterceptor])),
         provideHttpClientTesting(),
         { provide: SELECAO_BASE_PATH, useValue: BASE },
