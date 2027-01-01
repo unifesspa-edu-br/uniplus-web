@@ -110,6 +110,23 @@ test.describe('Análise documental: parecer', () => {
     expect(itens[1].itensDoEdital).toEqual(ITENS_INFORMADOS);
   });
 
+  test('sem lista de conferência, avisa e registra o parecer sem marcações', async ({ page }) => {
+    const servidor = await abrirCadastro(page, new ServidorDoParecer({ itensDeConferencia: [] }));
+    await expect(
+      page.getByText('Análise sem lista de conferência.', { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Lista de conferência' })).toHaveCount(0);
+    await decidir(page, IDENTIDADE, 'Aceito');
+    await recusarDocumento(page, CONTRACHEQUE);
+    await decidir(page, IMPOSTO, 'Aceito');
+
+    await botaoDeRegistrar(page).click();
+
+    await expect(valorDe(page, 'Resultado')).toHaveText('Indeferida');
+    const [envio] = servidor.pedidos('POST', '/pareceres');
+    expect(envio.corpo).toMatchObject({ marcacoes: [] });
+  });
+
   test('com tudo aceito pede o motivo favorável e a justificativa', async ({ page }) => {
     const servidor = await abrirCadastro(page);
     await aceitarTudo(page);

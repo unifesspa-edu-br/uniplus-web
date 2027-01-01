@@ -300,11 +300,24 @@ test.describe('Pré-análise: prazo encerrado, disputa e limites do que a tela o
     ).toHaveCount(0);
   });
 
-  test('sem lista de conferência, essa parte não aparece', async ({ page }) => {
-    await abrirCadastro(page, new ServidorDaPreAnalise({ itens: [] }));
+  test('sem lista de conferência, avisa, essa parte não aparece e conclui sem marcações', async ({
+    page,
+  }) => {
+    const servidor = await abrirCadastro(page, new ServidorDaPreAnalise({ itens: [] }));
 
+    await expect(
+      page.getByText('Análise sem lista de conferência.', { exact: true }),
+    ).toBeVisible();
     await expect(botaoDeConcluir(page)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Lista de conferência' })).toHaveCount(0);
+
+    await concluir(page);
+
+    await expect(
+      page.locator('ui-alert').getByText('deixou de contar no seu limite'),
+    ).toBeVisible();
+    const [conclusao] = servidor.pedidos('POST', '/conclusoes');
+    expect(conclusao.corpo).toMatchObject({ marcacoes: [] });
   });
 
   test('quem não está designado na banca não abre a tela', async ({ page }) => {
