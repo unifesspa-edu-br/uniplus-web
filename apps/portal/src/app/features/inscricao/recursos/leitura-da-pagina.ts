@@ -13,6 +13,8 @@ export interface PedidoDaPagina<P, T> {
   /** O que identifica a leitura: ela se repete quando muda. */
   readonly parametros: () => P;
   readonly ler: (parametros: P) => Observable<DesfechoDaLeitura<T>>;
+  /** O registro em leitura; ao trocar, a fase da nova tentativa volta ao início. */
+  readonly registro: Signal<string | null>;
   /** Quem recebe o foco quando uma nova tentativa dá certo. */
   readonly destino: () => HTMLElement | null | undefined;
 }
@@ -35,7 +37,7 @@ export function lerNaPagina<P, T>(pedido: PedidoDaPagina<P, T>): LeituraDaPagina
   const desfecho = computed(() => (leitura.hasValue() ? leitura.value() : null));
   const falhas = separarFalhas(computed(() => falhaDe(desfecho())));
   const dado = computed(() => dadoDe(desfecho()));
-  return { dado, ...acompanhar(leitura, falhas, pedido.destino) };
+  return { dado, ...acompanhar(leitura, falhas, pedido) };
 }
 
 type Falhas = ReturnType<typeof separarFalhas>;
@@ -43,14 +45,15 @@ type Falhas = ReturnType<typeof separarFalhas>;
 function acompanhar(
   leitura: Pick<ResourceRef<unknown>, 'isLoading' | 'reload'>,
   { recusa, passageira }: Falhas,
-  destino: PedidoDaPagina<unknown, unknown>['destino'],
+  pedido: Pick<PedidoDaPagina<unknown, unknown>, 'destino' | 'registro'>,
 ): Omit<LeituraDaPagina<unknown>, 'dado'> {
   const acompanhamento = acompanharLeitura({
     falha: passageira,
     recusada: computed(() => recusa() !== null),
     pendente: leitura.isLoading,
     recarregar: () => leitura.reload(),
-    destino,
+    destino: pedido.destino,
+    registro: pedido.registro,
   });
   return { carregando: leitura.isLoading, recusa, acompanhamento };
 }

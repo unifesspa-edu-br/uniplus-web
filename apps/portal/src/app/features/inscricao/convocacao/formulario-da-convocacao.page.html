@@ -131,7 +131,7 @@
   Suas respostas foram salvas, mas o formulário ainda não foi enviado.
 </ui-alert>
 }
-<ptl-atualizacao-do-formulario />
+<ptl-atualizacao-do-formulario [registro]="registro()" />
 @if (carga.aceitaEnvio && !restricao.envioNaoAceito()) {
 <ptl-acoes-da-inscricao
   [titulo]="carga.aceitaRascunho ? 'Salvar ou enviar o formulário' : 'Enviar o formulário'"

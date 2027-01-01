@@ -78,6 +78,7 @@ export class CertamePublicacoesComponent {
       this.erro() ? 'As publicações deste edital não foram carregadas.' : null,
     ),
     pendente: this.carregando,
+    registro: computed(() => this.certameId()),
     recarregar: () => this.recarregar.emit(),
     destino: () => this.botao()?.nativeElement,
   });

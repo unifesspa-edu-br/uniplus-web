@@ -7,7 +7,13 @@ import {
   ConvitesDeAssinanteApi,
   type ConviteDeAssinanteDto,
 } from '@uniplus/shared-data/configuracao';
-import { errorResult, mockProblemDetails } from '@uniplus/shared-testing';
+import {
+  errorResult,
+  ligarRelogioControlado,
+  mockProblemDetails,
+  passarOTempo,
+} from '@uniplus/shared-testing';
+import { situacaoDaNovaTentativa } from '../nova-tentativa.testing';
 import { AceiteDoConvitePage } from './aceite-do-convite.page';
 import {
   EVENTO_DE_CONVITE_RECEBIDO,
@@ -202,6 +208,48 @@ describe('AceiteDoConvitePage', () => {
     expect(api.aceitar).toHaveBeenCalledTimes(1);
     expect(api.consultar).toHaveBeenCalledTimes(1);
     expect(texto()).toContain('Aceite registrado.');
+  });
+
+  it('a primeira falha do convite novo não é anunciada como nova tentativa repetida', async () => {
+    ligarRelogioControlado();
+    try {
+      const retryDoAnterior = new Subject<ApiResult<ConviteDeAssinanteDto>>();
+      api.consultar
+        .mockReset()
+        .mockReturnValueOnce(of(recusa(500)))
+        .mockReturnValueOnce(retryDoAnterior)
+        .mockReturnValueOnce(of(recusa(500)))
+        .mockReturnValue(of(convite('CEPS')));
+      fixture = TestBed.createComponent(AceiteDoConvitePage);
+      tela = fixture.nativeElement;
+      document.body.append(tela);
+      fixture.detectChanges();
+      await passarOTempo(0);
+      fixture.detectChanges();
+
+      botao('Tentar novamente')?.click();
+      await passarOTempo(0);
+      fixture.detectChanges();
+
+      receber(OUTRA_REFERENCIA);
+      window.dispatchEvent(new Event(EVENTO_DE_CONVITE_RECEBIDO));
+      fixture.detectChanges();
+      await passarOTempo(0);
+      fixture.detectChanges();
+
+      expect(texto()).not.toContain('também falhou');
+      expect(situacaoDaNovaTentativa(tela)).toBe('');
+
+      botao('Tentar novamente')?.click();
+      await passarOTempo(0);
+      fixture.detectChanges();
+      await passarOTempo(0);
+      fixture.detectChanges();
+      expect(texto()).toContain('A unidade CEPS cadastrou você');
+      retryDoAnterior.complete();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('um link novo na mesma aba troca o convite, e a resposta do anterior é ignorada', async () => {

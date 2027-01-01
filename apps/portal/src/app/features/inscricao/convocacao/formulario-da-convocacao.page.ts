@@ -157,6 +157,9 @@ export class FormularioDaConvocacaoPage {
     convocacaoId: this.convocacaoId(),
     formularioCodigo: this.codigo(),
   }));
+  protected readonly registro = computed(
+    () => `${this.processoId()}|${this.convocacaoId()}|${this.codigo()}`,
+  );
 
   protected readonly acompanhamento = acompanharLeitura({
     falha: computed(() => {
@@ -166,6 +169,7 @@ export class FormularioDaConvocacaoPage {
     pendente: computed(() => this.leitura.estado().tipo === 'carregando'),
     recusada: computed(() => this.leitura.estado().tipo === 'inexistente'),
     recarregar: () => this.leitura.abrir(this.pedido()),
+    registro: this.registro,
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
 

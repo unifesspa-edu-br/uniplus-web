@@ -40,7 +40,8 @@ export class AceiteDoConvite {
   private readonly envioSemResposta = signal(false);
   private readonly emLeitura = signal(false);
   private readonly emEnvio = signal(false);
-  private referencia: string | null = null;
+  private readonly referencia = signal<string | null>(null);
+  readonly referenciaAtual = this.referencia.asReadonly();
   /** Muda a cada convite aberto: a resposta de um pedido anterior é ignorada. */
   private abertura = 0;
   private dadosMudaram = false;
@@ -57,15 +58,15 @@ export class AceiteDoConvite {
   abrir(): void {
     const referencia = referenciaDoConvite(this.navegador);
     // O mesmo link de novo, com um pedido em curso, não pode liberar um segundo aceite.
-    if (referencia === this.referencia && (this.emLeitura() || this.emEnvio())) return;
-    this.referencia = referencia;
+    if (referencia === this.referencia() && (this.emLeitura() || this.emEnvio())) return;
+    this.referencia.set(referencia);
     this.recomecar();
-    if (this.referencia !== null) this.ler();
+    if (this.referencia() !== null) this.ler();
     else this.atual.set({ tipo: this.situacaoSemReferencia() });
   }
 
   ler(): void {
-    const referencia = this.referencia;
+    const referencia = this.referencia();
     if (referencia === null) return;
     const abertura = this.abertura;
     this.emLeitura.set(true);
@@ -79,7 +80,7 @@ export class AceiteDoConvite {
 
   aceitar(): void {
     const situacao = this.atual();
-    const referencia = this.referencia;
+    const referencia = this.referencia();
     if (situacao.tipo !== 'convite' || referencia === null || this.emEnvio()) return;
     const abertura = this.abertura;
     this.emEnvio.set(true);

@@ -14,10 +14,12 @@ describe('CertamePublicacoesComponent', () => {
     carregando?: boolean;
     erro?: boolean;
     certameNome?: string;
+    abertoInicialmente?: boolean;
   }): void {
     fixture = TestBed.createComponent(CertamePublicacoesComponent);
     fixture.componentRef.setInput('certameId', 'certame-1');
     fixture.componentRef.setInput('certameNome', entradas.certameNome ?? '');
+    fixture.componentRef.setInput('abertoInicialmente', entradas.abertoInicialmente ?? false);
     fixture.componentRef.setInput('publicacoes', entradas.publicacoes);
     fixture.componentRef.setInput('carregando', entradas.carregando ?? false);
     fixture.componentRef.setInput('erro', entradas.erro ?? false);
@@ -284,6 +286,26 @@ describe('CertamePublicacoesComponent', () => {
       expect(tentar().getAttribute('aria-disabled')).toBe('true');
       expect(document.activeElement).toBe(tentar());
       expect(host().querySelectorAll('[role="status"]')).toHaveLength(1);
+    });
+
+    it('trocar o certame durante a nova tentativa recomeça o acompanhamento', async () => {
+      criar({ erro: true, abertoInicialmente: true });
+      tentar().click();
+      fixture.componentRef.setInput('erro', false);
+      fixture.componentRef.setInput('carregando', true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      fixture.componentRef.setInput('certameId', 'certame-2');
+      fixture.componentRef.setInput('carregando', false);
+      fixture.componentRef.setInput('erro', true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(host().textContent).not.toContain('também falhou');
+      expect(tentar().getAttribute('aria-disabled')).toBeNull();
     });
 
     it('a leitura que dá certo devolve o foco ao botão do accordion', async () => {

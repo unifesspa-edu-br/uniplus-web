@@ -78,6 +78,10 @@ export class ComprovanteDoRecursoPage {
   protected readonly voltar = computed(() => caminhoDosRecursos(this.processoId()));
   protected readonly falhaAoBaixar = signal(false);
   private readonly arquivosEmDownload = new Set<string>();
+  private readonly registroDoComprovante = computed(
+    () => `${this.processoId()}|${this.prazoId()}|${this.numero()}`,
+  );
+  private readonly registroDasVersoes = computed(() => `${this.processoId()}|${this.prazoId()}`);
   protected readonly leitura = lerNaPagina({
     parametros: () => ({ identificacao: this.identificacao(), numero: this.numero() }),
     ler: ({ identificacao, numero }) => {
@@ -89,11 +93,13 @@ export class ComprovanteDoRecursoPage {
         });
       return this.api.obterComprovante(identificacao, versao).pipe(map(desfechoDaConsulta));
     },
+    registro: this.registroDoComprovante,
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
   protected readonly leituraDasVersoes = lerNaPagina({
     parametros: this.identificacao,
     ler: (identificacao) => this.api.listarVersoes(identificacao).pipe(map(desfechoDaConsulta)),
+    registro: this.registroDasVersoes,
     destino: () => this.host.nativeElement.querySelector('h2'),
   });
   protected readonly versoes = computed(() =>

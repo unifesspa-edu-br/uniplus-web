@@ -50,6 +50,7 @@ export class ProcessoCompartilhadoComponent {
     pendente: this.consulta.isLoading,
     recusada: computed(() => this.consulta.problem()?.status === 404),
     recarregar: () => this.consulta.reload(),
+    registro: this.identificador,
     destino: () => this.titulo()?.nativeElement,
   });
   protected readonly publicacoes = computed(() => {
