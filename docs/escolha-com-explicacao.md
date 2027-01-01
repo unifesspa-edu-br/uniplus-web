@@ -13,7 +13,7 @@ A implementação é o componente `ui-escolha-com-explicacao`, em `libs/shared-u
 5. **Nada vem marcado por conta do sistema** quando a escolha é obrigatória e a pessoa ainda não escolheu: o valor vazio deixa o grupo sem opção marcada.
 6. **A recusa da API aparece junto do campo, e `aria-invalid` acompanha a recusa que ainda vale.** O grupo e cada opção são marcados como inválidos enquanto há recusa à vista que ainda vale, o mesmo critério do `ui-form-field`. A recusa que a pessoa já tocou por baixo fica à vista, com a nota que explica, e não marca o campo como inválido (ADR-0031).
 7. **A recusa é do campo inteiro.** Ela aparece depois das opções, dentro do grupo, e descreve o grupo; nenhuma opção a cita. A API aponta a escolha como um todo, então o componente não recebe recusa por opção.
-8. **Enquanto não há opção para escolher, um parágrafo diz por quê:** carregando, falhou ou lista vazia. Esse parágrafo é o alvo de foco do campo. A orientação de falha manda usar "Tentar de novo" no aviso do topo do passo, então pressupõe que a tela mostre esse aviso com essa ação.
+8. **Enquanto não há opção para escolher, um parágrafo diz por quê:** carregando, falhou ou lista vazia. Esse parágrafo é o alvo de foco do campo. A orientação de falha manda usar "Tentar novamente" no aviso acima, então pressupõe que a tela mostre esse aviso, com essa ação, antes do campo. Ela não cita o passo, porque o mesmo campo aparece no processo e na retificação.
 
 ## Como usar
 
