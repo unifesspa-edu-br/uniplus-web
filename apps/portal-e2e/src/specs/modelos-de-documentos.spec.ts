@@ -19,6 +19,10 @@ async function abrir(page: Page, status: number, resposta: unknown): Promise<voi
   await page.goto('/processos');
   const navegacao = await abrirNavegacao(page);
   await navegacao.getByRole('link', { name: 'Modelos de documentos' }).click();
+  // Os editais também têm o botão «Cards»: só se segue com a tela de modelos já no lugar deles.
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Modelos de documentos' }),
+  ).toBeVisible();
 }
 
 async function conferirDownload(
@@ -46,21 +50,38 @@ async function caixaVisivel(elemento: Locator) {
   return caixa;
 }
 
+/** O botão marcado é o sinal de que a lista já está no modo escolhido. */
+async function escolherModo(page: Page, modo: 'Lista' | 'Cards'): Promise<void> {
+  const botao = page.getByRole('button', { name: modo, exact: true });
+  await botao.click();
+  await expect(botao).toHaveAttribute('aria-pressed', 'true');
+}
+
+/** Roda no navegador e lê todas as caixas de uma vez, no mesmo leiaute. */
+function lerCaixasDosArquivos(lista: Element) {
+  const caixa = (elemento: Element) => elemento.getBoundingClientRect().toJSON() as DOMRect;
+  const arquivos = [...lista.querySelectorAll('.cartao-com-arquivos__arquivo')];
+  return {
+    lista: caixa(lista),
+    caixas: arquivos.map((arquivo) => ({
+      botao: caixa(arquivo.querySelector('a') as Element),
+      tamanho: caixa(arquivo.querySelector('.cartao-com-arquivos__tamanho') as Element),
+    })),
+  };
+}
+
 async function medirArquivosDoCartao(page: Page, largura: number, modo?: 'Lista' | 'Cards') {
   await page.setViewportSize({ width: largura, height: 720 });
   await abrir(page, 200, modelos);
-  if (modo) await page.getByRole('button', { name: modo, exact: true }).click();
+  if (modo) await escolherModo(page, modo);
   const cartao = page.getByRole('article');
-  const lista = await caixaVisivel(cartao.locator('.cartao-com-arquivos__lista'));
   const arquivos = cartao.locator('.cartao-com-arquivos__arquivo');
   await expect(arquivos).toHaveCount(2);
-  const caixas = [];
   for (const arquivo of await arquivos.all()) {
-    const botao = await caixaVisivel(arquivo.getByRole('link'));
-    const tamanho = await caixaVisivel(arquivo.locator('.cartao-com-arquivos__tamanho'));
-    caixas.push({ botao, tamanho });
+    await expect(arquivo.getByRole('link')).toBeVisible();
+    await expect(arquivo.locator('.cartao-com-arquivos__tamanho')).toBeVisible();
   }
-  return { lista, caixas };
+  return cartao.locator('.cartao-com-arquivos__lista').evaluate(lerCaixasDosArquivos);
 }
 
 test('consulta modelos sem login e baixa cada arquivo', async ({ page }) => {
@@ -210,9 +231,12 @@ for (const { largura, modo } of larguraEModo) {
 test('põe os modelos lado a lado em Cards a 768 px', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 720 });
   await abrir(page, 200, [...modelos, modeloSomentePdf]);
-  await page.getByRole('button', { name: 'Cards', exact: true }).click();
-  const primeiro = await caixaVisivel(page.getByRole('article').nth(0));
-  const segundo = await caixaVisivel(page.getByRole('article').nth(1));
+  await escolherModo(page, 'Cards');
+  const artigos = page.getByRole('article');
+  await expect(artigos).toHaveCount(2);
+  const [primeiro, segundo] = await artigos.evaluateAll((elementos) =>
+    elementos.map((elemento) => elemento.getBoundingClientRect().toJSON() as DOMRect),
+  );
   expect(Math.abs(segundo.y - primeiro.y)).toBeLessThanOrEqual(2);
   expect(segundo.x).toBeGreaterThanOrEqual(primeiro.x + primeiro.width);
 });
