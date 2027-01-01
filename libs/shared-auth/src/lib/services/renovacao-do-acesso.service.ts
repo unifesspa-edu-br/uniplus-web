@@ -130,18 +130,28 @@ export class RenovacaoDoAcesso {
   /**
    * O acesso para anexar a um pedido. Renova antes, se está para vencer, só quando a pessoa agiu
    * desde que ele foi emitido: pedido automático, como o de uma tela que consulta sozinha, não
-   * adia a sessão. Sem a hora de emissão não há como saber, e vale renovar. Se o servidor de login
+   * adia a sessão. Sem a hora de emissão não há como saber, e vale renovar. Sem acesso, mas com a
+   * pessoa autenticada e a sessão não encerrada, espera a renovação em curso — o cliente antigo
+   * perde as credenciais quando o provedor recusa a renovação atrasada. Se o servidor de login
    * não responder dentro do prazo, lança `RenovacaoSemResposta` e o pedido não sai.
    */
   async acessoParaOPedido(): Promise<string | undefined> {
-    if (this.auth.getToken() === undefined) return undefined;
     const acesso = this.auth.prazoDoAcesso();
     const antecedencia = this.antecedenciaEmSegundos(acesso);
+    if (this.auth.getToken() === undefined) {
+      if (!this.auth.authenticated() || this.auth.sessaoEncerrada()) return undefined;
+      return this.renovarParaOPedido(antecedencia);
+    }
     const pessoaAgiu = acesso === null || this.atividade.houveDesde(acesso.emitidoEm);
     if (pessoaAgiu && this.auth.isTokenExpired(antecedencia)) {
-      const resultado = await this.auth.refreshToken(antecedencia);
-      if (resultado === 'sem-resposta') throw new RenovacaoSemResposta();
+      return this.renovarParaOPedido(antecedencia);
     }
+    return this.auth.getToken();
+  }
+
+  private async renovarParaOPedido(minimaEmSegundos: number): Promise<string | undefined> {
+    const resultado = await this.auth.refreshToken(minimaEmSegundos);
+    if (resultado === 'sem-resposta') throw new RenovacaoSemResposta();
     return this.auth.getToken();
   }
 

@@ -3,7 +3,7 @@ import Keycloak from 'keycloak-js';
 import { PRAZO_DA_RENOVACAO_SEM_RESPOSTA_MS } from '@uniplus/shared-utils';
 import type { AuthConfig } from '../models/auth-config.model';
 import { AuthService } from './auth.service';
-import { espiarCriacaoDoKeycloak } from './auth.service.testing';
+import { apagarCredenciais, espiarCriacaoDoKeycloak } from './auth.service.testing';
 
 const CONFIG: AuthConfig = {
   issuerUrl: 'http://localhost:8080/realms/unifesspa',
@@ -124,7 +124,7 @@ describe('AuthService — fim da sessão por credencial perdida', () => {
   async function recusarAntiga(
     cenario: Awaited<ReturnType<typeof comDuasTentativas>>,
   ): Promise<void> {
-    cenario.antigo.refreshToken = undefined;
+    apagarCredenciais(cenario.antigo);
     cenario.presa.recusar(new Error('Server responded with an invalid status.'));
     await Promise.resolve();
     await Promise.resolve();
@@ -169,7 +169,7 @@ describe('AuthService — fim da sessão por credencial perdida', () => {
 
     expect(service.sessaoEncerrada()).toBe(true);
     expect(service.authenticated()).toBe(false);
-    expect(service.getToken()).toBe('acesso-inicial');
+    expect(service.getToken()).toBeUndefined();
     expect(service.sessao()).toBeNull();
   });
 
@@ -189,7 +189,7 @@ describe('AuthService — fim da sessão por credencial perdida', () => {
     const ultima = service.refreshToken(30);
     await Promise.resolve();
 
-    antigo.refreshToken = undefined;
+    apagarCredenciais(antigo);
     presa.recusar(new Error('Server responded with an invalid status.'));
     await Promise.resolve();
     await Promise.resolve();

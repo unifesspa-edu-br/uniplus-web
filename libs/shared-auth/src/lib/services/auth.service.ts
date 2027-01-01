@@ -191,10 +191,12 @@ export class AuthService {
   /**
    * Indica se o access token atual está expirado (ou expirará em menos
    * de `minValidity` segundos). Retorna `true` quando não há cliente OIDC
-   * inicializado — o interceptor trata esse caso como "sem token".
+   * inicializado ou o cliente está sem acesso — a biblioteca apaga as
+   * credenciais quando o provedor recusa a renovação —, o que o interceptor
+   * trata como "sem token".
    */
   isTokenExpired(minValidity = 30): boolean {
-    if (!this.keycloak) return true;
+    if (!this.keycloak?.token) return true;
     return this.keycloak.isTokenExpired(minValidity);
   }
 

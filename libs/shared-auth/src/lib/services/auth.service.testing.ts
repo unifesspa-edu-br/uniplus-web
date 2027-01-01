@@ -6,6 +6,34 @@ export function espiarCriacaoDoKeycloak(service: AuthService) {
   return vi.spyOn(service as unknown as { createKeycloak: () => Keycloak }, 'createKeycloak');
 }
 
+/** O cliente de login como os testes o simulam, com as credenciais que a biblioteca apaga. */
+export interface ClienteDeLogin {
+  token?: string;
+  tokenParsed?: unknown;
+  refreshToken?: string;
+  refreshTokenParsed?: unknown;
+  idToken?: string;
+  idTokenParsed?: unknown;
+  subject?: string;
+  realmAccess?: unknown;
+  resourceAccess?: unknown;
+  authenticated?: boolean;
+}
+
+/** O que o keycloak-js apaga na recusa 400 da renovação: todas as credenciais e a sessão do cliente. */
+export function apagarCredenciais(cliente: ClienteDeLogin): void {
+  delete cliente.token;
+  delete cliente.tokenParsed;
+  delete cliente.subject;
+  delete cliente.realmAccess;
+  delete cliente.resourceAccess;
+  delete cliente.refreshToken;
+  delete cliente.refreshTokenParsed;
+  delete cliente.idToken;
+  delete cliente.idTokenParsed;
+  cliente.authenticated = false;
+}
+
 /**
  * Serve a página sob um mount point (`<base href>`) até o fim do teste; devolve a limpeza
  * que o `beforeEach` do Vitest executa ao terminar.

@@ -3,7 +3,7 @@ import Keycloak from 'keycloak-js';
 import { PRAZO_DA_RENOVACAO_SEM_RESPOSTA_MS } from '@uniplus/shared-utils';
 import type { AuthConfig } from '../models/auth-config.model';
 import { AuthService } from './auth.service';
-import { espiarCriacaoDoKeycloak } from './auth.service.testing';
+import { apagarCredenciais, espiarCriacaoDoKeycloak } from './auth.service.testing';
 
 const CONFIG: AuthConfig = {
   issuerUrl: 'http://localhost:8080/realms/unifesspa',
@@ -182,7 +182,7 @@ describe('AuthService — renovação sem resposta do servidor de login', () => 
       expect(await service.refreshToken(30)).toBe('renovado');
 
       if (resposta === '400') {
-        cliente.refreshToken = undefined;
+        apagarCredenciais(cliente);
         presa.recusar(new Error('Server responded with an invalid status.'));
       } else {
         presa.responder(true);
@@ -220,7 +220,7 @@ describe('AuthService — renovação sem resposta do servidor de login', () => 
     expect(await primeiroPrazoDeRenovacao(service)).toBe('sem-resposta');
     const recusado = clienteBase();
     recusado.init = vi.fn(async () => {
-      recusado.refreshToken = undefined;
+      apagarCredenciais(recusado);
       throw new Error('Server responded with an invalid status.');
     });
     criacao.mockReturnValueOnce(comoKeycloak(recusado));
@@ -254,7 +254,7 @@ describe('AuthService — renovação sem resposta do servidor de login', () => 
     async function recusarAntiga(
       cenario: Awaited<ReturnType<typeof comClienteNovoPreso>>,
     ): Promise<void> {
-      cenario.cliente.refreshToken = undefined;
+      apagarCredenciais(cenario.cliente);
       cenario.presa.recusar(new Error('Server responded with an invalid status.'));
       await Promise.resolve();
       await Promise.resolve();
@@ -266,7 +266,7 @@ describe('AuthService — renovação sem resposta do servidor de login', () => 
 
       expect(service.sessaoEncerrada()).toBe(false);
       expect(service.authenticated()).toBe(true);
-      expect(service.getToken()).toBe('acesso-inicial');
+      expect(service.getToken()).toBeUndefined();
 
       cenario.resolver();
       expect(await cenario.nova).toBe('renovado');
@@ -290,7 +290,7 @@ describe('AuthService — renovação sem resposta do servidor de login', () => 
     it('as duas com 400 encerram a sessão', async () => {
       const cenario = await comClienteNovoPreso();
       await recusarAntiga(cenario);
-      cenario.novo.refreshToken = undefined;
+      apagarCredenciais(cenario.novo);
 
       cenario.recusar(new Error('Server responded with an invalid status.'));
       expect(await cenario.nova).toBe('nao-renovado');
