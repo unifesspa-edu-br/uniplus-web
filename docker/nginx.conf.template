@@ -77,6 +77,15 @@ server {
         try_files $uri =404;
     }
 
+    # Script de abertura: o nome não tem hash de conteúdo, por isso fica fora do
+    # cache de um ano da location genérica de .js.
+    location = ${APP_BASE_HREF}assets/acompanhar-abertura.js {
+        rewrite ^${APP_BASE_HREF}(.*)$ /$1 break;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
     # Silent SSO check do provedor OIDC (`auth.service.ts: onLoad: 'check-sso'`).
     # O HTML carregado em iframe contém um inline `<script>parent.postMessage(...)`
     # que é bloqueado pela CSP global (`script-src 'self'` sem `'unsafe-inline'`).
