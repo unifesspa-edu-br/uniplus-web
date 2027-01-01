@@ -16,6 +16,9 @@ import { TAMANHO_DO_ITEM_DO_EDITAL, TAMANHO_MAXIMO_DO_TEXTO } from './regras-do-
 
 let semente = 0;
 
+export const SEM_ACESSO_AO_DOCUMENTO =
+  'Você não tem acesso a este documento e por isso não decide sobre ele.';
+
 /** A decisão sobre um documento; o que o descreve chega pronto, e os arquivos entram projetados. */
 @Component({
   selector: 'sel-decisao-do-documento',
@@ -51,6 +54,7 @@ export class DecisaoDoDocumentoComponent {
   readonly resultadoMarcado = output<HTMLElement>();
 
   protected readonly id = `sel-decisao-${++semente}`;
+  protected readonly semAcessoAoDocumento = SEM_ACESSO_AO_DOCUMENTO;
   protected readonly codigo = ResultadoDoDocumentoCodigo;
   protected readonly datas = DATAS_DO_DOCUMENTO;
   protected readonly tamanhoDoItem = TAMANHO_DO_ITEM_DO_EDITAL;
