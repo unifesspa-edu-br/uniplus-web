@@ -15,6 +15,7 @@ export function provideSubclassificacoesDosMotivos(): Provider {
   const nomes = signal(NOMES);
   const subclassificacoes: SubclassificacoesDosMotivos = {
     doTipo: () => null,
+    vocabularios: [],
     rotulo: (_, codigo) => nomes()[codigo] ?? codigo,
     carregar: () => undefined,
     recarregar: () => undefined,

@@ -50,7 +50,8 @@ export class CatalogoDasOpcoesDoRecurso {
     aplicar: (dados) => this.guardasDaVaga.set(dados),
   });
 
-  private readonly leituras = [
+  /** Cada lista com o próprio estado, para a nova tentativa pedir só a que falhou. */
+  readonly leituras = [
     this.leituraDasUnidades,
     this.leituraDosEfeitos,
     this.leituraDeQuemPodeRecorrer,

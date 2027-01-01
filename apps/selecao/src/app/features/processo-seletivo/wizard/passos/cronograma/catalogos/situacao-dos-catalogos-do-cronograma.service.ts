@@ -18,6 +18,7 @@ import { CatalogoDeMotivos } from './catalogo-de-motivos.service';
 import { CatalogoDeRegras } from './catalogo-de-regras.service';
 import { CatalogoDeTiposDeEtapa } from './catalogo-de-tipos-de-etapa.service';
 import { CatalogoDeUnidadesDoCadastro } from './catalogo-de-unidades-do-cadastro.service';
+import { recarregarAsQueFalharam } from './recarregar-as-que-falharam';
 
 /**
  * O estado conjunto dos catálogos que o cronograma e a configuração de cada fase exigem para
@@ -52,7 +53,12 @@ export class SituacaoDosCatalogosDoCronograma {
   private readonly exigidosNestaTela = computed(() =>
     this.store.emConsulta()
       ? this.exigidos
-      : [...this.exigidos, this.consequencias, this.opcoesDoRecurso, this.tiposDeDecisao],
+      : [
+          ...this.exigidos,
+          this.consequencias,
+          ...this.opcoesDoRecurso.leituras,
+          this.tiposDeDecisao,
+        ],
   );
 
   readonly carregando = computed(() =>
@@ -119,10 +125,12 @@ export class SituacaoDosCatalogosDoCronograma {
     if (!this.store.emConsulta()) this.carregarDaEdicao();
   }
 
-  /** Pede de novo os catálogos exigidos e as subclassificações dos motivos que falharam. */
+  /**
+   * Pede de novo só os catálogos exigidos e as subclassificações dos motivos que mostram erro,
+   * inclusive a lista que chegou vazia.
+   */
   tentarNovamente(): void {
-    this.exigidosNestaTela().forEach((catalogo) => catalogo.carregar());
-    this.subclassificacoes.carregar();
+    recarregarAsQueFalharam([...this.exigidosNestaTela(), ...this.subclassificacoes.vocabularios]);
   }
 
   private carregarDaEdicao(): void {
