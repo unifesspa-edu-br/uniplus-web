@@ -61,6 +61,28 @@ const CONTEUDO = {
   },
 } satisfies ConteudoDoRecursoParaABancaDto;
 
+function itemDoRecurso(rotulo: string, ordem?: number) {
+  return {
+    rotulo,
+    descricao: '',
+    tipo: { codigo: FormaDoValorDoItemCodigo.TEXTO, rotulo: 'Texto' },
+    componente: { codigo: ExibicaoDoValorDoItemCodigo.PADRAO, rotulo: 'Padrão' },
+    valor: rotulo,
+    ...(ordem === undefined ? {} : { ordem }),
+  };
+}
+
+function sequenciaDaSecao(tela: HTMLElement, inicio: string): (string | undefined)[] {
+  const elementos = [...tela.querySelectorAll('dt, h4, h5')];
+  const comeco = elementos.findIndex(
+    (elemento) => elemento.tagName === 'H4' && elemento.textContent?.trim() === inicio,
+  );
+  const fim = elementos.findIndex(
+    (elemento) => elemento.tagName === 'H4' && elemento.textContent?.trim() === 'Documentos',
+  );
+  return elementos.slice(comeco, fim).map((elemento) => elemento.textContent?.trim());
+}
+
 describe('ConteudoDoRecursoComponent', () => {
   let fixture: ComponentFixture<ConteudoDoRecursoComponent>;
   let http: HttpTestingController;
@@ -106,6 +128,52 @@ describe('ConteudoDoRecursoComponent', () => {
       'Primeiro parágrafo.\n\nSegundo parágrafo.',
     );
     expect(host().querySelector('button')).not.toBeNull();
+  });
+
+  it('mostra pergunta, grupo e pergunta na ordem configurada, com o grupo nomeado', async () => {
+    const secao = {
+      codigo: 'respostas',
+      titulo: 'Respostas',
+      itens: [itemDoRecurso('Pergunta 0', 0), itemDoRecurso('Pergunta 2', 2)],
+      grupos: [
+        {
+          codigo: 'FAMILIA',
+          rotulo: 'Composição familiar',
+          ordem: 1,
+          ocorrencias: [{ id: 'o1', titulo: 'Pessoa 1', itens: [itemDoRecurso('Renda')] }],
+        },
+      ],
+    };
+    await propagar();
+    http
+      .expectOne(URL)
+      .flush({ ...CONTEUDO, recursos: [{ ...CONTEUDO.recursos[0], secoes: [secao] }] });
+    await propagar();
+
+    expect(sequenciaDaSecao(host(), 'Respostas')).toEqual([
+      'Respostas',
+      'Pergunta 0',
+      'Composição familiar',
+      'Pessoa 1',
+      'Renda',
+      'Pergunta 2',
+    ]);
+    const grupo = host().querySelector('[role="group"]');
+    expect(grupo?.getAttribute('aria-label')).toBe('Composição familiar');
+    expect(grupo?.querySelector('h4')?.textContent?.trim()).toBe('Composição familiar');
+  });
+
+  it('mantém a seção só com perguntas igual a hoje', async () => {
+    await propagar();
+    http.expectOne(URL).flush(CONTEUDO);
+    await propagar();
+
+    expect(sequenciaDaSecao(host(), 'Razões')).toEqual(['Razões', 'Justificativa']);
+    expect(host().querySelector('[role="group"]')).toBeNull();
+    const lista = host().querySelector('section > h4 + dl');
+    expect([...(lista?.querySelectorAll('dt') ?? [])].map((dt) => dt.textContent?.trim())).toEqual([
+      'Justificativa',
+    ]);
   });
 
   it('informa quando não há documentos', async () => {

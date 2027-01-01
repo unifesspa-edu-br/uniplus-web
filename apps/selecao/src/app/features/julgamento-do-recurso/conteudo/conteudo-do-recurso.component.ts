@@ -16,6 +16,7 @@ import {
   type ConteudoDoRecursoParaABancaDto,
 } from '@uniplus/shared-data/selecao';
 import {
+  blocosDaSecao,
   RespostaExibidaComponent,
   valorExibido,
 } from '@uniplus/shared-inscricao/resposta-da-inscricao';
@@ -53,6 +54,11 @@ import { notasAtuaisDoConteudo, type NotaAtual } from './notas-atuais';
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
+
+    [role='group'] + dl {
+      padding-block-start: var(--space-3);
+      border-block-start: 1px solid var(--border-subtle);
+    }
   `,
 })
 export class ConteudoDoRecursoComponent {
@@ -78,6 +84,15 @@ export class ConteudoDoRecursoComponent {
         this.julgamentoId(),
       ),
     ),
+  );
+  protected readonly recursosEmBlocos = computed(() =>
+    (this.consulta.data()?.recursos ?? []).map((recurso) => ({
+      ...recurso,
+      secoes: recurso.secoes.map((secao) => ({
+        titulo: secao.titulo,
+        blocos: blocosDaSecao(secao),
+      })),
+    })),
   );
   protected readonly consulta = useApiConsulta(() => {
     const pedido = this.pedido();
