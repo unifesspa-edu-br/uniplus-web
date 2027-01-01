@@ -176,4 +176,150 @@ describe('Conferência do arquivo logo depois de carregar', () => {
       periodoInscricaoInicio: '2027-01-15T13:00:00Z',
     });
   });
+
+  it('mostra os avisos da análise uma vez no alto, mesmo com o mesmo código', async () => {
+    await pagina.carregar(arquivo);
+    await pagina.responderConferencia({
+      partesAlteradas: ALTERADA.partesAlteradas,
+      errors: [],
+      avisos: [
+        {
+          codigo: 'fase_sem_assinantes',
+          dimensao: 'resultado',
+          mensagem: 'A fase «Resultado final» fica sem assinantes: a versão publicada tem 2.',
+        },
+        {
+          codigo: 'fase_sem_assinantes',
+          dimensao: 'habilitacao',
+          mensagem: 'A fase «Habilitação» fica sem assinantes: a versão publicada tem 1.',
+        },
+      ],
+    });
+    const itens = [...pagina.tela.querySelectorAll('sel-conferencia-do-arquivo ui-alert li')];
+    expect(itens.map((item) => item.textContent?.trim())).toEqual([
+      'A fase «Resultado final» fica sem assinantes: a versão publicada tem 2.',
+      'A fase «Habilitação» fica sem assinantes: a versão publicada tem 1.',
+    ]);
+    expect(pagina.tela.querySelectorAll('sel-conferencia-do-arquivo ui-alert')).toHaveLength(1);
+  });
+});
+
+describe('Conferência do arquivo com assinantes das fases e recusas', () => {
+  const publicado = {
+    ...documentoDaVersao('Processo Exemplo', 3),
+    identificacao: { nome: 'Processo Exemplo', identificadorLegivel: 'processo-exemplo' },
+    cronograma: {
+      fases: [{ chave: 'resultado', tipoFaseCodigo: 'FINAL', tipoFaseNome: 'Resultado final' }],
+    },
+  } as unknown as DocumentoDaConfiguracao;
+  const arquivo = {
+    formato: publicado.formato,
+    versaoFormato: publicado.versaoFormato,
+    identificacao: publicado.identificacao,
+    cronograma: {
+      fases: [{ chave: 'resultado', tipoFaseCodigo: 'FINAL', tipoFaseNome: 'Resultado final' }],
+    },
+  } as unknown as DocumentoDaConfiguracao;
+  let pagina: PaginaComArquivo;
+
+  beforeEach(async () => {
+    pagina = await abrirPaginaParaOArquivo(publicado, { fases: FASES });
+    await pagina.carregar(arquivo);
+  });
+
+  it('mostra os assinantes das fases junto com as recusas da conferência', async () => {
+    await pagina.responderConferencia({
+      partesAlteradas: ALTERADA.partesAlteradas,
+      errors: [{ field: '/cronograma/fases/0', code: 'fase', message: 'Fase sem unidade' }],
+      assinantesDasFases: [
+        {
+          faseChave: 'resultado',
+          faseNome: 'Resultado final',
+          antes: [
+            {
+              posicao: 1,
+              nome: 'Betina Teste',
+              unidade: { nome: 'Centro de Gestão Acadêmica', sigla: 'CGA' },
+            },
+          ],
+          agora: [
+            {
+              posicao: 1,
+              nome: 'Diogo Teste',
+              unidade: { nome: 'Centro de Gestão Acadêmica', sigla: 'CGA' },
+            },
+          ],
+        },
+      ],
+    });
+    const situacao = pagina.tela.querySelector(
+      'sel-conferencia-do-arquivo [role="status"]',
+    )?.textContent;
+    expect(situacao).toBe('Pontos a resolver encontrados na conferência: 1.');
+    const assinantes = pagina.tela.querySelector(
+      'sel-conferencia-do-arquivo sel-assinantes-das-fases',
+    );
+    expect(assinantes).not.toBeNull();
+    expect(assinantes?.textContent).toContain('Resultado final');
+    expect(assinantes?.textContent).toContain('Antes');
+    expect(assinantes?.textContent).toContain('Betina Teste');
+    expect(assinantes?.textContent).toContain('Agora');
+    expect(assinantes?.textContent).toContain('Diogo Teste');
+  });
+});
+
+describe('Conferência do arquivo quando a análise falha ou não traz os assinantes', () => {
+  const publicadoComAssinantes = {
+    ...documentoDaVersao('Processo Exemplo', 3),
+    identificacao: { nome: 'Processo Exemplo', identificadorLegivel: 'processo-exemplo' },
+    cronograma: {
+      fases: [
+        {
+          chave: 'resultado',
+          tipoFaseCodigo: 'FINAL',
+          tipoFaseNome: 'Resultado final',
+          assinantes: ['conta-antiga'],
+        },
+      ],
+    },
+  } as unknown as DocumentoDaConfiguracao;
+  const arquivoComAssinantes = {
+    formato: publicadoComAssinantes.formato,
+    versaoFormato: publicadoComAssinantes.versaoFormato,
+    identificacao: publicadoComAssinantes.identificacao,
+    cronograma: {
+      fases: [
+        {
+          chave: 'resultado',
+          tipoFaseCodigo: 'FINAL',
+          tipoFaseNome: 'Resultado final',
+          assinantes: ['conta-nova'],
+        },
+      ],
+    },
+  } as unknown as DocumentoDaConfiguracao;
+  let pagina: PaginaComArquivo;
+
+  beforeEach(async () => {
+    pagina = await abrirPaginaParaOArquivo(publicadoComAssinantes, { fases: FASES });
+    await pagina.carregar(arquivoComAssinantes);
+    await pagina.atualizar();
+  });
+
+  it('mantém a linha «Dados que mudam: assinantes» e não mostra lista quando a análise falha', async () => {
+    await pagina.responderConferencia(falhaDaApi(503), 503);
+    const conferencia = pagina.tela.querySelector('sel-conferencia-do-arquivo');
+    expect(conferencia?.querySelector('ol')).toBeNull();
+    expect(conferencia?.textContent).not.toContain('Sem assinantes');
+    expect(pagina.tela.textContent).toContain('Dados que mudam: assinantes');
+    expect(pagina.botao('Conferir o arquivo de novo')).toBeDefined();
+  });
+
+  it('mantém a linha «Dados que mudam: assinantes» e não mostra lista quando o campo falta', async () => {
+    await pagina.responderConferencia({ partesAlteradas: ALTERADA.partesAlteradas, errors: [] });
+    const conferencia = pagina.tela.querySelector('sel-conferencia-do-arquivo');
+    expect(conferencia?.querySelector('ol')).toBeNull();
+    expect(conferencia?.textContent).not.toContain('Sem assinantes');
+    expect(pagina.tela.textContent).toContain('Dados que mudam: assinantes');
+  });
 });

@@ -1,0 +1,53 @@
+@if (visiveis().length) {
+  <div class="assinantes-das-fases">
+    @for (fase of visiveis(); track fase.faseChave) {
+      <div class="assinantes-da-fase">
+        <p class="quebra-palavra-longa">
+          <strong>{{ nomeDaFase(fase) }}</strong>
+        </p>
+        @if (ehFaseIncluida(fase)) {
+          @if (fase.agora.length) {
+            <p>Assinantes</p>
+            <ol
+              class="u-list u-list--ordered"
+              [attr.aria-label]="'Assinantes da fase ' + nomeDaFase(fase)"
+            >
+              @for (assinante of fase.agora; track $index) {
+                <li class="quebra-palavra-longa">{{ textoDoAssinante(assinante) }}</li>
+              }
+            </ol>
+          } @else {
+            <p>Sem assinantes</p>
+          }
+        } @else {
+          <p>Antes</p>
+          @if (fase.antes.length) {
+            <ol
+              class="u-list u-list--ordered"
+              [attr.aria-label]="'Assinantes de antes da fase ' + nomeDaFase(fase)"
+            >
+              @for (assinante of fase.antes; track $index) {
+                <li class="quebra-palavra-longa">{{ textoDoAssinante(assinante) }}</li>
+              }
+            </ol>
+          } @else {
+            <p>Sem assinantes</p>
+          }
+          @if (fase.agora.length) {
+            <p>Agora</p>
+            <ol
+              class="u-list u-list--ordered"
+              [attr.aria-label]="'Assinantes de agora da fase ' + nomeDaFase(fase)"
+            >
+              @for (assinante of fase.agora; track $index) {
+                <li class="quebra-palavra-longa">{{ textoDoAssinante(assinante) }}</li>
+              }
+            </ol>
+          } @else if (fase.antes.length) {
+            <p><strong>A fase fica sem assinantes</strong></p>
+          }
+        }
+      </div>
+    }
+  </div>
+}

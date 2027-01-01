@@ -96,7 +96,7 @@ function nomeDaFaseDaEtapa(documento: Documento, etapa: EtapaDoArquivo): string 
   return fase ? identidadeDaParte('fase', fase).nome : 'não informada';
 }
 
-function nomeDaFase(fase: FaseDoArquivo): string {
+export function nomeDaFase(fase: FaseDoArquivo): string {
   return fase.tipoFaseNome === SEM_NOME_NO_CATALOGO
     ? `Fase ${SEM_NOME_NO_CATALOGO}`
     : identidadeDaParte('fase', fase).nome;
