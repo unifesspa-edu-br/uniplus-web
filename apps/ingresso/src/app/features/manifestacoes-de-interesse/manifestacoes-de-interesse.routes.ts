@@ -5,6 +5,7 @@ const TITULO = 'Manifestação de interesse';
 export const MANIFESTACOES_DE_INTERESSE_ROUTES: Routes = [
   {
     path: '',
+    title: TITULO,
     loadComponent: () =>
       import('../chamadas/processos-com-chamadas.page').then((m) => m.ProcessosComChamadasPage),
     data: {
@@ -14,12 +15,14 @@ export const MANIFESTACOES_DE_INTERESSE_ROUTES: Routes = [
   },
   {
     path: ':processoId',
+    title: TITULO,
     loadComponent: () =>
       import('../chamadas/fases-do-processo.page').then((m) => m.FasesDoProcessoPage),
     data: { titulo: TITULO },
   },
   {
     path: ':processoId/:faseChave',
+    title: TITULO,
     loadComponent: () =>
       import('./manifestacao-de-interesse.page').then((m) => m.ManifestacaoDeInteressePage),
   },
