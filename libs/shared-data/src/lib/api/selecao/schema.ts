@@ -11394,6 +11394,11 @@ export interface components {
             readonly codigo: string;
             readonly rotulo: string;
             readonly ocorrencias: readonly components["schemas"]["OcorrenciaDaInscricaoDto"][];
+            /**
+             * Format: int32
+             * @description A posição do grupo no formulário, na mesma numeração das perguntas da seção.
+             */
+            readonly ordem: number;
         };
         readonly GrupoDeCausasDto: {
             readonly grupo: string;
@@ -11420,6 +11425,11 @@ export interface components {
             readonly codigo: string;
             readonly rotulo: string;
             readonly ocorrencias: readonly components["schemas"]["OcorrenciaDoComprovanteDto"][];
+            /**
+             * Format: int32
+             * @description A posição do grupo no formulário, na mesma numeração das perguntas da seção.
+             */
+            readonly ordem: number;
         };
         readonly GrupoPesoAreaEnemCongeladoDto: {
             readonly grupoAreaEnem: components["schemas"]["GrupoAreaEnemSnapshotDto"];
@@ -11889,6 +11899,11 @@ export interface components {
             readonly tipo: components["schemas"]["FormaDoValorDoItem"];
             readonly componente: components["schemas"]["ExibicaoDoValorDoItem"];
             readonly valor?: null | components["schemas"]["JsonElement"];
+            /**
+             * Format: int32
+             * @description A posição da pergunta no formulário, na mesma numeração dos grupos da seção; dentro de um grupo, a posição no grupo. Ausente no dado calculado pelo sistema.
+             */
+            readonly ordem?: null | number;
             readonly podeRevelar: boolean;
         };
         readonly ItemDoCadastroDto: {
@@ -11918,6 +11933,11 @@ export interface components {
             readonly tipo: components["schemas"]["FormaDoValorDoItem"];
             readonly componente: components["schemas"]["ExibicaoDoValorDoItem"];
             readonly valor?: null | components["schemas"]["JsonElement"];
+            /**
+             * Format: int32
+             * @description A posição da pergunta no formulário, na mesma numeração dos grupos da seção; dentro de um grupo, a posição no grupo. Ausente no dado calculado pelo sistema.
+             */
+            readonly ordem?: null | number;
         };
         readonly ItemDocumentoExigidoInput: {
             /** @description Obrigatório; ausente ou nulo é recusado (422). */

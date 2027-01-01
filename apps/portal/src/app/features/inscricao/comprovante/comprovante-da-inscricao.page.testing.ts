@@ -100,6 +100,7 @@ export const COMPROVANTE_BASE: ComprovanteDaInscricaoDto = {
           {
             codigo: 'FAMILIA',
             rotulo: 'Composição familiar',
+            ordem: 1,
             ocorrencias: [
               {
                 id: 'o1',

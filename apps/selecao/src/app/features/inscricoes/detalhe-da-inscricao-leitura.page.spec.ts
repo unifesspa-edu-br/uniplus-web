@@ -305,6 +305,7 @@ describe('DetalheDaInscricaoPage', () => {
             {
               codigo: 'DEPENDENTES',
               rotulo: 'Dependentes',
+              ordem: 1,
               ocorrencias: [
                 {
                   id: 'd1',
@@ -319,6 +320,7 @@ describe('DetalheDaInscricaoPage', () => {
             {
               codigo: 'RESPONSAVEIS',
               rotulo: 'Responsáveis',
+              ordem: 2,
               ocorrencias: [
                 {
                   id: 'r1',

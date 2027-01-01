@@ -289,6 +289,7 @@ describe('DetalheDaInscricaoPage', () => {
               {
                 codigo: 'RESPONSAVEIS',
                 rotulo: 'Responsáveis',
+                ordem: 1,
                 ocorrencias: [
                   { id: 'o1', itens: [identificador()] },
                   { id: 'o2', itens: [identificador()] },
