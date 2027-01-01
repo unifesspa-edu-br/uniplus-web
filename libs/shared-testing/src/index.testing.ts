@@ -28,6 +28,7 @@ export {
 export * from './lib/avisos-da-pagina.testing';
 export { aparelhoNoFuso } from './lib/aparelho-no-fuso.testing';
 export { armazenamentoSimulado } from './lib/armazenamento-simulado.testing';
+export { verificarTitulosDasRotas } from './lib/titulos-das-rotas.testing';
 export {
   aguardarVerificacao,
   avancarAteAConsultaDaVerificacao,
