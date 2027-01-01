@@ -10,8 +10,10 @@ import {
   type TermoDisponivel,
   type TermoDoFormulario,
 } from '@uniplus/shared-inscricao/formulario';
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { conteudoDoFormulario } from './formulario-do-processo';
 import { formularioDoRascunho } from './formulario-de-inscricao.testing';
 import { GRAVADO, usarPasso, type ContextoDoPasso } from './formulario-passo.testing';
@@ -133,7 +135,7 @@ describe('FormularioPassoComponent: termos de consentimento na consulta', () => 
   });
 
   it('diz a condição em frase completa sem o catálogo de dados', () => {
-    catalogos.catalogoErro.set('Falha ao ler.');
+    TestBed.inject(CatalogoDeDados).erro.set('Falha ao ler.');
     const exibicao = [[{ dado: 'PCD', operador: 'IGUAL', valor: true }]];
     consultar(conteudoCom(termo('A', 0, { regras: { ...REGRAS_INICIAIS, exibicao } })));
 

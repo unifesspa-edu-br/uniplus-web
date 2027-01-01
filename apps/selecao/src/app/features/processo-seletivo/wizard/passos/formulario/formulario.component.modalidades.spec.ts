@@ -1,6 +1,7 @@
 import { By } from '@angular/platform-browser';
 import { dadoComOperadores } from '@uniplus/shared-data/configuracao';
 import { EditorDeCondicoesComponent } from '@uniplus/shared-inscricao/formulario';
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { distribuicao } from '../vagas/distribuicao-de-vagas.testing';
 import {
@@ -8,7 +9,7 @@ import {
   ORIGEM_CALCULADA,
   VALORES_MODALIDADE,
 } from '../../shared/valores-do-catalogo.testing';
-import { CatalogosDoFormulario } from './servicos/catalogos-do-formulario.service';
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { PCD_NO_CATALOGO, usarPasso, type ContextoDoPasso } from './formulario-passo.testing';
 
 function dadosOferecidosPeloEditor(contexto: ContextoDoPasso) {
@@ -27,8 +28,7 @@ describe('modalidades nas condições do formulário do processo', () => {
   usarPasso((atual) => {
     contexto = atual;
     contexto.store.oferta.derivacoesDaOferta.set([{ codigoDado: 'MODALIDADE', regras: [] }]);
-    const catalogo = contexto.fixture.debugElement.injector.get(CatalogosDoFormulario);
-    catalogo.catalogo.update((dados) => [
+    TestBed.inject(CatalogoDeDados).dados.update((dados) => [
       ...dados,
       dadoComOperadores({
         ...PCD_NO_CATALOGO,

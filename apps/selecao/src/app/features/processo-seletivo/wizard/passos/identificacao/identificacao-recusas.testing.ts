@@ -9,6 +9,7 @@ import { OrigemCandidatosCodigo, SELECAO_BASE_PATH } from '@uniplus/shared-data/
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
+import { CatalogoDeUnidadesDoCadastro } from '../cronograma/catalogos/catalogo-de-unidades-do-cadastro.service';
 import { tick } from './identificacao-identificador.testing';
 import { IdentificacaoPassoComponent } from './identificacao.component';
 import { GravacaoDaIdentificacao } from './servicos/gravacao-da-identificacao.service';
@@ -119,19 +120,22 @@ export interface CenarioDeRecusas {
   ligadoAoCampo(id: string): boolean;
 }
 
+const PROVEDORES = [
+  ProcessoSeletivoStore,
+  CadastroInicial,
+  GravacaoDoProcesso,
+  CatalogoDeUnidadesDoCadastro,
+  provideHttpClient(withInterceptors([apiResultInterceptor])),
+  provideHttpClientTesting(),
+  { provide: SELECAO_BASE_PATH, useValue: BASE },
+  { provide: ORGANIZACAO_BASE_PATH, useValue: BASE },
+  { provide: GEO_BASE_PATH, useValue: BASE },
+];
+
 async function configurarModulo(): Promise<void> {
   await TestBed.configureTestingModule({
     imports: [IdentificacaoPassoComponent],
-    providers: [
-      ProcessoSeletivoStore,
-      CadastroInicial,
-      GravacaoDoProcesso,
-      provideHttpClient(withInterceptors([apiResultInterceptor])),
-      provideHttpClientTesting(),
-      { provide: SELECAO_BASE_PATH, useValue: BASE },
-      { provide: ORGANIZACAO_BASE_PATH, useValue: BASE },
-      { provide: GEO_BASE_PATH, useValue: BASE },
-    ],
+    providers: PROVEDORES,
   }).compileComponents();
 }
 

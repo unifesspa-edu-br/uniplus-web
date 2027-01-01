@@ -15,6 +15,7 @@ import {
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { CatalogoDeDados } from '../../cronograma/catalogos/catalogo-de-dados.service';
 import { CatalogosDoFormulario } from './catalogos-do-formulario.service';
 
 describe('CatalogosDoFormulario', () => {
@@ -27,6 +28,7 @@ describe('CatalogosDoFormulario', () => {
     tiposDeCampo = new Subject<unknown>();
     TestBed.configureTestingModule({
       providers: [
+        CatalogoDeDados,
         CatalogosDoFormulario,
         ProblemI18nService,
         { provide: DadosCandidatoApi, useValue: { listar: () => new Subject() } },

@@ -12,6 +12,7 @@ import {
 import { apresentacaoDaPagina, apresentacaoDoCampo } from '@uniplus/shared-inscricao/formulario';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
 import { CadastroInicial } from '../../shared/cadastro-inicial.service';
@@ -65,6 +66,7 @@ describe('DesempatePassoComponent', () => {
         CadastroInicial,
         GravacaoDoProcesso,
         CatalogosDeClassificacao,
+        CatalogoDeDados,
         CatalogoDeFases,
         LeituraDoCadastroDePesos,
         ReleituraDoSnapshot,
@@ -120,6 +122,7 @@ describe('DesempatePassoComponent', () => {
         CadastroInicial,
         GravacaoDoProcesso,
         CatalogosDeClassificacao,
+        CatalogoDeDados,
         CatalogoDeFases,
         LeituraDoCadastroDePesos,
         ReleituraDoSnapshot,
