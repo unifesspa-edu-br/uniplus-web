@@ -25,6 +25,27 @@ function comPresenca(presenca: PresencaNaSessaoDto): SessaoAgendadaDto {
 }
 
 describe('presença dos participantes da sessão', () => {
+  it('permite desmarcar pessoa quando a sessão não oferece mais ações', () => {
+    const marcacao = {
+      marcada: (id: string) => id === 'v1',
+      cheia: () => false,
+      alternar: vi.fn(),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: MarcacaoDePessoas, useValue: marcacao }],
+    });
+    const fixture = TestBed.createComponent(ParticipantesDaSessaoComponent);
+    fixture.componentRef.setInput('linha', linhaDaSessao(sessaoPresencial(), []));
+    fixture.componentRef.setInput('podeAgendar', true);
+    fixture.detectChanges();
+    const caixas = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>(
+      'input',
+    );
+    expect(caixas).toHaveLength(1);
+    expect(caixas[0].checked).toBe(true);
+    caixas[0].click();
+    expect(marcacao.alternar).toHaveBeenCalledWith(expect.objectContaining({ convocacaoId: 'v1' }));
+  });
   it('não oferece marcação para registrar falta em videoconferência ainda não iniciada', () => {
     TestBed.configureTestingModule({
       providers: [

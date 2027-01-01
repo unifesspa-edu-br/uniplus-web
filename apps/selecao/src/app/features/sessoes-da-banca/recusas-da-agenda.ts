@@ -6,9 +6,11 @@ import {
 } from '@uniplus/shared-ui/components';
 
 const PARTICIPACAO_MUDOU = 'uniplus.selecao.sessao_da_banca.participacao_mudou';
+const SESSAO_ALTERADA = 'uniplus.selecao.sessao_da_banca.alterada_por_outra_pessoa';
 const BANCA_ENCERRADA = 'uniplus.selecao.cadastro_de_bancas.banca_encerrada';
 const DE_UMA_PESSOA = /^participantes\[(\d+)\]/;
 const DE_UM_REGISTRO = /^registros\[(\d+)\](?:\.|$)/;
+const DE_UMA_SESSAO = /^sessoes\[(\d+)\](?:\.|$)/;
 const LISTAS_DESATUALIZADAS: readonly number[] = [
   STATUS_HTTP.SEM_PERMISSAO,
   STATUS_HTTP.NAO_ENCONTRADO,
@@ -23,7 +25,12 @@ function causas(recusa: RecusaDoComando | null) {
 export function recusaDaAgenda(recusa: RecusaDoComando | null): RecusaVista {
   const campos: Record<string, string> = {};
   for (const { field, message } of causas(recusa)) {
-    if (field && !DE_UMA_PESSOA.test(field) && !DE_UM_REGISTRO.test(field))
+    if (
+      field &&
+      !DE_UMA_PESSOA.test(field) &&
+      !DE_UM_REGISTRO.test(field) &&
+      !DE_UMA_SESSAO.test(field)
+    )
       campos[field] ??= message;
   }
   return { ...recusaVista(recusa, {}, SOMENTE_AS_MENSAGENS_DA_API), campos };
@@ -66,7 +73,8 @@ export function outraPessoaMudouASessao(recusa: RecusaDoComando | null): boolean
   return (
     problema.status === STATUS_HTTP.PRECONDICAO_FALHOU ||
     problema.code === PARTICIPACAO_MUDOU ||
-    causas(recusa).some(({ code }) => code === PARTICIPACAO_MUDOU)
+    problema.code === SESSAO_ALTERADA ||
+    causas(recusa).some(({ code }) => code === PARTICIPACAO_MUDOU || code === SESSAO_ALTERADA)
   );
 }
 
