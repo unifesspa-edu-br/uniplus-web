@@ -58,6 +58,8 @@ export class VerificacaoDosAnexos {
   private emCurso = false;
   private leitura = 0;
   readonly aviso = signal('');
+  /** O aviso de retirada aparece na tela; o resultado da verificação fica só para leitor de tela. */
+  readonly avisoNaTela = signal(false);
 
   acompanhar(acompanhado: RecursoAcompanhado): void {
     this.acompanhado = acompanhado;
@@ -66,6 +68,11 @@ export class VerificacaoDosAnexos {
 
   iniciarReleitura(): void {
     this.leitura++;
+  }
+
+  limparAviso(): void {
+    this.aviso.set('');
+    this.avisoNaTela.set(false);
   }
 
   private aguardando(): boolean {
@@ -131,7 +138,7 @@ export class VerificacaoDosAnexos {
       ? this.acompanhado.aoRetirar(retirados.map((arquivo) => arquivo.arquivoId))
       : new Set<string>();
     const textos = retirados.map((arquivo) => avisoDaRetirada(arquivo, destaAba));
-    this.anunciar([...avisos, ...textos]);
+    this.anunciar([...avisos, ...textos], retirados.length > 0);
   }
 
   private incorporarPresentes(
@@ -153,9 +160,10 @@ export class VerificacaoDosAnexos {
     );
   }
 
-  private anunciar(textos: readonly string[]): void {
+  private anunciar(textos: readonly string[], naTela: boolean): void {
     if (!textos.length) return;
     const texto = textos.join(' ');
+    this.avisoNaTela.set(naTela);
     this.aviso.set(this.aviso() === texto ? `${texto}\u00a0` : texto);
   }
 

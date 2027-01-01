@@ -144,6 +144,7 @@ export class FormularioDoRecursoComponent {
     const anexos = this.anexos();
     if (anexos?.ocupado()) return;
     this.documentosAlterados.set(false);
+    this.verificacao.limparAviso();
     const anteriores = this.idsDosDocumentos();
     const visiveis = this.documentosNaTela()?.arquivosVisiveis() ?? [];
     this.verificacao.iniciarReleitura();
