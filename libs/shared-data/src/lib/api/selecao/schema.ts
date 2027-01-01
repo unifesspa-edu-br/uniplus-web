@@ -6497,6 +6497,12 @@ export interface components {
             readonly chamadaId: string;
             readonly numeroInscricao: string;
             readonly nome?: null | string;
+            readonly modalidade?: null | components["schemas"]["ModalidadeNaAnaliseDto"];
+            readonly deficiencias?: null | readonly components["schemas"]["TipoDeDeficienciaNaAnaliseDto"][];
+            readonly gmail?: null | string;
+            readonly gmailConfirmado?: null | boolean;
+            readonly curso?: null | string;
+            readonly cidadeDoLocalDeOferta?: null | string;
         };
         readonly ConvocadoDaBiopsicossocialDto: {
             /** Format: uuid */
@@ -13179,6 +13185,12 @@ export interface components {
             readonly convocacaoId: string;
             readonly numeroInscricao: string;
             readonly nome?: null | string;
+            readonly gmail?: null | string;
+            readonly gmailConfirmado?: null | boolean;
+            readonly curso?: null | string;
+            readonly cidadeDoLocalDeOferta?: null | string;
+            readonly modalidade?: null | components["schemas"]["ModalidadeNaAnaliseDto"];
+            readonly deficiencias?: null | readonly components["schemas"]["TipoDeDeficienciaNaAnaliseDto"][];
             readonly presenca?: null | components["schemas"]["PresencaNaSessaoDto"];
             readonly remarcar?: null | components["schemas"]["AcaoDeRemarcarDto"];
         };
