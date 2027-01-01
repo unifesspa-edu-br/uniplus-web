@@ -41,7 +41,11 @@ test.describe('Cadastros da banca: busca', () => {
     await campoDaBusca(page).fill(numeroDaInscricao(3).slice(-4));
     await page.getByRole('button', { name: 'Buscar' }).click();
 
+    await expect(page.getByRole('status').filter({ hasText: 'encontrado' })).toHaveText(
+      '1 cadastro encontrado.',
+    );
     await expect(page.getByRole('row')).toHaveCount(2);
+    await expect.poll(() => servidor.pedidos('POST', '/avaliacoes/busca')).toHaveLength(1);
     const [pedido] = servidor.pedidos('POST', '/avaliacoes/busca');
     expect(pedido.corpo).toMatchObject({ atribuidaAMim: true });
   });
