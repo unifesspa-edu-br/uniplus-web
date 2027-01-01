@@ -68,42 +68,78 @@ describe('o que o envio confirmou e retirou nesta página', () => {
     envio.esquecerOQueFoiEnviado();
 
     expect(envio.alteracoes().size).toBe(0);
-    expect(envio.arquivosAlteradosNestaAba().size).toBe(0);
+    expect(envio.alterouArquivosNestaAba()).toBe(false);
   });
 
-  it('guarda o id assim que a API devolve o destino, mesmo sem confirmação', async () => {
+  it('conta o arquivo assim que a API devolve o destino, mesmo sem confirmação', async () => {
     api.confirmarEnvioDeDocumento.mockReturnValue(of(falhaDaApi(422)));
 
     await enviarOLaudo();
 
-    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId]);
+    expect(envio.alterouArquivosNestaAba()).toBe(true);
+    envio.retirarArquivos([DESTINO.arquivoId]);
+    expect(envio.alterouArquivosNestaAba()).toBe(false);
   });
 
-  it('não guarda id quando o início do envio é recusado', async () => {
+  it('não conta quando o início do envio é recusado', async () => {
     api.iniciarEnvioDeDocumento.mockReturnValue(of(falhaDaApi(422)));
 
     await enviarOLaudo();
 
-    expect(envio.arquivosAlteradosNestaAba().size).toBe(0);
+    expect(envio.alterouArquivosNestaAba()).toBe(false);
   });
 
-  it('guarda o id removido no sucesso e na falta de resposta conclusiva', async () => {
+  it('conta o início sem resposta, até a pessoa descartar o que enviou', async () => {
+    api.iniciarEnvioDeDocumento.mockReturnValue(of(falhaDaApi(503)));
+
+    await enviarOLaudo();
+
+    expect(envio.alterouArquivosNestaAba()).toBe(true);
+    envio.esquecerOQueFoiEnviado();
+    expect(envio.alterouArquivosNestaAba()).toBe(false);
+  });
+
+  it('depois do início sem resposta, o sucesso passa a contar pelo arquivo', async () => {
+    api.iniciarEnvioDeDocumento.mockReturnValueOnce(of(falhaDaApi(503)));
+    await enviarOLaudo();
+
+    await enviarOLaudo();
+
+    expect(envio.alterouArquivosNestaAba()).toBe(true);
+    envio.retirarArquivos([DESTINO.arquivoId]);
+    expect(envio.alterouArquivosNestaAba()).toBe(false);
+  });
+
+  it('deixa de contar o início sem resposta quando a nova tentativa é recusada', async () => {
+    api.iniciarEnvioDeDocumento
+      .mockReturnValueOnce(of(falhaDaApi(503)))
+      .mockReturnValueOnce(of(falhaDaApi(422)));
+    await enviarOLaudo();
+
+    await enviarOLaudo();
+
+    expect(envio.alterouArquivosNestaAba()).toBe(false);
+  });
+
+  it('conta o arquivo removido no sucesso e na falta de resposta conclusiva', async () => {
     api.removerArquivoDeDocumento.mockReturnValueOnce(of(okResult(undefined)));
     await envio.remover(DESTINO.arquivoId);
-    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId]);
+    expect(envio.alterouArquivosNestaAba()).toBe(true);
+    envio.retirarArquivos([DESTINO.arquivoId]);
+    expect(envio.alterouArquivosNestaAba()).toBe(false);
 
     api.removerArquivoDeDocumento.mockReturnValueOnce(of(falhaDaApi(503)));
     await envio.remover('arquivo-2');
 
-    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId, 'arquivo-2']);
+    expect(envio.alterouArquivosNestaAba()).toBe(true);
   });
 
-  it('mantém os ids alterados nesta aba ao adotar os documentos do servidor', async () => {
+  it('continua contando ao adotar os documentos do servidor', async () => {
     await enviarOLaudo();
 
     envio.adotarDocumentosDoServidor();
 
-    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId]);
+    expect(envio.alterouArquivosNestaAba()).toBe(true);
   });
 
   it('tira da lista e das alterações o arquivo retirado em outra aba, sem contar mudança', async () => {
@@ -114,7 +150,7 @@ describe('o que o envio confirmou e retirou nesta página', () => {
 
     expect(envio.arquivos()).toEqual([]);
     expect(envio.alteracoes().get(DESTINO.arquivoId)).toEqual({ tipo: 'RETIRADO' });
-    expect(envio.arquivosAlteradosNestaAba().size).toBe(0);
+    expect(envio.alterouArquivosNestaAba()).toBe(false);
     expect(envio.mudancas()).toBe(mudancas);
   });
 
@@ -122,7 +158,7 @@ describe('o que o envio confirmou e retirou nesta página', () => {
     envio.retirarArquivos(['arquivo-do-servidor']);
 
     expect(envio.alteracoes().get('arquivo-do-servidor')).toEqual({ tipo: 'RETIRADO' });
-    expect(envio.arquivosAlteradosNestaAba().size).toBe(0);
+    expect(envio.alterouArquivosNestaAba()).toBe(false);
   });
 
   it('mantém como alteração desta aba o arquivo retirado após remoção sem resposta', async () => {
@@ -135,6 +171,6 @@ describe('o que o envio confirmou e retirou nesta página', () => {
     expect([...destaAba]).toEqual([DESTINO.arquivoId]);
     expect(envio.arquivos()).toEqual([]);
     expect(envio.alteracoes().get(DESTINO.arquivoId)).toEqual({ tipo: 'RETIRADO' });
-    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId]);
+    expect(envio.alterouArquivosNestaAba()).toBe(true);
   });
 });
