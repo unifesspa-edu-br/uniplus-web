@@ -50,8 +50,11 @@ describe('conclusão e reabertura da pré-análise', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   const conclusao = () => tela.um('sel-conclusao-da-pre-analise');

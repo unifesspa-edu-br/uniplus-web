@@ -48,8 +48,8 @@ describe('Motivo na configuração própria', () => {
     tela.appendChild(motivo);
   });
   afterEach(() => {
-    passo.controller.verify();
     tela.remove();
+    passo.controller.verify();
   });
   it('mantém a ação disponível sem impedimento', () => {
     passo.store.salvando.set(true);

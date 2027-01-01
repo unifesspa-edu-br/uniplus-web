@@ -49,8 +49,8 @@ describe('confirmação do fim da importação', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     vi.useRealTimers();
+    controller.verify();
   });
 
   const host = (): HTMLElement => fixture.nativeElement as HTMLElement;

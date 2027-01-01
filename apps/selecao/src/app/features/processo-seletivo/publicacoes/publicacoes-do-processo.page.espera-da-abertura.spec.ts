@@ -15,8 +15,8 @@ describe('Espera da abertura', () => {
     pagina = new PaginaDePublicacoes();
   });
   afterEach(() => {
-    pagina.controller.verify();
     vi.restoreAllMocks();
+    pagina.controller.verify();
   });
 
   async function preparar(): Promise<HTMLButtonElement[]> {

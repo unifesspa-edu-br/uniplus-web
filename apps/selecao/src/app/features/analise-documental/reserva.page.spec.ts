@@ -24,9 +24,9 @@ describe('reserva na lista de cadastros', () => {
     http = montar().http;
   });
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   it('permite assumir o cadastro reservado a quem lê', async () => {

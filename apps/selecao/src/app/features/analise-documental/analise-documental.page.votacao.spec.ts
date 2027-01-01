@@ -60,9 +60,9 @@ describe('AnaliseDocumentalPage — banca que decide por votação', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   it('diz a situação da votação de cada cadastro', async () => {

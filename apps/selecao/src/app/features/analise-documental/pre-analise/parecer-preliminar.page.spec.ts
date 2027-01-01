@@ -33,8 +33,11 @@ describe('parecer preliminar', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   const area = () => tela.um('sel-parecer-preliminar section');

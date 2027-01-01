@@ -223,9 +223,12 @@ export class TelaDoCadastro<T> {
   }
 
   desmontar(): void {
-    this.http.verify();
-    this.fixture.destroy();
-    document.body.replaceChildren();
+    try {
+      this.http.verify();
+    } finally {
+      this.fixture.destroy();
+      document.body.replaceChildren();
+    }
   }
 }
 

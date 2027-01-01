@@ -38,8 +38,8 @@ describe('BancasCadastradasDaFaseComponent', () => {
   });
 
   afterEach(() => {
-    http.verify();
     raiz.remove();
+    http.verify();
   });
 
   async function montar(analises = [analiseComBancas()]): Promise<void> {

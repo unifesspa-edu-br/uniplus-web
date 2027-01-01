@@ -51,8 +51,8 @@ describe('Município que rege os prazos', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
+    http.verify();
   });
 
   function campo(): HTMLInputElement {

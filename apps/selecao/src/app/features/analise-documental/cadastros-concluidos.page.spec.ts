@@ -25,9 +25,9 @@ describe('AnaliseDocumentalPage — cadastros concluídos', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   const celulas = (fixture: Fixture, rotulo: string): (string | undefined)[] =>

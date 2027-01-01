@@ -31,8 +31,8 @@ describe('Escolha entre documentos confirmados', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     vi.restoreAllMocks();
+    controller.verify();
   });
 
   function botoes(indice: number): HTMLButtonElement[] {

@@ -243,8 +243,11 @@ describe('foco na nova tentativa dos dados compartilhados', () => {
 
   afterEach(() => {
     document.body.replaceChildren();
-    controller.verify();
-    TestBed.resetTestingModule();
+    try {
+      controller.verify();
+    } finally {
+      TestBed.resetTestingModule();
+    }
   });
 
   async function falharDados(): Promise<void> {

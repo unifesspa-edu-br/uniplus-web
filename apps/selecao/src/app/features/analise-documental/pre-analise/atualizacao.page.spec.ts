@@ -9,8 +9,11 @@ describe('atualização na pré-análise', () => {
     tela = new TelaDaPreAnalise();
   });
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('conserva o texto e usa o ETag novo para gravar', async () => {

@@ -26,8 +26,8 @@ describe('NotasDoEnemPage: fim da importação', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
+    controller.verify();
   });
 
   it('consulta a situação da etapa para quem consulta o retorno', async () => {

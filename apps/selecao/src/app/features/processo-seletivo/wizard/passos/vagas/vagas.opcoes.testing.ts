@@ -91,8 +91,8 @@ function diante(passo: PassoDeVagas, tela: HTMLElement): PassoDeOpcoesDeCurso {
 }
 
 function encerrar(passo: PassoDeVagas, tela: HTMLElement): void {
-  passo.controller.verify();
   tela.remove();
+  passo.controller.verify();
 }
 
 function escolherNumero(

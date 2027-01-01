@@ -191,8 +191,8 @@ describe('Identificadores e descrições da página', () => {
     pagina = new PaginaDePublicacoes();
   });
   afterEach(() => {
-    pagina.controller.verify();
     vi.restoreAllMocks();
+    pagina.controller.verify();
   });
 
   it('verifica carregamento e rascunho', async () => {

@@ -21,8 +21,11 @@ describe('leitura que mostra o rascunho gravado por outra aba', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   async function relerCom(

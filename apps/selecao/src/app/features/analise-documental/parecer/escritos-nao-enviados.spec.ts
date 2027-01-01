@@ -6,8 +6,11 @@ describe('escritos não enviados', () => {
   let tela: ParecerNaTela | undefined;
 
   afterEach(() => {
-    tela?.desmontar();
-    vi.restoreAllMocks();
+    try {
+      tela?.desmontar();
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('parecer e devolução não são gravados no armazenamento do navegador', async () => {

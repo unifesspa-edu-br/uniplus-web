@@ -95,8 +95,8 @@ describe('Motivo no quadro de vagas', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     tela.remove();
+    controller.verify();
   });
 
   it('libera a tabela e os botões sem impedimento', () => {

@@ -63,9 +63,9 @@ describe('o acesso à banca termina na lista de cadastros', () => {
   });
 
   afterEach(() => {
-    http.verify({ ignoreCancelled: true });
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify({ ignoreCancelled: true });
   });
 
   const guardados = (...outros: string[]) =>

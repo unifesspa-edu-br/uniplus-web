@@ -33,8 +33,8 @@ describe('Edital do ato da versão vigente', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     vi.restoreAllMocks();
+    controller.verify();
   });
 
   async function abrirConsulta(situacao: SituacaoDoProcessoSeletivoCodigo): Promise<void> {

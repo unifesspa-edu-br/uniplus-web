@@ -41,8 +41,8 @@ describe('NotasDoEnemDoProcesso: envios da edição da importação', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     capacidadesDaTela.set(TODAS_AS_CAPACIDADES);
+    controller.verify();
   });
 
   it('consulta os envios do retorno com acesso', async () => {

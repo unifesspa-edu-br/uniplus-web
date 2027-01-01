@@ -71,9 +71,9 @@ describe('AnaliseDocumentalPage — reexames da banca', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   const raiz = (fixture: Fixture) => fixture.nativeElement as HTMLElement;

@@ -37,8 +37,8 @@ describe('IndicacaoDaBancaPage', () => {
   let pagina: PaginaMontada;
 
   afterEach(() => {
-    pagina.http.verify();
     vi.restoreAllMocks();
+    pagina.http.verify();
   });
 
   const tela = (): string => textoDe(pagina.fixture);

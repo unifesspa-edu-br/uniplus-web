@@ -38,9 +38,9 @@ describe('AnaliseDocumentalPage — assumir', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   const assumir = (fixture: Fixture, indice = 0): HTMLButtonElement =>

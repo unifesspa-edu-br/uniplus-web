@@ -26,8 +26,11 @@ describe('desfechos da gravação do rascunho', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   async function enviarOPrimeiro() {

@@ -53,9 +53,9 @@ describe('AnaliseDocumentalPage — atribuir e redistribuir', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
     document.body.replaceChildren();
+    http.verify();
   });
 
   async function prontoParaEnviar(regras = resumoDeQuemConduz()): Promise<Fixture> {

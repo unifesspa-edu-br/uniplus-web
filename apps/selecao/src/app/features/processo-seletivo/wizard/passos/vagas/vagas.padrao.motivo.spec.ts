@@ -93,8 +93,8 @@ describe('VagasPassoComponent — regra determina o rol de modalidades', () => {
   });
 
   afterEach(() => {
-    controller.verify();
     tela.remove();
+    controller.verify();
   });
 
   it('nomeia o grupo do padrão durante gravação', () => {

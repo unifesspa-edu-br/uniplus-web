@@ -44,8 +44,11 @@ describe.each(['pré-análise', 'parecer'] as const)('arquivo reenviado na %s', 
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('mostra a marca com o nome de cada documento indicado', () => {

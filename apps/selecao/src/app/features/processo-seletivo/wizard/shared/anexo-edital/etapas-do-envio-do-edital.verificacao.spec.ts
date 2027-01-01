@@ -49,8 +49,8 @@ describe('verificação do envio do edital', () => {
   });
 
   afterEach(() => {
-    http.verify();
     vi.useRealTimers();
+    http.verify();
   });
 
   function verificarEdital(): void {

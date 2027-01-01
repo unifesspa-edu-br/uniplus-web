@@ -23,7 +23,6 @@ describe('CronogramaPassoComponent: a regra de homologação na gravação', () 
   beforeEach(() =>
     vi.stubGlobal('structuredClone', (valor: unknown) => JSON.parse(JSON.stringify(valor))),
   );
-  afterEach(() => vi.unstubAllGlobals());
   let componente: ContextoDoCronograma['componente'];
   let cronograma: ContextoDoCronograma['cronograma'];
   let store: ContextoDoCronograma['store'];
@@ -49,6 +48,7 @@ describe('CronogramaPassoComponent: a regra de homologação na gravação', () 
       comUmaEtapa,
     } = tela);
   });
+  afterEach(() => vi.unstubAllGlobals());
 
   const regrasDoCorpo = (corpo: unknown): unknown[] =>
     (corpo as { regraDeHomologacao: unknown }[]).map((fase) => fase.regraDeHomologacao);

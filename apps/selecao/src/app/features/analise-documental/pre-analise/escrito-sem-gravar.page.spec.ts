@@ -54,8 +54,11 @@ describe('o que a pessoa escreveu e não foi gravado', () => {
   });
 
   afterEach(() => {
-    tela.desmontar();
-    vi.useRealTimers();
+    try {
+      tela.desmontar();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   const porCopiar = () => tela.um('sel-textos-nao-gravados').textContent ?? '';

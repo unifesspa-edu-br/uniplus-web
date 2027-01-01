@@ -39,8 +39,8 @@ describe('PropostaComponent', () => {
     }),
   );
   afterEach(() => {
-    TestBed.inject(HttpTestingController).verify();
     vi.restoreAllMocks();
+    TestBed.inject(HttpTestingController).verify();
   });
 
   it('mostra a proposta e a última devolução', () => {
