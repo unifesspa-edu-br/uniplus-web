@@ -36,6 +36,8 @@
       [erros]="erros().conferencia"
       [desativada]="travado()"
     />
+  } @else if (cadastro().itensDeConferencia.length === 0) {
+    <p>Análise sem lista de conferência.</p>
   }
   @if (estado.cabeAceite()) {
     <sel-bloco-do-aceite

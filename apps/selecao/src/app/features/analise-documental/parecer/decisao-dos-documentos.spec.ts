@@ -1,4 +1,8 @@
-import { type PedidoDeParecerDto, SituacaoDaEntregaCodigo } from '@uniplus/shared-data/selecao';
+import {
+  type PedidoDeParecerDto,
+  SituacaoDaEntregaCodigo,
+  SituacaoDoCadastroCodigo,
+} from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,7 +10,7 @@ import { ConfirmacaoDeSaida } from '../../processo-seletivo/wizard/shared/saida-
 import { IDENTIDADE, RENDA, item } from '../cadastro/cadastro.testing';
 import { cadastroDaPessoa } from '../cadastro/dados-da-pessoa.testing';
 import { AVISO_DE_VINCULO_NAO_VERIFICADO } from '../cadastro/documento-do-cadastro';
-import { ParecerNaTela, cadastroAberto } from './parecer.testing';
+import { PARECER, ParecerNaTela, cadastroAberto } from './parecer.testing';
 
 describe('decisão dos documentos', () => {
   let tela: ParecerNaTela;
@@ -215,12 +219,44 @@ describe('decisão dos documentos', () => {
     expect(
       Array.from(grupo.querySelectorAll('label'), (rotulo) => rotulo.textContent?.trim()),
     ).toEqual(['Atendido', 'Não atendido', 'Não se aplica']);
+    expect(tela.texto()).not.toContain('Análise sem lista de conferência.');
   });
 
-  it('sem lista de conferência essa parte não aparece', async () => {
+  it('sem lista de conferência, avisa sem título nem itens e envia o parecer sem marcações', async () => {
     await tela.abrir();
 
+    expect(tela.texto()).toContain('Análise sem lista de conferência.');
+    expect(tela.texto()).not.toContain('Lista de conferência');
     expect(tela.todos('sel-lista-de-conferencia')).toHaveLength(0);
+    await tela.aceitarTudo();
+    await tela.registrar();
+
+    const corpo = tela.pedidoDoParecer().request.body as PedidoDeParecerDto;
+    expect(corpo.marcacoes).toEqual([]);
+  });
+
+  it('enquanto o cadastro carrega, o aviso de análise sem lista não aparece', async () => {
+    await tela.assentar();
+
+    expect(tela.texto()).toContain('Carregando o cadastro');
+    expect(tela.texto()).not.toContain('Análise sem lista de conferência.');
+    await tela.responder(cadastroAberto());
+    expect(tela.texto()).toContain('Análise sem lista de conferência.');
+  });
+
+  it('no parecer registrado sem lista de conferência, a tela não avisa', async () => {
+    await tela.abrir(
+      cadastroAberto({
+        situacao: SituacaoDoCadastroCodigo.CONCLUIDA,
+        atribuidaAMim: false,
+        parecerVigente: { ...PARECER, marcacoes: [] },
+        itensDeConferencia: [],
+      }),
+    );
+
+    expect(tela.texto()).toContain('Parecer registrado');
+    expect(tela.texto()).not.toContain('Lista de conferência');
+    expect(tela.texto()).not.toContain('Análise sem lista de conferência.');
   });
 
   const campoDosItens = () =>
