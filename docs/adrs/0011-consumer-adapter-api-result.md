@@ -227,3 +227,7 @@ O 401 leva sempre ao login. O 403 leva a `/acesso-negado`, salvo quando a própr
 ## Emenda 1 (29/11/2026, UNI-REQ-0574)
 
 Com ProblemDetails, o alerta mostra o `title` da API, em qualquer status. Sem ProblemDetails (status 0, rede, tempo esgotado ou resposta sem o corpo de erro da API), o alerta mostra uma única mensagem fixa, definida no shared-core.
+
+## Emenda 2 (01/01/2027)
+
+Quando a renovação do acesso fica sem resposta do servidor de login dentro do prazo, o pedido não sai e recebe um `ProblemDetails` local com o código `uniplus.client.pedido_nao_enviado` e status 424, fora de `CLIENT_PROBLEM_CODES`; consultas e a repetição de um envio que já estava sem confirmação continuam recebendo `network_error` com status 0.
