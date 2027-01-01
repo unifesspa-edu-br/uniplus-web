@@ -41,6 +41,7 @@ export type DecisaoEmLeitura = Pick<
     } @else if (decisao().resultado === codigo.NAO_ACEITO) {
       <p>O motivo e o texto desta decisão não aparecem para quem não pode abrir o documento.</p>
     }
+    <ng-content />
   `,
 })
 export class DecisaoRegistradaComponent {

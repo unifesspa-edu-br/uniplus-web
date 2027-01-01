@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
   ProblemI18nService,
-  STATUS_HTTP,
   textoDaFalhaDaLeitura,
   useApiResource,
   type ApiResult,
@@ -16,13 +15,13 @@ import {
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
-import { ehImpedimentoPorInscricao, ehRecusaDeAcesso } from '../../../acesso/recusa-de-acesso';
-import { CADASTRO_NAO_DISPONIVEL, INSCRITO } from '../../../acesso/textos-da-recusa';
+import { CADASTRO_NAO_DISPONIVEL } from '../../../acesso/textos-da-recusa';
 import {
   respostaDaConsulta,
   type ConclusaoDaConsulta,
   type RespostaDaConsulta,
 } from '../../comum-das-bancas/envio-conferido';
+import { criarRetiradaPorFaltaDeAcesso } from '../retirada-por-falta-de-acesso';
 import type { RetiradaDoCadastro } from './cadastro-retirado.component';
 import { ArquivosVistos } from './arquivos-vistos';
 import { mesmosDados } from './comparacao-do-cadastro';
@@ -48,16 +47,17 @@ export function retiradaPorFimDoAcesso(
   return { titulo, mensagens: [SEM_ACESSO, ...explicacoes] };
 }
 
+const RETIRADA_DO_CADASTRO = criarRetiradaPorFaltaDeAcesso({
+  acessoTerminou: ACESSO_TERMINOU,
+  saiuDaTela: CADASTRO_SAIU,
+  naoDisponivel: CADASTRO_NAO_DISPONIVEL,
+  semAcesso: SEM_ACESSO,
+  volte: VOLTE,
+});
+
 /** O título de quando o cadastro sai da tela sem que um registro tenha sido recusado. */
 export function tituloDaSaida(problema: ProblemDetails): string {
-  return problema.status === STATUS_HTTP.SEM_PERMISSAO ? ACESSO_TERMINOU : CADASTRO_SAIU;
-}
-
-/** O 404 não diz se a pessoa já teve acesso, e a tela também não. */
-function explicacaoDaFaltaDeAcesso(problema: ProblemDetails): string {
-  if (ehImpedimentoPorInscricao(problema)) return INSCRITO;
-  const naoEncontrado = problema.status === STATUS_HTTP.NAO_ENCONTRADO;
-  return naoEncontrado ? `${CADASTRO_NAO_DISPONIVEL} ${VOLTE}` : SEM_ACESSO;
+  return RETIRADA_DO_CADASTRO.tituloDaSaida(problema);
 }
 
 /** A recusa que diz que a pessoa não pode ver o cadastro; nulo nas demais. */
@@ -65,9 +65,7 @@ export function retiradaPorFaltaDeAcesso(
   problema: ProblemDetails | null,
   titulo?: string,
 ): RetiradaDoCadastro | null {
-  if (!ehRecusaDeAcesso(problema)) return null;
-  const mensagens = [explicacaoDaFaltaDeAcesso(problema)];
-  return { titulo: titulo ?? tituloDaSaida(problema), mensagens };
+  return RETIRADA_DO_CADASTRO.retiradaPorFaltaDeAcesso(problema, titulo);
 }
 
 /** A última ação concluída: o que anunciar e para onde o foco vai. */

@@ -16,7 +16,7 @@
     <p class="field__error" tabindex="-1" data-erro-do-documento>{{ erro }}</p>
   }
   @if (semAcesso()) {
-    <p>Você não tem acesso a este documento e por isso não decide sobre ele.</p>
+    <p>{{ semAcessoAoDocumento }}</p>
   } @else {
     <div class="form-grid form-grid--1col" [formGroup]="formulario()">
       <fieldset
