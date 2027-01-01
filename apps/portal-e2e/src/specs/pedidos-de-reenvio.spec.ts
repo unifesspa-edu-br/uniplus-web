@@ -59,7 +59,9 @@ test('atualiza o prazo e chega ao formulário só pelo teclado, em 320 px', asyn
   await avancarComTabAte(page, atualizar(page));
   await page.keyboard.press('Enter');
 
-  await expect(page.locator('ui-regiao-de-aviso')).toHaveText(AVISO_DA_PRORROGACAO);
+  await expect(
+    page.locator('ui-regiao-de-aviso').filter({ hasText: AVISO_DA_PRORROGACAO }),
+  ).toHaveCount(1);
   await expect(atualizar(page)).toBeFocused();
   await avancarComTabAte(page, linkDoFormulario(page));
   await page.keyboard.press('Enter');

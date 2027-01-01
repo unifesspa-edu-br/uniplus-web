@@ -6,6 +6,7 @@ import { acessoNegadoGuard, authGuard, exigeSessao } from '@uniplus/shared-auth/
 export const appRoutes: Routes = [
   {
     path: 'acesso-negado',
+    title: 'Acesso negado',
     canActivate: [acessoNegadoGuard],
     component: AccessDeniedComponent,
     // A raiz do portal leva à consulta pública de processos, alcançável sem
