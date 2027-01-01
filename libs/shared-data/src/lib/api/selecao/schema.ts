@@ -2449,6 +2449,22 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/minhas-designacoes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ListarMinhasDesignacoes"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/motivos-de-decisao": {
         readonly parameters: {
             readonly query?: never;
@@ -5394,6 +5410,14 @@ export interface components {
             readonly bancaQueJulgaORecurso?: null | components["schemas"]["BancaQueJulgaORecursoCodigo"];
             /** @description Itens de conferência da banca, na ordem. Omitir retira os itens; cada item tem chave única na banca e texto de até 500 caracteres. */
             readonly itensDeConferencia?: null | readonly components["schemas"]["ItemDeConferenciaInput"][];
+        };
+        readonly BancaDaMinhaDesignacaoDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly nome: string;
+            readonly tipoDeAnalise: components["schemas"]["TipoDaMinhaBancaDto"];
+            readonly fase: string;
+            readonly etapa: null | string;
         };
         readonly BancaDaPessoaDto: {
             /** Format: uuid */
@@ -12261,6 +12285,21 @@ export interface components {
             readonly marcacoes: readonly components["schemas"]["MarcacaoDoParecerDto"][];
             readonly observacao: string;
         };
+        readonly MinhaDesignacaoDto: {
+            /** Format: uuid */
+            readonly designacaoId: string;
+            readonly processo: components["schemas"]["ProcessoDaMinhaDesignacaoDto"];
+            readonly banca: null | components["schemas"]["BancaDaMinhaDesignacaoDto"];
+            readonly funcao: components["schemas"]["FuncaoNaBanca"];
+            readonly titularidade: components["schemas"]["TitularidadeNaBanca"];
+            readonly portaria: components["schemas"]["PortariaDaMinhaDesignacaoDto"];
+            /** Format: date-time */
+            readonly vigenteDe: string;
+            /** Format: date-time */
+            readonly vigenteAte: null | string;
+            readonly situacao: components["schemas"]["SituacaoDaMinhaDesignacao"];
+            readonly estaSubstituindo: boolean;
+        };
         readonly MinhaInscricaoDto: {
             /** Format: uuid */
             readonly inscricaoId: string;
@@ -13530,6 +13569,11 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
         };
+        readonly PortariaDaMinhaDesignacaoDto: {
+            readonly numero: string;
+            /** Format: date */
+            readonly data: null | string;
+        };
         readonly PortariaDto: {
             /** Format: uuid */
             readonly id: string;
@@ -13812,6 +13856,11 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             readonly nome: string;
+        };
+        readonly ProcessoDaMinhaDesignacaoDto: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly nome: null | string;
         };
         readonly ProcessoNoComprovanteDto: {
             /** Format: uuid */
@@ -15247,6 +15296,19 @@ export interface components {
             /** Format: date-time */
             readonly conferidoEm: string;
         };
+        readonly SituacaoDaMinhaDesignacao: {
+            readonly codigo: components["schemas"]["SituacaoDaMinhaDesignacaoCodigo"];
+            readonly rotulo: string;
+        };
+        /**
+         * @description - `REVOGADA`: Revogada
+         *     - `AINDA_NAO_COMECOU`: Ainda não começou
+         *     - `ENCERRADA`: Encerrada
+         *     - `SUBSTITUIDA`: Substituída
+         *     - `EM_EXERCICIO`: Em exercício
+         * @enum {string}
+         */
+        readonly SituacaoDaMinhaDesignacaoCodigo: SituacaoDaMinhaDesignacaoCodigo;
         readonly SituacaoDaOfertaNoCalculo: {
             readonly codigo: components["schemas"]["SituacaoDaOfertaNoCalculoCodigo"];
             readonly rotulo: string;
@@ -15844,6 +15906,10 @@ export interface components {
          * @enum {string}
          */
         readonly TipoDaDataDeReferenciaCodigo: TipoDaDataDeReferenciaCodigo;
+        readonly TipoDaMinhaBancaDto: {
+            readonly codigo: string;
+            readonly nome: string;
+        };
         readonly TipoDeBanca: {
             readonly codigo: components["schemas"]["TipoDeBancaCodigo"];
             readonly rotulo: string;
@@ -31587,6 +31653,53 @@ export interface operations {
             };
         };
     };
+    readonly ListarMinhasDesignacoes: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description OK */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.minhas-designacoes.v1+json": readonly components["schemas"]["MinhaDesignacaoDto"][];
+                };
+            };
+            /** @description Requisição não autenticada — token ausente ou inválido (a rota exige autenticação). Também emitido quando o principal é exigido e não está presente (uniplus.idempotency.principal_requerido). */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Acceptable */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     readonly ListarMotivosDeDecisao: {
         readonly parameters: {
             readonly query?: {
@@ -44067,6 +44180,13 @@ export enum SituacaoDaEntregaCodigo {
     ENTREGUE = "ENTREGUE",
     NAO_ENTREGUE = "NAO_ENTREGUE",
     ENTREGUE_SEM_ACESSO = "ENTREGUE_SEM_ACESSO"
+}
+export enum SituacaoDaMinhaDesignacaoCodigo {
+    REVOGADA = "REVOGADA",
+    AINDA_NAO_COMECOU = "AINDA_NAO_COMECOU",
+    ENCERRADA = "ENCERRADA",
+    SUBSTITUIDA = "SUBSTITUIDA",
+    EM_EXERCICIO = "EM_EXERCICIO"
 }
 export enum SituacaoDaOfertaNoCalculoCodigo {
     CONCLUIDA = "CONCLUIDA",
