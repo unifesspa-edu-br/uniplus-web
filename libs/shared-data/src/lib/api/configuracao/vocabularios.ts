@@ -1,11 +1,4 @@
-import {
-  InjectionToken,
-  computed,
-  inject,
-  untracked,
-  type Provider,
-  type Signal,
-} from '@angular/core';
+import { InjectionToken, computed, inject, type Provider, type Signal } from '@angular/core';
 import type { TipoDeCampoCodigo } from './schema';
 import { TiposBancaApi, type PapelDaBanca } from './tipos-banca.api';
 import { TiposDeDecisaoApi, type TipoDeDecisao } from './tipos-de-decisao.api';
@@ -114,23 +107,6 @@ function lerPorTipoDeCampo(
   );
 }
 
-/**
- * Lista vazia é resposta válida aqui, então o `carregar` de cada vocabulário, que a trata como
- * erro, só serve na primeira vez; depois disso só se repete a leitura que falhou ou foi recusada.
- */
-function carregarSoOQueFalta(todos: readonly Vocabulario<TipoDeRestricaoDeValor>[]): () => void {
-  const iniciados = new Set<Vocabulario<TipoDeRestricaoDeValor>>();
-  return () =>
-    todos.forEach((vocabulario) => {
-      if (!iniciados.has(vocabulario)) {
-        iniciados.add(vocabulario);
-        vocabulario.carregar();
-      } else if (untracked(vocabulario.recusada)) {
-        vocabulario.recarregar();
-      }
-    });
-}
-
 function reunir(
   vocabularios: PorTipoDeCampo<Vocabulario<TipoDeRestricaoDeValor>>,
 ): VocabulariosDeTiposDeRestricao {
@@ -140,7 +116,7 @@ function reunir(
     listas: computed(() => porTipoDeCampo((tipo) => vocabularios[tipo].itens())),
     carregando: computed(() => todos.some((vocabulario) => vocabulario.carregando())),
     erro: computed(() => todos.find((vocabulario) => vocabulario.recusada())?.erro() ?? null),
-    carregar: carregarSoOQueFalta(todos),
+    carregar: () => todos.forEach((vocabulario) => vocabulario.carregar()),
   };
 }
 
