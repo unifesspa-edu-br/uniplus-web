@@ -12,7 +12,7 @@ import {
   DocumentoDoResultadoApi,
   SituacaoDoDocumentoDoResultadoCodigo,
   type DocumentoDoResultadoDto,
-  type ItemDoResultado,
+  type OrigemDoDocumento,
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 
@@ -31,7 +31,7 @@ export class DocumentoGerado {
   private readonly api = inject(DocumentoDoResultadoApi);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly leituras = new LeiturasEmOrdem();
-  /** Uma por item: a resposta atrasada do item anterior não mexe na chave do que está aberto. */
+  /** Uma por origem: a resposta atrasada da anterior não mexe na chave da que está aberta. */
   private chave = new ChaveDeSubstituicao();
   private readonly releitura = new ReleituraEnquantoProcessa(
     () => void this.ler(),
@@ -39,7 +39,7 @@ export class DocumentoGerado {
     inject(DestroyRef),
     RITMO_DA_GERACAO,
   );
-  private item: ItemDoResultado | null = null;
+  private origem: OrigemDoDocumento | null = null;
   private documentoId: string | null = null;
 
   private readonly ultimoDocumento = signal<DocumentoDoResultadoDto | null>(null);
@@ -61,8 +61,8 @@ export class DocumentoGerado {
     inject(DestroyRef).onDestroy(() => this.leituras.descartar());
   }
 
-  abrir(item: ItemDoResultado): void {
-    this.item = item;
+  abrir(origem: OrigemDoDocumento): void {
+    this.origem = origem;
     this.esquecer();
     this.chave = new ChaveDeSubstituicao();
     this.emPedido.set(false);
@@ -89,23 +89,23 @@ export class DocumentoGerado {
   }
 
   async ler(): Promise<void> {
-    const item = this.item;
+    const origem = this.origem;
     const documentoId = this.documentoId;
-    if (item === null || documentoId === null || this.emPedido()) return;
+    if (origem === null || documentoId === null || this.emPedido()) return;
     const aindaVale = this.leituras.iniciar();
     this.emLeitura.set(true);
-    const resposta = await firstValueFrom(this.api.consultar(item, documentoId));
+    const resposta = await firstValueFrom(this.api.consultar(origem, documentoId));
     if (!aindaVale()) return;
     this.receber(resposta);
     this.emLeitura.set(false);
   }
 
   async gerar(): Promise<void> {
-    const item = this.item;
-    if (item === null || this.emPedido()) return;
+    const origem = this.origem;
+    if (origem === null || this.emPedido()) return;
     const aindaVale = this.comecarPedido();
-    const { resultado } = await comChave(this.chave, item, (contexto) =>
-      this.api.pedirGeracao(item, contexto),
+    const { resultado } = await comChave(this.chave, origem, (contexto) =>
+      this.api.pedirGeracao(origem, contexto),
     );
     if (!aindaVale()) return;
     this.emPedido.set(false);

@@ -1,10 +1,10 @@
-@if (!publicado()) {
+@if (!publicado() && recebeAssinado()) {
   <sel-orientacao-para-assinar [assinantes]="assinantes()" />
 }
 
 <section aria-labelledby="resultado-arquivos-titulo">
   <h2 #titulo id="resultado-arquivos-titulo" tabindex="-1">
-    {{ publicado() ? 'Arquivos do resultado' : 'Arquivos para assinar' }}
+    {{ tituloDosArquivos() }}
   </h2>
 
   @if (!acesso()) {

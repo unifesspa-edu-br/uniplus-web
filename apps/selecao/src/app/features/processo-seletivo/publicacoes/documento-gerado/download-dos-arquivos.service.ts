@@ -4,6 +4,7 @@ import {
   ArquivoAssinadoApi,
   DocumentoDoResultadoApi,
   type ItemDoResultado,
+  type OrigemDoDocumento,
 } from '@uniplus/shared-data/selecao';
 import { EmptyError, Subject, firstValueFrom, takeUntil } from 'rxjs';
 
@@ -18,12 +19,13 @@ export const PAUSA_ENTRE_DOWNLOADS_EM_MS = 1000;
 export interface ArquivoParaBaixar {
   readonly id: string;
   readonly nome: string;
-  readonly assinadoId?: string;
+  /** Quando se quer o PDF assinado desta parte, que só o item do edital recebe. */
+  readonly assinadoAPedir?: { readonly item: ItemDoResultado; readonly id: string };
 }
 
 /** Os arquivos de um documento, na ordem em que se baixam. */
 export interface FilaDeDownload {
-  readonly item: ItemDoResultado;
+  readonly origem: OrigemDoDocumento;
   readonly documentoId: string;
   readonly arquivos: readonly ArquivoParaBaixar[];
 }
@@ -127,9 +129,12 @@ export class DownloadDosArquivos {
     }
   }
 
-  private pedirAcesso({ item, documentoId }: FilaDeDownload, arquivo: ArquivoParaBaixar) {
-    return arquivo.assinadoId === undefined
-      ? this.api.acessarArquivo(item, documentoId, arquivo.id)
-      : this.assinados.acessar({ item, documentoId, arquivoId: arquivo.id }, arquivo.assinadoId);
+  private pedirAcesso({ origem, documentoId }: FilaDeDownload, arquivo: ArquivoParaBaixar) {
+    const { id: arquivoId, assinadoAPedir } = arquivo;
+    if (assinadoAPedir === undefined) {
+      return this.api.acessarArquivo(origem, documentoId, arquivoId);
+    }
+    const { item, id } = assinadoAPedir;
+    return this.assinados.acessar({ item, documentoId, arquivoId }, id);
   }
 }

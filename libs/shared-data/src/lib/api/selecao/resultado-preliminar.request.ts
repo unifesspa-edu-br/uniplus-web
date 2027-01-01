@@ -4,7 +4,8 @@ import { janelaDaPagina, withVendorMime, type JanelaDaPagina } from '@uniplus/sh
 import type { ChamadaDoResultado } from './resultado-preliminar.contrato';
 import { rotasDoProcesso } from './rotas-do-processo';
 
-function rotaDoResultado(
+/** O endereço do resultado preliminar de uma chamada e do que fica abaixo dele. */
+export function rotaDoResultado(
   basePath: string,
   { processoId, faseId, chamadaId, produtoId }: ChamadaDoResultado,
   ...resto: readonly string[]

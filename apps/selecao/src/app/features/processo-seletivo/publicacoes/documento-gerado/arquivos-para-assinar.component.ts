@@ -13,6 +13,8 @@ import {
 import type {
   ArquivoDoDocumentoDoResultadoDto,
   DocumentoDoResultadoDto,
+  ItemDoResultado,
+  OrigemDoDocumento,
 } from '@uniplus/shared-data/selecao';
 import { AlertComponent } from '@uniplus/shared-ui/components';
 import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
@@ -36,6 +38,16 @@ import { pedeAssinatura } from './parte-do-arquivo';
 /** O `id` do texto que diz qual download está em curso. */
 const ID_DO_ANDAMENTO = 'resultado-andamento-do-download';
 
+interface ContextoDoEnvio {
+  readonly item: ItemDoResultado | null;
+  readonly documentoId: string;
+}
+
+const mesmoContexto = (a: ContextoDoEnvio, b: ContextoDoEnvio): boolean =>
+  a.documentoId === b.documentoId &&
+  a.item?.processoSeletivoId === b.item?.processoSeletivoId &&
+  a.item?.produtoId === b.item?.produtoId;
+
 function textoDoDownload({ posicao, total }: DownloadEmCurso): string {
   return total === 1 ? 'Baixando o arquivo…' : `Baixando ${posicao + 1} de ${total}…`;
 }
@@ -45,7 +57,10 @@ function textoDoFim(total: number): string {
   return `Foram pedidos ${total} arquivos. Confira se os ${total} estão na sua pasta de downloads.`;
 }
 
-/** Os arquivos gerados para assinar: como assinar, e o download de um ou de todos. */
+/**
+ * Os arquivos gerados de um documento, com o download de um ou de todos. No item do edital, que
+ * recebe o PDF assinado, vêm também como assinar e o envio.
+ */
 @Component({
   selector: 'sel-arquivos-para-assinar',
   standalone: true,
@@ -60,8 +75,7 @@ export class ArquivosParaAssinarComponent {
   protected readonly envio = inject(EnvioDoAssinado);
   protected readonly pedeAssinatura = pedeAssinatura;
 
-  readonly processoId = input.required<string>();
-  readonly produtoId = input.required<string>();
+  readonly origem = input.required<OrigemDoDocumento>();
   /** O documento pronto: só ele tem arquivos. */
   readonly documento = input.required<DocumentoDoResultadoDto>();
   readonly podeBaixar = input(false);
@@ -77,16 +91,31 @@ export class ArquivosParaAssinarComponent {
   protected readonly recusaDoArquivo = this.download.recusaDoArquivo;
   protected readonly ocupado = computed(() => this.download.andamento() !== null);
   protected readonly assinantes = computed(() => nomesNaOrdemDeAssinar(this.documento()));
-  protected readonly partes = computed(() => this.envio.documento()?.arquivos ?? []);
+  /** Só o item do edital recebe, por aqui, o PDF assinado. */
+  private readonly item = computed(() => {
+    const origem = this.origem();
+    return 'chamadaId' in origem ? null : origem;
+  });
+  protected readonly recebeAssinado = computed(() => this.item() !== null);
+  /** Sem envio do assinado não há o que atualizar: vale o documento recebido. */
+  private readonly atual = computed(() =>
+    this.recebeAssinado() ? this.envio.documento() : this.documento(),
+  );
+  protected readonly tituloDosArquivos = computed(() => {
+    if (this.publicado()) return 'Arquivos do resultado';
+    return this.recebeAssinado() ? 'Arquivos para assinar' : 'Arquivos da lista';
+  });
+  protected readonly partes = computed(() => this.atual()?.arquivos ?? []);
   protected readonly arquivosDisponiveis = computed(() =>
     this.publicado() ? this.partes().filter((parte) => !pedeAssinatura(parte)) : this.partes(),
   );
   protected readonly acesso = computed(
-    () => this.podeBaixar() && this.envio.documento()?.contaPodeAbrirArquivos === true,
+    () => this.podeBaixar() && this.atual()?.contaPodeAbrirArquivos === true,
   );
   protected readonly pdfs = computed(() => this.partes().filter(pedeAssinatura));
   protected readonly ofereceEnvio = computed(
     () =>
+      this.recebeAssinado() &&
       !this.publicado() &&
       this.acesso() &&
       this.pdfs().length > 0 &&
@@ -110,22 +139,15 @@ export class ArquivosParaAssinarComponent {
   });
   /** O que descreve cada botão: a orientação e, durante um download, o que se espera. */
   protected readonly descricao = computed(() => {
-    if (this.publicado()) return this.ocupado() ? ID_DO_ANDAMENTO : null;
+    if (this.publicado() || !this.recebeAssinado()) {
+      return this.ocupado() ? ID_DO_ANDAMENTO : null;
+    }
     return this.ocupado() ? `${ID_DE_COMO_ASSINAR} ${ID_DO_ANDAMENTO}` : ID_DE_COMO_ASSINAR;
   });
   private readonly documentoId = computed(() => this.documento().id);
   private readonly contexto = computed(
-    () => ({
-      processoSeletivoId: this.processoId(),
-      produtoId: this.produtoId(),
-      documentoId: this.documento().id,
-    }),
-    {
-      equal: (a, b) =>
-        a.processoSeletivoId === b.processoSeletivoId &&
-        a.produtoId === b.produtoId &&
-        a.documentoId === b.documentoId,
-    },
+    () => ({ item: this.item(), documentoId: this.documento().id }),
+    { equal: mesmoContexto },
   );
 
   constructor() {
@@ -157,11 +179,12 @@ export class ArquivosParaAssinarComponent {
 
   private acompanharDocumento(): void {
     effect(() => {
-      const { processoSeletivoId, produtoId } = this.contexto();
+      const { item } = this.contexto();
+      if (item === null) return;
       untracked(() => {
         const documento = this.documento();
         this.envio.abrir(
-          { processoSeletivoId, produtoId },
+          item,
           this.podeBaixar() ? documento : { ...documento, contaPodeAbrirArquivos: false },
         );
       });
@@ -177,9 +200,10 @@ export class ArquivosParaAssinarComponent {
   }
 
   protected abrirAssinado(arquivo: ArquivoDoDocumentoDoResultadoDto): void {
-    const assinadoId = arquivo.assinadoConfirmado?.id;
-    if (!assinadoId || !this.acesso()) return;
-    void this.download.baixar(this.fila([{ ...arquivo, assinadoId }]));
+    const id = arquivo.assinadoConfirmado?.id;
+    const item = this.item();
+    if (!id || !item || !this.acesso()) return;
+    void this.download.baixar(this.fila([{ ...arquivo, assinadoAPedir: { item, id } }]));
   }
 
   protected continuar(fila: FilaDeDownload, posicao: number): void {
@@ -190,7 +214,6 @@ export class ArquivosParaAssinarComponent {
   }
 
   private fila(arquivos: readonly ArquivoParaBaixar[]): FilaDeDownload {
-    const item = { processoSeletivoId: this.processoId(), produtoId: this.produtoId() };
-    return { item, documentoId: this.documentoId(), arquivos };
+    return { origem: this.origem(), documentoId: this.documentoId(), arquivos };
   }
 }
