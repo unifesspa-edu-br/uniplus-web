@@ -54,6 +54,9 @@
         "libs/shared-ui/src/lib/components/aviso-de-tela-nao-baixada.ts"
       ],
       "@uniplus/shared-ui/sessao": ["libs/shared-ui/src/lib/components/sessao.ts"],
+      "@uniplus/shared-ui/titulo-da-pagina": [
+        "libs/shared-ui/src/lib/components/titulo-da-pagina.ts"
+      ],
       "@uniplus/shared-ui/components": ["libs/shared-ui/src/lib/components/index.ts"],
       "@uniplus/shared-ui/editor-de-texto-formatado": [
         "libs/shared-ui/src/lib/editor-de-texto-formatado/index.ts"
