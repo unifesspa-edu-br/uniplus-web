@@ -50,6 +50,11 @@ export class ComandosDoEnvio {
     return resposta;
   }
 
+  /** A remoção deste arquivo ficou sem resposta e o servidor pode tê-la aplicado. */
+  remocaoSemResposta(arquivoId: string): boolean {
+    return this.chavesDaRemocao.has(arquivoId);
+  }
+
   esquecerRemocoesInconclusivas(): void {
     this.chavesDaRemocao.clear();
   }

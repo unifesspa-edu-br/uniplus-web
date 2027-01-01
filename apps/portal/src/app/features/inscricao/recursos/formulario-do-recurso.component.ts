@@ -128,7 +128,7 @@ export class FormularioDoRecursoComponent {
       arquivos: () => this.documentosNaTela()?.arquivosVisiveis() ?? [],
       disponivel: this.consultaDisponivel,
       formulario: () => this.leitura.documentos(),
-      aoRetirar: (ids) => this.anexos()?.registrarRetiradaEmOutraAba(ids),
+      aoRetirar: (ids) => this.anexos()?.retirarArquivos(ids) ?? new Set<string>(),
     });
     effect(() => {
       if (!this.envio.recusas()) return;
@@ -158,7 +158,7 @@ export class FormularioDoRecursoComponent {
     const anexos = this.anexos();
     if (dados && anexos) {
       const retirados = retiradosEmOutraAba(visiveis, dados);
-      if (retirados.length) anexos.registrarRetiradaEmOutraAba(retirados.map((a) => a.arquivoId));
+      if (retirados.length) anexos.retirarArquivos(retirados.map((a) => a.arquivoId));
     }
     anexos?.adotarDocumentosDoServidor();
     this.documentosAlterados.set(anteriores !== this.idsDosDocumentos());
