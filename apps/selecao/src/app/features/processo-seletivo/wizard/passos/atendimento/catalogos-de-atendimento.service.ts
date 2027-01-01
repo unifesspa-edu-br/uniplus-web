@@ -18,6 +18,7 @@ import {
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 
 import { tituloDoPasso } from '../../shared/titulo-do-passo';
+import { ConsultaDoConjunto } from '../cronograma/catalogos/consulta-do-conjunto';
 
 /**
  * Código oficial da condição PcD no cadastro de Configuração — linha
@@ -60,6 +61,18 @@ export class CatalogosDeAtendimento {
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
 
+  private readonly consultas = {
+    condicoes: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.condicoesApi.listar({ cursor })),
+    ),
+    recursos: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.recursosApi.listar({ cursor })),
+    ),
+    tiposDeficiencia: new ConsultaDoConjunto(() =>
+      coletarPaginas((cursor) => this.tiposApi.listar({ cursor })),
+    ),
+  };
+
   readonly leitura = acompanharLeitura({
     falha: this.erro,
     pendente: this.carregando,
@@ -94,9 +107,9 @@ export class CatalogosDeAtendimento {
 
   private lerCatalogos(): Observable<ResultadosDosCatalogos> {
     return forkJoin({
-      condicoes: coletarPaginas((cursor) => this.condicoesApi.listar({ cursor })),
-      recursos: coletarPaginas((cursor) => this.recursosApi.listar({ cursor })),
-      tiposDeficiencia: coletarPaginas((cursor) => this.tiposApi.listar({ cursor })),
+      condicoes: this.consultas.condicoes.ler(),
+      recursos: this.consultas.recursos.ler(),
+      tiposDeficiencia: this.consultas.tiposDeficiencia.ler(),
     });
   }
 
@@ -111,6 +124,7 @@ export class CatalogosDeAtendimento {
       return;
     }
 
+    Object.values(this.consultas).forEach((consulta) => consulta.esquecer());
     this.condicoes.set(condicoes.data);
     this.recursos.set(recursos.data);
     this.tiposDeficiencia.set(tiposDeficiencia.data);
