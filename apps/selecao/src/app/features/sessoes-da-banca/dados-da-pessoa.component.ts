@@ -15,7 +15,9 @@ import type { ConvocacaoSemSessaoDto, ParticipanteDaSessaoDto } from '@uniplus/s
     @if (pessoa().gmail; as gmail) {
       <div>
         Gmail: {{ gmail }}
-        @if (pessoa().gmailConfirmado === false) {
+        @if (pessoa().gmailConfirmado === true) {
+          <span>— confirmado pela pessoa</span>
+        } @else if (pessoa().gmailConfirmado === false) {
           <span>— ainda não confirmado pela pessoa</span>
         }
       </div>

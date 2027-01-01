@@ -12,6 +12,7 @@ import {
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SessoesDaBancaApi } from '@uniplus/shared-data/selecao';
 import {
+  AlertComponent,
   DialogComponent,
   IndisponivelPeloMotivoDirective,
   RecusaNoDialogoComponent,
@@ -54,6 +55,7 @@ function formularioDaEscolha(
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    AlertComponent,
     DialogComponent,
     IndisponivelPeloMotivoDirective,
     RecusaNoDialogoComponent,
