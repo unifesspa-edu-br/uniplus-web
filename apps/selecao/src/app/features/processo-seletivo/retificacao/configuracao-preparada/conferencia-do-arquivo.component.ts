@@ -7,12 +7,14 @@ import {
   untracked,
 } from '@angular/core';
 import type { ProblemDetails } from '@uniplus/shared-core/http';
+import { AlertComponent } from '@uniplus/shared-ui/components';
 import { CausasNoDocumentoComponent } from '../../recusas-do-documento/causas-no-documento.component';
 import {
   AnaliseDaRetificacao,
   problemaDaAnalise,
   problemaDasRecusas,
 } from '../analise-da-retificacao.service';
+import { AssinantesDasFasesComponent } from './assinantes-das-fases.component';
 import type { FalhaDaPublicacao } from '../falha-local-da-retificacao';
 import { PublicacaoDaRetificacao } from '../publicacao-da-retificacao';
 import { problemaComCampoDeCiclo } from '../recusa-de-ciclo-novo';
@@ -35,7 +37,7 @@ const SEM_NOVA_TENTATIVA = [403, 404, 412];
 @Component({
   selector: 'sel-conferencia-do-arquivo',
   standalone: true,
-  imports: [CausasNoDocumentoComponent],
+  imports: [CausasNoDocumentoComponent, AlertComponent, AssinantesDasFasesComponent],
   // A análise do envio guarda o resultado dela em outra instância.
   providers: [AnaliseDaRetificacao],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,7 +65,7 @@ export class ConferenciaDoArquivoComponent {
     const corpo = this.corpo();
     return !!base && !!corpo && this.analise.corresponde(base.id, corpo, base.etag);
   });
-  private readonly resultado = computed(() => (this.atual() ? this.analise.resultado() : null));
+  protected readonly resultado = computed(() => (this.atual() ? this.analise.resultado() : null));
   private readonly problema = computed(() => {
     const problema = this.atual() ? this.analise.problema() : null;
     return problema && problemaDaAnalise(problema);

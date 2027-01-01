@@ -7,6 +7,18 @@
   @if (partesAlteradas(); as partes) {
     <p>Partes que mudam na versão publicada: {{ partes }}.</p>
   }
+  @if (resultado(); as resultado) {
+    @if (resultado.avisos?.length) {
+      <ui-alert variant="warning">
+        <ul class="u-list">
+          @for (aviso of resultado.avisos; track $index) {
+            <li class="quebra-palavra-longa">{{ aviso.mensagem }}</li>
+          }
+        </ul>
+      </ui-alert>
+    }
+    <sel-assinantes-das-fases [fases]="resultado.assinantesDasFases" />
+  }
   @if (recusas(); as recusas) {
     <sel-causas-no-documento
       [causas]="recusas.errors ?? []"
