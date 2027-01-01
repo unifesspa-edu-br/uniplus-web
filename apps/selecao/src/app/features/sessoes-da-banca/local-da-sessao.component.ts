@@ -14,7 +14,7 @@ import type { SessaoAgendadaDto } from '@uniplus/shared-data/selecao';
       <span>{{ local }}</span>
     } @else if (links().length > 0) {
       <ul class="table-responsive__pilha m-0 list-none p-0">
-        @for (link of links(); track link) {
+        @for (link of links(); track $index) {
           <li>{{ link }}</li>
         }
       </ul>
@@ -43,15 +43,15 @@ export class LocalDaSessaoComponent {
 }
 
 const SITUACOES: Record<string, string> = {
-  POR_CRIAR: 'criando',
-  AGUARDANDO_CONFERENCIA: 'criando',
-  CONFIGURANDO: 'criando',
   PRONTA: 'pronta',
   NAO_CRIADA: 'não criada',
   POR_CANCELAR: 'cancelamento pendente',
   CANCELADA: 'cancelada',
   LINK_INFORMADO: 'link informado à mão',
 };
+export function salaEstaSendoCriada(sala: SessaoAgendadaDto['salaDaEntrevista']): boolean {
+  return !!sala && ['POR_CRIAR', 'AGUARDANDO_CONFERENCIA', 'CONFIGURANDO'].includes(sala.codigo);
+}
 const CONVITES: Record<string, string> = {
   POR_ENVIAR: 'convites por enviar',
   ENVIADOS: 'convites enviados',
@@ -66,7 +66,7 @@ function linhaDaSala(
   convites: SessaoAgendadaDto['convitesDaEntrevista'],
 ): string | null {
   if (!sala) return null;
-  const situacao = SITUACOES[sala.codigo] ?? sala.rotulo;
+  const situacao = salaEstaSendoCriada(sala) ? 'criando' : (SITUACOES[sala.codigo] ?? sala.rotulo);
   const envio =
     sala.codigo === 'PRONTA' && convites ? `, ${CONVITES[convites.codigo] ?? convites.rotulo}` : '';
   return `Sala da ${nome}: ${situacao}${envio}`;
