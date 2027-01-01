@@ -1,10 +1,12 @@
 import type { Page, Request, Route } from '@playwright/test';
 import type {
   ConvocacaoDaInscricaoDto,
+  ManifestacaoDeInteresseDoCandidatoDto,
   MinhaInscricaoDto,
   MotivoDasInscricoesFechadasCodigo,
   SituacaoDoPrazoDeEnvioCodigo,
   SituacaoInscricaoCodigo,
+  SituacaoSemChamadaComPrazoCodigo,
 } from '@uniplus/shared-data/selecao';
 
 const ROTULO_DO_MOTIVO = {
@@ -95,7 +97,7 @@ export function cabecalhosDeCors(pedido: Request): Record<string, string> {
 }
 
 /** Só a leitura e a pré-checagem são simuladas; qualquer outro método segue à rede. */
-function responderLeitura(rota: Route, recurso: string, itens: readonly unknown[]): Promise<void> {
+function responderLeitura(rota: Route, recurso: string, corpo: unknown): Promise<void> {
   const metodo = rota.request().method();
   if (metodo !== 'GET' && metodo !== 'OPTIONS') return rota.fallback();
   const headers = cabecalhosDeCors(rota.request());
@@ -104,27 +106,53 @@ function responderLeitura(rota: Route, recurso: string, itens: readonly unknown[
     status: 200,
     contentType: `application/vnd.uniplus.${recurso}.v1+json`,
     headers,
-    body: JSON.stringify(itens),
+    body: JSON.stringify(corpo),
   });
 }
 
+const CAMINHO_DA_MANIFESTACAO = /\/inscricao\/manifestacao-de-interesse$/;
+const MANIFESTACAO_NAO_PREVISTA: ManifestacaoDeInteresseDoCandidatoDto = {
+  situacaoSemChamada: {
+    codigo: 'NAO_PREVISTA' as SituacaoSemChamadaComPrazoCodigo,
+    rotulo: 'Não prevista',
+  },
+  curso: null,
+  chamadas: [],
+};
+
+/** No contexto, e não na página, para a simulação própria de um teste valer em qualquer ordem. */
+async function simularProcessoSemManifestacao(page: Page): Promise<void> {
+  await page
+    .context()
+    .route(CAMINHO_DA_MANIFESTACAO, (rota) =>
+      responderLeitura(rota, 'manifestacao-de-interesse-do-candidato', MANIFESTACAO_NAO_PREVISTA),
+    );
+}
+
+function leiturasDaLista(
+  inscricoes: readonly MinhaInscricaoDto[],
+  convocacoes: readonly ConvocacaoDaInscricaoDto[],
+) {
+  return [
+    [CAMINHO_DA_LISTA, 'minhas-inscricoes', inscricoes],
+    [CAMINHO_DAS_CONVOCACOES, 'convocacoes-da-inscricao', convocacoes],
+    [CAMINHO_DOS_RESULTADOS, 'resultados-da-inscricao', []],
+    [CAMINHO_DOS_RECURSOS, 'recursos-da-inscricao', []],
+  ] as const;
+}
+
 /**
- * Responde às duas leituras de «Minhas inscrições»: a lista, com as inscrições informadas, e as
- * convocações que a tela consulta para cada inscrição enviada, as mesmas para todas elas.
+ * Responde às leituras de «Minhas inscrições»: a lista, com as inscrições informadas, e o que a
+ * tela consulta para cada inscrição enviada, igual para todas elas.
  */
 export async function simularMinhasInscricoes(
   page: Page,
   inscricoes: readonly MinhaInscricaoDto[],
   convocacoes: readonly ConvocacaoDaInscricaoDto[] = [],
 ): Promise<void> {
-  const leituras = [
-    [CAMINHO_DA_LISTA, 'minhas-inscricoes', inscricoes],
-    [CAMINHO_DAS_CONVOCACOES, 'convocacoes-da-inscricao', convocacoes],
-    [CAMINHO_DOS_RESULTADOS, 'resultados-da-inscricao', []],
-    [CAMINHO_DOS_RECURSOS, 'recursos-da-inscricao', []],
-  ] as const;
-  for (const [caminho, recurso, itens] of leituras) {
-    await page.route(caminho, (rota) => responderLeitura(rota, recurso, itens));
+  await simularProcessoSemManifestacao(page);
+  for (const [caminho, recurso, corpo] of leiturasDaLista(inscricoes, convocacoes)) {
+    await page.route(caminho, (rota) => responderLeitura(rota, recurso, corpo));
   }
 }
 
