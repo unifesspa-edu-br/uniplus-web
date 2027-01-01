@@ -6,7 +6,10 @@ import { blocosColados } from '../support/ritmo-vertical';
 import { medirTransbordoHorizontal } from '../support/rolagem-do-editor';
 import { abrirVagas } from '../support/api-das-vagas';
 import { irAoPasso } from '../support/navega-passo';
+import { CORS_DE_LEITURA } from '../support/processo-mockado';
+import { responder } from '../support/responder';
 import { MODALIDADES_DA_MEDICINA } from '../fixtures/medicina/catalogos-da-medicina';
+import { PROCESSO_DA_MEDICINA } from '../fixtures/vagas-da-medicina';
 
 /**
  * Matriz do Uni+ DS para o passo Vagas, com dez modalidades, em rascunho e consulta.
@@ -103,18 +106,22 @@ test.describe('Vagas — matriz DS @ds', () => {
     page,
   }, info) => {
     await abrirVagas(page, info, { status: 'rascunho', semRegraDoMomento: true });
+    await servirConformidadeDaRevisao(page);
     const grupo = page.getByRole('radiogroup', { name: /^Momento do remanejamento(?:\s|$)/ });
     // O desenho do botão de opção cobre o campo: o clique é no rótulo.
     await marcarAPaginaAberta(page);
     await grupo.locator('label').first().click();
     await expect(grupo.getByRole('radio').first()).toBeChecked();
     await gravarQuadroComARegra(page);
-    const catalogoDaRevisao = page.waitForResponse((resposta) =>
-      resposta.url().includes('tipo=REGRA_MOMENTO_REMANEJAMENTO'),
-    );
+    const pedidosDaRegra: string[] = [];
+    page.on('request', (pedido) => {
+      if (pedido.url().includes('tipo=REGRA_MOMENTO_REMANEJAMENTO'))
+        pedidosDaRegra.push(pedido.url());
+    });
     await irAoPasso(page, 'Revisão e publicação', info);
-    await catalogoDaRevisao;
+    await expect(page.getByText('Nenhuma pendência estrutural.', { exact: true })).toBeVisible();
     expect(await paginaContinuaAberta(page)).toBe(true);
+    expect(pedidosDaRegra).toEqual([]);
 
     await expect(
       page.getByRole('status').filter({ hasText: 'Grave a escolha no passo Vagas.' }),
@@ -193,6 +200,22 @@ test.describe('Vagas — matriz DS @ds', () => {
     });
   });
 });
+
+async function servirConformidadeDaRevisao(page: Page): Promise<void> {
+  const id = PROCESSO_DA_MEDICINA.id;
+  await responder(
+    page,
+    new RegExp(`/api/selecao/processos-seletivos/${id}/conformidade(\\?.*)?$`),
+    { processoSeletivoId: id, itens: [], avisos: [] },
+    CORS_DE_LEITURA,
+  );
+  await responder(
+    page,
+    new RegExp(`/api/selecao/processos-seletivos/${id}/conformidade-legal(\\?.*)?$`),
+    { processoSeletivoId: id, dataReferencia: '2027-01-01', regras: [], avisos: [] },
+    CORS_DE_LEITURA,
+  );
+}
 
 async function gravarQuadroPeloDialogo(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Gravar e avançar' }).click();
