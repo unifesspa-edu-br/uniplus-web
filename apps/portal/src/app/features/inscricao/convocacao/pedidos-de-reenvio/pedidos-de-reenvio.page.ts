@@ -68,6 +68,7 @@ export class PedidosDeReenvioPage {
     processoSeletivoId: this.processoId(),
     convocacaoId: this.convocacaoId(),
   }));
+  private readonly registro = computed(() => `${this.processoId()}|${this.convocacaoId()}`);
 
   /** Só se manda corrigir e enviar quem tem item a corrigir num formulário que aceita envio. */
   protected readonly temOQueEnviar = computed(() => {
@@ -86,6 +87,7 @@ export class PedidosDeReenvioPage {
     pendente: computed(() => this.leitura.estado().tipo === 'carregando'),
     recusada: computed(() => this.leitura.estado().tipo === 'inexistente'),
     recarregar: () => this.leitura.abrir(this.convocacao()),
+    registro: this.registro,
     destino: () => this.host.querySelector('h1'),
   });
 
@@ -93,6 +95,7 @@ export class PedidosDeReenvioPage {
     falha: this.leitura.falhaDaReleitura,
     pendente: this.leitura.relendo,
     recarregar: () => this.leitura.reler(),
+    registro: this.registro,
     destino: () => this.botaoDeAtualizar()?.nativeElement,
   });
 

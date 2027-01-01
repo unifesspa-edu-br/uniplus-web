@@ -66,6 +66,11 @@ export class PaginaDaConvocacao {
     this.irAoEndereco();
   }
 
+  mudarConvocacao(convocacaoId: string): void {
+    this.fixture.componentRef.setInput('convocacaoId', convocacaoId);
+    this.fixture.detectChanges();
+  }
+
   private irAoEndereco(): void {
     this.fixture.componentRef.setInput('processoId', PEDIDO.processoSeletivoId);
     this.fixture.componentRef.setInput('convocacaoId', PEDIDO.convocacaoId);

@@ -52,6 +52,7 @@ export class RecursosDaInscricaoPage {
   protected readonly leitura = lerNaPagina({
     parametros: () => this.processoId(),
     ler: (processoId) => this.api.listar(processoId).pipe(map(desfechoDe)),
+    registro: computed(() => this.processoId()),
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
   protected readonly prazos = computed(

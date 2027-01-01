@@ -11,7 +11,7 @@ import {
   manifestacaoDoCandidatoRequest,
   type ManifestacaoDeInteresseDoCandidatoDto,
 } from '@uniplus/shared-data/selecao';
-import { acompanharLeitura } from '@uniplus/shared-ui/components';
+import { acompanharLeitura, type LeituraAcompanhada } from '@uniplus/shared-ui/components';
 
 function recusaDaConsulta(consulta: UseApiResourceRef<ManifestacaoDeInteresseDoCandidatoDto>) {
   return computed(() => {
@@ -29,18 +29,29 @@ function mensagemDaConsulta(consulta: UseApiResourceRef<ManifestacaoDeInteresseD
       : null;
 }
 
-function acompanharManifestacao(
+function leituraDaManifestacao(
   consulta: UseApiResourceRef<ManifestacaoDeInteresseDoCandidatoDto>,
+  recusa: Signal<string | null>,
   destino: () => HTMLElement | null | undefined,
-) {
-  const recusa = recusaDaConsulta(consulta);
-  const leitura = acompanharLeitura({
+  registro: Signal<string>,
+): LeituraAcompanhada {
+  return acompanharLeitura({
     falha: computed(() => (recusa() ? null : mensagemDaConsulta(consulta))),
     pendente: consulta.isLoading,
     recusada: computed(() => recusa() !== null),
     recarregar: () => consulta.reload(),
+    registro,
     destino,
   });
+}
+
+function acompanharManifestacao(
+  consulta: UseApiResourceRef<ManifestacaoDeInteresseDoCandidatoDto>,
+  destino: () => HTMLElement | null | undefined,
+  processoId: Signal<string>,
+) {
+  const recusa = recusaDaConsulta(consulta);
+  const leitura = leituraDaManifestacao(consulta, recusa, destino, processoId);
   return { consulta, recusa, leitura };
 }
 
@@ -56,5 +67,5 @@ export function lerManifestacao(
     if (prepararContexto && pedido.context) prepararContexto(pedido.context);
     return pedido;
   });
-  return acompanharManifestacao(consulta, destino);
+  return acompanharManifestacao(consulta, destino, processoId);
 }

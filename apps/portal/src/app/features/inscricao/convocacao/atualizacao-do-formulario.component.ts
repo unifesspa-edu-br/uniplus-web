@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import {
   ConferenciaDaGravacaoComponent,
   FalhaDeLeituraComponent,
@@ -31,6 +31,8 @@ import { ReleituraDaConvocacao } from './releitura-da-convocacao';
   `,
 })
 export class AtualizacaoDoFormularioComponent {
+  /** A convocação lida: outra convocação recomeça a nova tentativa. */
+  readonly registro = input<string | null>(null);
   protected readonly releitura = inject(ReleituraDaConvocacao);
   /** O primeiro botão de gravar, que a leitura libera; sem ele, o título da página. */
   protected readonly destino = () =>
@@ -40,6 +42,7 @@ export class AtualizacaoDoFormularioComponent {
     falha: this.releitura.falha,
     pendente: this.releitura.relendo,
     recarregar: () => this.releitura.reler(),
+    registro: this.registro,
     destino: this.destino,
   });
 }

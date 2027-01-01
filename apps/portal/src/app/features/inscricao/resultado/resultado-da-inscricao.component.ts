@@ -58,9 +58,11 @@ export class ResultadoDaInscricaoComponent {
   protected readonly fimDoPrazo = fimDoPrazoPorExtenso;
   protected readonly papel = PapelDaPublicacaoPrevistaCodigo;
 
+  private readonly registro = computed(() => this.processoId());
   protected readonly resultados = lerNaPagina({
     parametros: () => this.processoId(),
     ler: (id) => this.api.listarResultados(id).pipe(map(desfechoDe)),
+    registro: this.registro,
     destino: () => this.host.nativeElement,
   });
   protected readonly documentosDoResultado = documentosDoResultado;
@@ -77,11 +79,13 @@ export class ResultadoDaInscricaoComponent {
         }),
       );
     },
+    registro: this.registro,
     destino: () => this.host.nativeElement,
   });
   protected readonly recursos = lerNaPagina({
     parametros: () => this.processoId(),
     ler: (id) => this.api.listar(id).pipe(map(desfechoDe)),
+    registro: this.registro,
     destino: () => this.host.nativeElement,
   });
   protected readonly prazos = computed(

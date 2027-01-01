@@ -61,6 +61,7 @@ export class AceiteDoConvitePage {
     falha: this.aceite.falha,
     pendente: this.aceite.lendo,
     recarregar: () => this.aceite.ler(),
+    registro: this.aceite.referenciaAtual,
     destino: () => this.host.nativeElement.querySelector('h1'),
   });
 
