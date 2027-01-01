@@ -114,7 +114,7 @@ export class PreenchimentoDasVagasDaRetificacaoComponent {
   }
 
   protected tentarDeNovo(): void {
-    if (this.catalogo.situacao() !== 'pronta') this.catalogo.carregar();
+    if (this.catalogo.situacao() !== 'pronta') this.catalogo.recarregar();
     if (this.distribuicao.situacao() !== 'pronta') this.distribuicao.tentarDeNovo();
   }
 }

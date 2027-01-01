@@ -13,6 +13,8 @@ import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service'
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.service';
 import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
+import { CatalogosDeDistribuicao } from './catalogos-de-distribuicao.service';
+import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { VagasPassoComponent } from './vagas.component';
 import {
   BASE,
@@ -33,6 +35,8 @@ const provedores = [
   GravacaoDoProcesso,
   CatalogoDeDados,
   GravacaoDosCamposPressupostos,
+  CatalogosDeDistribuicao,
+  CatalogoDasRegrasDoPreenchimento,
   { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
   provideHttpClient(withInterceptors([apiResultInterceptor])),
   provideHttpClientTesting(),

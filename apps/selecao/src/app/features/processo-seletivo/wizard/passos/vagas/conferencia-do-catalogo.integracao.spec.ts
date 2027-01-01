@@ -5,6 +5,14 @@ import { GravacaoDasVagas } from './servicos/gravacao-das-vagas.service';
 import { montarPassoDeOpcoes, type PassoDeOpcoesDeCurso } from './vagas.opcoes.testing';
 import { OFERTA } from './vagas.testing';
 
+function situar(
+  catalogo: CatalogoDasRegrasDoPreenchimento,
+  situacao: 'carregando' | 'falhou' | 'pronta',
+): void {
+  catalogo.leitura.carregando.set(situacao === 'carregando');
+  catalogo.leitura.erro.set(situacao === 'falhou' ? 'Falha ao ler as regras.' : null);
+}
+
 let passo: PassoDeOpcoesDeCurso;
 beforeEach(async () => {
   passo = await montarPassoDeOpcoes();
@@ -23,7 +31,7 @@ it.each([
 ] as const)('impede gravação com catálogo %s sem bloco gravável', async (situacao, mensagem) => {
   const catalogo = passo.fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
   catalogo.regras.set([]);
-  catalogo.situacao.set(situacao);
+  situar(catalogo, situacao);
   const gravar = vi.spyOn(passo.fixture.debugElement.injector.get(GravacaoDasVagas), 'gravar');
   const resultado = await passo.componente.persistir();
   expect(resultado.messages).toContain(mensagem);
@@ -32,8 +40,8 @@ it.each([
 
 it('oferece nova tentativa quando o catálogo falha', () => {
   const catalogo = passo.fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
-  catalogo.situacao.set('falhou');
-  const carregar = vi.spyOn(catalogo, 'carregar').mockImplementation(() => undefined);
+  situar(catalogo, 'falhou');
+  const carregar = vi.spyOn(catalogo, 'recarregar').mockImplementation(() => undefined);
   passo.fixture.detectChanges();
   const botao = [...passo.tela.querySelectorAll('button')].find((item) =>
     item.textContent?.includes('Tentar de novo'),
@@ -45,8 +53,8 @@ it('oferece nova tentativa quando o catálogo falha', () => {
 
 it('permite reiniciar o carregamento das regras', () => {
   const catalogo = passo.fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
-  catalogo.situacao.set('carregando');
-  const carregar = vi.spyOn(catalogo, 'carregar').mockImplementation(() => undefined);
+  situar(catalogo, 'carregando');
+  const carregar = vi.spyOn(catalogo, 'recarregar').mockImplementation(() => undefined);
   passo.fixture.detectChanges();
   const botao = [...passo.tela.querySelectorAll('button')].find((item) =>
     item.textContent?.includes('Carregar de novo'),

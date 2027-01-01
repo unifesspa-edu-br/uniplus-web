@@ -97,8 +97,6 @@ interface DonoDaTrocaDeRegra {
   templateUrl: './vagas.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
-    CatalogosDeDistribuicao,
-    CatalogoDasRegrasDoPreenchimento,
     EscolhaDoPreenchimento,
     EstadoDoPassoDeVagas,
     SimulacaoDoQuadro,
