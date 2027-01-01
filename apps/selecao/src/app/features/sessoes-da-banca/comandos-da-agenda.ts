@@ -16,7 +16,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import type { ValoresDaSessao } from './campos-da-sessao';
-import { EnviosDaAgenda, type RegistroEnviado } from './envios-da-agenda';
+import { EnviosDaAgenda, type FaltasEnviadas, type RegistroEnviado } from './envios-da-agenda';
 import { EstadoDaAgenda } from './estado-da-agenda';
 import { MarcacaoDePessoas, type PessoaMarcada } from './marcacao-de-pessoas';
 import {
@@ -27,6 +27,7 @@ import {
 
 export type ComandoDaAgenda =
   | { readonly tipo: 'agendar' }
+  | { readonly tipo: 'registrar-faltas' }
   | { readonly tipo: 'incluir'; readonly sessao: SessaoAgendadaDto }
   | { readonly tipo: 'alterar'; readonly sessao: SessaoAgendadaDto }
   | { readonly tipo: 'informar-links'; readonly sessao: SessaoAgendadaDto }
@@ -128,6 +129,18 @@ export class ComandosDaAgenda {
     this.estado.reler();
     this.focoAposReleitura.update((valor) => valor + 1);
     this.notificacoes.success('Link informado');
+  }
+
+  concluirFaltas({ alvo }: FaltasEnviadas): void {
+    this.marcacao.desmarcarConvocacoes(alvo.pessoas.map(({ convocacaoId }) => convocacaoId));
+    this.devolverOFoco.set(false);
+    this.fechar();
+    this.estado.reler();
+    this.focoAposReleitura.update((valor) => valor + 1);
+    const quantidade = alvo.pessoas.length;
+    this.notificacoes.success(
+      `${quantidade} ${quantidade === 1 ? 'falta registrada' : 'faltas registradas'}`,
+    );
   }
 
   async tentarSalas(sessao: SessaoAgendadaDto, periodo: string): Promise<void> {

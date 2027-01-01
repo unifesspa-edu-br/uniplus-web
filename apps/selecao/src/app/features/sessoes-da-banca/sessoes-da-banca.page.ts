@@ -25,6 +25,7 @@ import { rotaDoAcompanhamento } from '../acompanhamento/processo/aba-do-processo
 import { focoPerdido } from '../acompanhamento/bancas/foco-perdido';
 import { AgendarDialogComponent } from './agendar-dialog.component';
 import { AlterarDialogComponent } from './alterar-dialog.component';
+import { BotaoDeFaltasComponent } from './botao-de-faltas.component';
 import { ChamadasDaAgendaComponent } from './chamadas-da-agenda.component';
 import { ComandosDaAgenda } from './comandos-da-agenda';
 import { EnviosDaAgenda } from './envios-da-agenda';
@@ -36,6 +37,7 @@ import { salaEstaSendoCriada } from './local-da-sessao.component';
 import { MarcacaoDePessoas } from './marcacao-de-pessoas';
 import { PessoasSemSessaoComponent } from './pessoas-sem-sessao.component';
 import { RegistrarPresencaDialogComponent } from './registrar-presenca-dialog.component';
+import { RegistrarFaltasDialogComponent } from './registrar-faltas-dialog.component';
 import { TabelaDasSessoesComponent } from './tabela-das-sessoes.component';
 
 const SEM_SESSAO = {
@@ -63,12 +65,14 @@ const SEM_SESSAO_NA_CHAMADA = {
     SpinnerComponent,
     AgendarDialogComponent,
     AlterarDialogComponent,
+    BotaoDeFaltasComponent,
     ChamadasDaAgendaComponent,
     FiltroDeChamadaComponent,
     IncluirDialogComponent,
     InformarLinksDialogComponent,
     PessoasSemSessaoComponent,
     RegistrarPresencaDialogComponent,
+    RegistrarFaltasDialogComponent,
     TabelaDasSessoesComponent,
   ],
   providers: [EstadoDaAgenda, MarcacaoDePessoas, EnviosDaAgenda, ComandosDaAgenda],
@@ -106,6 +110,7 @@ export class SessoesDaBancaPage {
   protected readonly haRegistro = computed(
     () =>
       this.comandos.aberto()?.tipo === 'registrar' ||
+      this.comandos.aberto()?.tipo === 'registrar-faltas' ||
       this.estado.linhas().some(({ sessao }) => !!sessao.registrarPresenca),
   );
   protected readonly haMarcacaoPorFalta = computed(() =>

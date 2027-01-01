@@ -42,9 +42,26 @@ describe('recusas da agenda', () => {
   it.each([
     [recusa(412), true],
     [recusa(409, 'uniplus.selecao.sessao_da_banca.participacao_mudou'), true],
+    [recusa(409, 'uniplus.selecao.sessao_da_banca.alterada_por_outra_pessoa'), true],
+    [
+      recusa(422, 'x', [
+        { code: 'uniplus.selecao.sessao_da_banca.alterada_por_outra_pessoa', message: 'Mudou.' },
+      ]),
+      true,
+    ],
     [recusa(409, 'uniplus.selecao.sessao_da_banca.ja_iniciada'), false],
   ])('reconhece quando outra pessoa mudou a sessão (%#)', (entrada, mudou) => {
     expect(outraPessoaMudouASessao(entrada)).toBe(mudou);
+  });
+
+  it('não repete campos de sessão nos campos gerais', () => {
+    const vista = recusaDaAgenda(
+      recusa(422, 'x', [
+        { field: 'sessoes[0].versaoDaSessao', code: 'a', message: 'Mudou.' },
+        { field: 'outro', code: 'b', message: 'Outro.' },
+      ]),
+    );
+    expect(vista.campos).toEqual({ outro: 'Outro.' });
   });
 
   it.each([

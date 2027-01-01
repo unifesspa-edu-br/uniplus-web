@@ -8,6 +8,7 @@ import {
   enviar as enviarPresenca,
   pedido as pedidoPresenca,
 } from './registro-de-presenca.testing';
+import { RESUMO_COM_MOTIVO } from './registro-de-presenca.testing';
 import {
   ACOES,
   DADOS_PARA_QUEM_MARCA,
@@ -47,12 +48,14 @@ async function preparar(operacao: string): Promise<Montagem> {
   const origem = sessaoPresencial({
     acoes: ACOES,
     registrarPresenca: { permitida: true },
+    registrarFalta: { permitida: true },
     participantes: [PARTICIPANTE],
   });
   const destino = sessaoPresencial({ id: 's9', acoes: ACOES, participantes: [] });
   await responder(montagem, {
     semSessao: operacao === 'agendar' ? [PESSOA] : [],
     sessoes: operacao === 'incluir' ? [origem, destino] : [origem],
+    resumo: RESUMO_COM_MOTIVO,
   });
   for (const dado of DADOS) expect(montagem.tela.fixture.nativeElement.textContent).toContain(dado);
   if (operacao === 'agendar') {
@@ -69,6 +72,14 @@ async function preparar(operacao: string): Promise<Montagem> {
     );
     botoes[1].click();
     await assentar(montagem.tela);
+  } else if (operacao === 'faltas') {
+    await marcar(montagem.tela, NUMERO);
+    await clicar(montagem.tela, 'Registrar falta das pessoas marcadas');
+    const motivo = document.querySelector<HTMLSelectElement>(`${DIALOGO} select`);
+    if (!motivo) throw new Error('Motivo ausente.');
+    motivo.value = 'm1';
+    motivo.dispatchEvent(new Event('change'));
+    await assentar(montagem.tela);
   } else {
     await clicar(montagem.tela, 'Registrar presença');
     await escolher(montagem, 0, 'PRESENTE');
@@ -82,6 +93,7 @@ async function executar(montagem: Montagem, operacao: string): Promise<void> {
     agendar: 'Agendar sessão',
     alterar: 'Salvar alteração',
     incluir: 'Incluir',
+    faltas: 'Registrar 1 falta',
   };
   await clicar(montagem.tela, botoes[operacao], DIALOGO);
 }
@@ -92,6 +104,7 @@ function pedido(montagem: Montagem, operacao: string) {
     agendar: 'sessoes',
     alterar: 'sessoes/s1/alteracoes',
     incluir: 'sessoes/s9/participantes',
+    faltas: 'chamadas/c1/presencas',
   };
   return montagem.http.expectOne(
     (req) => req.method === 'POST' && req.url === `${URL_DA_BANCA}/${caminhos[operacao]}`,
@@ -115,6 +128,13 @@ async function conferir(operacao: string, sucesso: boolean): Promise<void> {
     : document.querySelector(`${DIALOGO} ui-recusa-no-dialogo`)?.textContent;
   expect(mensagem?.trim()).toBeTruthy();
   if (!sucesso) expect(mensagem).toContain('Este é o envio anterior, sem confirmação');
+  conferirDados(mensagem, registros);
+}
+
+function conferirDados(
+  mensagem: string | null | undefined,
+  registros: ReturnType<typeof vi.spyOn>[],
+): void {
   for (const dado of DADOS) {
     expect.soft(mensagem).not.toContain(dado);
     for (const registro of registros) {
@@ -150,5 +170,12 @@ it.each([true, false])(
   'registrar presença mantém os dados fora dos avisos e registros (sucesso: %s)',
   async (sucesso) => {
     await conferir('presença', sucesso);
+  },
+);
+
+it.each([true, false])(
+  'registrar faltas mantém os dados fora dos avisos e registros (sucesso: %s)',
+  async (sucesso) => {
+    await conferir('faltas', sucesso);
   },
 );

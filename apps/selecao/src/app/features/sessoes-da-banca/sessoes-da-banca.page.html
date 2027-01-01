@@ -66,6 +66,7 @@
 <p id="sessoes-limite">Só é possível marcar 100 pessoas por vez.</p>
 }
 <p class="sr-only" role="status">{{ situacaoDaLista() }}</p>
+<sel-botao-de-faltas [haMarcacaoPorFalta]="haMarcacaoPorFalta()" />
 <ui-falha-de-leitura titulo="Não foi possível carregar as sessões" [leitura]="leituraDaLista" />
 @if (estado.linhas().length > 0) { @if (haSalasSendoCriadas()) {
 <p>Há salas sendo criadas.</p>
@@ -109,4 +110,5 @@
 <sel-alterar-dialog />
 } @if (haRegistro()) {
 <sel-registrar-presenca-dialog />
+<sel-registrar-faltas-dialog />
 } } }

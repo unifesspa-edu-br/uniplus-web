@@ -8,6 +8,7 @@ import type {
   PedidoDeAlteracaoDto,
   PedidoDeInclusaoDto,
   PedidoDePresencasDto,
+  PedidoDeFaltasDto,
   SessaoAgendadaDto,
 } from '@uniplus/shared-data/selecao';
 
@@ -67,6 +68,17 @@ export interface LinksEnviados {
   readonly pedido: InformarLinksDaSessaoRequest;
 }
 
+export interface AlvoDasFaltas {
+  readonly chamadaId: string;
+  readonly pessoas: readonly PessoaMarcada[];
+}
+
+export interface FaltasEnviadas {
+  readonly local: LocalDaBancaDeAvaliacao;
+  readonly alvo: AlvoDasFaltas;
+  readonly pedido: PedidoDeFaltasDto;
+}
+
 // O diálogo já lista quem está no envio: o aviso não repete nome nem número da inscrição.
 function descricaoDaSessaoNova({ length }: readonly PessoaMarcada[]): string {
   return length === 1 ? 'sessão nova com 1 pessoa' : `sessão nova com ${length} pessoas`;
@@ -85,6 +97,10 @@ export class EnviosDaAgenda {
   );
   readonly registro = new PedidoIncerto<RegistroEnviado>(({ alvo }) => `sessão de ${alvo.periodo}`);
   readonly links = new PedidoIncerto<LinksEnviados>(({ alvo }) => `sessão de ${alvo.periodo}`);
+  readonly faltas = new PedidoIncerto<FaltasEnviadas>(
+    ({ alvo }) =>
+      `falta de ${alvo.pessoas.length} ${alvo.pessoas.length === 1 ? 'pessoa' : 'pessoas'}`,
+  );
   readonly salas = new PedidoIncerto<{
     local: LocalDaBancaDeAvaliacao;
     sessao: SessaoAgendadaDto;
@@ -97,6 +113,7 @@ export class EnviosDaAgenda {
     this.alteracao.descartar();
     this.registro.descartar();
     this.links.descartar();
+    this.faltas.descartar();
     this.salas.descartar();
   }
 }

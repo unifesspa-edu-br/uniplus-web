@@ -1,0 +1,110 @@
+<ui-dialog
+  #dialogo
+  heading="Registrar falta"
+  size="largo"
+  [visible]="aberto()"
+  (visibleChange)="$event || cancelar()"
+  [restoreFocus]="comandos.devolverOFoco()"
+  [operacaoEmCurso]="envio.enviando() ? 'Aguarde o registro terminar.' : null"
+>
+  <div id="sel-faltas-corpo">
+    <ui-recusa-no-dialogo
+      [recusa]="recusa()"
+      [complemento]="pedidoIncerto.aviso()"
+      textoIncerto="Não sabemos se o registro foi feito. Pode repetir: o sistema não registra duas vezes o mesmo pedido."
+    />
+    @if (alvo(); as alvo) {
+      <ul>
+        @for (pessoa of alvo.pessoas; track pessoa.convocacaoId) {
+          <li
+            [attr.data-recusa-geral]="
+              !recusas().motivo.length &&
+              !(conferido() && !motivo.value) &&
+              recusas().porPessoa.has(pessoa.participacaoAnteriorId ?? '')
+                ? ''
+                : null
+            "
+            [attr.tabindex]="
+              recusas().porPessoa.has(pessoa.participacaoAnteriorId ?? '') ? '-1' : null
+            "
+          >
+            {{ descricaoDaPessoa(pessoa) }}
+            @if (pessoa.sessaoDeOrigem; as sessao) {
+              <p>Sessão de {{ formatarPeriodoBr(sessao.inicio, sessao.termino) }}.</p>
+            }
+            @for (
+              mensagem of recusas().porPessoa.get(pessoa.participacaoAnteriorId ?? '') ?? [];
+              track $index
+            ) {
+              <p class="field__error" role="alert">{{ mensagem }}</p>
+            }
+          </li>
+        }
+      </ul>
+      <div class="field">
+        <label for="sel-faltas-motivo">Motivo da falta</label>
+        <select
+          id="sel-faltas-motivo"
+          [formControl]="motivo"
+          [attr.disabled]="envio.enviando() || envio.incerta() ? '' : null"
+          [attr.aria-invalid]="
+            (conferido() && !motivo.value) || recusas().motivo.length ? 'true' : null
+          "
+          [attr.aria-describedby]="
+            (conferido() && !motivo.value) || recusas().motivo.length ? 'sel-faltas-erro' : null
+          "
+        >
+          <option value="">Selecione um motivo</option>
+          @for (opcao of motivos(); track opcao.id) {
+            <option [value]="opcao.id">{{ opcao.descricao }}</option>
+          }
+        </select>
+        @if ((conferido() && !motivo.value) || recusas().motivo.length) {
+          <div id="sel-faltas-erro" role="alert">
+            @if (conferido() && !motivo.value) {
+              <p class="field__error">Informe o motivo da falta.</p>
+            }
+            @for (mensagem of recusas().motivo; track $index) {
+              <p class="field__error">{{ mensagem }}</p>
+            }
+          </div>
+        }
+      </div>
+      <p>
+        {{
+          alvo.pessoas.length === 1
+            ? 'Será registrada 1 falta.'
+            : 'Serão registradas ' + alvo.pessoas.length + ' faltas, todas ou nenhuma.'
+        }}
+      </p>
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [uiIndisponivelPeloMotivo]="envio.enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="envio.enviando() ? dialogo.idDaOperacao : null"
+      [attr.aria-busy]="envio.enviando() ? 'true' : null"
+      (click)="registrar()"
+    >
+      @if (envio.enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{
+        pedidoIncerto.retido()
+          ? 'Repetir envio'
+          : 'Registrar ' +
+            (alvo()?.pessoas?.length ?? 0) +
+            ((alvo()?.pessoas?.length ?? 0) === 1 ? ' falta' : ' faltas')
+      }}
+    </button>
+  </ng-container>
+</ui-dialog>

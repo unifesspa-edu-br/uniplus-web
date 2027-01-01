@@ -2,7 +2,7 @@
   <ul class="table-responsive__pilha m-0 list-none p-0">
     @for (pessoa of linha().sessao.participantes; track pessoa.participacaoId) {
       <li>
-        @if (marcavel()) {
+        @if (marcavel() || marcacao.marcada(pessoa.convocacaoId)) {
           <label class="checkbox">
             <input
               type="checkbox"
