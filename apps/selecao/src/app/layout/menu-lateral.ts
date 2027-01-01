@@ -23,6 +23,11 @@ export const MENU_LATERAL: readonly GrupoDoMenu[] = [
         icon: 'pi-table',
         routerLink: '/dashboard',
       },
+      {
+        label: 'Minhas designações',
+        icon: 'pi-id-card',
+        routerLink: '/minhas-designacoes',
+      },
     ],
   },
   {

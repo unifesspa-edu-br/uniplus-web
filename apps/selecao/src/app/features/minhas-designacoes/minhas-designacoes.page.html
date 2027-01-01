@@ -1,0 +1,45 @@
+<ui-page-header heading="Minhas designações" />
+<ui-falha-de-leitura titulo="Não foi possível carregar suas designações." [leitura]="leitura" />
+@switch (situacao()) { @case ('carregando') {
+<p role="status" aria-live="polite" aria-busy="true">
+  <ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando designações...
+</p>
+} @case ('pronto') { @if (designacoes().length === 0) {
+<ui-empty-state heading="Você não tem designação em nenhuma banca." />
+} @else {
+<div role="region" tabindex="0" aria-label="Lista das designações">
+  <ul class="designacoes">
+    @for (item of designacoes(); track item.designacaoId) {
+    <li [attr.aria-labelledby]="'designacao-' + item.designacaoId">
+      <ui-card>
+        <h2 class="card__title" [id]="'designacao-' + item.designacaoId">
+          {{ item.banca?.nome ?? 'Banca retirada do processo' }}
+        </h2>
+        <p>{{ item.processo.nome ?? 'Nome não informado' }}</p>
+        <ui-lista-de-dados variante="em-linha">
+          @if (item.banca; as banca) {
+          <ng-template uiDado rotulo="Tipo de análise" [valor]="banca.tipoDeAnalise.nome" />
+          <ng-template uiDado rotulo="Fase" [valor]="banca.fase" />
+          @if (banca.etapa) { <ng-template uiDado rotulo="Etapa" [valor]="banca.etapa" /> } }
+          <ng-template
+            uiDado
+            rotulo="Função"
+            [valor]="item.funcao.rotulo + ' — ' + item.titularidade.rotulo"
+          />
+          <ng-template
+            uiDado
+            rotulo="Portaria"
+            [valor]="item.portaria.numero + (item.portaria.data ? ' — ' + formatarData(item.portaria.data) : ' — sem data registrada')"
+          />
+          <ng-template uiDado rotulo="Vigência" [valor]="vigencia(item)" />
+          <ng-template uiDado rotulo="Situação">
+            {{ item.situacao.rotulo }} @if (item.estaSubstituindo) { <br />Substituindo neste
+            momento }
+          </ng-template>
+        </ui-lista-de-dados>
+      </ui-card>
+    </li>
+    }
+  </ul>
+</div>
+} } }

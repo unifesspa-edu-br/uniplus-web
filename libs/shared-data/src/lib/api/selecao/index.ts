@@ -340,3 +340,4 @@ export { PortariasApi } from './portarias.api';
 export * from './portarias.contrato';
 export * from './portarias.request';
 export * from './pareceres-da-classificacao';
+export * from './minhas-designacoes';
