@@ -288,6 +288,89 @@ describe('DetalheDaInscricaoPage', () => {
     expect(texto()).not.toMatch(/oculto|restrito|protegido|sem permissão|omitid/i);
   });
 
+  it('mostra pergunta, grupo e pergunta na ordem configurada, com níveis 3, 4 e 5 e Revelar depois do grupo', async () => {
+    const comOrdem = (dadoCodigo: string, rotulo: string, ordem: number) => ({
+      ...item(dadoCodigo, rotulo, FormaDoValorDoItemCodigo.TEXTO, rotulo),
+      ordem,
+    });
+    await abrir({
+      ...FERNANDA,
+      secoes: [
+        {
+          codigo: 'identificacao',
+          titulo: 'Dados pessoais',
+          itens: [
+            comOrdem('NOME', 'Nome completo', 0),
+            {
+              ...comOrdem('CPF', 'CPF', 2),
+              valor: '***.598.363-**',
+              componente: exibicao(ExibicaoDoValorDoItemCodigo.CPF),
+              podeRevelar: true,
+            },
+          ],
+          grupos: [
+            {
+              codigo: 'FORMACAO',
+              rotulo: 'Formação anterior',
+              ordem: 1,
+              ocorrencias: [
+                {
+                  id: 'o1',
+                  itens: [
+                    item(
+                      'CURSO_ANT',
+                      'Curso anterior',
+                      FormaDoValorDoItemCodigo.TEXTO,
+                      'Enfermagem',
+                    ),
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      derivados: [],
+    });
+    const respostas = host().querySelector(
+      'section[aria-labelledby="insc-det-respostas"]',
+    ) as HTMLElement;
+    const elementos = respostas.querySelectorAll(
+      'h3.insc-secoes__secao-titulo, .insc-secoes__grupo-titulo, .insc-secoes__ocorrencia-titulo, dt',
+    );
+
+    expect([...elementos].map((elemento) => elemento.textContent?.trim())).toEqual([
+      'Dados pessoais',
+      'Nome completo',
+      'Formação anterior',
+      '1ª ocorrência',
+      'Curso anterior',
+      'CPF',
+    ]);
+    expect(respostas.querySelector('h3.insc-secoes__secao-titulo')?.tagName).toBe('H3');
+    expect(respostas.querySelector('.insc-secoes__grupo-titulo')?.getAttribute('aria-level')).toBe(
+      '4',
+    );
+    expect(
+      respostas.querySelector('.insc-secoes__ocorrencia-titulo')?.getAttribute('aria-level'),
+    ).toBe('5');
+    const ids = [...host().querySelectorAll('[id]')].map((elemento) => elemento.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    host().querySelector<HTMLButtonElement>('button[aria-label="Revelar CPF"]')?.click();
+    await propagar();
+    controller
+      .expectOne(`${ROTA_DETALHE}/campos/CPF/revelacao`)
+      .flush({ dadoCodigo: 'CPF', valor: '699.598.363-71' });
+    await propagar();
+    const valorNaTela = dd('CPF')?.querySelector('.resposta__valor > span')?.textContent?.trim();
+
+    expect(valorNaTela).toBe('699.598.363-71');
+    host().querySelector<HTMLButtonElement>('button[aria-label="Ocultar CPF"]')?.click();
+    await propagar();
+    expect(dado('CPF')).toBe('***.598.363-** Revelar');
+  });
+
   it('mostra o motivo e o instante do cancelamento quando a API os devolve', async () => {
     await abrir({
       ...FERNANDA,

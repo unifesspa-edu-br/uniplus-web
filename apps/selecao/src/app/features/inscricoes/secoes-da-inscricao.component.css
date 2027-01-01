@@ -25,3 +25,8 @@
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
+
+.insc-secoes__grupo + sel-respostas-da-inscricao {
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--border-subtle);
+}
