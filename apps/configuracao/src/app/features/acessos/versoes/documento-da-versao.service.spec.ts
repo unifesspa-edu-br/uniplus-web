@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SignedUploadClient } from '@uniplus/shared-core/http';
+import { IDEMPOTENCY_KEY_TOKEN } from '@uniplus/shared-core/idempotency';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import {
   VersoesDoPerfilApi,
@@ -11,7 +12,7 @@ import {
   type VersaoPendenteDto,
 } from '@uniplus/shared-data/autorizacao';
 import { ok, recusa } from '../testes';
-import { DocumentoDaVersaoService } from './documento-da-versao.service';
+import { DocumentoDaVersaoService, type DesfechoDoDocumento } from './documento-da-versao.service';
 import { situacaoDoAnexo } from './enums-da-api.testing';
 
 const AMANHA = new Date(Date.now() + 86_400_000).toISOString();
@@ -25,8 +26,8 @@ const ENVIO: EnvioDoDocumentoDto = {
 } as EnvioDoDocumentoDto;
 const PDF = new File(['%PDF'], 'portaria.pdf', { type: 'application/pdf' });
 
-function pendente(situacao: SituacaoDoAnexoCodigo): VersaoPendenteDto {
-  return { versaoId: 'v1', situacaoDoDocumento: situacaoDoAnexo(situacao) } as VersaoPendenteDto;
+function pendente(situacao: SituacaoDoAnexoCodigo, versaoId = 'v1'): VersaoPendenteDto {
+  return { versaoId, situacaoDoDocumento: situacaoDoAnexo(situacao) } as VersaoPendenteDto;
 }
 
 describe('DocumentoDaVersaoService', () => {
@@ -171,4 +172,146 @@ describe('DocumentoDaVersaoService', () => {
     });
     expect(aba.close).toHaveBeenCalled();
   });
+
+  describe('repetição depois de resposta sem desfecho', () => {
+    it.each([
+      ['falha de rede', semRespostaDeRede()],
+      ['falha do servidor', semRespostaDoServidor()],
+    ])(
+      'registro sem resposta (%s) repete a mesma identificação ao tentar de novo',
+      async (_, semResposta) => {
+        api.reemitirEnvio.mockReturnValueOnce(of(semResposta));
+        api.reemitirEnvio.mockReturnValue(of(ok(ENVIO)));
+
+        expect((await reenvioDaVersao()).ok).toBe(false);
+        expect(await reenvioDaVersao()).toEqual({ ok: true });
+
+        expect(api.reemitirEnvio).toHaveBeenCalledTimes(2);
+        expect(api.reemitirEnvio.mock.calls.map((chamada) => chamada.slice(0, 2))).toEqual([
+          ['p1', 'v1'],
+          ['p1', 'v1'],
+        ]);
+        expect(chaveDoRegistro(0)).toBe(chaveDoRegistro(1));
+        expect(api.confirmarDocumento).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it('registro do documento recusado sem resposta repete a mesma identificação', async () => {
+      api.novoDocumento.mockReturnValueOnce(of(semRespostaDeRede()));
+      api.novoDocumento.mockReturnValue(of(ok(ENVIO)));
+      const recusado = () => pendente(SituacaoDoAnexoCodigo.RECUSADO);
+
+      expect((await reenvioDaVersao(PDF, recusado())).ok).toBe(false);
+      expect(await reenvioDaVersao(PDF, recusado())).toEqual({ ok: true });
+
+      expect(api.novoDocumento).toHaveBeenCalledTimes(2);
+      expect(api.novoDocumento.mock.calls.map((chamada) => chamada.slice(0, 3))).toEqual([
+        ['p1', 'v1', PDF.size],
+        ['p1', 'v1', PDF.size],
+      ]);
+      expect(chaveDoNovoDocumento(0)).toBe(chaveDoNovoDocumento(1));
+    });
+
+    it('recusa 4xx do registro faz a tentativa seguinte usar chave nova', async () => {
+      api.reemitirEnvio.mockReturnValueOnce(
+        of(recusa('uniplus.autorizacao.perfil.documento_invalido')),
+      );
+      api.reemitirEnvio.mockReturnValue(of(ok(ENVIO)));
+
+      expect((await reenvioDaVersao()).ok).toBe(false);
+      expect(await reenvioDaVersao()).toEqual({ ok: true });
+
+      expect(chaveDoRegistro(0)).not.toBe(chaveDoRegistro(1));
+    });
+
+    it('depois do sucesso, a tentativa seguinte é um pedido novo com chave nova', async () => {
+      api.reemitirEnvio.mockReturnValue(of(ok(ENVIO)));
+
+      expect(await reenvioDaVersao()).toEqual({ ok: true });
+      expect(await reenvioDaVersao()).toEqual({ ok: true });
+
+      expect(api.reemitirEnvio).toHaveBeenCalledTimes(2);
+      expect(chaveDoRegistro(0)).not.toBe(chaveDoRegistro(1));
+    });
+
+    it('outro arquivo da mesma versão usa identificação nova, sem aproveitar a pendência', async () => {
+      const outro = new File(['%PDF-2'], 'certificado.pdf', { type: 'application/pdf' });
+      api.reemitirEnvio.mockReturnValueOnce(of(semRespostaDeRede()));
+      api.reemitirEnvio.mockReturnValue(of(ok(ENVIO)));
+
+      expect((await reenvioDaVersao()).ok).toBe(false);
+      expect(await reenvioDaVersao(outro)).toEqual({ ok: true });
+
+      expect(api.reemitirEnvio).toHaveBeenCalledTimes(2);
+      expect(armazenamento.enviar).toHaveBeenCalledTimes(1);
+      expect(chaveDoRegistro(0)).not.toBe(chaveDoRegistro(1));
+    });
+
+    it('outra versão com o mesmo arquivo usa identificação nova', async () => {
+      api.reemitirEnvio.mockReturnValueOnce(of(semRespostaDeRede()));
+      api.reemitirEnvio.mockReturnValue(of(ok(ENVIO)));
+
+      expect((await reenvioDaVersao()).ok).toBe(false);
+      expect(
+        await reenvioDaVersao(PDF, pendente(SituacaoDoAnexoCodigo.AGUARDANDO_ENVIO, 'v2')),
+      ).toEqual({ ok: true });
+
+      expect(api.reemitirEnvio.mock.calls.map((chamada) => chamada[1])).toEqual(['v1', 'v2']);
+      expect(chaveDoRegistro(0)).not.toBe(chaveDoRegistro(1));
+    });
+
+    it('falha no armazenamento com registro respondido recomeça com registro novo', async () => {
+      api.reemitirEnvio.mockReturnValue(of(ok(ENVIO)));
+      armazenamento.enviar.mockReturnValueOnce(throwError(() => ({ status: 0 })));
+
+      expect((await reenvioDaVersao()).ok).toBe(false);
+      expect(await reenvioDaVersao()).toEqual({ ok: true });
+
+      expect(api.reemitirEnvio).toHaveBeenCalledTimes(2);
+      expect(chaveDoRegistro(0)).not.toBe(chaveDoRegistro(1));
+      expect(api.confirmarDocumento).toHaveBeenCalledTimes(1);
+    });
+
+    it('registro sem resposta, repetição com sucesso e confirmação sem resposta recomeçam com registro novo', async () => {
+      api.reemitirEnvio.mockReturnValueOnce(of(semRespostaDeRede()));
+      api.reemitirEnvio.mockReturnValue(of(ok(ENVIO)));
+      api.confirmarDocumento.mockReturnValueOnce(of(semRespostaDeRede()));
+
+      expect((await reenvioDaVersao()).ok).toBe(false);
+      expect((await reenvioDaVersao()).ok).toBe(false);
+      expect(await reenvioDaVersao()).toEqual({ ok: true });
+
+      expect(api.reemitirEnvio).toHaveBeenCalledTimes(3);
+      expect(chaveDoRegistro(0)).toBe(chaveDoRegistro(1));
+      expect(chaveDoRegistro(2)).not.toBe(chaveDoRegistro(1));
+      expect(armazenamento.enviar).toHaveBeenCalledTimes(2);
+      expect(api.confirmarDocumento.mock.calls.map((chamada) => chamada.slice(0, 3))).toEqual([
+        ['p1', 'v1', '"abc"'],
+        ['p1', 'v1', '"abc"'],
+      ]);
+    });
+  });
+
+  function semRespostaDeRede() {
+    return recusa('uniplus.client.network_error', 0);
+  }
+
+  function semRespostaDoServidor() {
+    return recusa('uniplus.indisponivel', 503);
+  }
+
+  function reenvioDaVersao(
+    arquivoDoEnvio: File = PDF,
+    versaoPendente: VersaoPendenteDto = pendente(SituacaoDoAnexoCodigo.AGUARDANDO_ENVIO),
+  ): Promise<DesfechoDoDocumento> {
+    return servico.reenviar('p1', versaoPendente, arquivoDoEnvio, aoAndar);
+  }
+
+  function chaveDoRegistro(indice: number): string {
+    return api.reemitirEnvio.mock.calls[indice].at(-1).get(IDEMPOTENCY_KEY_TOKEN);
+  }
+
+  function chaveDoNovoDocumento(indice: number): string {
+    return api.novoDocumento.mock.calls[indice].at(-1).get(IDEMPOTENCY_KEY_TOKEN);
+  }
 });

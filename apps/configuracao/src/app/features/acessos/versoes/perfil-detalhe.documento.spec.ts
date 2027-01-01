@@ -1,15 +1,17 @@
 import { EscritaDoPerfil } from './escrita-do-perfil';
 import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { SituacaoDoAnexoCodigo } from '@uniplus/shared-data/autorizacao';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { situacaoDoAnexo } from './enums-da-api.testing';
+import { escolherArquivoNoCampo } from '../../../shared/interacao-com-a-tela/interacao-com-a-tela.testing';
 import { perfilDoDetalhe, versaoPendente } from './perfis.testing';
 import { ok } from '../testes';
 import {
   abrir,
   assentar,
+  assentarSemEsperarLeitura,
   botao,
   documento,
   leitura,
@@ -57,6 +59,66 @@ describe('PerfilDetalhePage: documento da versão pendente', () => {
 
       expect(fixture.nativeElement.textContent).toContain('Falha ao enviar o arquivo.');
       expect(notificacoes.success).not.toHaveBeenCalled();
+    });
+
+    it('repete o envio sem resposta com o mesmo arquivo pelo botão «Tentar de novo»', async () => {
+      const pendente = versaoPendente({
+        situacaoDoDocumento: situacaoDoAnexo(SituacaoDoAnexoCodigo.AGUARDANDO_ENVIO),
+      });
+      const { fixture, host } = await abrir(ok(perfilDoDetalhe({ versaoPendente: pendente })));
+      const arquivo = arquivoPdf();
+      documento.reenviar.mockResolvedValueOnce({ ok: false, mensagem: 'Sem resposta.' });
+      documento.reenviar.mockResolvedValue({ ok: true });
+
+      await escolherArquivo(fixture, 'cfg-versao-pendente', arquivo);
+      expect(host.textContent).toContain('Sem resposta.');
+      const tentar = presente(botao(host, 'Tentar de novo'));
+      tentar.focus();
+      tentar.click();
+      await assentar(fixture);
+
+      expect(documento.reenviar).toHaveBeenCalledTimes(2);
+      expect(documento.reenviar.mock.calls[1][2]).toBe(arquivo);
+      expect(notificacoes.success).toHaveBeenCalledWith(
+        'Documento enviado',
+        'Ele segue para verificação.',
+      );
+      expect(host.textContent).not.toContain('Sem resposta.');
+      expect(botao(host, 'Tentar de novo')).toBeUndefined();
+    });
+
+    it('durante a releitura do perfil após a falha, o botão fica indisponível com motivo e o envio repete depois', async () => {
+      const { fixture, host } = await abrir(
+        ok(perfilDoDetalhe({ versaoPendente: PENDENTE_AGUARDANDO })),
+      );
+      const arquivo = arquivoPdf();
+      const releitura = new Subject<unknown>();
+      leitura.mockReturnValue(releitura);
+      documento.reenviar.mockResolvedValueOnce({ ok: false, mensagem: 'Sem resposta.' });
+      documento.reenviar.mockResolvedValue({ ok: true });
+
+      escolherArquivoNoCampo(campoDeEnvio(fixture, 'cfg-versao-pendente').nativeElement, arquivo);
+      await assentarSemEsperarLeitura(fixture);
+
+      const tentar = presente(botao(host, 'Tentar de novo'));
+      expect(tentar.getAttribute('aria-disabled')).toBe('true');
+      expect(tentar.getAttribute('aria-describedby')).toBe('cfg-documento-tela-ocupada');
+      expect(host.textContent).toContain('Aguarde a atualização da página para tentar de novo.');
+
+      tentar.click();
+      await assentarSemEsperarLeitura(fixture);
+      expect(documento.reenviar).toHaveBeenCalledTimes(1);
+
+      releitura.next(ok(perfilDoDetalhe({ versaoPendente: PENDENTE_AGUARDANDO })));
+      await assentarSemEsperarLeitura(fixture);
+
+      const depois = presente(botao(host, 'Tentar de novo'));
+      expect(depois.hasAttribute('aria-disabled')).toBe(false);
+      depois.click();
+      await assentarSemEsperarLeitura(fixture);
+
+      expect(documento.reenviar).toHaveBeenCalledTimes(2);
+      expect(documento.reenviar.mock.calls[1][2]).toBe(arquivo);
     });
 
     it('depois de falha no envio, relê a versão e oferece a tentativa do estado lido', async () => {

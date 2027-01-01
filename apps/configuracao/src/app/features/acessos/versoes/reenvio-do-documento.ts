@@ -17,15 +17,27 @@ export class ReenvioDoDocumento {
   private readonly notificacoes = inject(NotificationService);
   readonly erro = signal<string | null>(null);
   readonly fase = signal<FaseDoEnvio | null>(null);
+  /** O arquivo guardado para a nova tentativa: o mesmo objeto repete o envio e a sua identificação. */
+  readonly arquivoDoDocumento = signal<File | null>(null);
   private readonly registrarFase = (fase: FaseDoEnvio): void => this.fase.set(fase);
 
   enviar(perfilId: string, versao: VersaoPendenteDto, arquivo: File | null): Promise<void> {
-    if (arquivo === null) return Promise.resolve();
+    if (arquivo === null) {
+      this.esquecerArquivo();
+      return Promise.resolve();
+    }
+    this.arquivoDoDocumento.set(arquivo);
     return this.escrita.executar(
       'documento',
       () => this.reenviar(perfilId, versao, arquivo),
       (mensagem) => this.erro.set(mensagem),
     );
+  }
+
+  /** Esquece o arquivo guardado e a falha anterior: o campo trocou o arquivo ou a versão mudou. */
+  esquecerArquivo(): void {
+    this.arquivoDoDocumento.set(null);
+    this.erro.set(null);
   }
 
   private async reenviar(
@@ -44,7 +56,9 @@ export class ReenvioDoDocumento {
   }
 
   private informarDesfechoDoEnvio(desfecho: DesfechoDoDocumento): void {
-    if (desfecho.ok) this.notificacoes.success('Documento enviado', 'Ele segue para verificação.');
-    else this.erro.set(desfecho.mensagem);
+    if (desfecho.ok) {
+      this.arquivoDoDocumento.set(null);
+      this.notificacoes.success('Documento enviado', 'Ele segue para verificação.');
+    } else this.erro.set(desfecho.mensagem);
   }
 }

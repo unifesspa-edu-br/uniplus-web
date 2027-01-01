@@ -115,6 +115,7 @@
   [indisponivel]="escrita.gravando()"
   [enviandoDocumento]="escrita.enviandoDocumento()"
   [erroDoDocumento]="reenvio.erro()"
+  [arquivoDoDocumento]="reenvio.arquivoDoDocumento()"
   (abrirDocumento)="abrirDocumento(pendente.versaoId)"
   (documentoEscolhido)="enviarDocumento($event)"
   (cancelar)="cancelamento.abrir()"
