@@ -1,10 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NEVER } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ConsequenciaDoDescumprimentoCodigo,
-  MotivosDeDecisaoApi,
   type DocumentoDaConfiguracao,
 } from '@uniplus/shared-data/selecao';
 import { provideTiposDeDecisaoDaApi } from '../../wizard/shared/decisoes-da-fase-ou-etapa/tipos-de-decisao-da-api.testing';
@@ -21,6 +19,7 @@ import {
   diferencaDoItem,
   documentoComItem,
   leituraComFaseEmAndamento,
+  motivosDasBancas,
 } from './controles-da-retificacao.testing';
 import { fornecerVocabulariosDaRegra } from '../../wizard/shared/deliberacao/vocabularios-da-regra.testing';
 import { provideSubclassificacoesDosMotivos } from '../../wizard/shared/motivos/subclassificacoes-dos-motivos-da-api.testing';
@@ -51,6 +50,7 @@ function catalogoDeBancas() {
         { id: 'outro', codigo: { codigo: 'OUTRO', rotulo: 'Outro' } },
       ]),
       carregar: vi.fn(),
+      carregando: signal(false),
       erro: signal(null),
     },
   };
@@ -67,6 +67,7 @@ function catalogoDeConsequencias() {
       consequencias,
       situacao: signal('pronto'),
       carregar: vi.fn(),
+      carregando: signal(false),
       erro: signal(null),
     },
   };
@@ -97,6 +98,7 @@ function catalogoDeRecurso() {
       efeitosSuspensivos: opcoes,
       quemPodeRecorrer: opcoes,
       guardasDaVaga: opcoes,
+      leituras: [],
     },
   };
 }
@@ -120,7 +122,7 @@ function prepararProvedores() {
       leituraComFaseEmAndamento(),
       provideTiposDeDecisaoDaApi(),
       provideSubclassificacoesDosMotivos(),
-      { provide: MotivosDeDecisaoApi, useValue: { listar: () => NEVER } },
+      ...motivosDasBancas(),
       catalogoDeBancas(),
       catalogoDeConsequencias(),
       catalogoDeRecurso(),

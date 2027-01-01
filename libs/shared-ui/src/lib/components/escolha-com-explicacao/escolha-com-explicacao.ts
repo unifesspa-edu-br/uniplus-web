@@ -39,7 +39,7 @@ interface OpcaoNaTela {
 }
 
 const TEXTO_CARREGANDO = 'Carregando as opções…';
-const TEXTO_FALHOU = 'As opções não carregaram. Use "Tentar de novo" no aviso do topo do passo.';
+const TEXTO_FALHOU = 'As opções não carregaram. Use "Tentar novamente" no aviso do topo do passo.';
 
 /** O que o parágrafo de situação diz enquanto não há opção para escolher. */
 export function textoDaSituacaoDasOpcoes(
