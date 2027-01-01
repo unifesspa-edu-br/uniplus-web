@@ -79,7 +79,7 @@ class VocabularioLido<T extends ItemDeVocabulario> implements Vocabulario<T> {
   }
 
   carregar(): void {
-    if (!this.iniciado || untracked(this.erro) !== null) this.recarregar();
+    if (!this.iniciado || untracked(this.recusada)) this.recarregar();
   }
 
   recarregar(): void {

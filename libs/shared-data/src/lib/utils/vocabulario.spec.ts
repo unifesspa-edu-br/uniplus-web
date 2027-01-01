@@ -59,6 +59,17 @@ describe('criarVocabulario', () => {
     expect(listar).toHaveBeenCalledTimes(1);
   });
 
+  it('não repete a lista vazia que chegou bem quando carregar é chamado de novo', () => {
+    const listar = vi.fn(() => of(ok([])));
+    const vocabulario = vocabularioDe(listar);
+
+    vocabulario.carregar();
+    vocabulario.carregar();
+
+    expect(listar).toHaveBeenCalledTimes(1);
+    expect([vocabulario.recusada(), vocabulario.erro()]).toEqual([false, MENSAGEM]);
+  });
+
   it('continua carregando enquanto a primeira resposta não chega', () => {
     const resposta = new Subject<ApiResult<readonly ItemDeVocabulario[]>>();
     const vocabulario = vocabularioDe(() => resposta);

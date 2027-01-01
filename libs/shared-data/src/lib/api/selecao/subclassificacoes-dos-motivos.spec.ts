@@ -78,3 +78,31 @@ describe('subclassificações dos motivos de decisão', () => {
     expect(listarFundamentosIsencao).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('subclassificações dos motivos com as listas vazias', () => {
+  it('carregar não repete as duas leituras vazias que deram certo', () => {
+    const listarFundamentos = vi.fn(() => resposta([]));
+    const listarAnalise = vi.fn(() => resposta([]));
+    TestBed.configureTestingModule({
+      providers: [
+        fornecerSubclassificacoesDosMotivos(),
+        {
+          provide: ProcessosSeletivosApi,
+          useValue: { listarFundamentosIsencao: listarFundamentos },
+        },
+        {
+          provide: MotivosDeDecisaoApi,
+          useValue: { listarSubclassificacoesDaAnaliseDocumental: listarAnalise },
+        },
+      ],
+    });
+    const vazias = TestBed.inject(SUBCLASSIFICACOES_DOS_MOTIVOS);
+
+    vazias.carregar();
+    vazias.carregar();
+    TestBed.tick();
+
+    expect(listarFundamentos).toHaveBeenCalledTimes(1);
+    expect(listarAnalise).toHaveBeenCalledTimes(1);
+  });
+});
