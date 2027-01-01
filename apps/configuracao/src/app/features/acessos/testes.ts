@@ -18,6 +18,12 @@ import {
   type ProblemDetails,
 } from '@uniplus/shared-core/http';
 import type { PedidoDeConcessaoDto, VersaoDoTermoDto } from '@uniplus/shared-data/autorizacao';
+import type { FalhaDoEnvio } from '../../shared/escrita';
+
+/** Traduz a falha nos dublês de serviço: a recusa vira o título da API; a falha local, a mensagem. */
+export function traduzirFalha(falha: FalhaDoEnvio): string {
+  return 'problema' in falha ? falha.problema.title : falha.mensagem;
+}
 
 export const EU = {
   id: 'conta-eu-00000000',

@@ -140,17 +140,20 @@
               }}</span>
             }
           </label>
-          <ui-file-upload
-            fieldLabel="Documento instituidor"
-            [isRequired]="edicao.exigeDocumento()"
-            acceptedFileTypes=".pdf"
-            acceptLabel="PDF de até 10 MB"
-            [allowedMimeTypes]="['application/pdf']"
-            [maxSizeMb]="10"
-            [disabled]="salvando() || edicao.envioEmAberto()"
-            [mensagemExterna]="edicao.erroDoDocumento()"
-            [(selectedFile)]="edicao.documento"
-          />
+          <!-- Refeito a cada abertura: o erro do arquivo de um perfil não passa a outro. -->
+          @if (edicao.formAberto()) {
+            <ui-file-upload
+              fieldLabel="Documento instituidor"
+              [isRequired]="edicao.exigeDocumento()"
+              acceptedFileTypes=".pdf"
+              acceptLabel="PDF de até 10 MB"
+              [allowedMimeTypes]="['application/pdf']"
+              [maxSizeMb]="10"
+              [disabled]="salvando() || edicao.envioEmAberto()"
+              [mensagemExterna]="edicao.erroDoDocumento()"
+              [(selectedFile)]="edicao.documento"
+            />
+          }
         </section>
       }
     </fieldset>

@@ -15,6 +15,7 @@ import {
   duasCausasDoCampo,
 } from '../../../shared/formulario/recusas.testing';
 import { DocumentoDaVersaoService } from './documento-da-versao.service';
+import { traduzirFalha } from '../testes';
 import { EnvioDaVersao } from './envio-da-versao';
 import { EscritaDoPerfil } from './escrita-do-perfil';
 import { LeituraDosPerfis } from './leitura-dos-perfis';
@@ -50,7 +51,12 @@ describe('RemocaoDePermissoes', () => {
         { provide: LeituraDosPerfis, useValue: leitura },
         { provide: PerfisApi, useValue: perfis },
         { provide: VersoesDoPerfilApi, useValue: {} },
-        { provide: DocumentoDaVersaoService, useValue: {} },
+        {
+          provide: DocumentoDaVersaoService,
+          useValue: {
+            textoDaFalha: traduzirFalha,
+          },
+        },
         { provide: NotificationService, useValue: notificacoes },
       ],
     });

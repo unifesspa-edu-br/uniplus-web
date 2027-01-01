@@ -92,15 +92,32 @@ describe('DocumentoDaVersaoService', () => {
     expect(api.confirmarDocumento).not.toHaveBeenCalled();
   });
 
-  it('mostra a recusa da confirmação junto ao envio', async () => {
+  it('devolve a recusa da confirmação junto ao envio', async () => {
     api.confirmarDocumento.mockReturnValue(
       of(recusa('uniplus.autorizacao.perfil.documento_invalido')),
     );
 
     const desfecho = await servico.enviar(ENVIO, PDF, aoAndar);
 
-    expect(desfecho.ok).toBe(false);
-    expect((desfecho as { mensagem: string }).mensagem).toBe('Recusado');
+    expect(desfecho).toMatchObject({ ok: false, problema: { title: 'Recusado', status: 422 } });
+    if (desfecho.ok) throw new Error('deveria recusar');
+    expect(servico.textoDaFalha(desfecho)).toBe('Recusado');
+  });
+
+  it('só notifica a falha de servidor do envio quando quem chama traduz a recusa', async () => {
+    api.confirmarDocumento.mockReturnValue(
+      of(recusa('uniplus.internal.unexpected', 503, 'Indisponível')),
+    );
+
+    const desfecho = await servico.enviar(ENVIO, PDF, aoAndar);
+
+    expect(notificacoes.errorFromProblem).not.toHaveBeenCalled();
+    if (desfecho.ok) throw new Error('deveria recusar');
+    expect(servico.textoDaFalha(desfecho)).toBe('Indisponível');
+    expect(notificacoes.errorFromProblem).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 503 }),
+      { title: 'Indisponível' },
+    );
   });
 
   it('reemite o envio do documento que aguarda o arquivo', async () => {

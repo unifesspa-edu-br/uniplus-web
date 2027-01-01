@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { telaAberta } from '../../../shared/escrita';
 import { aguardarRecarga } from '../../../shared/foco';
 import { FALHA_INESPERADA } from '../mensagens-de-acesso';
 import { LeituraDosPerfis } from './leitura-dos-perfis';
@@ -33,6 +34,7 @@ export class EscritaDoPerfil {
   readonly gravando = computed(() => this.corrente() !== null || this.recarga.aguardando());
   /** A recusa de uma ação que não tem formulário ou diálogo próprio para mostrá-la. */
   readonly erroDaAcao = signal<string | null>(null);
+  private readonly aberta = telaAberta();
 
   /** Roda a escrita; a falha que não veio da API vai para `aoFalhar`. */
   async executar(
@@ -52,6 +54,7 @@ export class EscritaDoPerfil {
   }
 
   recarregar(): void {
+    if (!this.aberta()) return;
     this.recarga.iniciar();
     this.leitura.recarregar();
   }
