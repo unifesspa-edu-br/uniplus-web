@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import {
@@ -10,6 +10,7 @@ import type { FormaDeEntregaDoArquivo } from './cadastro-aberto.contrato';
 import type { LocalDaBancaDeAvaliacao } from './cadastros-da-banca.contrato';
 import { rotaDaBancaDeAvaliacao } from './cadastros-da-banca.request';
 import type { AcessoArquivoDoCandidatoDto } from './inscricoes.contrato';
+import type { PedidoDeReexameDto, ReexameConcluidoDto } from './reexames-de-recurso.contrato';
 import { COLECAO_DOS_REEXAMES } from './reexames-de-recurso.request';
 import { SELECAO_BASE_PATH } from './tokens';
 
@@ -38,6 +39,19 @@ export class ReexamesDeRecursoApi {
         1,
         comRecusaDePermissaoTratadaNaChamada(),
       ),
+    });
+  }
+
+  /** Registra a conclusão da banca; o `contexto` leva a chave de idempotência do envio. */
+  concluir(
+    local: LocalDaBancaDeAvaliacao,
+    recursoId: string,
+    pedido: PedidoDeReexameDto,
+    contexto: HttpContext,
+  ): Observable<ApiResult<ReexameConcluidoDto>> {
+    const url = this.rota(local, recursoId, 'conclusao');
+    return this.http.post<ApiResult<ReexameConcluidoDto>>(url, pedido, {
+      context: withVendorMime('reexame-de-recurso-concluido', 1, contexto),
     });
   }
 
