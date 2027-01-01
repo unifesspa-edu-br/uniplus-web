@@ -11,6 +11,7 @@ import {
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { formatarTamanhoDeArquivo, idsDeDescricao } from '@uniplus/shared-utils';
@@ -182,20 +183,18 @@ export class FileUploadComponent {
 
   constructor() {
     effect(() => {
-      const pendente = this.retiradaPendente();
       const itens = this.itens();
-      if (!pendente || !itens) return;
-      const retirada = focoDaRetiradaConcluida(pendente, itens);
-      if (!retirada) return;
-      this.retiradaPendente.set(null);
-      this.focarAposRetirada(retirada);
+      const pendente = this.retiradaPendente();
+      if (!itens) return;
+      const retirada = focoDaRetiradaConcluida(pendente, itens, untracked(this.lista));
+      if (retirada) this.focarAposRetirada(retirada, pendente !== null);
     });
   }
 
-  private focarAposRetirada(retirada: FocoDaRetirada): void {
-    afterNextRender(() => this.restaurarFocoDaLista(retirada), {
-      injector: this.injector,
-    });
+  private focarAposRetirada(retirada: FocoDaRetirada, pendente = false): void {
+    if (pendente) this.retiradaPendente.set(null);
+    else this.focoRestaurado = null;
+    afterNextRender(() => this.restaurarFocoDaLista(retirada), { injector: this.injector });
   }
 
   private restaurarFocoDaLista(retirada: FocoDaRetirada): void {

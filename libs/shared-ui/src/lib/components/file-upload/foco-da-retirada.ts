@@ -10,15 +10,38 @@ export interface FocoDaRetirada {
   retirado: boolean;
 }
 
-export function focoDaRetiradaConcluida(
-  pendente: { id: string; indice: number },
+export function retiradaDoArquivoComFoco(
+  lista: HTMLElement | undefined,
   itens: readonly ArquivoEmEnvio[],
+): { id: string; indice: number } | null {
+  const linha = document.activeElement?.closest('[data-arquivo]');
+  const id = linha?.getAttribute('data-arquivo');
+  if (!lista || !linha || !id || !lista.contains(linha)) return null;
+  if (itens.some((a) => a.id === id)) return null;
+  const indice = Array.from(lista.querySelectorAll('[data-arquivo]')).indexOf(linha);
+  return { id, indice };
+}
+
+export function focoDaRetiradaConcluida(
+  pendente: { id: string; indice: number } | null,
+  itens: readonly ArquivoEmEnvio[],
+  lista?: { nativeElement: HTMLElement },
 ): FocoDaRetirada | undefined {
-  const atual = itens.find((arquivo) => arquivo.id === pendente.id);
+  const alvo = pendente ?? retiradaDoArquivoComFoco(lista?.nativeElement, itens);
+  if (!alvo) return undefined;
+  const atual = itens.find((arquivo) => arquivo.id === alvo.id);
   if (!retiradaConcluida(atual)) return undefined;
+  return montarFocoDaRetirada(alvo, atual, itens);
+}
+
+function montarFocoDaRetirada(
+  alvo: { id: string; indice: number },
+  atual: ArquivoEmEnvio | undefined,
+  itens: readonly ArquivoEmEnvio[],
+): FocoDaRetirada {
   return {
-    afetado: pendente.id,
-    id: atual ? pendente.id : (itens[pendente.indice]?.id ?? itens.at(-1)?.id),
+    afetado: alvo.id,
+    id: atual ? alvo.id : (itens[alvo.indice]?.id ?? itens.at(-1)?.id),
     recusa: atual?.recusa !== undefined,
     retirado: !atual,
   };
