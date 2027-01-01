@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { DadosCalculadosDaPessoaDto } from '@uniplus/shared-data/selecao';
 
-import { idDaPessoa } from './documento-do-cadastro';
+import { idDaPessoa } from './identificacao-do-documento';
 import { ItensDeDadosDeclaradosComponent } from '../../comum-das-bancas/itens-de-dados-declarados.component';
 
 function blocoDaPessoa({ pessoa, itens }: DadosCalculadosDaPessoaDto) {

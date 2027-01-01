@@ -5,14 +5,12 @@ import {
   type DadoDeclaradoDto,
   type ItemDoCadastroDto,
 } from '@uniplus/shared-data/selecao';
-import { formatCpfProgressive, formatarDataBr } from '@uniplus/shared-utils';
+import { formatarDataBr } from '@uniplus/shared-utils';
 
 import { datasQuandoAceito, type CampoDeData } from '../../comum-das-bancas/datas-do-documento';
 import type { CpfDoDono } from '../../comum-das-bancas/documento-a-decidir';
-import { NOME_NAO_DISPONIVEL } from '../linha-do-cadastro';
+import { cpfDoDono, identificacaoDe } from './identificacao-do-documento';
 import type { PontoEnviado } from './ponto-enviado';
-
-type PessoaDoCadastro = NonNullable<ItemDoCadastroDto['pessoa']>;
 
 /** Um documento do cadastro, pronto para a tela. */
 export interface DocumentoDoCadastro extends PontoEnviado {
@@ -56,57 +54,6 @@ function documento(item: ItemDoCadastroDto, cadastro: CadastroAbertoDto): Docume
     arquivoReenviado: item.arquivoReenviado === true,
     datasQuandoAceito: datasQuandoAceito(item),
     ...doReenvio(item),
-  };
-}
-
-function cpfDoDono({ pessoa }: ItemDoCadastroDto, cadastro: CadastroAbertoDto): CpfDoDono | null {
-  const cpf = pessoa ? pessoa.cpf : cadastro.cpf;
-  if (!cpf) return null;
-  const nome = ehDaCandidata(pessoa, cadastro) ? nomeParaConferir(cadastro) : pessoa?.nome;
-  const semNome = `${pessoa?.rotulo ?? 'pessoa candidata'}, ${NOME_NAO_DISPONIVEL}`;
-  return { nome: nome ?? semNome, cpf: formatCpfProgressive(cpf) };
-}
-
-/** Sem pessoa, ou no grupo familiar com o CPF e um dos nomes do cadastro. */
-export function ehDaCandidata(
-  pessoa: ItemDoCadastroDto['pessoa'],
-  { cpf, nome, nomeCivil, nomeSocial }: CadastroAbertoDto,
-): boolean {
-  if (!pessoa) return true;
-  return (
-    !!cpf &&
-    !!pessoa.nome &&
-    pessoa.cpf === cpf &&
-    [nome, nomeCivil, nomeSocial].includes(pessoa.nome)
-  );
-}
-
-/** O documento pode trazer o nome civil: com nome social, os dois aparecem. */
-function nomeParaConferir({ nome, nomeSocial, nomeCivil }: CadastroAbertoDto) {
-  return nomeSocial && nomeCivil ? `${nomeSocial} (nome civil: ${nomeCivil})` : nome;
-}
-
-/** A referência da pessoa só é única dentro do grupo do formulário. */
-export function idDaPessoa({ grupoCodigo, ocorrenciaId }: PessoaDoCadastro): string {
-  return `${grupoCodigo}:${ocorrenciaId}`;
-}
-
-function pessoaDe({ pessoa }: ItemDoCadastroDto): DocumentoDoCadastro['pessoa'] {
-  if (!pessoa) return null;
-  return { id: idDaPessoa(pessoa), rotulo: pessoa.rotulo };
-}
-
-function identificacaoDe(item: ItemDoCadastroDto) {
-  const pessoa = pessoaDe(item);
-  const exigencia = item.exigencia.nome;
-  const chaveSemItem = `${item.exigencia.id}:${pessoa?.id ?? ''}`;
-  return {
-    itemId: item.itemId ?? undefined,
-    chave: item.itemId ?? chaveSemItem,
-    chaveSemItem,
-    exigencia,
-    pessoa,
-    titulo: pessoa ? `${exigencia}, ${pessoa.rotulo}` : exigencia,
   };
 }
 
