@@ -15,6 +15,7 @@ import { ServidorDaVotacao } from '../support/api-da-votacao';
 import { filtro } from '../support/tela-da-lista-da-banca';
 import {
   abrirListaDaVotacao,
+  abrirParecerComFotoQueNaoAbre,
   abrirVotacao,
   botaoDeEncerrar,
   campoDaJustificativa,
@@ -323,5 +324,41 @@ test.describe('Votação da banca: parecer final', () => {
     await expect(campoEmConsulta(page, 'Votos desfavoráveis')).toContainText('2');
     await expect(page.getByRole('heading', { name: 'Observações dos votos' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /parecer/i })).toHaveCount(0);
+  });
+
+  test('a foto que o armazenamento recusa avisa, mantém o texto e volta na nova tentativa', async ({
+    page,
+  }) => {
+    const recusarPrimeiraFoto = await abrirParecerComFotoQueNaoAbre(page);
+    const alerta = page.locator('sel-fotos-do-parecer ui-alert');
+    const justificativa = campoDaJustificativa(page);
+    await justificativa.fill(JUSTIFICATIVA);
+    await expect(alerta).toHaveCount(0);
+
+    recusarPrimeiraFoto();
+
+    await expect(alerta).toContainText('Não foi possível carregar esta foto.');
+    await expect(page.locator('sel-fotos-do-parecer img')).toHaveCount(2);
+    await expect(justificativa).toHaveValue(JUSTIFICATIVA);
+
+    await alerta.getByRole('button', { name: /^Tentar de novo\./ }).click();
+
+    await expect(page.locator('sel-fotos-do-parecer img')).toHaveCount(3);
+    await expect(alerta).toHaveCount(0);
+    await expect(justificativa).toHaveValue(JUSTIFICATIVA);
+  });
+
+  test('sem foto no cadastro, a parte das fotos não aparece e os campos continuam', async ({
+    page,
+  }) => {
+    const votacao = votacaoApurada(true);
+    await abrirVotacao(page, new ServidorDaVotacao({ presidencia: true, votacao }));
+
+    await expect(page.locator('sel-fotos-do-parecer')).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Pessoa candidata' })).toHaveCount(0);
+    await expect(campoDoMotivoFinal(page)).toBeVisible();
+    await expect(campoDaJustificativa(page)).toBeVisible();
+    await expect(campoDosItens(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Registrar parecer' })).toBeVisible();
   });
 });

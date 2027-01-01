@@ -172,6 +172,21 @@ describe('CadastroDaVotacaoPage: fotos ao lado do parecer', () => {
     expect(escrito.value).toBe('Em redação.');
   });
 
+  it('o conteúdo que chega e não abre como imagem avisa e mantém o texto escrito', async () => {
+    await abrirComAsFotos();
+    await tela.escrever(tela.um('sel-formulario-do-parecer-final textarea'), 'Em redação.');
+    expect(imagens()).toHaveLength(3);
+
+    imagens()[0].dispatchEvent(new Event('error'));
+    await tela.assentar();
+
+    expect(tela.texto()).toContain('Não foi possível carregar esta foto.');
+    const repetir = tela.um('sel-fotos-do-parecer ui-alert button').getAttribute('aria-label');
+    expect(repetir).toBe(`Tentar de novo. ${PRIMEIRA}`);
+    const escrito = tela.um<HTMLTextAreaElement>('sel-formulario-do-parecer-final textarea');
+    expect(escrito.value).toBe('Em redação.');
+  });
+
   const comItens = (itens: ItemDoCadastroDto[], cadastro: Partial<CadastroAbertoDto> = {}) => ({
     ...COM_FOTOS,
     ...cadastro,
