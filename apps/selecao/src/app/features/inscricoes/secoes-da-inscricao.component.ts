@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { SecaoDaInscricaoDto } from '@uniplus/shared-data/selecao';
+import { blocosDaSecao } from '@uniplus/shared-inscricao/resposta-da-inscricao';
 
 import type { RevelacaoDoCampo } from './detalhe-da-inscricao.service';
 import {
@@ -26,4 +27,8 @@ export class SecoesDaInscricaoComponent {
 
   readonly revelar = output<PedidoDeRevelacao>();
   readonly ocultar = output<PedidoDeRevelacao>();
+
+  protected readonly secoesEmBlocos = computed(() =>
+    this.secoes().map((secao) => ({ titulo: secao.titulo, blocos: blocosDaSecao(secao) })),
+  );
 }
