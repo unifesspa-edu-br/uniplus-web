@@ -3,7 +3,6 @@ import {
   Component,
   DestroyRef,
   Injector,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -21,6 +20,7 @@ import {
 import { comTextoDaPermissao } from '../../../acesso/textos-da-recusa';
 import { DocumentosPorSituacaoComponent } from '../../comum-das-bancas/documentos-por-situacao.component';
 import type { EnvioConferido } from '../../comum-das-bancas/envio-conferido';
+import { focarOPrimeiroErro } from '../../comum-das-bancas/foco-no-primeiro-erro';
 import { opcoesDosMotivos } from '../../comum-das-bancas/opcoes-dos-motivos';
 import { documentosADecidir } from '../../comum-das-bancas/situacao-dos-documentos';
 import { ListaDeConferenciaComponent } from '../cadastro/lista-de-conferencia.component';
@@ -146,13 +146,15 @@ export class FormularioDoParecerComponent {
     if (this.idDoMotivo() !== null) return;
     const parecer = this.parecerPreenchido();
     if (!parecer) {
-      this.focarOPrimeiroErro();
+      focarOPrimeiroErro(this.id, this.injector);
       return;
     }
     this.estado.marcarEnvio();
     const resultado = await this.envio().enviar(parecer, this.consultaDe(parecer));
     if (resultado === 'aceito') this.conferido.set(false);
-    if (resultado === 'recusado' && !this.destroyRef.destroyed) this.focarOPrimeiroErro();
+    if (resultado === 'recusado' && !this.destroyRef.destroyed) {
+      focarOPrimeiroErro(this.id, this.injector);
+    }
   }
 
   /** A consulta que reconhece o parecer enviado, a partir do que vale antes dele. */
@@ -173,20 +175,6 @@ export class FormularioDoParecerComponent {
     if (temErros(this.estado.errosDaTela())) return null;
     const { local, avaliacaoId } = this.arquivosDe();
     return { local, avaliacaoId, etag: this.etag(), pedido: this.estado.pedido() };
-  }
-
-  /** O primeiro campo com problema; sem nenhum, o resumo das recusas. */
-  private focarOPrimeiroErro(): void {
-    afterNextRender(
-      () => {
-        const corpo = document.getElementById(this.id);
-        const campo = corpo?.querySelector<HTMLElement>(
-          '[aria-invalid="true"], [data-erro-do-documento]',
-        );
-        (campo ?? corpo?.querySelector<HTMLElement>('[data-recusa-geral]'))?.focus();
-      },
-      { injector: this.injector },
-    );
   }
 
   private camposEmTela() {
