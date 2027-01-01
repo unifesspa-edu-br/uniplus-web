@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mockPermissoesEfetivas } from '@uniplus/shared-e2e';
+import { PRAZO_DA_RENOVACAO_SEM_RESPOSTA_MS } from '@uniplus/shared-utils';
 import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
 
 /**
@@ -11,6 +12,8 @@ import { PERMISSOES_DO_LEANDRO } from '../support/permissoes';
 const ROTA = '/processo-seletivo/novo';
 const UM_MINUTO = '01:00';
 const MINUTOS_ATE_O_FIM_DA_INATIVIDADE = 29;
+const SEM_RESPOSTA_DO_LOGIN =
+  'O servidor de login não respondeu. A sessão não foi renovada e continua ativa. Tente de novo em instantes.';
 
 /** Adianta o relógio de minuto em minuto até o aviso abrir, para não passar do fim da sessão. */
 async function avancarAteOAviso(page: Page): Promise<void> {
@@ -51,7 +54,9 @@ test.describe('Sessão perto de vencer', () => {
 
     const aviso = page.getByRole('dialog', { name: 'Sua sessão está perto de acabar' });
     await expect(aviso).toBeVisible();
-    await expect(aviso.getByRole('status')).toContainText('A sessão acaba em');
+    await expect(aviso.getByRole('status').filter({ hasText: 'A sessão acaba em' })).toContainText(
+      'A sessão acaba em',
+    );
     await expect(aviso.getByRole('button', { name: 'Continuar' })).toBeFocused();
     expect(await credenciaisNoArmazenamento(page)).toEqual([]);
 
@@ -73,5 +78,21 @@ test.describe('Sessão perto de vencer', () => {
 
     await expect(aviso).toBeHidden();
     await expect(origem).toBeFocused();
+  });
+
+  test('sem resposta do login, a janela mostra o que houve e mantém o foco em Continuar', async ({
+    page,
+  }) => {
+    await avancarAteOAviso(page);
+    const aviso = page.getByRole('dialog', { name: 'Sua sessão está perto de acabar' });
+    await page.route('**/protocol/openid-connect/token', () => undefined);
+
+    await aviso.getByRole('button', { name: 'Continuar' }).click();
+    await page.clock.runFor(PRAZO_DA_RENOVACAO_SEM_RESPOSTA_MS);
+
+    await expect(
+      aviso.getByRole('status').filter({ hasText: SEM_RESPOSTA_DO_LOGIN }),
+    ).toContainText(SEM_RESPOSTA_DO_LOGIN);
+    await expect(aviso.getByRole('button', { name: 'Continuar' })).toBeFocused();
   });
 });
