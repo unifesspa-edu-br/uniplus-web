@@ -52,8 +52,7 @@ const AVISO_DA_RETIRADA: Readonly<Record<NonNullable<RetiradoPelaMudanca>, strin
 };
 
 const AVISO_CARREGANDO = 'Carregando as opções do recurso…';
-const AVISO_FALHOU =
-  'As opções do recurso não carregaram. Use "Tentar novamente" no aviso do topo do passo.';
+const AVISO_FALHOU = 'As opções do recurso não carregaram. Use "Tentar novamente" no aviso acima.';
 const AVISO_SEM_OPCAO = 'Nenhuma opção disponível.';
 
 /**

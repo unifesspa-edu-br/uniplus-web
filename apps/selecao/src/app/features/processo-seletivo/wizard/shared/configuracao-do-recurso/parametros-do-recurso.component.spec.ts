@@ -350,11 +350,11 @@ describe('ParametrosDoRecursoComponent', () => {
       expect(aviso(raiz)).toBe('Nenhuma opção disponível.');
     });
 
-    it('anuncia a falha da leitura das opções e manda usar a nova tentativa do topo do passo', () => {
+    it('anuncia a falha da leitura das opções e manda usar a nova tentativa do aviso acima', () => {
       const { raiz } = montarParametrosDoRecurso({}, 'falham');
 
       expect(aviso(raiz)).toBe(
-        'As opções do recurso não carregaram. Use "Tentar novamente" no aviso do topo do passo.',
+        'As opções do recurso não carregaram. Use "Tentar novamente" no aviso acima.',
       );
     });
 

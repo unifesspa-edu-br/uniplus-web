@@ -136,7 +136,7 @@ describe('PrazoDoRecursoComponent: valor e unidade', () => {
 describe('PrazoDoRecursoComponent: sem unidade para escolher', () => {
   it.each([
     ['carregando', 'Carregando as opções…'],
-    ['falhou', 'As opções não carregaram. Use "Tentar novamente" no aviso do topo do passo.'],
+    ['falhou', 'As opções não carregaram. Use "Tentar novamente" no aviso acima.'],
     ['pronta', 'Nenhuma opção disponível.'],
   ] as const)('com a leitura %s, desabilita a unidade e diz por quê', (situacao, texto) => {
     const fixture = montarPrazo({ unidades: [], situacao });
