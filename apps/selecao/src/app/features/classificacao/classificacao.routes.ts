@@ -10,7 +10,7 @@ export const CLASSIFICACAO_DO_PROCESSO_ROUTES: Routes = [
   },
   {
     path: ':produtoId/pendencias',
-    title: 'Pendências do cálculo',
+    title: 'Pendências do cálculo da classificação',
     loadComponent: () =>
       import('./pendencias-do-calculo/pendencias-do-calculo.page').then(
         (m) => m.PendenciasDoCalculoPage,
@@ -24,7 +24,7 @@ export const CLASSIFICACAO_DO_PROCESSO_ROUTES: Routes = [
   },
   {
     path: ':produtoId/calculos/:calculoId/cursos/:ofertaId/pessoas/:inscricaoId',
-    title: 'Edições do ENEM de uma inscrição',
+    title: 'Edições do ENEM da inscrição',
     loadComponent: () =>
       import('./pessoa-no-calculo/pessoa-no-calculo.page').then((m) => m.PessoaNoCalculoPage),
   },

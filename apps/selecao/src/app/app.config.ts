@@ -1,5 +1,11 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { RouteReuseStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
+import {
+  RouteReuseStrategy,
+  TitleStrategy,
+  provideRouter,
+  withComponentInputBinding,
+} from '@angular/router';
+import { EstrategiaDeTituloDaPagina } from '@uniplus/shared-ui/titulo-da-pagina';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { appRoutes } from './app.routes';
 import { EditorRouteReuseStrategy } from './editor-route-reuse.strategy';
@@ -13,6 +19,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(appRoutes, withComponentInputBinding()),
+    { provide: TitleStrategy, useExisting: EstrategiaDeTituloDaPagina },
     // Rotas que declaram a mesma `reuseKey` são a mesma tela: a instância
     // sobrevive à transição entre elas, e o estado do roteador acompanha o
     // endereço. Ver `editor-route-reuse.strategy.ts`.

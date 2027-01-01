@@ -14,12 +14,14 @@ import { PERMISSOES_DO_COMPROVANTE_DA_INSCRICAO } from '../../acesso/permissoes-
 export const INSCRICOES_DO_PROCESSO_ROUTES: Routes = [
   {
     path: ':inscricaoId',
+    title: 'Inscrição',
     loadComponent: () =>
       import('./detalhe-da-inscricao.page').then((m) => m.DetalheDaInscricaoPage),
     data: { breadcrumb: 'Inscrição' },
   },
   {
     path: ':inscricaoId/comprovantes/:numero',
+    title: 'Comprovante de inscrição',
     canActivate: [permissaoGuard(...PERMISSOES_DO_COMPROVANTE_DA_INSCRICAO)],
     loadComponent: () =>
       import('./comprovante/comprovante-da-inscricao.page').then(
