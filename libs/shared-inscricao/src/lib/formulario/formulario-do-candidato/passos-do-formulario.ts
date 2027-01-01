@@ -1,3 +1,5 @@
+import { naOrdemConfigurada } from '@uniplus/shared-inscricao/resposta-da-inscricao';
+
 import {
   BLOCO_REVISAO_E_ACEITE,
   type CampoApresentado,
@@ -69,9 +71,9 @@ export function entradasDoPasso({
   campos,
   grupos,
 }: Pick<PassoDoFormulario, 'campos' | 'grupos'>): EntradaDoPasso[] {
-  return [...campos.map(comoEntradaDeCampo), ...grupos.map(comoEntradaDeGrupo)]
-    .sort((a, b) => a.ordem - b.ordem)
-    .map(({ entrada }) => entrada);
+  return naOrdemConfigurada(campos.map(comoEntradaDeCampo), grupos.map(comoEntradaDeGrupo)).map(
+    ({ entrada }) => entrada,
+  );
 }
 
 function comoEntradaDeCampo(campo: CampoNoPasso): EntradaComOrdem {
