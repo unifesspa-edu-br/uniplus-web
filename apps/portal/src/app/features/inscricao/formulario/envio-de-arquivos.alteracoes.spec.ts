@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 import { okResult } from '@uniplus/shared-testing';
 
-import type { EnvioDeDocumentosDoProcesso } from './envio-com-descarte';
+import type { EnvioComDescarte } from './envio-com-descarte';
 import {
   ALVO,
   configurarEnvio,
@@ -19,14 +19,16 @@ describe('o que o envio confirmou e retirou nesta página', () => {
   const api = criarApiSimulada();
   const upload = { enviar: vi.fn() };
   const laudo = new File(['%PDF-1.7'], 'laudo.pdf', { type: 'application/pdf' });
-  let envio: EnvioDeDocumentosDoProcesso;
+  let envio: EnvioComDescarte;
   const enviarOLaudo = () => envio.enviar(ALVO, laudo, vi.fn());
 
   beforeEach(() => {
     vi.resetAllMocks();
     prepararCaminhoFeliz(api, upload);
     configurarEnvio(api, upload);
-    envio = TestBed.inject(EnvioDeDocumentosDaInscricao).paraOProcesso(PROCESSO);
+    envio = TestBed.inject(EnvioDeDocumentosDaInscricao).paraOProcesso(
+      PROCESSO,
+    ) as EnvioComDescarte;
   });
 
   it('registra o arquivo confirmado e, depois, a retirada dele', async () => {
@@ -66,5 +68,60 @@ describe('o que o envio confirmou e retirou nesta página', () => {
     envio.esquecerOQueFoiEnviado();
 
     expect(envio.alteracoes().size).toBe(0);
+    expect(envio.arquivosAlteradosNestaAba().size).toBe(0);
+  });
+
+  it('guarda o id assim que a API devolve o destino, mesmo sem confirmação', async () => {
+    api.confirmarEnvioDeDocumento.mockReturnValue(of(falhaDaApi(422)));
+
+    await enviarOLaudo();
+
+    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId]);
+  });
+
+  it('não guarda id quando o início do envio é recusado', async () => {
+    api.iniciarEnvioDeDocumento.mockReturnValue(of(falhaDaApi(422)));
+
+    await enviarOLaudo();
+
+    expect(envio.arquivosAlteradosNestaAba().size).toBe(0);
+  });
+
+  it('guarda o id removido no sucesso e na falta de resposta conclusiva', async () => {
+    api.removerArquivoDeDocumento.mockReturnValueOnce(of(okResult(undefined)));
+    await envio.remover(DESTINO.arquivoId);
+    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId]);
+
+    api.removerArquivoDeDocumento.mockReturnValueOnce(of(falhaDaApi(503)));
+    await envio.remover('arquivo-2');
+
+    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId, 'arquivo-2']);
+  });
+
+  it('mantém os ids alterados nesta aba ao adotar os documentos do servidor', async () => {
+    await enviarOLaudo();
+
+    envio.adotarDocumentosDoServidor();
+
+    expect([...envio.arquivosAlteradosNestaAba()]).toEqual([DESTINO.arquivoId]);
+  });
+
+  it('tira da lista e das alterações o arquivo retirado em outra aba, sem contar mudança', async () => {
+    await enviarOLaudo();
+    const mudancas = envio.mudancas();
+
+    envio.registrarRetiradaEmOutraAba([DESTINO.arquivoId]);
+
+    expect(envio.arquivos()).toEqual([]);
+    expect(envio.alteracoes().get(DESTINO.arquivoId)).toEqual({ tipo: 'RETIRADO' });
+    expect(envio.arquivosAlteradosNestaAba().size).toBe(0);
+    expect(envio.mudancas()).toBe(mudancas);
+  });
+
+  it('marca como retirado um arquivo que veio do servidor', () => {
+    envio.registrarRetiradaEmOutraAba(['arquivo-do-servidor']);
+
+    expect(envio.alteracoes().get('arquivo-do-servidor')).toEqual({ tipo: 'RETIRADO' });
+    expect(envio.arquivosAlteradosNestaAba().size).toBe(0);
   });
 });

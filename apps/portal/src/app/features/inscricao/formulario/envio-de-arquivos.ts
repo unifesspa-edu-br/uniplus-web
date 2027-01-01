@@ -95,6 +95,10 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
   private readonly alterados = signal<AlteracoesDosArquivos>(new Map());
   readonly alteracoes: Signal<AlteracoesDosArquivos> = this.alterados.asReadonly();
   private readonly contagemDeMudancas = signal(0);
+  /** Ids que esta aba enviou ou removeu, para o aviso de saída da página. */
+  private readonly alteradosNestaAba = signal<ReadonlySet<string>>(new Set());
+  readonly arquivosAlteradosNestaAba: Signal<ReadonlySet<string>> =
+    this.alteradosNestaAba.asReadonly();
   private readonly emAndamento = signal(0);
   private readonly contagemDeEncerradas = signal(0);
   readonly ocupado: Signal<boolean> = computed(() => this.emAndamento() > 0);
@@ -139,6 +143,7 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
   esquecerOQueFoiEnviado(): void {
     this.confirmados.set([]);
     this.alterados.set(new Map());
+    this.alteradosNestaAba.set(new Set());
     this.escolhidos.set(new Map());
     this.tentativas = new WeakMap();
     this.comandos.esquecerRemocoesInconclusivas();
@@ -147,6 +152,24 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
   adotarDocumentosDoServidor(): void {
     this.confirmados.set([]);
     this.alterados.set(new Map());
+  }
+
+  registrarRetiradaEmOutraAba(ids: readonly string[]): void {
+    const retirados = new Set(ids);
+    this.confirmados.update((lista) => lista.filter((a) => !retirados.has(a.arquivoId)));
+    this.alterados.update((atual) => this.comRetirados(atual, retirados));
+    this.alteradosNestaAba.update(
+      (atual) => new Set([...atual].filter((id) => !retirados.has(id))),
+    );
+  }
+
+  private comRetirados(
+    atual: AlteracoesDosArquivos,
+    retirados: ReadonlySet<string>,
+  ): AlteracoesDosArquivos {
+    const novo = new Map(atual);
+    retirados.forEach((id) => novo.set(id, { tipo: 'RETIRADO' }));
+    return novo;
   }
 
   protected explicar(problema?: ProblemDetails): string {
@@ -224,9 +247,14 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
     if (!isApiOk(resultado)) {
       return { recusa: this.recusa(resultado.problem, inconclusiva) };
     }
-    tentativa.registrarDestino(resultado.data);
-    this.revisaoAvancou();
+    this.aceitarDestino(tentativa, resultado.data);
     return { destino: resultado.data };
+  }
+
+  private aceitarDestino(tentativa: TentativaDeEnvio, destino: DestinoDoArquivo): void {
+    tentativa.registrarDestino(destino);
+    this.lembrarAlteracao(destino.arquivoId);
+    this.revisaoAvancou();
   }
 
   /** A URL cumpriu o papel: a confirmação só precisa do id do arquivo e do ETag que o PUT devolveu. */
@@ -259,12 +287,22 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
 
   private async removerArquivo(arquivoId: string): Promise<DesfechoDaRemocao> {
     const { resultado, inconclusiva } = await this.comandos.remover(arquivoId);
-    if (isApiOk(resultado)) {
-      this.retirarConfirmado(arquivoId);
-      return { ok: true };
+    if (isApiOk(resultado)) return this.aceitarRemocao(arquivoId);
+    if (inconclusiva) {
+      this.lembrarAlteracao(arquivoId);
+      this.revisaoAvancou();
     }
-    if (inconclusiva) this.revisaoAvancou();
     return this.recusaDaRemocao(resultado.problem);
+  }
+
+  private aceitarRemocao(arquivoId: string): DesfechoDaRemocao {
+    this.retirarConfirmado(arquivoId);
+    this.lembrarAlteracao(arquivoId);
+    return { ok: true };
+  }
+
+  private lembrarAlteracao(arquivoId: string): void {
+    this.alteradosNestaAba.update((atual) => new Set(atual).add(arquivoId));
   }
 
   private recusaDaRemocao(problem: ProblemDetails): DesfechoDaRemocao {
