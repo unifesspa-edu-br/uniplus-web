@@ -295,7 +295,7 @@ export class EdicaoDaProtecaoDoCatalogo {
   private relerOItem(mensagem: string): void {
     this.decisaoAberta.set(false);
     this.erroDaDecisaoNoDrawer.set(
-      `${mensagem}. O item foi relido; leia a manifestação nova e decida de novo.`,
+      `${comPontoFinal(mensagem)} O item foi relido; leia a manifestação nova e decida de novo.`,
     );
     this.store.recarregarDetalhe();
   }

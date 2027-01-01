@@ -10,6 +10,7 @@ import {
   type RegistrarManifestacaoDaProtecaoRequest,
   type ParecerDaManifestacao,
 } from '@uniplus/shared-data/configuracao';
+import { comPontoFinal } from '@uniplus/shared-utils';
 import { aplicarRecusasDoProblema, ateCaracteres } from '../../shared/formulario';
 import { ChaveDaIntencao, enviarComRetentativa } from './envio-da-protecao';
 import {
@@ -181,7 +182,7 @@ export class ManifestacaoDoItem {
   /** O item mudou depois da leitura: a tela relê e não reenvia sozinha, para a pessoa conferir antes. */
   private relerOItem(problema: ProblemDetails): void {
     this.aviso.set(
-      `${this.texto(problema)} O item foi relido; confira a proposta e registre a manifestação de novo.`,
+      `${comPontoFinal(this.texto(problema))} O item foi relido; confira a proposta e registre a manifestação de novo.`,
     );
     this.store.recarregarDetalhe();
   }
