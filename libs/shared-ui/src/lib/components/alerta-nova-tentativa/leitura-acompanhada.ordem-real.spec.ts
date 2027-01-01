@@ -38,10 +38,12 @@ const MENSAGEM = 'O servidor recusou a busca.';
 })
 class FilhoComponent {
   readonly busca = input.required<Busca>();
+  readonly registro = input<string | null>(null);
   readonly alteracao = output();
   readonly leitura = acompanharLeitura({
     falha: computed(() => (this.busca().erro ? MENSAGEM : null)),
     pendente: computed(() => this.busca().carregando),
+    registro: this.registro,
     recarregar: () => this.alteracao.emit(),
     destino: () => document.getElementById('titulo-do-filho'),
     recusada: computed(() => this.busca().recusada === true),
@@ -54,10 +56,15 @@ class FilhoComponent {
   standalone: true,
   imports: [FilhoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-teste-filho [busca]="busca()" (alteracao)="aoAlterar()" />`,
+  template: `<ui-teste-filho
+    [busca]="busca()"
+    [registro]="registro()"
+    (alteracao)="aoAlterar()"
+  />`,
 })
 class PaiComponent {
   readonly busca = signal<Busca>({ carregando: false, erro: true });
+  readonly registro = signal<string | null>('primeiro');
   /** `true`: a fonte apaga a falha ao recomeçar; `false`: a mantém até o desfecho. */
   apagaAoRecomecar = false;
   /** Uma leitura que falha na hora não chega a mudar o estado do pai. */
@@ -232,5 +239,28 @@ describe.each([
 
     expect(filho().leitura.fase()).toBe('repetida');
     expect(situacao()).toBe('A nova tentativa também falhou.');
+  });
+
+  it('registro e pendente trocados na mesma atualização zeram a tentativa em curso', async () => {
+    botao()?.focus();
+    botao()?.click();
+    await estabilizar();
+    expect(situacao()).toBe('Tentando novamente…');
+
+    // O pai passa o registro novo e a primeira leitura do novo registro na mesma atualização,
+    // como numa troca de página em que o componente é reaproveitado.
+    pai.registro.set('outro');
+    pai.busca.set({ carregando: true, erro: false });
+    await fixture.whenStable();
+    await macrotarefa();
+
+    // A tentativa pedida no registro anterior não vale pelo novo: a falha dele é a primeira dele.
+    pai.busca.set({ carregando: false, erro: true });
+    await fixture.whenStable();
+    await macrotarefa();
+
+    expect(situacao()).toBe('');
+    expect(mensagem()).toBe(MENSAGEM);
+    expect(anunciar).not.toHaveBeenCalled();
   });
 });

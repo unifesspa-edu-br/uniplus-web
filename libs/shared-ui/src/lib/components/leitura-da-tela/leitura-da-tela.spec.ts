@@ -1,6 +1,6 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { apiResultInterceptor, useApiResource } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
@@ -22,9 +22,11 @@ const ROTA = '/api/item';
 })
 class TelaDeTesteComponent {
   private readonly recurso = useApiResource<{ quebrado?: boolean }>(() => ({ url: ROTA }));
+  readonly registro = signal<string | null>('primeiro');
   readonly leitura = acompanharLeituraDaTela(this.recurso, () => null, {
     ehAusencia: (problema) => problema.code === 'uniplus.item.nao_publicado',
     ilegivel: computed(() => this.recurso.data()?.quebrado === true),
+    registro: this.registro,
   });
 }
 
@@ -52,7 +54,14 @@ async function montar() {
   };
   await propagar();
   const texto = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
-  return { situacao: fixture.componentInstance.leitura.situacao, responder, texto };
+  return {
+    situacao: fixture.componentInstance.leitura.situacao,
+    falha: fixture.componentInstance.leitura.falha,
+    registro: fixture.componentInstance.registro,
+    propagar,
+    responder,
+    texto,
+  };
 }
 
 describe('acompanharLeituraDaTela', () => {
@@ -118,5 +127,25 @@ describe('acompanharLeituraDaTela', () => {
 
     expect(tela.texto()).toContain('Acesso negado à consulta');
     expect(tela.texto()).not.toContain('Detalhe que a tela não mostra.');
+  });
+
+  it('ao trocar o registro durante a tentativa, a falha do novo registro é a primeira dele', async () => {
+    const tela = await montar();
+
+    await tela.responder({ title: 'Recusado', status: 503 }, 503);
+    expect(tela.texto()).toContain('Tentar novamente');
+
+    tela.falha.tentar();
+    expect(tela.falha.fase()).toBe('tentando');
+    tela.registro.set('segundo');
+
+    // A fase vale só para o registro em que a tentativa foi pedida: ao trocar, volta ao início.
+    expect(tela.falha.fase()).toBe('inicial');
+    await tela.propagar();
+
+    await tela.responder({ title: 'Recusado', status: 503 }, 503);
+    expect(tela.falha.fase()).toBe('inicial');
+    expect(tela.texto()).toContain('Não foi possível carregar');
+    expect(tela.texto()).not.toContain('também falhou');
   });
 });

@@ -23,6 +23,8 @@ export interface OpcoesDaLeitura {
   readonly ehAusencia?: (problema: ProblemDetails) => boolean;
   /** A resposta chegou, mas a tela não consegue lê-la: é falha, com nova tentativa. */
   readonly ilegivel?: Signal<boolean>;
+  /** O registro em leitura; ao trocar, a fase da nova tentativa volta ao início. */
+  readonly registro?: Signal<string | null>;
 }
 
 const RESPOSTA_ILEGIVEL = 'O sistema respondeu com dados que esta tela não consegue ler.';
@@ -60,19 +62,25 @@ function mensagemDaFalha<T>(recurso: UseApiResourceRef<T>, textos: ProblemI18nSe
     : textos.semResposta().title;
 }
 
+/** Para onde vai o foco e em qual registro está a leitura. */
+interface AlvoDaLeitura {
+  readonly destino: () => HTMLElement | null | undefined;
+  readonly registro?: Signal<string | null>;
+}
+
 /** O alerta de falha com nova tentativa; chamar em contexto de injeção. */
 function alertaDaFalha<T>(
   recurso: UseApiResourceRef<T>,
   situacao: Signal<SituacaoDaLeitura>,
-  destino: () => HTMLElement | null | undefined,
+  alvo: AlvoDaLeitura,
 ): LeituraAcompanhada {
   const textos = inject(ProblemI18nService);
-  const mensagem = () => (situacao() === 'falha' ? mensagemDaFalha(recurso, textos) : null);
   return acompanharLeitura({
-    falha: computed(mensagem),
+    falha: computed(() => (situacao() === 'falha' ? mensagemDaFalha(recurso, textos) : null)),
     pendente: recurso.isLoading,
     recarregar: () => recurso.reload(),
-    destino,
+    registro: alvo.registro,
+    destino: alvo.destino,
     recusada: computed(() => RECUSAS.includes(situacao())),
   });
 }
@@ -85,5 +93,9 @@ export function acompanharLeituraDaTela<T>(
 ): LeituraDaTela {
   const situacao = computed(() => situacaoDoRecurso(recurso, opcoes));
   const motivo = computed(() => recurso.problem()?.title ?? '');
-  return { situacao, motivo, falha: alertaDaFalha(recurso, situacao, destino) };
+  return {
+    situacao,
+    motivo,
+    falha: alertaDaFalha(recurso, situacao, { destino, registro: opcoes.registro }),
+  };
 }
