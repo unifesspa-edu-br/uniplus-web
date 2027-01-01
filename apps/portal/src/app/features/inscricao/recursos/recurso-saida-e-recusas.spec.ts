@@ -3,7 +3,12 @@ import { provideRouter } from '@angular/router';
 import { NEVER, of } from 'rxjs';
 import { expect, it, vi } from 'vitest';
 import { SignedUploadClient } from '@uniplus/shared-core/http';
-import { FormatoPermitidoCodigo, RecursosDaInscricaoApi } from '@uniplus/shared-data/selecao';
+import {
+  FormatoPermitidoCodigo,
+  RecursosDaInscricaoApi,
+  SituacaoDoArquivoDoCandidatoCodigo,
+  type DocumentoDoRecursoDto,
+} from '@uniplus/shared-data/selecao';
 import { mockProblemDetails, mockValidationError, okResult } from '@uniplus/shared-testing';
 import {
   BUSCA_DE_CEP,
@@ -23,6 +28,8 @@ import { CLASSIFICACAO } from './recurso.testing';
 async function abrir(
   recurso: { versaoAtual: number; ultimaVersaoEm: string } | null = null,
   iniciarEnvioDeDocumento: () => unknown = () => NEVER,
+  confirmarEnvioDeDocumento: () => unknown = () => of(okResult(CONFIRMADO)),
+  documentos: () => DocumentoDoRecursoDto[] = () => [],
 ) {
   const apresentar = vi.fn();
   const api = {
@@ -54,13 +61,13 @@ async function abrir(
               tamanhoMaximoBytes: 1000,
             },
           ],
-          documentos: [],
+          documentos: documentos(),
           documentosNaoAceitos: [],
         }),
       ),
     apresentar,
     iniciarEnvioDeDocumento,
-    confirmarEnvioDeDocumento: () => of(okResult(CONFIRMADO)),
+    confirmarEnvioDeDocumento,
     removerArquivo: () => of(okResult(undefined)),
   };
   await TestBed.configureTestingModule({
@@ -84,6 +91,16 @@ async function abrir(
     apresentar,
     envio: tela.debugElement.injector.get(EnvioDoRecurso),
   };
+}
+
+function anexarParaEnvio(elemento: HTMLElement, nome = 'comprovante.pdf'): void {
+  const campo = elemento.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!campo) throw new Error('O campo de anexo não apareceu.');
+  Object.defineProperty(campo, 'files', {
+    configurable: true,
+    value: [new File(['arquivo'], nome, { type: 'application/pdf' })],
+  });
+  campo.dispatchEvent(new Event('change'));
 }
 
 it('pede confirmação enquanto o anexo está em andamento, antes de haver mudança concluída', async () => {
@@ -113,6 +130,86 @@ it('continua pedindo confirmação depois de enviar e remover o anexo nesta aba'
   elemento.querySelector<HTMLButtonElement>('[data-remover]')?.click();
   await tela.whenStable();
   tela.detectChanges();
+  expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
+});
+
+it('tira da lista e anuncia o anexo removido em outra aba, deixando sair sem confirmação', async () => {
+  const { tela, elemento } = await abrir(null, () => of(okResult(DESTINO)));
+  anexarParaEnvio(elemento);
+  await tela.whenStable();
+  tela.detectChanges();
+  expect(elemento.querySelectorAll('[data-remover="arquivo-1"]')).toHaveLength(1);
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  tela.detectChanges();
+  expect(elemento.querySelectorAll('[data-remover="arquivo-1"]')).toHaveLength(0);
+  expect(elemento.querySelector('[role="status"][aria-live="polite"]')?.textContent).toContain(
+    'Arquivo 3: removido em outra aba ou aparelho.',
+  );
+  expect(tela.componentInstance.confirmarSaida()).toBe(true);
+});
+
+it('continua pedindo confirmação com texto pendente depois da retirada em outra aba', async () => {
+  const { tela, elemento } = await abrir(null, () => of(okResult(DESTINO)));
+  const texto = elemento.querySelector<HTMLInputElement>(
+    'input:not([type="file"]):not([type="checkbox"]):not([type="radio"])',
+  );
+  if (!texto) throw new Error('O campo de texto não apareceu.');
+  texto.value = 'Texto pendente';
+  texto.dispatchEvent(new Event('input'));
+  tela.detectChanges();
+  anexarParaEnvio(elemento);
+  await tela.whenStable();
+  tela.detectChanges();
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  tela.detectChanges();
+  expect(elemento.querySelectorAll('[data-remover="arquivo-1"]')).toHaveLength(0);
+  expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
+});
+
+it('continua pedindo confirmação com outro anexo depois da retirada em outra aba', async () => {
+  let inicio = 0;
+  let lidos: DocumentoDoRecursoDto[] = [];
+  const iniciar = () => of(okResult({ ...DESTINO, arquivoId: `arquivo-${++inicio}` }));
+  const confirmar = () =>
+    of(
+      okResult({
+        ...CONFIRMADO,
+        arquivoId: `arquivo-${inicio}`,
+        rotulo: `Arquivo ${inicio + 2}`,
+      }),
+    );
+  const { tela, elemento } = await abrir(null, iniciar, confirmar, () => lidos);
+  anexarParaEnvio(elemento, 'primeiro.pdf');
+  await tela.whenStable();
+  tela.detectChanges();
+  anexarParaEnvio(elemento, 'segundo.pdf');
+  await tela.whenStable();
+  tela.detectChanges();
+  expect(elemento.querySelectorAll('[data-remover]')).toHaveLength(2);
+  lidos = [
+    {
+      arquivoId: 'arquivo-2',
+      exigenciaId: 'e1',
+      nome: 'Comprovante',
+      rotulo: 'Arquivo 4',
+      tipoDeMidia: 'application/pdf',
+      tamanhoBytes: 7,
+      confirmadoEm: '2026-10-20T10:00:00Z',
+      situacao: {
+        codigo: SituacaoDoArquivoDoCandidatoCodigo.EM_VERIFICACAO,
+        rotulo: 'Em verificação',
+      },
+      mensagem: null,
+      naVersaoAtual: false,
+      retirado: false,
+      podeAbrir: true,
+      podeRetirar: true,
+    },
+  ];
+  await new Promise((resolve) => setTimeout(resolve, 2200));
+  tela.detectChanges();
+  expect(elemento.querySelectorAll('[data-remover="arquivo-1"]')).toHaveLength(0);
+  expect(elemento.querySelectorAll('[data-remover="arquivo-2"]')).toHaveLength(1);
   expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
 });
 

@@ -122,6 +122,7 @@ export class FormularioDoRecursoComponent {
       arquivos: () => this.documentosNaTela()?.arquivosVisiveis() ?? [],
       disponivel: this.consultaDisponivel,
       formulario: () => this.leitura.documentos(),
+      aoRetirar: (ids) => this.anexos()?.registrarRetiradaEmOutraAba(ids),
     });
     effect(() => {
       if (!this.envio.recusas()) return;

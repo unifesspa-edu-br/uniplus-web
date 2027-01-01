@@ -233,6 +233,23 @@ it('não mostra o aviso quando o arquivo já foi verificado', async () => {
   expect(elemento.textContent).not.toContain('Verificação dos arquivos');
 });
 
+it('não cita no recibo o arquivo removido em outra aba', async () => {
+  const { tela, elemento, apresentar, obterFormulario, leitura } = await abrir(
+    'apresentar',
+    'EM_VERIFICACAO',
+  );
+  const dados = leitura.documentos();
+  obterFormulario.mockReturnValue(of(okResult({ ...dados, documentos: [] })));
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  tela.detectChanges();
+  expect(elemento.querySelectorAll('[data-remover="arquivo-1"]')).toHaveLength(0);
+  apresentar.mockReturnValue(of(recibo));
+  await enviar(tela);
+  expect(elemento.textContent).toContain('Recurso recebido');
+  expect(elemento.textContent).not.toContain('Verificação dos arquivos');
+  expect(elemento.textContent).not.toContain('Arquivo 3');
+});
+
 it('descarta a consulta durante o envio do recurso', async () => {
   const { tela, elemento, apresentar, obterFormulario, leitura } = await abrir(
     'apresentar',
