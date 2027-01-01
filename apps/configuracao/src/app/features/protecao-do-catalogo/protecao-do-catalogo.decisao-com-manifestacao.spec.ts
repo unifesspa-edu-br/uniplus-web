@@ -230,6 +230,33 @@ describe('ProtecaoDoCatalogoPage — decisão diante de manifestação técnica'
     pagina.controller.expectNone((r) => r.method === 'GET' && r.url === URL_DA_FILA);
   });
 
+  it('a recusa com ponto final na mensagem da API não duplica o ponto', async () => {
+    await abrirItem(pagina, laudo, comManifestacao(false));
+    await aprovarPeloDialogo();
+
+    const lote = {
+      status: 409,
+      code: `${RAIZ}manifestacao_nao_lida`,
+      title: 'Há manifestação nova',
+      errors: [
+        {
+          field: 'manifestacoesNoCiclo',
+          code: `${RAIZ}manifestacao_nao_lida`,
+          message: 'Há manifestação nova.',
+        },
+      ],
+    };
+
+    decisoes()[0]?.flush(JSON.stringify(lote), problema(409, lote.code, 'x')[1]);
+    await pagina.assentar();
+
+    const painel = drawerDoItem(pagina.tela);
+    expect(painel?.textContent).toContain('Há manifestação nova. O item foi relido');
+    expect(painel?.textContent).not.toContain('nova..');
+    pagina.controller.expectOne(URL_DO_DETALHE).flush(comManifestacao(true));
+    await pagina.assentar();
+  });
+
   it('o conflito retentável repetido com a mesma chave que recebe manifestacao_nao_lida não se repete de novo: relê o item e mostra a recusa', async () => {
     await abrirItem(pagina, laudo, comManifestacao(false));
     await aprovarPeloDialogo();

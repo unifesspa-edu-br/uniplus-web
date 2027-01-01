@@ -195,6 +195,16 @@ describe('ProtecaoDoCatalogoPage — manifestação técnica do Gestor de prote�
     },
   );
 
+  it('o aviso de item relido fecha o título da API com um ponto', async () => {
+    await escolher(RegistrarManifestacaoDaProtecaoRequestParecer.RECOMENDA_APROVACAO);
+    await enviar();
+    await responder(problema(409, `${RAIZ}ciclo_mudou`, 'O ciclo mudou'));
+
+    const aviso = pagina.tela.querySelector('cfg-manifestacao-do-item .alert--warning');
+    expect(aviso?.textContent).toContain('O ciclo mudou. O item foi relido');
+    pagina.controller.expectOne(URL_DO_DETALHE).flush(detalheDoLaudo);
+  });
+
   it('conta o texto em caracteres: 2.000 fora do plano básico cabem e são enviados', async () => {
     await escolher(
       RegistrarManifestacaoDaProtecaoRequestParecer.RECOMENDA_NAO_USO,
