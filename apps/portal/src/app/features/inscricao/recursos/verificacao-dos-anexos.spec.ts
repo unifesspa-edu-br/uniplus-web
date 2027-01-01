@@ -239,6 +239,44 @@ describe('verificação dos anexos do recurso', () => {
     expect(verificacao.aviso()).toBe('Arquivo 1: removido.');
   });
 
+  it('mostra na tela o aviso que traz retirada', async () => {
+    consultar.mockReturnValue(of(okResult({ documentos: [], documentosNaoAceitos: [] })));
+    await vi.advanceTimersByTimeAsync(1000);
+    TestBed.tick();
+    expect(verificacao.avisoNaTela()).toBe(true);
+  });
+
+  it('deixa só para leitor de tela o aviso do resultado da verificação', async () => {
+    consultar.mockReturnValue(of(okResult({ documentos: [documento], documentosNaoAceitos: [] })));
+    await vi.advanceTimersByTimeAsync(1000);
+    TestBed.tick();
+    expect(verificacao.aviso()).toContain('Verificado');
+    expect(verificacao.avisoNaTela()).toBe(false);
+  });
+
+  it('mantém o aviso depois de uma consulta seguinte sem novidade', async () => {
+    const outro = { ...arquivo, arquivoId: 'outro' };
+    const emVerificacao = {
+      ...documento,
+      arquivoId: 'outro',
+      situacao: { codigo: 'EM_VERIFICACAO', rotulo: 'Em verificação' },
+    };
+    arquivos.set([arquivo, outro]);
+    TestBed.tick();
+    consultar.mockReturnValue(
+      of(okResult({ documentos: [emVerificacao], documentosNaoAceitos: [] })),
+    );
+    await vi.advanceTimersByTimeAsync(2000);
+    TestBed.tick();
+    expect(verificacao.aviso()).toBe(RETIRADA);
+    expect(verificacao.avisoNaTela()).toBe(true);
+    await vi.advanceTimersByTimeAsync(4000);
+    TestBed.tick();
+    expect(consultar).toHaveBeenCalledTimes(2);
+    expect(verificacao.aviso()).toBe(RETIRADA);
+    expect(verificacao.avisoNaTela()).toBe(true);
+  });
+
   it('anuncia junto a recusa e a retirada na mesma resposta', async () => {
     const outro = { ...arquivo, arquivoId: 'outro' };
     arquivos.set([arquivo, outro]);

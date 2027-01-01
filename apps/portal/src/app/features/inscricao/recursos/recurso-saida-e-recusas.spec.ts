@@ -169,6 +169,19 @@ it('tira da lista e anuncia o anexo removido em outra aba, deixando sair sem con
   expect(tela.componentInstance.confirmarSaida()).toBe(true);
 });
 
+it('mostra o aviso de retirada na tela, não só para leitor de tela', async () => {
+  const { tela, elemento } = await abrir(null, () => of(okResult(DESTINO)));
+  anexarParaEnvio(elemento);
+  await tela.whenStable();
+  tela.detectChanges();
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  tela.detectChanges();
+  const aviso = elemento.querySelector('[role="status"][aria-live="polite"]');
+  expect(aviso?.classList.contains('sr-only')).toBe(false);
+  expect(aviso?.classList.contains('alert')).toBe(true);
+  expect(aviso?.classList.contains('alert--info')).toBe(true);
+});
+
 it('mantém na saída a remoção sem resposta desta aba vista pela consulta', async () => {
   const { tela, elemento } = await abrirTela({
     recurso: null,

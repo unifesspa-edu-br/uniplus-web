@@ -197,6 +197,57 @@ it('conserva texto, decisão e foco quando a consulta da verificação falha e d
   elemento.remove();
 });
 
+it('mantém só para leitor de tela o aviso do resultado da verificação', async () => {
+  const { tela, consultar, definirDocumentos } = await prepararTela();
+  consultar.mockReturnValue(
+    of(
+      okResult({
+        documentos: [
+          {
+            ...documento,
+            situacao: {
+              codigo: SituacaoDoArquivoDoCandidatoCodigo.VERIFICADO,
+              rotulo: 'Verificado',
+            },
+          },
+        ],
+        documentosNaoAceitos: [],
+      }),
+    ),
+  );
+  definirDocumentos([documento]);
+  await carregar(tela);
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  tela.detectChanges();
+  const aviso = (tela.nativeElement as HTMLElement).querySelector(
+    '[role="status"][aria-live="polite"]',
+  );
+  expect(aviso?.textContent).toContain('Verificado');
+  expect(aviso?.classList.contains('sr-only')).toBe(true);
+  tela.destroy();
+});
+
+it('limpa o aviso de retirada ao carregar a última versão', async () => {
+  const { tela, conflito, consultar, definirDocumentos } = await prepararTela();
+  const elemento = tela.nativeElement as HTMLElement;
+  const status = () => elemento.querySelector<HTMLElement>('[role="status"][aria-live="polite"]');
+  definirDocumentos([documento]);
+  await carregar(tela);
+  consultar.mockReturnValue(of(okResult({ documentos: [], documentosNaoAceitos: [] })));
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  tela.detectChanges();
+  expect(status()?.textContent).toContain('Arquivo 3: removido em outra aba ou aparelho.');
+  expect(status()?.classList.contains('alert')).toBe(true);
+  conflito.set(true);
+  tela.detectChanges();
+  definirDocumentos([]);
+  await carregar(tela);
+  expect(status()?.textContent?.trim()).toBe('');
+  expect(status()?.classList.contains('sr-only')).toBe(true);
+  expect(status()?.classList.contains('alert')).toBe(false);
+  tela.destroy();
+});
+
 it('não duplica arquivo confirmado nesta aba e o retira quando outra aba o remove', async () => {
   const { tela, conflito, definirDocumentos } = await prepararTela();
   const elemento = tela.nativeElement as HTMLElement;

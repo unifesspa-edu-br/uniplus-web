@@ -67,7 +67,14 @@
     <p aria-live="polite">
       {{ documentosAlterados() ? 'A lista de documentos foi alterada.' : '' }}
     </p>
-    <p class="sr-only" role="status" aria-live="polite">{{ verificacao.aviso() }}</p>
+    <p
+      [class]="verificacao.avisoNaTela() ? 'alert alert--info' : 'sr-only'"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {{ verificacao.aviso() }}
+    </p>
     @if (envio.relendo()) {
       <p id="releitura-em-andamento" role="status">Carregando a última versão...</p>
     }
