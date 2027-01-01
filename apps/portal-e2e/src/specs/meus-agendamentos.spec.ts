@@ -98,7 +98,7 @@ for (const endereco of [ENDERECO, `${ENDERECO}/`]) {
     await entrar(page, endereco);
 
     await expect(page).toHaveURL(PAGINA);
-    await expect(page).toHaveTitle(/Meus agendamentos/);
+    await expect(page).toHaveTitle('Meus agendamentos — Uni+');
     await expect(page.getByRole('main')).toContainText('Ainda não há sessão marcada.');
     const menu = page.getByRole('navigation', { name: 'Navegação principal' });
     await expect(menu.getByRole('link', { name: 'Meus agendamentos' })).toBeVisible();

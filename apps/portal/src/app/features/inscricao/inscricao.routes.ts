@@ -29,12 +29,16 @@ const confirmarSaidaDaPagina: CanDeactivateFn<{
 }> = (pagina) => pagina.confirmarSaida();
 
 export const INSCRICAO_ROUTES: Routes = [
-  { path: '', component: InscricaoListaPage },
+  { path: '', title: 'Minhas inscrições', component: InscricaoListaPage },
   // O comprovante fica no chunk da feature, como a lista: separado, ele dividiria os tokens que o
   // carregamento inicial já traz em mais um chunk.
   // O comprovante vai pelo id da inscrição, não pelo do processo, e sempre pelo número do envio: a
   // lista e o recibo da submissão informam o número.
-  { path: 'comprovante/:inscricaoId/:numero', component: ComprovanteDaInscricaoPage },
+  {
+    path: 'comprovante/:inscricaoId/:numero',
+    title: 'Comprovante de inscrição',
+    component: ComprovanteDaInscricaoPage,
+  },
   {
     path: ':processoId/manifestacao-de-interesse',
     title: 'Manifestação de interesse',
@@ -64,6 +68,7 @@ export const INSCRICAO_ROUTES: Routes = [
   },
   {
     path: ':processoId',
+    title: 'Inscrição',
     loadComponent: () =>
       import('./formulario/inscricao-do-candidato.page').then((m) => m.InscricaoDoCandidatoPage),
     canDeactivate: [confirmarSaidaDaPagina],

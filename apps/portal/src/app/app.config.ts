@@ -1,5 +1,6 @@
 import { ApplicationConfig, inject, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, TitleStrategy, withComponentInputBinding } from '@angular/router';
+import { EstrategiaDeTituloDaPagina } from '@uniplus/shared-ui/titulo-da-pagina';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { appRoutes } from './app.routes';
 import { loadingInterceptor } from '@uniplus/shared-core/interceptors';
@@ -17,6 +18,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(appRoutes, withComponentInputBinding()),
+    { provide: TitleStrategy, useExisting: EstrategiaDeTituloDaPagina },
     // Ordem dos interceptors (ADR-0011 + ADR-0012): apiResultInterceptor é
     // o mais interno e envelopa toda response em `ApiResult<T>` antes de
     // chegar ao authErrorInterceptor, que lê o status do `HttpResponse`

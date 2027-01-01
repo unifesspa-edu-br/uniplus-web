@@ -1,10 +1,11 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@uniplus/shared-auth/bootstrap';
 import { GEO_BASE_PATH } from '@uniplus/shared-data/geo';
+import { EstrategiaDeTituloDaPagina } from '@uniplus/shared-ui/titulo-da-pagina';
 
 import { appRoutes } from '../../app.routes';
 import { ComprovanteDaConvocacaoPage } from './convocacao/comprovante-da-convocacao.page';
@@ -25,6 +26,7 @@ describe('rota do formulário da convocação', () => {
     TestBed.configureTestingModule({
       providers: [
         ...cenario.provedores(),
+        { provide: TitleStrategy, useExisting: EstrategiaDeTituloDaPagina },
         { provide: GEO_BASE_PATH, useValue: 'http://api.teste' },
         provideRouter(
           [{ path: 'inscricao', children: INSCRICAO_ROUTES }],
@@ -41,7 +43,7 @@ describe('rota do formulário da convocação', () => {
     expect(
       navegador.routeNativeElement?.querySelector('insc-formulario-do-candidato'),
     ).not.toBeNull();
-    expect(document.title).toBe('Formulário da convocação');
+    expect(document.title).toBe('Formulário da convocação — Uni+');
     cenario.conferirPedidos();
   });
 
@@ -77,6 +79,7 @@ describe('rota do formulário da convocação', () => {
     TestBed.configureTestingModule({
       providers: [
         ...cenario.provedores(),
+        { provide: TitleStrategy, useExisting: EstrategiaDeTituloDaPagina },
         provideRouter(
           [{ path: 'inscricao', children: INSCRICAO_ROUTES }],
           withComponentInputBinding(),
@@ -94,7 +97,7 @@ describe('rota do formulário da convocação', () => {
       PEDIDO.formularioCodigo,
       '2',
     ]);
-    expect(document.title).toBe('Comprovante do formulário da convocação');
+    expect(document.title).toBe('Comprovante do formulário da convocação — Uni+');
   });
 
   it('sem sessão, não abre: pede o login', async () => {
@@ -123,6 +126,7 @@ describe('rota dos pedidos de reenvio', () => {
     TestBed.configureTestingModule({
       providers: [
         ...cenario.provedores(),
+        { provide: TitleStrategy, useExisting: EstrategiaDeTituloDaPagina },
         provideRouter(
           [
             { path: 'inscricao', children: INSCRICAO_ROUTES },
@@ -145,7 +149,7 @@ describe('rota dos pedidos de reenvio', () => {
       PEDIDO.processoSeletivoId,
       PEDIDO.convocacaoId,
     ]);
-    expect(document.title).toBe('Conferência do que você enviou');
+    expect(document.title).toBe('Conferência do que você enviou — Uni+');
     expect(await TestBed.inject(Router).navigateByUrl('/outra')).toBe(true);
     cenario.conferirPedidos();
   });
