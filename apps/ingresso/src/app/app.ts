@@ -16,6 +16,10 @@ import {
 import { AceiteDoTermoComponent } from '@uniplus/shared-ui/aceite-do-termo';
 import { AvisoDeTelaNaoBaixadaComponent } from '@uniplus/shared-ui/aviso-de-tela-nao-baixada';
 import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
+import {
+  EstrategiaDeTituloDaPagina,
+  RegiaoDeAvisoComponent,
+} from '@uniplus/shared-ui/titulo-da-pagina';
 
 @Component({
   selector: 'ing-root',
@@ -29,6 +33,7 @@ import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
     AuthErrorBannerComponent,
     LoginErrorBannerComponent,
     NotificationHostComponent,
+    RegiaoDeAvisoComponent,
   ],
   template: `
     <auth-error-banner />
@@ -56,10 +61,12 @@ import { NotificationHostComponent } from '@uniplus/shared-ui/notifications';
     <ui-aviso-de-tela-nao-baixada
       [suspenso]="sessao.aberto() || vencimento.aberto() || aceites.estado().tipo !== 'fechada'"
     />
+    <ui-regiao-de-aviso [aviso]="titulo.aviso()" />
     <router-outlet />
   `,
 })
 export class AppComponent {
+  protected readonly titulo = inject(EstrategiaDeTituloDaPagina);
   protected readonly aceites = inject(AceitesPendentes);
   protected readonly sessao = inject(SessaoEncerrada);
   protected readonly vencimento = inject(AvisoDeVencimentoDaSessao);

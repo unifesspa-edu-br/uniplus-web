@@ -19,6 +19,7 @@ const MODULOS_DO_CATALOGO = Object.keys(PERMISSAO) as ModuloDePermissao[];
 export const appRoutes: Routes = [
   {
     path: 'acesso-negado',
+    title: 'Acesso negado',
     canActivate: [acessoNegadoGuard],
     component: AccessDeniedComponent,
   },
