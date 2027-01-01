@@ -67,7 +67,9 @@ test('mostra as duas recusas junto dos campos', async ({ page }) => {
   );
 });
 
-test('informa o link, fecha o diálogo e devolve o foco sem expor o endereço', async ({ page }) => {
+test('informa o link, fecha o diálogo e leva o foco ao título sem expor o endereço', async ({
+  page,
+}) => {
   await abrirAgenda(page, { sessoes: [SESSAO_COM_ACOES] });
   const pedidos = await instalarEnvios(page, { status: 201, corpo: {} });
   const abrir = page.getByRole('button', { name: /^Informar link/ });
@@ -77,7 +79,7 @@ test('informa o link, fecha o diálogo e devolve o foco sem expor o endereço', 
   await dialogo.getByLabel('Link da entrevista').fill(link);
   await dialogo.getByRole('button', { name: 'Informar link' }).click();
   await expect(dialogo).toBeHidden();
-  await expect(abrir).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   expect(pedidos[0].corpo).toEqual({ linkDaEntrevista: link, linkDaDiscussao: null });
   expect(await page.content()).not.toContain(link);
   expect(page.url()).not.toContain(link);
