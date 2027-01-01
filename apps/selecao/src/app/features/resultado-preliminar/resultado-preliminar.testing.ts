@@ -17,6 +17,8 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { criarUsuarioStub } from '../inscricoes/inscricoes-do-processo.testing';
+// Carregada antes dos testes: a primeira carga pela rota não cabe no prazo de um teste.
+import './chamada/conferencia-da-chamada.page';
 import { RESULTADO_PRELIMINAR_ROUTES } from './resultado-preliminar.routes';
 
 export const BASE = 'http://api';
@@ -129,14 +131,16 @@ export interface Resposta {
   readonly cabecalhos?: Record<string, string>;
 }
 
+const pedidosPara = (url: string) =>
+  TestBed.inject(HttpTestingController).match((requisicao) => requisicao.url === url);
+
 async function responderPedido(
   harness: RouterTestingHarness,
   url: string,
   corpo: object,
   { status = 200, cabecalhos = {} }: Resposta,
 ): Promise<void> {
-  const api = TestBed.inject(HttpTestingController);
-  const [pedido, ...outros] = api.match((requisicao) => requisicao.url === url);
+  const [pedido, ...outros] = pedidosPara(url);
   if (!pedido || outros.length > 0) throw new Error(`Esperado um pedido para ${url}.`);
   const headers: Record<string, string> =
     status >= 400 ? { 'Content-Type': 'application/problem+json' } : cabecalhos;
@@ -156,20 +160,32 @@ function botaoDe(raiz: HTMLElement, nome: string): HTMLButtonElement | undefined
   );
 }
 
-function telaDoResultado(harness: RouterTestingHarness) {
-  const api = TestBed.inject(HttpTestingController);
-  const raiz = () => harness.routeNativeElement as HTMLElement;
-  const pedidos = (url: string) => api.match((requisicao) => requisicao.url === url);
-  const responder = (url: string, corpo: object, resposta: Resposta = {}) =>
-    responderPedido(harness, url, corpo, resposta);
+function conteudoDaTela(raiz: () => HTMLElement) {
   const texto = () => (raiz().textContent ?? '').replace(/\s+/g, ' ');
   const botao = (nome: string) => botaoDe(raiz(), nome);
+  return { raiz, texto, botao };
+}
+
+function acoesNaTela(
+  harness: RouterTestingHarness,
+  botao: (nome: string) => HTMLElement | undefined,
+) {
+  /** Processa o que a API simulada ou o relógio do teste acabaram de entregar. */
+  const atualizar = () => assentar(harness);
+  const responder = (url: string, corpo: object, resposta: Resposta = {}) =>
+    responderPedido(harness, url, corpo, resposta);
   const clicar = async (nome: string) => {
     botao(nome)?.click();
-    await assentar(harness);
+    await atualizar();
   };
-  const outraConta = () => entrarComOutraConta(harness);
-  return { api, raiz, pedidos, responder, texto, botao, clicar, entrarComOutraConta: outraConta };
+  const outra = () => entrarComOutraConta(harness);
+  return { pedidos: pedidosPara, responder, clicar, atualizar, entrarComOutraConta: outra };
+}
+
+function telaDoResultado(harness: RouterTestingHarness) {
+  const api = TestBed.inject(HttpTestingController);
+  const conteudo = conteudoDaTela(() => harness.routeNativeElement as HTMLElement);
+  return { api, ...conteudo, ...acoesNaTela(harness, conteudo.botao) };
 }
 
 /** As telas do resultado preliminar nas rotas delas, com a API simulada. */

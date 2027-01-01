@@ -267,6 +267,25 @@ describe('ResultadoDaClassificacaoPage, documento gerado', () => {
     await estabilizar();
   });
 
+  it('gera de novo com outra chave o documento que a conferência revelou depois da falta de resposta', async () => {
+    await abrir(SEM_DOCUMENTO);
+    await clicar('Gerar documento');
+    const perdido = controller.expectOne(DOCUMENTOS);
+    perdido.error(new ProgressEvent('error'));
+    await estabilizar();
+    await clicar('Conferir de novo');
+    await responder(IMPEDIMENTOS, comDocumento('FALHOU'));
+    await responder(`${DOCUMENTOS}/documento-1`, documento('FALHOU', 'Não foi possível gerar'));
+
+    await clicar('Gerar de novo');
+    const seguinte = controller.expectOne(DOCUMENTOS);
+
+    const chave = (pedido: typeof perdido) => pedido.request.headers.get('Idempotency-Key');
+    expect(chave(seguinte)).not.toBe(chave(perdido));
+    seguinte.flush(documento('PRONTO', 'Pronto'));
+    await estabilizar();
+  });
+
   it('avisa que o resultado sem cálculo no sistema é publicado de outra forma', async () => {
     await abrir({
       ...SEM_DOCUMENTO,

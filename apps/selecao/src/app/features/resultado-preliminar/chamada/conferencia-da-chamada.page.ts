@@ -9,10 +9,11 @@ import {
   viewChild,
   effect,
   untracked,
+  type Signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UserContextService, idDaContaAutenticada } from '@uniplus/shared-auth/bootstrap';
-import { useApiResource } from '@uniplus/shared-core/http';
+import { ehRecusaDefinitiva, useApiResource, type ApiFailure } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   conferenciaDoResultadoPreliminarRequest,
@@ -32,6 +33,7 @@ import { acompanharTrilha, lerNomeDoProcesso } from '../../classificacao/trilha-
 import { nivelDoResultadoPreliminar } from '../trilha-do-resultado';
 import { BancasDoResultadoComponent } from './bancas-do-resultado.component';
 import { EnvioDosDocumentosComponent } from './envio-dos-documentos.component';
+import { ListaDaChamadaComponent } from './lista-da-chamada.component';
 import { OQueImpedePublicarComponent } from './o-que-impede-publicar.component';
 import { PessoasDoResultadoComponent } from './pessoas-do-resultado.component';
 import { PoliticaDaChamadaComponent } from './politica-da-chamada.component';
@@ -47,6 +49,7 @@ import { resumoDaConferencia } from './resumo-da-conferencia';
     EnvioDosDocumentosComponent,
     EstadoDaLeituraComponent,
     IndisponivelPeloMotivoDirective,
+    ListaDaChamadaComponent,
     ListaDeDadosComponent,
     OQueImpedePublicarComponent,
     PageHeaderComponent,
@@ -67,6 +70,7 @@ export class ConferenciaDaChamadaPage {
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly area = viewChild<ElementRef<HTMLElement>>('area');
   private readonly pessoas = viewChild(PessoasDoResultadoComponent);
+  private readonly lista = viewChild(ListaDaChamadaComponent);
   private readonly usuario = inject(UserContextService);
   /** Com a conta, para o que uma não vê não ficar na tela quando entra outra. */
   private readonly conta = computed(() => idDaContaAutenticada(this.usuario));
@@ -82,20 +86,16 @@ export class ConferenciaDaChamadaPage {
       ? undefined
       : conferenciaDoResultadoPreliminarRequest(this.basePath, this.chamada()),
   );
+  private readonly registro = computed(() => {
+    const chamada = this.chamada();
+    return `${chamada.processoId}|${chamada.faseId}|${chamada.chamadaId}|${chamada.produtoId}`;
+  });
   protected readonly leitura = acompanharLeituraDaTela(
     this.recurso,
     () => this.area()?.nativeElement,
-    {
-      registro: computed(() => {
-        const chamada = this.chamada();
-        return `${chamada.processoId}|${chamada.faseId}|${chamada.chamadaId}|${chamada.produtoId}`;
-      }),
-    },
+    { registro: this.registro },
   );
-  protected readonly conferencia = computed(() => {
-    const resposta = this.recurso.value();
-    return resposta?.ok ? resposta.data : null;
-  });
+  protected readonly conferencia = this.ultimaConferencia();
   protected readonly resumo = computed(() => {
     const conferencia = this.conferencia();
     return conferencia ? resumoDaConferencia(conferencia) : [];
@@ -108,6 +108,16 @@ export class ConferenciaDaChamadaPage {
   });
 
   protected readonly lendo = this.recurso.isLoading;
+  protected readonly fechando = computed(() => this.lista()?.fechando() ?? false);
+  protected readonly motivoParaNaoConferir = computed(() => {
+    if (this.lendo()) return 'conferencia-em-andamento';
+    return this.fechando() ? 'resultado-documento-andamento' : null;
+  });
+  /** Só com a conferência lida agora se fecha a lista. */
+  protected readonly esperaDaConferencia = computed(() => {
+    if (this.lendo()) return 'conferencia-em-andamento';
+    return this.leitura.situacao() === 'lida' ? null : 'conferencia-por-reler';
+  });
   /** A pessoa pediu para conferir de novo, nesta chamada. */
   private readonly pedidoDeNovo = linkedSignal({ source: this.chamada, computation: () => false });
   protected readonly anuncio = computed(() => {
@@ -122,19 +132,66 @@ export class ConferenciaDaChamadaPage {
       { label: 'Conferência da chamada' },
     ]);
     this.relerAsPessoasComANovaConferencia();
+    this.manterOFocoNaRecusa();
   }
 
   /** Só a pedido de quem confere. */
   protected conferirDeNovo(): void {
-    if (this.lendo()) return;
+    if (this.lendo() || this.fechando()) return;
     this.pedidoDeNovo.set(true);
+    this.lista()?.esquecerRecusa();
     this.recurso.reload();
+  }
+
+  protected relerDepoisDoFechamento(): void {
+    this.pedidoDeNovo.set(false);
+    this.recurso.reler();
+  }
+
+  protected retirarSemAcesso(recusa: ApiFailure): void {
+    this.recurso.aplicar(recusa);
+  }
+
+  /**
+   * A última conferência lida desta conta e desta chamada: continua na tela enquanto é relida, e
+   * quando a releitura falha. A recusa de acesso a retira.
+   */
+  private ultimaConferencia(): Signal<ConferenciaDoResultadoPreliminar | null> {
+    return linkedSignal({
+      source: () => ({
+        dono: `${this.conta()}|${this.registro()}`,
+        resposta: this.recurso.value(),
+      }),
+      computation: ({ dono, resposta }, anterior) => {
+        if (resposta?.ok) return resposta.data;
+        const manter = anterior?.source.dono === dono && !ehRecusaDefinitiva(resposta?.problem);
+        return manter ? anterior.value : null;
+      },
+    });
+  }
+
+  /** O que a recusa retira leva o foco junto: ele vai para a área da conferência. */
+  private manterOFocoNaRecusa(): void {
+    let exibida = false;
+    effect(() => {
+      if (this.conferencia()) {
+        exibida = true;
+        return;
+      }
+      const situacao = this.leitura.situacao();
+      if (!exibida || (situacao !== 'nao-encontrada' && situacao !== 'acesso-negado')) return;
+      exibida = false;
+      const area = this.area()?.nativeElement;
+      const foco = document.activeElement;
+      if (area && (foco === document.body || area.contains(foco))) area.focus();
+    });
   }
 
   /** As pessoas só são relidas depois de a nova conferência dizer que a conta ainda as vê. */
   private relerAsPessoasComANovaConferencia(): void {
     effect(() => {
-      const autorizada = !this.lendo() && this.conferencia()?.contaPodeVerPessoas;
+      const lida = this.leitura.situacao() === 'lida';
+      const autorizada = !this.lendo() && lida && this.conferencia()?.contaPodeVerPessoas;
       if (autorizada && this.pedidoDeNovo()) untracked(() => this.pessoas()?.recomecar());
     });
   }

@@ -1,0 +1,20 @@
+@if (fechamento.semConfirmacao()) {
+  <ui-alert
+    variant="warning"
+    heading="Não recebemos a confirmação. Confira a situação antes de tentar de novo."
+  />
+}
+<sel-documentos-gerados
+  classeDoTitulo="u-h4"
+  [textos]="textos"
+  [documento]="gerado.documento()"
+  [pedindo]="gerado.pedindo()"
+  [ocupado]="ocupado()"
+  [motivoDaEspera]="esperaDaConferencia() ?? 'resultado-documento-andamento'"
+  [recusa]="fechamento.recusa()"
+  [leitura]="leituraDoDocumento"
+  [parouDeAcompanhar]="gerado.parouDeAcompanhar()"
+  [desatualizado]="desatualizada()"
+  (gerar)="fechar()"
+  (atualizar)="gerado.atualizarDocumento()"
+/>
