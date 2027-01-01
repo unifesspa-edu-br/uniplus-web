@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ModoDeDistribuicaoCodigo } from '@uniplus/shared-data/selecao';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { assentar, clicar, recusar, textoDe } from '../dialogos.testing';
 import {
@@ -13,6 +13,7 @@ import {
   responderModo,
   type PainelMontado,
 } from './distribuicao.testing';
+import { MudarModoDialogComponent } from './mudar-modo-dialog.component';
 
 const DESATUALIZADA = 'uniplus.selecao.forma_de_encaminhamento.desatualizada';
 
@@ -161,6 +162,22 @@ describe('Mudar o modo de distribuição', () => {
 
     expect(tela()).toContain('Não foi possível concluir');
     expect(tela()).toContain('Mensagem da API');
+  });
+
+  it('a recusa que chega depois de a tela ser fechada não gera erro', async () => {
+    const envio = vi.spyOn(
+      MudarModoDialogComponent.prototype as unknown as { confirmar(): Promise<void> },
+      'confirmar',
+    );
+    onTestFinished(() => envio.mockRestore());
+    await abrir();
+    await confirmar(ModoDeDistribuicaoCodigo.MANUAL);
+    const pedido = pedidoDeGravacao();
+
+    painel.fixture.destroy();
+    recusar(pedido, 422, ['uniplus.selecao.forma_de_encaminhamento.invalida']);
+
+    await expect(envio.mock.results[0]?.value).resolves.toBeUndefined();
   });
 
   it('põe junto da escolha a recusa do modo informado', async () => {

@@ -1,6 +1,6 @@
 import { Component, Injector, inject, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { FileUploadComponent } from '../file-upload/file-upload';
 import { levarOFocoARecusa } from './foco-da-recusa';
 
@@ -59,6 +59,17 @@ describe('levarOFocoARecusa', () => {
     fixture.detectChanges();
     TestBed.tick();
   }
+
+  it('com a tela já fechada, não lança erro nem muda o foco', () => {
+    const fora = document.body.appendChild(document.createElement('button'));
+    onTestFinished(() => fora.remove());
+    fora.focus();
+    fixture.destroy();
+
+    expect(() => focar()).not.toThrow();
+
+    expect(document.activeElement).toBe(fora);
+  });
 
   it('foca o campo comum recusado', () => {
     focar();
