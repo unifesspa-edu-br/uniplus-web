@@ -1,4 +1,5 @@
 import { FORMATO_DO_CODIGO } from './erro-do-uniplus';
+import { CODIGO_PEDIDO_NAO_ENVIADO } from './pedido-nao-enviado';
 import { CLIENT_PROBLEM_CODES, type ProblemDetails } from './problem-details';
 
 /**
@@ -15,7 +16,10 @@ export type ReferenciaAoSuporte =
   | { readonly origem: 'tela'; readonly codigo: string };
 
 const FORMATO_DO_IDENTIFICADOR = /^[0-9a-f]{32}$/i;
-const CODIGOS_DO_CLIENTE: readonly string[] = Object.values(CLIENT_PROBLEM_CODES);
+const CODIGOS_DO_CLIENTE: readonly string[] = [
+  ...Object.values(CLIENT_PROBLEM_CODES),
+  CODIGO_PEDIDO_NAO_ENVIADO,
+];
 
 /** Devolve `valor` só se ele tem o formato que a API garante; qualquer outra coisa não vai ao suporte. */
 function somenteNoFormato(valor: string | undefined, formato: RegExp): string | null {
@@ -27,7 +31,7 @@ export function identificadorDoPedido(problema: ProblemDetails): string | null {
   return somenteNoFormato(problema.traceId, FORMATO_DO_IDENTIFICADOR);
 }
 
-/** O código sintético do cliente (falha de rede, resposta fora do contrato) não existe nos registros do servidor. */
+/** O código sintético do cliente (falha de rede, resposta fora do contrato, pedido não enviado) não existe nos registros do servidor. */
 function codigoDoServidor(problema: ProblemDetails): string | null {
   if (CODIGOS_DO_CLIENTE.includes(problema.code)) return null;
   return somenteNoFormato(problema.code, FORMATO_DO_CODIGO);

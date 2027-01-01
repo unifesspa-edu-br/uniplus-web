@@ -63,6 +63,30 @@ describe('EnvioPendente', () => {
     expect(envio.contexto('dados').get(IDEMPOTENCY_KEY_TOKEN)).toBe(chave);
   });
 
+  it('esquece o envio do pedido que não saiu: libera o formulário e usa chave nova', () => {
+    const envio = new EnvioPendente<string>();
+    const form = new FormControl('dados');
+    envio.abrir('a');
+    const chave = enviar(envio, 'dados', falha(424, 'uniplus.client.pedido_nao_enviado'));
+
+    expect(envio.aguardandoReenvio()).toBe(false);
+    expect(envio.abrir('a')).toBeNull();
+    travarEnquantoAguardaReenvio(form, envio);
+    expect(form.enabled).toBe(true);
+    expect(envio.contexto('dados').get(IDEMPOTENCY_KEY_TOKEN)).not.toBe(chave);
+  });
+
+  it('a repetição incerta envia de novo com a mesma chave guardada', () => {
+    const envio = new EnvioPendente<string>();
+    envio.abrir('a');
+    const primeira = enviar(envio, 'dados', FALHA_DE_REDE);
+
+    expect(envio.valoresDoReenvio()).toBe('dados');
+    const repeticao = enviar(envio, 'dados', FALHA_DE_REDE);
+    expect(repeticao).toBe(primeira);
+    expect(envio.aguardandoReenvio()).toBe(true);
+  });
+
   it('outro registro usa chave nova sem apagar a pendência do primeiro', () => {
     const envio = new EnvioPendente<string>();
     envio.abrir('a');
