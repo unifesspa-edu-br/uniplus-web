@@ -163,3 +163,34 @@ export {
   esperarComprovanteDoEnvio,
 } from './lib/envio-da-inscricao';
 export type { EnvioDaInscricao } from './lib/envio-da-inscricao';
+
+export {
+  TITULO_DO_AVISO_DE_ABERTURA,
+  TEXTO_DO_AVISO_DE_ABERTURA,
+  ROTULO_DO_BOTAO_RECARREGAR,
+  SELETOR_DO_AVISO,
+  RUNTIME_CONFIG_QUEBRADA,
+  RUNTIME_CONFIG_COM_PLACEHOLDER,
+  RUNTIME_CONFIG_SEM_API_URL,
+  simularAberturaValida,
+  falharRuntimeConfig,
+  responderRuntimeConfig,
+  segurarArquivo,
+  reterRecursoDaAbertura,
+  cortarCodigoInicial,
+  cortarTudoMenosDocumento,
+  contarPedidosDeDocumento,
+  contarPedidosDaApi,
+  registrarFalhasNaAbertura,
+  botaoRecarregar,
+  esperarAvisoDeAbertura,
+  esperarAvisoAusente,
+  esperarAplicativoAberto,
+  conferirAvisoAcessivel,
+} from './lib/falha-na-abertura';
+export type {
+  CorteDeDownloads,
+  PedidoRetido,
+  PedidosDeDocumento,
+  RecursoDaAbertura,
+} from './lib/falha-na-abertura';
