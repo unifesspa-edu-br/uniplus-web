@@ -335,7 +335,10 @@ describe('Editor de exigências novas da retificação', () => {
     ler();
     TestBed.tick();
     expect(conversao.faltas()).toEqual([]);
-    catalogo.erro.set('Falha fictícia');
+    catalogo.recarregar();
+    for (const pedido of http.match(() => true)) {
+      pedido.flush(null, { status: 500, statusText: 'Erro' });
+    }
     tela.detectChanges();
     expect(conversao.faltas()[0].mensagem).toContain('Alterar documentos exigidos');
     expect(conversao.faltas()[0].mensagem).not.toContain('Aguarde');

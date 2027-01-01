@@ -57,7 +57,10 @@ describe('CronogramaPassoComponent: formulário e fases', () => {
       nativo.querySelector('ui-situacao-da-nova-tentativa')?.textContent ?? '';
 
     function recusarOsCatalogos(): void {
-      TestBed.inject(CatalogoDeBancas).erro.set('Não foi possível carregar as bancas.');
+      TestBed.inject(CatalogoDeBancas).recarregar();
+      controller
+        .expectOne((pedido) => pedido.url.includes('/api/configuracao/tipos-banca'))
+        .flush(null, { status: 500, statusText: 'Erro' });
       detectar();
     }
 

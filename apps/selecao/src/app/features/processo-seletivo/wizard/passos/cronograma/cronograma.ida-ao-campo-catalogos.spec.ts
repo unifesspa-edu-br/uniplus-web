@@ -45,11 +45,15 @@ describe('Ir ao campo enquanto os catálogos são lidos', () => {
   });
 
   it('preserva o destino na falha e foca o campo quando a nova tentativa termina', async () => {
-    TestBed.inject(CatalogoDeBancas).erro.set('Falha ao carregar.');
+    const bancas = TestBed.inject(CatalogoDeBancas);
+    bancas.recarregar();
+    tela.controller
+      .expectOne((pedido) => pedido.url.endsWith('/api/configuracao/tipos-banca'))
+      .flush(null, { status: 500, statusText: 'Erro' });
     await ajudantes.irAoCampo(0);
     expect(ajudantes.publicacao.destino()).not.toBeNull();
     expect(tela.expansao.faseExpandida(0)).toBe(false);
-    TestBed.inject(SituacaoDosCatalogosDoCronograma).recarregar();
+    TestBed.inject(SituacaoDosCatalogosDoCronograma).tentarNovamente();
     tela.detectar();
     expect(ajudantes.publicacao.destino()).not.toBeNull();
     for (const requisicao of tela.controller.match(() => true)) requisicao.flush([]);
