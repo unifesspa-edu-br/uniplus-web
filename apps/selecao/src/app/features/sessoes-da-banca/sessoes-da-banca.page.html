@@ -65,7 +65,12 @@
 }
 <p class="sr-only" role="status">{{ situacaoDaLista() }}</p>
 <ui-falha-de-leitura titulo="Não foi possível carregar as sessões" [leitura]="leituraDaLista" />
-@if (estado.linhas().length > 0) {
+@if (estado.linhas().length > 0) { @if (haSalasSendoCriadas()) {
+<p>Há salas sendo criadas.</p>
+<button type="button" class="btn btn--secondary" (click)="atualizarSessoes()">
+  Atualizar as sessões
+</button>
+}
 <sel-tabela-das-sessoes
   [linhas]="estado.linhas()"
   [local]="estado.local()"

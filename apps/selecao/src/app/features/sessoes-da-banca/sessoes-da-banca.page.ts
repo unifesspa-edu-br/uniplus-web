@@ -32,6 +32,7 @@ import { EstadoDaAgenda } from './estado-da-agenda';
 import { FiltroDeChamadaComponent } from './filtro-de-chamada.component';
 import { IncluirDialogComponent } from './incluir-dialog.component';
 import { InformarLinksDialogComponent } from './informar-links-dialog.component';
+import { salaEstaSendoCriada } from './local-da-sessao.component';
 import { MarcacaoDePessoas } from './marcacao-de-pessoas';
 import { PessoasSemSessaoComponent } from './pessoas-sem-sessao.component';
 import { RegistrarPresencaDialogComponent } from './registrar-presenca-dialog.component';
@@ -81,6 +82,15 @@ export class SessoesDaBancaPage {
   private readonly rota = inject(ActivatedRoute);
   protected readonly estado = inject(EstadoDaAgenda);
   protected readonly comandos = inject(ComandosDaAgenda);
+  protected readonly haSalasSendoCriadas = computed(() =>
+    this.estado.lista
+      .itens()
+      .some(
+        (sessao) =>
+          salaEstaSendoCriada(sessao.salaDaEntrevista) ||
+          salaEstaSendoCriada(sessao.salaDaDiscussao),
+      ),
+  );
   protected readonly haLinksParaInformar = computed(
     () =>
       this.comandos.aberto()?.tipo === 'informar-links' ||
@@ -154,6 +164,11 @@ export class SessoesDaBancaPage {
     this.focarDepoisDeMostrar(
       () => this.host.nativeElement.querySelector('select') ?? this.cabecalho(),
     );
+  }
+
+  protected atualizarSessoes(): void {
+    this.estado.lista.reler();
+    this.focarDepoisDeMostrar(() => this.cabecalho());
   }
 
   /** Com um diálogo aberto, o foco é dele: o aviso espera na página. */
