@@ -5,6 +5,7 @@ import {
   type ProblemDetails,
   type ReferenciaAoSuporte,
   ehFalhaDoCliente,
+  ehPedidoNaoEnviado,
   TITULO_SEM_RESPOSTA,
 } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_PROBLEM_CODES } from '@uniplus/shared-core/idempotency';
@@ -51,6 +52,11 @@ interface Texto {
   readonly recarregarCatalogo?: true;
   readonly relerConflitos?: true;
 }
+
+/** O envio parou na renovação do acesso: a API não o recebeu, então nada foi gravado. */
+const PEDIDO_NAO_ENVIADO: Texto = {
+  orientacao: 'Nada foi gravado no servidor. Tente de novo.',
+};
 
 /** Com um só leiaute no catálogo não há o que conferir na escolha: o texto fala só do arquivo. */
 const ARQUIVO_FORA_DO_LEIAUTE_COM_UM: Texto = {
@@ -213,6 +219,15 @@ export function explicarRecusa(
   opcoes: OpcoesDaRecusa = {},
 ): RecusaExplicada {
   if (falhaIncerta(problem)) return recusaDeFalhaIncerta(problem, contexto);
+  if (ehPedidoNaoEnviado(problem)) return montar(PEDIDO_NAO_ENVIADO, problem, contexto);
+  return montarPeloMapa(problem, contexto, opcoes);
+}
+
+function montarPeloMapa(
+  problem: ProblemDetails,
+  contexto: ContextoDaRecusa,
+  opcoes: OpcoesDaRecusa,
+): RecusaExplicada {
   const causa = causaDaEstrutura(problem);
   const recusa = causa ? { ...problem, code: causa.code } : problem;
   const mapeado = textoDoCodigo(recusa, opcoes);

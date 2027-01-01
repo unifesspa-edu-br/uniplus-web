@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
+  ehPedidoNaoEnviado,
   paginaDoProblema,
   textoDoServidorPodeSerExibido,
   tituloDaFalhaParaExibir,
@@ -30,10 +31,12 @@ import { CausasNoDocumentoComponent } from './causas-no-documento.component';
         [problema]="problema()"
         [nomeDoCampo]="nomeDoCampo()"
       />
-      <!-- O conteúdo projetado complementa somente a recusa escrita pelo Uni+. -->
-      <ng-content />
     } @else {
       <p class="quebra-palavra-longa">{{ tituloDaFalhaParaExibir(problema()) }}</p>
+    }
+    @if (podeExibirConteudoProjetado()) {
+      <!-- O conteúdo projetado complementa a recusa escrita pelo Uni+ ou o pedido que não saiu. -->
+      <ng-content />
     }
   `,
 })
@@ -44,6 +47,9 @@ export class FalhaDaApiComponent {
     const falha = this.problema();
     return 'origem' in falha || textoDoServidorPodeSerExibido(falha);
   });
+  protected readonly podeExibirConteudoProjetado = computed(
+    () => this.podeExibirTextoDoServidor() || ehPedidoNaoEnviado(this.problema()),
+  );
   protected readonly tituloDaFalhaParaExibir = (falha: FalhaDaPublicacao) =>
     'origem' in falha ? falha.title : tituloDaFalhaParaExibir(falha);
   protected readonly codigo = computed(() => {

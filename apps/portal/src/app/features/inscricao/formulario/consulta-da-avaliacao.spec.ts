@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ApiResult } from '@uniplus/shared-core/http';
+import {
+  type ApiResult,
+  MENSAGEM_PEDIDO_NAO_ENVIADO,
+  pedidoNaoEnviado,
+} from '@uniplus/shared-core/http';
 import type { AlteracoesDosArquivos } from '@uniplus/shared-inscricao/formulario';
 import {
   errorResult,
@@ -11,7 +15,7 @@ import {
   passarOTempo,
 } from '@uniplus/shared-testing';
 
-import { ConsultaDaAvaliacao, ESPERA_DA_CONSULTA_MS } from './consulta-da-avaliacao';
+import { ConsultaDaAvaliacao, ESPERA_DA_CONSULTA_MS, ehRecusaDaApi } from './consulta-da-avaliacao';
 
 describe('a avaliação e as alterações dos arquivos que ela considera', () => {
   const aplicar = vi.fn();
@@ -71,5 +75,24 @@ describe('a avaliação e as alterações dos arquivos que ela considera', () =>
     respostas[1].next(okResult('avaliação'));
 
     expect(aplicar).toHaveBeenCalledExactlyOnceWith('avaliação', retirado);
+  });
+
+  it('a consulta barrada no login mostra o texto do pedido não enviado e pode ser repetida', async () => {
+    consulta.pedir('respostas');
+    await passarOTempo(ESPERA_DA_CONSULTA_MS);
+    respostas[0].next(errorResult(pedidoNaoEnviado()));
+
+    expect(consulta.erro()).toBe(MENSAGEM_PEDIDO_NAO_ENVIADO);
+    expect(consulta.calculando()).toBe(false);
+    consulta.repetir();
+    expect(consulta.calculando()).toBe(true);
+  });
+});
+
+describe('ehRecusaDaApi', () => {
+  it('trata o pedido não enviado como falha passageira, e não como recusa da API', () => {
+    expect(ehRecusaDaApi(pedidoNaoEnviado())).toBe(false);
+    expect(ehRecusaDaApi(mockProblemDetails({ status: 422 }))).toBe(true);
+    expect(ehRecusaDaApi(mockProblemDetails({ status: 503 }))).toBe(false);
   });
 });

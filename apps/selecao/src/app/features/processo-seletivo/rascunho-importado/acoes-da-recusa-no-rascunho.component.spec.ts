@@ -6,6 +6,7 @@ import { AcoesDaRecusaNoRascunhoComponent } from './acoes-da-recusa-no-rascunho.
 const casos = [
   [428, 'uniplus.selecao.precondicao_requerida', 'Recarregar o processo importado'],
   [503, 'uniplus.concorrencia.espera_esgotada', 'Repetir a exclusão'],
+  [424, 'uniplus.client.pedido_nao_enviado', 'Repetir a exclusão'],
   [409, 'uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado', 'Ver processo seletivo'],
 ] as const;
 

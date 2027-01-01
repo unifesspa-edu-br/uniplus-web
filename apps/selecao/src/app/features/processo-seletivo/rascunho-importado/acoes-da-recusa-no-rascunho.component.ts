@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import type { ProblemDetails } from '@uniplus/shared-core/http';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { type ProblemDetails, ehPedidoNaoEnviado } from '@uniplus/shared-core/http';
 import { CODIGO_ESPERA_ESGOTADA } from '@uniplus/shared-core/idempotency';
 import {
   LinkDoProcessoJaCriadoComponent,
@@ -22,6 +22,11 @@ export class AcoesDaRecusaNoRascunhoComponent {
   readonly repetir = output<void>();
   protected readonly codigoEspera = CODIGO_ESPERA_ESGOTADA;
   protected readonly processoJaCriado = processoJaCriado;
+  protected readonly permiteRepetir = computed(
+    () =>
+      ehPedidoNaoEnviado(this.problema()) ||
+      (this.problema().status === 503 && this.problema().code === this.codigoEspera),
+  );
 
   protected pedirRepeticao(): void {
     if (!this.indisponivel()) this.repetir.emit();
