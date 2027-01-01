@@ -89,3 +89,103 @@ it('sem arquivo, dá o nome certo à parte que a API nomeia pelo formulário de 
   const partes = [...(janela?.querySelectorAll('li') ?? [])].map((li) => li.textContent?.trim());
   expect(partes.slice(0, 3)).toEqual(['Formulários', 'Motivos de decisão', 'Identificação']);
 });
+
+const CGA = { nome: 'Centro de Gestão Acadêmica', sigla: 'CGA' };
+
+function assinantesDaInscricao(nome: string) {
+  return [
+    {
+      faseChave: 'inscricao',
+      faseNome: 'Inscrição',
+      antes: [{ posicao: 1, nome, unidade: CGA }],
+      agora: [{ posicao: 1, nome, unidade: CGA }],
+    },
+  ];
+}
+
+it('mostra na janela os assinantes da análise do envio, não os da análise do arquivo', async () => {
+  const pagina = await abrir();
+  const { formato, versaoFormato, identificacao, cronograma } = publicado();
+  await pagina.carregar({
+    formato,
+    versaoFormato,
+    identificacao,
+    cronograma,
+  } as unknown as DocumentoDaConfiguracao);
+  await pagina.responderConferencia({
+    partesAlteradas: CONFERIDA.partesAlteradas,
+    errors: [],
+    assinantesDasFases: assinantesDaInscricao('Marlene Teste'),
+  });
+  await pagina.preencherAtoEEdital();
+  await pagina.clicar('Enviar retificação');
+  await pagina.responderConferencia({
+    partesAlteradas: CONFERIDA.partesAlteradas,
+    errors: [],
+    assinantesDasFases: assinantesDaInscricao('Betina Teste'),
+  });
+  const janela = pagina.tela.querySelector('sel-confirmacao-da-retificacao dialog[open]');
+  expect(janela?.textContent).toContain('Betina Teste');
+  expect(janela?.textContent).not.toContain('Marlene Teste');
+});
+
+it('mostra os assinantes de uma fase acrescentada mesmo sem arquivo completo', async () => {
+  const pagina = await abrir();
+  pagina.publicacao.edicao.aplicar((atual) => ({
+    ...atual,
+    cronograma: {
+      ...atual.cronograma,
+      fases: [
+        ...(atual.cronograma?.fases ?? []),
+        {
+          chave: 'habilitacao',
+          tipoFaseCodigo: 'HABILITACAO',
+          tipoFaseNome: 'Habilitação',
+          noMesmoMomentoDaAnterior: false,
+        },
+      ],
+    },
+  }));
+  await pagina.atualizar();
+  await pagina.preencherAtoEEdital();
+  await pagina.clicar('Enviar retificação');
+  await pagina.responderConferencia({
+    partesAlteradas: CONFERIDA.partesAlteradas,
+    errors: [],
+    assinantesDasFases: [
+      {
+        faseChave: 'habilitacao',
+        faseNome: 'Habilitação',
+        antes: [],
+        agora: [{ posicao: 1, nome: 'Isabella Teste', unidade: CGA }],
+      },
+    ],
+  });
+  const janela = pagina.tela.querySelector('sel-confirmacao-da-retificacao dialog[open]');
+  expect(pagina.publicacao.edicao.arquivoCompleto()).toBe(false);
+  expect(janela?.textContent).toContain('Habilitação');
+  expect(janela?.textContent).toContain('Isabella Teste');
+});
+
+it('liga o aviso da janela à descrição do diálogo, sem região viva, para o leitor de tela', async () => {
+  const pagina = await abrir();
+  await pagina.preencherAtoEEdital();
+  await pagina.clicar('Enviar retificação');
+  await pagina.responderConferencia({
+    partesAlteradas: CONFERIDA.partesAlteradas,
+    errors: [],
+    avisos: [
+      {
+        codigo: 'fase_sem_assinantes',
+        dimensao: 'inscricao',
+        mensagem: 'A fase «Inscrição» fica sem assinantes: a versão publicada tem 1.',
+      },
+    ],
+  });
+  const janela = pagina.tela.querySelector('sel-confirmacao-da-retificacao dialog[open]');
+  const descritos = janela?.getAttribute('aria-describedby')?.split(' ') ?? [];
+  expect(descritos).toContain('avisos-da-retificacao');
+  const aviso = janela?.querySelector('#avisos-da-retificacao');
+  expect(aviso?.textContent).toContain('A fase «Inscrição» fica sem assinantes');
+  expect(aviso?.querySelector('[role="alert"]')).toBeNull();
+});
