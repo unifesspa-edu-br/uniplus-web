@@ -89,18 +89,27 @@ describe('dados da pessoa', () => {
     expect(document.querySelector('sel-pessoas-sem-sessao')?.textContent).not.toContain('Gmail');
   });
 
-  it('informa quando o Gmail ainda não foi confirmado', async () => {
+  it('informa a confirmação do Gmail somente quando conhecida', async () => {
     const montagem = await montar();
     await responder(montagem, {
       semSessao: [
         { ...SEM_SESSAO[0], gmail: 'pessoa.exemplo@gmail.com', gmailConfirmado: false },
         { ...SEM_SESSAO[1], gmail: 'outra.exemplo@gmail.com', gmailConfirmado: true },
+        {
+          ...SEM_SESSAO[0],
+          convocacaoId: 'v7',
+          gmail: 'pessoa.exemplo@gmail.com',
+          gmailConfirmado: null,
+        },
+        { ...SEM_SESSAO[1], convocacaoId: 'v8', gmail: 'outra.exemplo@gmail.com' },
       ],
       sessoes: [],
     });
     const dados = document.querySelectorAll('sel-dados-da-pessoa');
     expect(dados[0].textContent).toContain('ainda não confirmado pela pessoa');
-    expect(dados[1].textContent).not.toContain('ainda não confirmado pela pessoa');
+    expect(dados[1].textContent).toContain('— confirmado pela pessoa');
+    expect(dados[2].textContent).not.toContain('confirmado pela pessoa');
+    expect(dados[3].textContent).not.toContain('confirmado pela pessoa');
   });
 
   it('mostra os dados recebidos por integrante da banca sem Gmail', async () => {

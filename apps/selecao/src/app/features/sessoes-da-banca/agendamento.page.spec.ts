@@ -267,7 +267,16 @@ describe('agenda das sessões: recusa do agendamento', () => {
     await recusado(422, { errors });
 
     const dialogo = document.querySelector(DIALOGO);
-    expect(dialogo?.querySelector('[aria-invalid="true"]')).not.toBeNull();
+    const campo = dialogo?.querySelector('[aria-invalid="true"]');
+    expect(campo).not.toBeNull();
+    const descricoes = (campo?.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(' ');
+    expect(descricoes).toContain('O início é anterior ao dia permitido.');
+    expect(dialogo?.querySelector('[role="alert"]')?.textContent).toContain(
+      'O início é anterior ao dia permitido.',
+    );
     expect(dialogo?.querySelector('sel-pessoas-do-envio')?.textContent).toContain(
       'Não é desta chamada.',
     );

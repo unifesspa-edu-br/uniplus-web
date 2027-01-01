@@ -225,9 +225,13 @@ describe('agenda das sessões: alterar', () => {
       await assentar(montagem.tela);
       const campo = campoDoMotivo();
       expect(campo.value).toBe('Alteração necessária.');
+      expect(campo.getAttribute('aria-invalid')).toBe('true');
       expect(
         document.getElementById(campo.getAttribute('aria-describedby') ?? '')?.textContent,
       ).toContain('Motivo recusado.');
+      expect(document.querySelector(`${DIALOGO} [role="alert"]`)?.textContent).toContain(
+        'Motivo recusado.',
+      );
       await clicar(montagem.tela, 'Cancelar', DIALOGO);
       await clicar(montagem.tela, 'Alterar');
       expect(campoDoMotivo().value).toBe('Alteração necessária.');

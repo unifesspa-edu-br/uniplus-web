@@ -19,6 +19,7 @@ import {
   responder,
   responderReleitura,
   sessaoPresencial,
+  sessaoPorVideo,
   texto,
 } from './sessoes-da-banca.testing';
 
@@ -28,6 +29,24 @@ afterEach(() => {
 });
 
 describe('registro de presença', () => {
+  it.each([
+    ['videoconferência', sessaoPorVideo({ registrarPresenca: PERMITIDA }), true],
+    ['presencial', sessaoPresencial({ registrarPresenca: PERMITIDA }), false],
+  ])('informa o registro manual na sessão por %s: %s', async (_forma, sessao, aparece) => {
+    await abrir(sessao);
+    const dialogo = document.querySelector(DIALOGO);
+    const aviso = dialogo?.querySelector('ui-alert');
+    expect(Boolean(aviso)).toBe(aparece);
+    if (aparece) {
+      const escolhas = dialogo?.querySelector('fieldset');
+      if (!aviso || !escolhas) throw new Error('Aviso ou escolhas não encontrados.');
+      expect(aviso?.textContent).toContain('O sistema ainda não lê quem entrou na sala.');
+      expect(aviso?.textContent).toContain('Quem conduz a banca registra à mão quem compareceu.');
+      expect(
+        aviso.compareDocumentPosition(escolhas) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+  });
   it('mostra o botão apenas quando a sessão traz a ação', async () => {
     const montagem = await montar();
     await responder(montagem, { sessoes: [sessaoPresencial()] });
@@ -202,6 +221,9 @@ describe('registro de presença', () => {
     await assentar(montagem.tela);
     expect(justificativa.value).toBe('Justificativa informada.');
     expect(justificativa.getAttribute('aria-invalid')).toBe('true');
+    expect(
+      document.querySelector(`${DIALOGO} ui-recusa-no-dialogo [role="alert"]`)?.textContent,
+    ).toContain('Justificativa recusada.');
     expect(
       document.getElementById(justificativa.getAttribute('aria-describedby') ?? '')?.textContent,
     ).toContain('Justificativa recusada.');

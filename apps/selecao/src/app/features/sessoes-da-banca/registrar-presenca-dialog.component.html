@@ -15,6 +15,12 @@
     />
     @if (alvo(); as alvo) {
       <p>Sessão de {{ alvo.periodo }}.</p>
+      @if (alvo.sessao.forma.codigo === 'VIDEOCONFERENCIA') {
+        <ui-alert variant="info" heading="Registro de presença">
+          O sistema ainda não lê quem entrou na sala. Quem conduz a banca registra à mão quem
+          compareceu.
+        </ui-alert>
+      }
       @if (estado.carregandoResumo()) {
         <p role="status" [id]="idDoCorpo + '-lendo-motivos'">Lendo os motivos de falta.</p>
       } @else if (!motivosDaChamada()) {
