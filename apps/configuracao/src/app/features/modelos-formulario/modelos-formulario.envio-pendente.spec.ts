@@ -56,6 +56,35 @@ describe('ModelosFormularioPage — envio sem desfecho', () => {
     await responder(reenvio.reenvio, 503, { title: TITULO_DA_FALHA_DO_SERVIDOR });
   });
 
+  it('sem resposta, fechar e reabrir mostra «Envio sem confirmação»', async () => {
+    await pagina.preencher();
+    pagina.salvar().click();
+    const post = pagina.controller.expectOne(URL);
+    post.error(new ProgressEvent('error'));
+    await pagina.propagar();
+
+    pagina.elemento<HTMLButtonElement>('.form-drawer__footer button[type="button"]').click();
+    await pagina.propagar();
+    await reabrir();
+
+    expect(pagina.elemento('ui-alert[variant="danger"] .alert__title').textContent?.trim()).toBe(
+      'Envio sem confirmação',
+    );
+  });
+
+  it('com recusa, o alerta da criação mostra «Não foi possível criar o modelo»', async () => {
+    await pagina.preencher();
+    pagina.salvar().click();
+    await responder(pagina.controller.expectOne(URL), 422, {
+      title: 'Dados inválidos',
+      code: 'uniplus.validacao',
+    });
+
+    expect(pagina.elemento('ui-alert[variant="danger"] .alert__title').textContent?.trim()).toBe(
+      'Não foi possível criar o modelo',
+    );
+  });
+
   it('falha 503 com causa de campo não marca o campo e mostra o texto geral', async () => {
     await pagina.preencher();
     await responder(await enviar(), 503, falhaDoServidorComCausa('Nome'));

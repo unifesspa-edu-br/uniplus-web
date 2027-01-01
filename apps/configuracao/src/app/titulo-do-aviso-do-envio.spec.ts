@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { MENSAGEM_SEM_RESPOSTA, TITULO_SEM_RESPOSTA } from '@uniplus/shared-core/http';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  MENSAGEM_SEM_RESPOSTA,
+  TITULO_ENVIO_SEM_CONFIRMACAO,
+  TITULO_SEM_RESPOSTA,
+} from '@uniplus/shared-core/http';
 
 import { BaseLegalDoFadaFormularioComponent } from './features/bases-legais-fada/base-legal-do-fada-formulario.component';
 import { BaseLegalDoFadaStore } from './features/bases-legais-fada/base-legal-do-fada.store';
@@ -279,5 +284,9 @@ describe('título do aviso de um envio nos cadastros', () => {
 
   it.each(AVISOS)('$componente.name: com recusa, mantém "$titulo"', (caso) => {
     expect(titulosDoAviso(caso, RECUSA)).toEqual([caso.titulo]);
+  });
+
+  it.each(AVISOS)('$componente.name: só o aviso, não afirma a recusa', (caso) => {
+    expect(titulosDoAviso(caso, AVISO_DO_ENVIO_PENDENTE)).toEqual([TITULO_ENVIO_SEM_CONFIRMACAO]);
   });
 });
