@@ -81,6 +81,10 @@ export class JanelaDaMigracaoPage {
 
   protected readonly store = inject(JanelaDaMigracaoStore);
   protected readonly envio = inject(EnvioNaJanela);
+  private readonly retida = inject(DecisaoDaRetida);
+  private readonly lote = inject(LoteDaMigracao);
+  private readonly protecao = inject(EtapaDaProtecaoDeDados);
+  private readonly encerramento = inject(EncerramentoDaJanela);
   private readonly escrita = inject(EscritaDoPerfil);
   private readonly permissoes = inject(PermissoesService);
   protected readonly idDoTitulo = ID_DO_TITULO;
@@ -111,8 +115,17 @@ export class JanelaDaMigracaoPage {
   constructor() {
     effect(() => {
       const id = this.id();
-      untracked(() => this.store.perfilId.set(id));
+      untracked(() => this.abrirPerfil(id));
     });
-    devolverFocoAoTitulo(this.escrita.gravando, ID_DO_TITULO);
+    devolverFocoAoTitulo(this.escrita.gravando, ID_DO_TITULO, this.id);
+  }
+  /** O que foi escolhido, digitado ou enviado para um perfil não passa para outro. */
+  private abrirPerfil(id: string): void {
+    this.envio.abandonar();
+    this.retida.abandonar();
+    this.lote.abandonar();
+    this.protecao.abandonar();
+    this.encerramento.abandonar();
+    this.store.perfilId.set(id);
   }
 }

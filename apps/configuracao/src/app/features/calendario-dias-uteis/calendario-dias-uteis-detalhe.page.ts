@@ -110,6 +110,7 @@ export class CalendarioDiasUteisDetalhePage {
       untracked(() => {
         this.selecao.limpar();
         this.recorte.limpar();
+        this.edicao.abandonar();
       });
     });
   }

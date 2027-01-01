@@ -23,6 +23,12 @@ export class EtapaDaProtecaoDeDados {
   readonly confirmando = signal(false);
   readonly erro = signal<string | null>(null);
 
+  abandonar(): void {
+    this.decisoes.set(new Map());
+    this.confirmando.set(false);
+    this.erro.set(null);
+  }
+
   decidir(concessaoId: string, decisao: DecisaoDaMigracao): void {
     this.decisoes.update((atuais) => new Map(atuais).set(concessaoId, decisao));
   }
@@ -60,6 +66,7 @@ export class EtapaDaProtecaoDeDados {
     const recusa = await this.envio.enviar(`protecao:${perfilId}`, corpo, (contexto) =>
       this.api.decidirProtecaoDeDados(perfilId, corpo, contexto),
     );
+    if (recusa === undefined) return;
     if (recusa === null) this.concluir();
     else this.recusar(this.envio.tratar(recusa));
   }

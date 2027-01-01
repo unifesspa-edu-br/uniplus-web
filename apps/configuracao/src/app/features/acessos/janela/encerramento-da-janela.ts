@@ -30,6 +30,13 @@ export class EncerramentoDaJanela {
     confirmou: new FormControl(false, { nonNullable: true, validators: [Validators.requiredTrue] }),
   });
 
+  abandonar(): void {
+    this.form.reset();
+    this.tentou.set(false);
+    this.erro.set(null);
+    this.tentativas.set(0);
+  }
+
   confirmar(perfilId: string): Promise<void> {
     this.tentou.set(true);
     this.erro.set(null);
@@ -58,6 +65,7 @@ export class EncerramentoDaJanela {
     const recusa = await this.envio.enviar(`encerramento:${perfilId}`, corpo, (contexto) =>
       this.api.encerrar(perfilId, corpo, contexto),
     );
+    if (recusa === undefined) return;
     if (recusa === null) {
       this.form.reset();
       this.tentou.set(false);

@@ -25,6 +25,12 @@ export class LoteDaMigracao {
   readonly confirmando = signal(false);
   readonly erro = signal<string | null>(null);
 
+  abandonar(): void {
+    this.decisoes.set(new Map());
+    this.confirmando.set(false);
+    this.erro.set(null);
+  }
+
   decidir(concessaoId: string, decisao: DecisaoDaMigracao): void {
     this.decisoes.update((atuais) => new Map(atuais).set(concessaoId, decisao));
   }
@@ -66,6 +72,7 @@ export class LoteDaMigracao {
     const recusa = await this.envio.enviar(`lote:${perfilId}`, corpo, (contexto) =>
       this.api.enviarLote(perfilId, corpo, contexto),
     );
+    if (recusa === undefined) return;
     if (recusa === null) this.concluir();
     else this.recusar(this.envio.tratar(recusa));
   }

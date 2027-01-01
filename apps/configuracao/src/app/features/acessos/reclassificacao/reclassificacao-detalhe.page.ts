@@ -76,6 +76,8 @@ export class ReclassificacaoDetalhePage {
   private readonly documentos = inject(DocumentoDaVersaoService);
   private readonly escopos = nomesDeEscopo();
   private destruida = false;
+  /** Cresce quando a reclassificação aberta muda: o documento pedido na anterior deixa de valer. */
+  private geracaoDaAbertura = 0;
   protected readonly idDoTitulo = ID_DO_TITULO;
   protected readonly mudancas = mudancasDaPermissao;
   protected readonly avisoDoDocumento = signal<string | null>(null);
@@ -114,14 +116,26 @@ export class ReclassificacaoDetalhePage {
     inject(DestroyRef).onDestroy(() => (this.destruida = true));
     effect(() => {
       const id = this.id();
-      untracked(() => this.store.id.set(id));
+      untracked(() => this.abrirReclassificacao(id));
     });
-    devolverFocoAoTitulo(this.escrita.gravando, ID_DO_TITULO);
+    devolverFocoAoTitulo(this.escrita.gravando, ID_DO_TITULO, this.id);
+  }
+
+  private abrirReclassificacao(id: string): void {
+    this.geracaoDaAbertura++;
+    this.decisao.abandonar();
+    this.avisoDoDocumento.set(null);
+    this.store.id.set(id);
   }
 
   protected async abrirDocumento(perfilId: string, versaoId: string): Promise<void> {
     this.avisoDoDocumento.set(null);
-    const desfecho = await this.documentos.abrir(perfilId, versaoId, () => !this.destruida);
+    const id = this.id();
+    const geracao = this.geracaoDaAbertura;
+    const aindaVale = () =>
+      !this.destruida && geracao === this.geracaoDaAbertura && this.id() === id;
+    const desfecho = await this.documentos.abrir(perfilId, versaoId, aindaVale);
+    if (!aindaVale()) return;
     if (desfecho === 'bloqueada') this.avisoDoDocumento.set(BLOQUEIO_DO_NAVEGADOR);
     else if (typeof desfecho === 'object') this.avisoDoDocumento.set(desfecho.recusa);
   }
