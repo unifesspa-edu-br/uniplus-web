@@ -1,6 +1,7 @@
 import { HttpHeaders } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { of } from 'rxjs';
@@ -62,6 +63,7 @@ export function configurarLista() {
     imports: [RascunhosImportadosComponent],
     providers: [
       provideRouter([]),
+      { provide: AnuncioDaConclusao, useValue: { anunciar: vi.fn() } },
       { provide: RascunhosDeProcessosSeletivosApi, useValue: { listar } },
       { provide: UnidadesApi, useValue: { obter } },
     ],

@@ -1,4 +1,5 @@
 import { ResultadoDoDocumentoCodigo } from '@uniplus/shared-data/selecao';
+import { expect, onTestFinished, vi } from 'vitest';
 
 import {
   CONCLUIDO,
@@ -65,4 +66,19 @@ export async function concluirComSucesso(
 ): Promise<void> {
   await t.responderConclusao(pedido);
   await t.relerCom(reexameFinal);
+}
+
+/**
+ * Passa a observar o armazenamento do navegador; a função devolvida confere que nada foi gravado
+ * desde então, nem mesmo o que tenha sido apagado em seguida.
+ */
+export function observarArmazenamento(): () => void {
+  const conteudo = () => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]);
+  const antes = conteudo();
+  const gravacao = vi.spyOn(Storage.prototype, 'setItem');
+  onTestFinished(() => gravacao.mockRestore());
+  return () => {
+    expect(gravacao).not.toHaveBeenCalled();
+    expect(conteudo()).toBe(antes);
+  };
 }

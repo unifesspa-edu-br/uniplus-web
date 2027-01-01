@@ -73,8 +73,13 @@ describe('ProcessoSeletivoPage — publicação: pendências do rascunho', () =>
 
   it('ao bloquear o avanço com campo inválido, rola o campo para a vista e o foca', async () => {
     const { fixture, page, store } = montarPagina();
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
     const rolagem = vi.fn();
     HTMLElement.prototype.scrollIntoView = rolagem;
+    onTestFinished(() => {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', original);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+    });
 
     store.goTo(1);
     fixture.detectChanges();

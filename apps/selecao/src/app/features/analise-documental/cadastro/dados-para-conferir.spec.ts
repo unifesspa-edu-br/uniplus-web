@@ -147,6 +147,7 @@ describe('parecer: CPF ao lado do documento a decidir', () => {
   it('cada documento a decidir mostra o CPF de quem ele é', async () => {
     const pessoa = { grupoCodigo: 'MEMBROS', ocorrenciaId: 'm1', rotulo: 'Integrante 1', ...MAE };
     const itens = [RENDA, item({ ...IDENTIDADE, pessoa })];
+    const antes = window.location.href + document.title;
 
     tela = await new ParecerNaTela().abrir(cadastroDoParecer({ ...CANDIDATA, itens }));
 
@@ -156,6 +157,6 @@ describe('parecer: CPF ao lado do documento a decidir', () => {
     expect(tela.documento('Documento de identidade').textContent).toContain(
       'CPF de Maria Ibiapina: 111.444.777-35',
     );
-    expect(window.location.href + document.title).not.toContain('529');
+    expect(window.location.href + document.title).toBe(antes);
   });
 });

@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { escolher, concluirResposta, montar } from './importacao-de-documento.testing';
 
-vi.mock('./leitura-do-documento-escolhido', () => ({ lerDocumentoEscolhido: vi.fn() }));
-
 const endereco = 'http://localhost/api/selecao/rascunhos-de-processos-seletivos';
 type Tela = ReturnType<typeof montar>;
 async function iniciarEnvio() {

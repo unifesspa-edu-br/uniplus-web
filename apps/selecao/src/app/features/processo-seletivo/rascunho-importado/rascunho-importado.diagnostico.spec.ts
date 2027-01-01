@@ -8,11 +8,6 @@ import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { RascunhoImportadoPage } from './rascunho-importado.page';
 import { provedoresDaPagina } from './rascunho-importado.testing';
 
-vi.mock('@uniplus/shared-data/selecao', async (original) => ({
-  ...(await original<typeof import('@uniplus/shared-data/selecao')>()),
-  carregarEsquemasDoDocumento: vi.fn().mockResolvedValue({ DocumentoDaConfiguracao: {} }),
-}));
-
 const diagnosticos = [{ field: '/nome', code: 'PENDENCIA', message: 'Pendência importada' }];
 const estados = [
   { tipo: 'aberto', documento: { formato: 'exemplo', versaoFormato: 1 } },

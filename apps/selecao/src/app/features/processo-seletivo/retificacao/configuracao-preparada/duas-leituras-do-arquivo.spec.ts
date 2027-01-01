@@ -2,17 +2,16 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type { DocumentoDaConfiguracao } from '@uniplus/shared-data/selecao';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { lerDocumentoEscolhido } from '../../importacao-de-documento/leitura-do-documento-escolhido';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+import * as leitura from '../../importacao-de-documento/leitura-do-documento-escolhido';
 import { EscolhaDeDocumentoComponent } from '../../importacao-de-documento/escolha-de-documento.component';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { baseDaRetificacao } from '../retificacao.testing';
 import { CarregarConfiguracaoPreparadaComponent } from './carregar-configuracao-preparada.component';
 import { NomesDoArquivo } from './nomes-do-arquivo.service';
 
-vi.mock('../../importacao-de-documento/leitura-do-documento-escolhido', () => ({
-  lerDocumentoEscolhido: vi.fn(),
-}));
+let lerDocumento: MockInstance<typeof leitura.lerDocumentoEscolhido>;
+afterEach(() => lerDocumento.mockRestore());
 
 const SUBSTITUI = 0;
 const ACRESCENTA = 1;
@@ -32,7 +31,8 @@ describe('Dois arquivos escolhidos em seguida', () => {
 
   beforeEach(() => {
     concluir.clear();
-    vi.mocked(lerDocumentoEscolhido).mockImplementation(
+    lerDocumento = vi.spyOn(leitura, 'lerDocumentoEscolhido');
+    lerDocumento.mockImplementation(
       ({ name }) =>
         new Promise((resolver) =>
           concluir.set(name, () => resolver({ ok: true, texto: JSON.stringify(arquivos[name]) })),

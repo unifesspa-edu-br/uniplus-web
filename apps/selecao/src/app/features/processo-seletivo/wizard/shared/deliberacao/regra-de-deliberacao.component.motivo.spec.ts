@@ -1,23 +1,26 @@
+import type { WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RegraDeDeliberacaoComponent } from './regra-de-deliberacao.component';
 import { ATO_INDIVIDUAL, COLEGIADA, CRITERIOS } from './regra-de-deliberacao.testing';
 import { fornecerVocabulariosDaRegra } from './vocabularios-da-regra.testing';
+import { VocabulariosDaRegra } from './vocabularios-da-regra.service';
+
+/** O estado dos vocabulários simulados deste teste, para o cenário trocar. */
+const estadoDasListas = (nome: 'pronta' | 'indisponivel') =>
+  TestBed.inject(VocabulariosDaRegra)[nome] as WritableSignal<boolean>;
 
 describe('motivo de indisponibilidade da deliberação', () => {
   let fixture: ComponentFixture<RegraDeDeliberacaoComponent>;
   let aviso: HTMLElement;
-  const vocabularios = fornecerVocabulariosDaRegra();
   const raiz = () => fixture.nativeElement as HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [vocabularios],
+      providers: [fornecerVocabulariosDaRegra()],
       imports: [RegraDeDeliberacaoComponent],
     }).compileComponents();
     fixture = TestBed.createComponent(RegraDeDeliberacaoComponent);
-    vocabularios.useValue.pronta.set(true);
-    vocabularios.useValue.indisponivel.set(false);
     fixture.componentRef.setInput('idBase', 'banca');
     fixture.componentRef.setInput('idDoAvisoDaIndisponibilidade', 'aviso');
     aviso = document.createElement('p');
@@ -137,7 +140,7 @@ describe('motivo de indisponibilidade da deliberação', () => {
           'idDoAvisoDaIndisponibilidade',
           estado === 'parada' ? 'aviso' : null,
         );
-        vocabularios.useValue.pronta.set(estado !== 'carregando');
+        estadoDasListas('pronta').set(estado !== 'carregando');
         fixture.detectChanges();
         for (const nome of ['encerramento', 'quorum', 'criterio', 'semUnanimidade']) {
           const campo = raiz().querySelector<HTMLInputElement>(`#banca-${nome}`);
@@ -159,8 +162,8 @@ describe('motivo de indisponibilidade da deliberação', () => {
 
   it.each([false, true])('descreve as opções não prontas, indisponíveis: %s', (indisponivel) => {
     fixture.componentRef.setInput('regra', COLEGIADA);
-    vocabularios.useValue.pronta.set(false);
-    vocabularios.useValue.indisponivel.set(indisponivel);
+    estadoDasListas('pronta').set(false);
+    estadoDasListas('indisponivel').set(indisponivel);
     fixture.detectChanges();
     expect(raiz().querySelector('#banca-aviso-das-opcoes')).not.toBeNull();
     expect(raiz().querySelector('[role="group"]')?.getAttribute('aria-describedby')).toBe(

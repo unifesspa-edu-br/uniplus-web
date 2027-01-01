@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
 import { FileUploadComponent } from '@uniplus/shared-ui/components';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   assentar,
@@ -169,7 +169,8 @@ describe('PessoasDaPortariaComponent', () => {
   it('abre o termo verificado em nova aba para quem consulta documento sensível', async () => {
     concedidas = [...concedidas, PERMISSAO.selecao.documentosSensiveisConsultar];
     const aba = { opener: null, location: { href: '' }, close: vi.fn() };
-    vi.spyOn(window, 'open').mockReturnValue(aba as unknown as Window);
+    const abrir = vi.spyOn(window, 'open').mockReturnValue(aba as unknown as Window);
+    onTestFinished(() => abrir.mockRestore());
     await montar([VERIFICADA]);
 
     await agir('Abrir termo');

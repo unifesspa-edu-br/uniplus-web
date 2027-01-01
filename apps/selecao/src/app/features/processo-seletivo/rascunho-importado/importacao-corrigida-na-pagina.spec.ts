@@ -6,7 +6,7 @@ import { ImportacaoDoDocumentoCorrigidoComponent } from './importacao-do-documen
 import { RascunhoImportadoPage } from './rascunho-importado.page';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
-import { expect, it, vi } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 import {
   aguardar,
   carregarTela,
@@ -27,6 +27,7 @@ async function abrirPaginaComDiagnostico() {
       diagnosticos: [{ field: '/nome', code: 'uniplus.exemplo', message: 'Diagnóstico antigo' }],
     },
   });
+  onTestFinished(() => estadoDaNavegacao.mockRestore());
   const tela = await montarTela();
   document.body.append(tela.elemento);
   await carregarTela(tela);

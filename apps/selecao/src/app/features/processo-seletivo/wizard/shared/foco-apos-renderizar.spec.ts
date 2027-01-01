@@ -43,11 +43,12 @@ describe('foco depois de renderizar', () => {
 
     it('não faz nada quando nenhum destino existe', () => {
       tela.innerHTML = '<input id="outro" />';
+      const focado = document.activeElement;
 
       focarAposRenderizar(injetor, 'nao-existe');
       renderizar();
 
-      expect(document.activeElement).toBe(document.body);
+      expect(document.activeElement).toBe(focado);
     });
 
     describe('com um grupo de opções como destino', () => {
@@ -90,6 +91,7 @@ describe('foco depois de renderizar', () => {
   describe('focarAposRenderizarSeSemFoco', () => {
     it('recupera o foco que se perdeu', () => {
       tela.innerHTML = '<input id="destino" />';
+      (document.activeElement as HTMLElement | null)?.blur();
 
       focarAposRenderizarSeSemFoco(injetor, 'destino');
       renderizar();
@@ -131,6 +133,7 @@ describe('foco depois de renderizar', () => {
 
     it('não move o foco quando ninguém o tem e a origem é vazia', () => {
       tela.innerHTML = '<input id="destino" />';
+      (document.activeElement as HTMLElement | null)?.blur();
 
       migrarFocoAposRenderizar(injetor, '', 'destino');
       renderizar();

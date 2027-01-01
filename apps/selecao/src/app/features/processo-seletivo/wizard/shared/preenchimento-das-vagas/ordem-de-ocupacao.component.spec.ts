@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { OrdemDeOcupacaoComponent } from './ordem-de-ocupacao.component';
 
 describe('OrdemDeOcupacaoComponent', () => {
@@ -25,6 +25,7 @@ describe('OrdemDeOcupacaoComponent', () => {
 
   it('mantém o foco e a recusa no item quando a modalidade da posição muda', () => {
     const aviso = vi.spyOn(console, 'warn');
+    onTestFinished(() => aviso.mockRestore());
     const f = TestBed.createComponent(OrdemDeOcupacaoComponent);
     f.componentRef.setInput('ordem', ['ANTIGA', 'B']);
     f.componentRef.setInput('detalhesDasRecusas', {
@@ -43,6 +44,5 @@ describe('OrdemDeOcupacaoComponent', () => {
     expect(item.textContent).toContain('Recusa da posição.');
     expect(outro.textContent).not.toContain('Recusa da posição.');
     expect(aviso).not.toHaveBeenCalledWith(expect.stringContaining('NG0956'));
-    aviso.mockRestore();
   });
 });

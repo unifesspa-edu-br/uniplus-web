@@ -56,6 +56,10 @@ function vocabulariosDisponiveis() {
   };
 }
 
+/**
+ * Um objeto novo a cada injetor: as listas que guardam este provedor são criadas uma vez por
+ * processo, e o estado que um teste muda não pode chegar ao seguinte.
+ */
 export function fornecerVocabulariosDaRegra() {
-  return { provide: VocabulariosDaRegra, useValue: vocabulariosDisponiveis() };
+  return { provide: VocabulariosDaRegra, useFactory: vocabulariosDisponiveis };
 }

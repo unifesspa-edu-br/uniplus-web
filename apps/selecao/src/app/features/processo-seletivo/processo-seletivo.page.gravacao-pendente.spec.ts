@@ -4,7 +4,7 @@ import type { ProcessoSeletivoDto } from '@uniplus/shared-data/selecao';
 import { apiOk } from '@uniplus/shared-core/http';
 import { errorResult, mockProblemDetails } from '@uniplus/shared-testing';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { IDS_DO_MOTIVO_DA_EDICAO } from './editor/motivos-da-edicao-do-processo';
 import { configurarPagina, montarPagina } from './processo-seletivo.page.testing';
 import { GravacaoDoProcesso } from './wizard/shared/gravacao/gravacao-do-processo';
@@ -69,10 +69,12 @@ describe('Repetição da gravação no assistente', () => {
     fixture.detectChanges();
     expect(botaoDeRepeticao(fixture)).toBeDefined();
     vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     await clicarEEsperar(fixture);
     expect(releitura.reler).toHaveBeenCalled();
     verificarResultadoComFoco(fixture, store);
-    vi.useRealTimers();
   });
   it.each(['Fórmula e precisão', 'Eliminação'])(
     'informa o passo de origem %s após a repetição',

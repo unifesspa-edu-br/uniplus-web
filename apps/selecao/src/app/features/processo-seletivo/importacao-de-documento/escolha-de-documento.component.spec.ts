@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { EscolhaDeDocumentoComponent } from './escolha-de-documento.component';
-import { lerDocumentoEscolhido } from './leitura-do-documento-escolhido';
+import * as leitura from './leitura-do-documento-escolhido';
 
-vi.mock('./leitura-do-documento-escolhido', () => ({ lerDocumentoEscolhido: vi.fn() }));
+let lerDocumento: MockInstance<typeof leitura.lerDocumentoEscolhido>;
+
+beforeEach(() => {
+  lerDocumento = vi.spyOn(leitura, 'lerDocumentoEscolhido');
+});
+afterEach(() => lerDocumento.mockRestore());
 
 describe('Escolha de documento', () => {
-  beforeEach(() => vi.mocked(lerDocumentoEscolhido).mockReset());
   function montar(bloqueada = false) {
     const tela = TestBed.createComponent(EscolhaDeDocumentoComponent);
     tela.componentRef.setInput('rotulo', 'Escolher documento');
@@ -23,7 +27,7 @@ describe('Escolha de documento', () => {
     entrada.dispatchEvent(new Event('change'));
   }
   it('emite o texto lido e limpa o campo', async () => {
-    vi.mocked(lerDocumentoEscolhido).mockResolvedValue({ ok: true, texto: '{}' });
+    lerDocumento.mockResolvedValue({ ok: true, texto: '{}' });
     const tela = montar();
     const lido = vi.fn();
     tela.componentInstance.lido.subscribe(lido);
@@ -33,7 +37,7 @@ describe('Escolha de documento', () => {
     expect(tela.nativeElement.querySelector('input').value).toBe('');
   });
   it('emite a recusa sem emitir texto', async () => {
-    vi.mocked(lerDocumentoEscolhido).mockResolvedValue({ ok: false, mensagem: 'Arquivo recusado' });
+    lerDocumento.mockResolvedValue({ ok: false, mensagem: 'Arquivo recusado' });
     const tela = montar();
     const lido = vi.fn();
     const recusado = vi.fn();
@@ -46,7 +50,7 @@ describe('Escolha de documento', () => {
   });
   function adiarLeitura() {
     let concluir: (resultado: { ok: true; texto: string }) => void = () => undefined;
-    vi.mocked(lerDocumentoEscolhido).mockReturnValue(
+    lerDocumento.mockReturnValue(
       new Promise((resolve) => {
         concluir = resolve;
       }),
@@ -71,12 +75,12 @@ describe('Escolha de documento', () => {
     const tela = montar(true);
     expect(tela.nativeElement.querySelector('button').disabled).toBe(true);
     escolher(tela);
-    expect(lerDocumentoEscolhido).not.toHaveBeenCalled();
+    expect(lerDocumento).not.toHaveBeenCalled();
   });
 });
 
 describe('Duas leituras de arquivo ao mesmo tempo', () => {
-  type Leitura = Awaited<ReturnType<typeof lerDocumentoEscolhido>>;
+  type Leitura = Awaited<ReturnType<typeof leitura.lerDocumentoEscolhido>>;
   const concluir = new Map<string, (leitura: Leitura) => void>();
   const lido = vi.fn();
   const recusado = vi.fn();
@@ -85,7 +89,7 @@ describe('Duas leituras de arquivo ao mesmo tempo', () => {
     concluir.clear();
     lido.mockClear();
     recusado.mockClear();
-    vi.mocked(lerDocumentoEscolhido).mockImplementation(
+    lerDocumento.mockImplementation(
       ({ name }) => new Promise((resolver) => concluir.set(name, resolver)),
     );
   });

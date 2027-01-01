@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AnuncioDaConclusao } from '@uniplus/shared-ui/components';
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { RascunhosImportadosComponent } from './rascunhos-importados.component';
@@ -74,6 +75,7 @@ describe('RascunhosImportadosComponent', () => {
       imports: [RascunhosImportadosComponent],
       providers: [
         provideRouter([]),
+        { provide: AnuncioDaConclusao, useValue: { anunciar: vi.fn() } },
         { provide: RascunhosDeProcessosSeletivosApi, useValue: { listar } },
         { provide: UnidadesApi, useValue: { obter } },
       ],

@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, type MockInstance, vi } from 'vitest';
 import { PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
+import * as selecao from '@uniplus/shared-data/selecao';
 import { EnvioDoEdital } from '../wizard/shared/envio-do-edital.service';
 import { CadastroInicial } from '../wizard/shared/cadastro-inicial.service';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
@@ -17,11 +17,12 @@ import {
   simularLeitura,
 } from './rascunho-importado.testing';
 
-const carregador = vi.hoisted(() => vi.fn());
-vi.mock('@uniplus/shared-data/selecao', async (original) => ({
-  ...(await original<typeof import('@uniplus/shared-data/selecao')>()),
-  carregarEsquemasDoDocumento: carregador,
-}));
+let carregador: MockInstance<typeof selecao.carregarEsquemasDoDocumento>;
+
+beforeEach(() => {
+  carregador = vi.spyOn(selecao, 'carregarEsquemasDoDocumento');
+});
+afterEach(() => carregador.mockRestore());
 
 it('permite tentar novamente o carregamento dos rótulos', async () => {
   carregador
@@ -54,7 +55,7 @@ function montarPaginaComRotulos() {
 function provedoresDosServicos() {
   return [
     { provide: PermissoesService, useValue: { tem: () => true } },
-    { provide: RascunhosDeProcessosSeletivosApi, useValue: {} },
+    { provide: selecao.RascunhosDeProcessosSeletivosApi, useValue: {} },
     { provide: CadastroInicial, useValue: {} },
     {
       provide: EnvioDoEdital,
