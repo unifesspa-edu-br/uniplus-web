@@ -1,16 +1,15 @@
 import { HttpContext } from '@angular/common/http';
 import { Signal, computed, signal } from '@angular/core';
 import type { AbstractControl } from '@angular/forms';
-import type { ApiResult } from '@uniplus/shared-core/http';
+import { AVISO_DO_ENVIO_PENDENTE, type ApiResult } from '@uniplus/shared-core/http';
 import {
   deveRotacionarIdempotencyKey,
   idempotencyKey,
   withIdempotencyKey,
 } from '@uniplus/shared-core/idempotency';
 
-/** O que a tela mostra ao reabrir um registro cujo envio anterior ficou sem desfecho. */
-export const AVISO_DO_ENVIO_PENDENTE =
-  'O envio anterior destes dados ainda não terminou. Envie de novo para concluí-lo; os dados não podem ser alterados até lá.';
+/** Reexportada de `shared-core`: as telas que mostram o aviso já a importam daqui. */
+export { AVISO_DO_ENVIO_PENDENTE };
 
 interface Envio<V> {
   readonly chave: string;

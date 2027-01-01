@@ -130,7 +130,9 @@ export * from './releitura-enquanto-processa';
 
 export { textoDoServidorPodeSerExibido, tituloDaFalhaParaExibir } from './erro-do-uniplus';
 export {
+  AVISO_DO_ENVIO_PENDENTE,
   MENSAGEM_SEM_RESPOSTA,
+  TITULO_ENVIO_SEM_CONFIRMACAO,
   TITULO_SEM_RESPOSTA,
   ehTextoDeFaltaDeResposta,
   fraseDaFalhaDoEnvio,

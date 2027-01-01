@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  AVISO_DO_ENVIO_PENDENTE,
   MENSAGEM_SEM_RESPOSTA,
   ehTextoDeFaltaDeResposta,
   fraseDaFalhaDoEnvio,
@@ -28,6 +29,33 @@ describe('tituloDoAvisoDoEnvio', () => {
       'Sem resposta do servidor',
     ],
     ['a recusa da API', 'O código já existe.', TITULO],
+    ['só o aviso do envio pendente', AVISO_DO_ENVIO_PENDENTE, 'Envio sem confirmação'],
+    [
+      'uma lista só com o aviso do envio pendente',
+      [AVISO_DO_ENVIO_PENDENTE],
+      'Envio sem confirmação',
+    ],
+    [
+      'a falta de resposta com o aviso do envio pendente, concatenados',
+      `${MENSAGEM_SEM_RESPOSTA} ${AVISO_DO_ENVIO_PENDENTE}`,
+      'Sem resposta do servidor',
+    ],
+    [
+      'a falta de resposta com o aviso do envio pendente em lista',
+      [MENSAGEM_SEM_RESPOSTA, AVISO_DO_ENVIO_PENDENTE],
+      'Sem resposta do servidor',
+    ],
+    [
+      'o pedido em processamento com o aviso do envio pendente',
+      `A requisição anterior ainda está em processamento ${AVISO_DO_ENVIO_PENDENTE}`,
+      TITULO,
+    ],
+    [
+      'a recusa da API com o aviso do envio pendente',
+      `O código já existe. ${AVISO_DO_ENVIO_PENDENTE}`,
+      TITULO,
+    ],
+    ['uma lista com o aviso e uma recusa', [AVISO_DO_ENVIO_PENDENTE, 'Grupo recusado.'], TITULO],
     ['uma lista só com a falta de resposta', [MENSAGEM_SEM_RESPOSTA], 'Sem resposta do servidor'],
     [
       'uma lista com recusa junto da falta de resposta',
