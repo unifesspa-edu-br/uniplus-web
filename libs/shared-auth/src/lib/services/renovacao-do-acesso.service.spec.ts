@@ -32,6 +32,7 @@ function preparar(houveAtividade = true) {
   const proxima = vi.fn(() => new Promise<void>(() => undefined));
   const acessoVencendo = { valor: false };
   const acesso = { token: 'acesso' as string | undefined };
+  const sessao = { autenticada: true, encerrada: false };
   TestBed.configureTestingModule({
     providers: [
       {
@@ -42,6 +43,8 @@ function preparar(houveAtividade = true) {
           refreshToken,
           getToken: () => acesso.token,
           isTokenExpired: () => acessoVencendo.valor,
+          authenticated: () => sessao.autenticada,
+          sessaoEncerrada: () => sessao.encerrada,
         },
       },
       { provide: AtividadeDaPessoa, useValue: { houveDesde: () => houveAtividade, proxima } },
@@ -50,7 +53,15 @@ function preparar(houveAtividade = true) {
   });
   TestBed.inject(RenovacaoDoAcesso);
   TestBed.tick();
-  return { prazoDoAcesso, prazoDaCredencial, refreshToken, proxima, acessoVencendo, acesso };
+  return {
+    prazoDoAcesso,
+    prazoDaCredencial,
+    refreshToken,
+    proxima,
+    acessoVencendo,
+    acesso,
+    sessao,
+  };
 }
 
 function passar(segundos: number): void {
@@ -216,9 +227,10 @@ describe('RenovacaoDoAcesso', () => {
     });
 
     it('sem acesso, para a pessoa anônima, segue sem credencial e não pergunta pela validade', async () => {
-      const { refreshToken, acessoVencendo, acesso } = preparar();
+      const { refreshToken, acessoVencendo, acesso, sessao } = preparar();
       acessoVencendo.valor = true;
       acesso.token = undefined;
+      sessao.autenticada = false;
 
       const token = await TestBed.inject(RenovacaoDoAcesso).acessoParaOPedido();
 
