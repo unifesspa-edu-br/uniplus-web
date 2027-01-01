@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
+import { MENSAGEM_PEDIDO_NAO_ENVIADO, MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { FalhaDaApiComponent } from './falha-da-api.component';
 
 const problema = {
@@ -63,6 +63,18 @@ describe('FalhaDaApiComponent', () => {
     const componente = fixture.nativeElement.querySelector('sel-falha-da-api') as HTMLElement;
     expect(componente.lastElementChild?.textContent).toBe('Ver o processo');
     expect(componente.lastElementChild?.getAttribute('href')).toBe('/processo');
+  });
+  it('mostra a mensagem própria e o conteúdo projetado no pedido não enviado', () => {
+    const fixture = TestBed.createComponent(TelaDeTesteComponent);
+    fixture.componentInstance.problema = {
+      ...problema,
+      status: 424,
+      code: 'uniplus.client.pedido_nao_enviado',
+    };
+    fixture.detectChanges();
+    const tela = fixture.nativeElement.querySelector('sel-falha-da-api') as HTMLElement;
+    expect(tela.textContent).toContain(MENSAGEM_PEDIDO_NAO_ENVIADO);
+    expect(tela.querySelector('a')?.getAttribute('href')).toBe('/processo');
   });
   it.each([422, 500, 503])('mostra a recusa do Uni+ com status %i', (status) => {
     const fixture = TestBed.createComponent(TelaDeTesteComponent);

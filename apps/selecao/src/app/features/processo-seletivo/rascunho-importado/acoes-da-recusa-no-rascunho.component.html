@@ -3,7 +3,7 @@
     Recarregar o processo importado
   </button>
 }
-@if (problema().status === 503 && problema().code === codigoEspera) {
+@if (permiteRepetir()) {
   <button
     class="btn btn--secondary"
     type="button"

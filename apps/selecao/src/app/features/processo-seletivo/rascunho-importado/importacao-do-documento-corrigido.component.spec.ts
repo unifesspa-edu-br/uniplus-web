@@ -257,7 +257,7 @@ describe('Importação do documento corrigido', () => {
     await atualizarTela(tela);
   });
   it.each(['rede', 'servidor'])(
-    'oferece conferência sem repetir após falha de %s',
+    'guarda o arquivo e oferece conferência sem repetir após falha de %s',
     async (causa) => {
       const tela = montar();
       await escolher(tela);
@@ -266,6 +266,7 @@ describe('Importação do documento corrigido', () => {
       await atualizarTela(tela);
       expect(botao(tela, 'Recarregar para conferir')).toBeDefined();
       expect(botao(tela, 'Repetir')).toBeUndefined();
+      expect(TestBed.inject(DocumentoCorrigidoGuardado).texto()).toBe('{"nome":"exemplo"}');
     },
   );
   it.each(['publicação', 'exclusão', 'anexo', 'atualização'])(
@@ -306,33 +307,34 @@ describe('Importação do documento corrigido', () => {
     expect(estado().etag).toBe('"7"');
   });
   it.each([
-    [422, 'uniplus.selecao.recusa'],
-    [403, 'uniplus.selecao.recusa'],
-    [404, 'uniplus.selecao.recusa'],
-    [409, 'uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado'],
-  ])('descarta o arquivo na recusa %s que exige outra ação', async (status, codigo) => {
+    [422, 'uniplus.selecao.recusa', false],
+    [403, 'uniplus.selecao.recusa', false],
+    [404, 'uniplus.selecao.recusa', false],
+    [409, 'uniplus.selecao.rascunho_de_processo_seletivo.ja_publicado', false],
+    [412, 'uniplus.selecao.recusa', true],
+    [428, 'uniplus.selecao.recusa', true],
+    [500, 'uniplus.selecao.recusa', true],
+    [503, 'uniplus.selecao.recusa', true],
+  ])('guarda o arquivo na recusa %s só se ela permite reenviar', async (status, codigo, guarda) => {
     const tela = montar();
     await escolher(tela);
     falhar(tela, status, codigo);
     await atualizarTela(tela);
-    expect(TestBed.inject(DocumentoCorrigidoGuardado).texto()).toBeNull();
+    const texto = TestBed.inject(DocumentoCorrigidoGuardado).texto();
+    expect(texto).toBe(guarda ? '{"nome":"exemplo"}' : null);
   });
-  it.each([412, 428, 500, 503])(
-    'guarda o arquivo na recusa %s que permite conferência',
-    async (status) => {
-      const tela = montar();
-      await escolher(tela);
-      falhar(tela, status, 'uniplus.selecao.recusa');
-      await atualizarTela(tela);
-      expect(TestBed.inject(DocumentoCorrigidoGuardado).texto()).toBe('{"nome":"exemplo"}');
-    },
-  );
-  it('guarda o arquivo quando a rede falha', async () => {
+  it('guarda o arquivo e oferece repetir quando o pedido não foi enviado', async () => {
     const tela = montar();
     await escolher(tela);
-    tela.http.expectOne(rascunho).error(new ProgressEvent('error'));
+    falhar(tela, 424, 'uniplus.client.pedido_nao_enviado');
     await atualizarTela(tela);
     expect(TestBed.inject(DocumentoCorrigidoGuardado).texto()).toBe('{"nome":"exemplo"}');
+    expect(botao(tela, 'Recarregar para conferir')).toBeUndefined();
+    expect(botao(tela, 'Repetir o envio')).toBeDefined();
+    botao(tela, 'Repetir o envio')?.click();
+    await aguardar();
+    tela.fixture.detectChanges();
+    tela.http.expectOne(rascunho);
   });
   it('desliga a leitura ao destruir o componente', () => {
     const tela = montar();

@@ -1,4 +1,8 @@
-import type { ProblemDetails, ProblemI18nService } from '@uniplus/shared-core/http';
+import {
+  type ProblemDetails,
+  type ProblemI18nService,
+  ehPedidoNaoEnviado,
+} from '@uniplus/shared-core/http';
 
 import { ehRecusaSoDaAcao } from '../../acesso/recusa-de-acesso';
 import { SEM_PERMISSAO_PARA_A_ACAO } from '../../acesso/textos-da-recusa';
@@ -27,6 +31,7 @@ export function textoDaRecusaDoArquivo(
     return { mensagem: SEM_PERMISSAO_PARA_A_ACAO, podeTentarDeNovo: false };
   }
   const mensagem = TEXTO_DA_RECUSA[problema.code] ?? problemI18n.resolve(problema).title;
-  const podeTentarDeNovo = problema.code === FALHA_AO_REGISTRAR || problema.status >= 500;
+  const podeTentarDeNovo =
+    problema.code === FALHA_AO_REGISTRAR || ehPedidoNaoEnviado(problema) || problema.status >= 500;
   return { mensagem, podeTentarDeNovo };
 }

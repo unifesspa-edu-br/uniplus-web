@@ -5,6 +5,7 @@ import {
   type ApiResult,
   type ProblemDetails,
   ProblemI18nService,
+  ehPedidoNaoEnviado,
   textoDasCausasOuTitulo,
 } from '@uniplus/shared-core/http';
 import type { AlteracoesDosArquivos } from '@uniplus/shared-inscricao/formulario';
@@ -121,7 +122,10 @@ export class ConsultaDaAvaliacao<TCorpo, TAvaliacao> {
   }
 }
 
-/** A recusa da API (4xx), que explica o motivo; a falha do servidor e a de rede não explicam. */
-function ehRecusaDaApi(problem: ProblemDetails): boolean {
-  return problem.status >= 400 && problem.status < 500;
+/**
+ * A recusa da API (4xx), que explica o motivo; a falha do servidor, a de rede e o pedido que não
+ * chegou a sair não explicam.
+ */
+export function ehRecusaDaApi(problem: ProblemDetails): boolean {
+  return !ehPedidoNaoEnviado(problem) && problem.status >= 400 && problem.status < 500;
 }

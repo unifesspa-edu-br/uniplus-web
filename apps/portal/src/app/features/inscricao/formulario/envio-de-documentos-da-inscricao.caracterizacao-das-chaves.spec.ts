@@ -1,6 +1,7 @@
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { okResult } from '@uniplus/shared-testing';
+import { MENSAGEM_PEDIDO_NAO_ENVIADO, pedidoNaoEnviado } from '@uniplus/shared-core/http';
+import { errorResult, okResult } from '@uniplus/shared-testing';
 
 import {
   ALVO,
@@ -66,6 +67,22 @@ describe('Envio dos documentos da inscrição: chaves de idempotência e fila', 
 
       const [antes, depois] = chavesEnviadas(api.iniciarEnvioDeDocumento, 2);
       expect(primeira).toMatchObject({ ok: false, podeTentarDeNovo: true });
+      expect(depois).not.toBe(antes);
+    });
+
+    it('pedido não enviado: oferece nova tentativa sob chave nova com o texto do envio que não saiu', async () => {
+      api.iniciarEnvioDeDocumento.mockReturnValueOnce(of(errorResult(pedidoNaoEnviado())));
+      const envio = envioDoProcesso();
+
+      const primeira = await envio.enviar(ALVO, laudo, andamento);
+      await envio.enviar(ALVO, laudo, andamento);
+
+      const [antes, depois] = chavesEnviadas(api.iniciarEnvioDeDocumento, 2);
+      expect(primeira).toMatchObject({
+        ok: false,
+        mensagem: MENSAGEM_PEDIDO_NAO_ENVIADO,
+        podeTentarDeNovo: true,
+      });
       expect(depois).not.toBe(antes);
     });
 

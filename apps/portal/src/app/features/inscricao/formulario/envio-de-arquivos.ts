@@ -7,6 +7,7 @@ import {
   type SignedUploadClient,
   baixarPeloAcesso,
   ehFalhaDoCliente,
+  ehPedidoNaoEnviado,
   enviarAoStorage,
   exigirEtagDoEnvio,
   isApiOk,
@@ -386,7 +387,8 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
     return {
       ok: false,
       mensagem: this.explicar(problema),
-      podeTentarDeNovo: inconclusiva || CAUSAS_PASSAGEIRAS.has(problema.code),
+      podeTentarDeNovo:
+        inconclusiva || ehPedidoNaoEnviado(problema) || CAUSAS_PASSAGEIRAS.has(problema.code),
     };
   }
 }

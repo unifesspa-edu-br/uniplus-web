@@ -13,6 +13,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import {
   comRecusaDePermissaoTratadaNaChamada,
+  ehPedidoNaoEnviado,
   type ProblemDetails,
 } from '@uniplus/shared-core/http';
 import { CODIGO_ESPERA_ESGOTADA } from '@uniplus/shared-core/idempotency';
@@ -49,6 +50,7 @@ type EstadoDaImportacaoCorrigida =
 
 function recusaPermiteReenviarOMesmoArquivo(problema: ProblemDetails): boolean {
   return (
+    ehPedidoNaoEnviado(problema) ||
     problema.status === 0 ||
     problema.status === 412 ||
     problema.status === 428 ||

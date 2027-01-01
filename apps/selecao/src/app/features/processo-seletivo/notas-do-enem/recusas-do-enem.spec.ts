@@ -1,7 +1,9 @@
 import {
   CLIENT_PROBLEM_CODES,
+  MENSAGEM_PEDIDO_NAO_ENVIADO,
   ProblemI18nService,
   type ProblemDetails,
+  pedidoNaoEnviado,
 } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 
@@ -351,4 +353,19 @@ describe('título da recusa sem resposta', () => {
       'Não foi possível concluir a operação.',
     );
   });
+});
+
+describe('pedido não enviado', () => {
+  const barrado = pedidoNaoEnviado();
+
+  it.each(['envio', 'parte', 'importacao', 'lote', 'decisao'] as const)(
+    'em %s, diz que nada foi gravado e manda repetir',
+    (contexto) => {
+      const recusa = explicarRecusa(barrado, contexto);
+      expect(recusa.explicacao).toBe(MENSAGEM_PEDIDO_NAO_ENVIADO);
+      expect(recusa.orientacao).toBe('Nada foi gravado no servidor. Tente de novo.');
+      expect(recusa.nivel).toBe('danger');
+      expect(recusa.referencia).toBeNull();
+    },
+  );
 });
