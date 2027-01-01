@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { textoDoServidorPodeSerExibido } from '@uniplus/shared-core/http';
+import { textoDoServidorPodeSerExibido, type ProblemDetails } from '@uniplus/shared-core/http';
 import {
   carregarEsquemasDoDocumento,
   type EsquemasDoDocumento,
@@ -147,11 +147,29 @@ export class RascunhoImportadoPage {
       ? 'Tente carregar o processo importado novamente.'
       : null;
   });
+  private readonly problemaEmNovaTentativa = signal<ProblemDetails | null>(null);
   protected readonly leituraDoDocumento = acompanharLeitura({
     falha: this.erroDaLeitura,
     pendente: computed(() => this.leitura.estado().tipo === 'carregando'),
-    recarregar: () => this.carregar(),
+    recarregar: () => {
+      const estado = this.leitura.estado();
+      if (estado.tipo === 'falha') this.problemaEmNovaTentativa.set(estado.problema);
+      this.carregar();
+    },
     destino: () => this.titulo()?.nativeElement,
+  });
+  // O aviso só fica na tela para o processo da tentativa; ao trocar de processo ele é limpo.
+  protected readonly avisoDaLeituraVisivel = computed(() => {
+    const fase = this.leituraDoDocumento.fase();
+    return (
+      this.erroDaLeitura() !== null ||
+      (fase === 'tentando' && this.problemaEmNovaTentativa() !== null)
+    );
+  });
+  // O problema exibido: o atual quando há falha, e o guardado durante a nova tentativa.
+  protected readonly problemaParaExibir = computed(() => {
+    const estado = this.leitura.estado();
+    return estado.tipo === 'falha' ? estado.problema : this.problemaEmNovaTentativa();
   });
   protected readonly leituraDosEsquemas = acompanharLeitura({
     falha: computed(() =>
@@ -199,6 +217,10 @@ export class RascunhoImportadoPage {
     this.store.reset();
   }
   private focarTitulo(): void {
+    // Com tentativa em curso ou repetida do processo atual o foco é do botão; o título recebe o
+    // foco quando a leitura assenta. A fase de uma tentativa de outro processo já não segura o foco.
+    if (this.leituraDoDocumento.fase() !== 'inicial' && this.problemaEmNovaTentativa() !== null)
+      return;
     this.leitura.estado();
     this.titulo()?.nativeElement.focus();
   }
@@ -206,6 +228,7 @@ export class RascunhoImportadoPage {
     if (!this.podeAbrirRascunho(id)) return;
     if (this.id && id !== this.id) {
       this.descartarRascunho();
+      this.problemaEmNovaTentativa.set(null);
     }
     this.id = id;
     this.store.processoSeletivoId.set(id);

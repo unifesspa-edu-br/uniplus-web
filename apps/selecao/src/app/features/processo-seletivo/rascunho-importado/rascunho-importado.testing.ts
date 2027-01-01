@@ -1,7 +1,7 @@
 import { RascunhosDeProcessosSeletivosApi } from '@uniplus/shared-data/selecao';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { DocumentoCorrigidoGuardado } from './documento-corrigido-guardado';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
 import { RascunhoImportadoPage } from './rascunho-importado.page';
@@ -146,4 +146,19 @@ function configurarLeituraDaPagina(estado: unknown) {
       providers: [...provedoresDaPagina(), simularLeitura(estado)],
     },
   });
+}
+
+/** A página com uma rota que o teste pode trocar, para simular a mudança de processo. */
+export function montarPaginaTrocandoDeProcesso(estado: unknown) {
+  const parametros = new BehaviorSubject(convertToParamMap({ id: 'exemplo' }));
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { paramMap: parametros } }],
+  });
+  TestBed.overrideComponent(RascunhoImportadoPage, {
+    set: { providers: [...provedoresDaPagina(), simularLeitura(estado)] },
+  });
+  const tela = TestBed.createComponent(RascunhoImportadoPage);
+  document.body.append(tela.nativeElement);
+  tela.detectChanges();
+  return { tela, trocarPara: (id: string) => parametros.next(convertToParamMap({ id })) };
 }
