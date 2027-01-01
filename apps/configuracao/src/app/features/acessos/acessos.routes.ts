@@ -19,21 +19,25 @@ export const ACESSOS_ROUTES: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'pedidos' },
       {
         path: 'pedidos',
+        title: 'Meus pedidos de acesso',
         data: { breadcrumb: 'Meus pedidos', fila: 'meus' },
         loadComponent: () => import('./pedidos.page').then((m) => m.PedidosPage),
       },
       {
         path: 'pedidos/novo',
+        title: 'Pedir acesso',
         data: { breadcrumb: 'Pedir acesso' },
         loadComponent: () => import('./pedir-acesso.page').then((m) => m.PedirAcessoPage),
       },
       {
         path: 'pedidos/:id',
+        title: 'Pedido de acesso',
         data: { breadcrumb: 'Pedido de acesso' },
         loadComponent: () => import('./pedido-detalhe.page').then((m) => m.PedidoDetalhePage),
       },
       {
         path: 'providencias',
+        title: 'Providências sobre concessões',
         canActivate: [permissaoGuard(...PERMISSOES_DA_PROVIDENCIA)],
         data: { breadcrumb: 'Providências sobre concessões' },
         loadComponent: () =>
@@ -41,6 +45,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'providencias/:id',
+        title: 'Providência sobre concessão',
         canActivate: [permissaoGuard(...PERMISSOES_DA_PROVIDENCIA)],
         data: { breadcrumb: 'Providência' },
         loadComponent: () =>
@@ -48,42 +53,49 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'fila-do-gestor',
+        title: 'Fila da gestão de acessos',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/fila-do-gestor'])],
         data: { breadcrumb: 'Fila da gestão de acessos', fila: 'gestor' },
         loadComponent: () => import('./pedidos.page').then((m) => m.PedidosPage),
       },
       {
         path: 'fila-da-protecao-de-dados',
+        title: 'Fila do Representante do controlador',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/fila-da-protecao-de-dados'])],
         data: { breadcrumb: 'Fila do Representante do controlador', fila: 'protecao_de_dados' },
         loadComponent: () => import('./pedidos.page').then((m) => m.PedidosPage),
       },
       {
         path: 'historico',
+        title: 'Histórico de pedidos',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/historico'])],
         data: { breadcrumb: 'Histórico de pedidos', fila: 'todos' },
         loadComponent: () => import('./pedidos.page').then((m) => m.PedidosPage),
       },
       {
         path: 'concessoes',
+        title: 'Concessões de acesso',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/concessoes'])],
         data: { breadcrumb: 'Concessões' },
         loadComponent: () => import('./concessoes.page').then((m) => m.ConcessoesPage),
       },
       {
         path: 'concessoes/:id',
+        title: 'Concessão de acesso',
         canActivate: [permissaoGuard(...PERMISSOES_DA_CONCESSAO)],
         data: { breadcrumb: 'Concessão de acesso' },
         loadComponent: () => import('./concessao-detalhe.page').then((m) => m.ConcessaoDetalhePage),
       },
       {
         path: 'perfis',
+        title: 'Perfis de acesso',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/perfis'])],
         data: { breadcrumb: 'Perfis de acesso' },
         loadComponent: () => import('./perfis.page').then((m) => m.PerfisPage),
       },
       {
         path: 'versoes-de-perfil/gestao-de-acessos',
+        title: 'Versões de perfil na gestão de acessos',
         canActivate: [
           permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/versoes-de-perfil/gestao-de-acessos']),
         ],
@@ -96,6 +108,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'versoes-de-perfil/protecao-de-dados',
+        title: 'Versões de perfil na proteção de dados',
         canActivate: [
           permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/versoes-de-perfil/protecao-de-dados']),
         ],
@@ -108,6 +121,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'janelas-de-migracao/gestao-de-acessos',
+        title: 'Revisões das concessões na gestão de acessos',
         canActivate: [
           permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/janelas-de-migracao/gestao-de-acessos']),
         ],
@@ -120,6 +134,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'janelas-de-migracao/protecao-de-dados',
+        title: 'Revisões das concessões na proteção de dados',
         canActivate: [
           permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/janelas-de-migracao/protecao-de-dados']),
         ],
@@ -132,6 +147,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'reclassificacoes/gestao-de-acessos',
+        title: 'Reclassificações na gestão de acessos',
         canActivate: [
           permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/reclassificacoes/gestao-de-acessos']),
         ],
@@ -146,6 +162,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'reclassificacoes/protecao-de-dados',
+        title: 'Reclassificações na proteção de dados',
         canActivate: [
           permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/reclassificacoes/protecao-de-dados']),
         ],
@@ -160,6 +177,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'reclassificacoes/:id',
+        title: 'Reclassificação',
         canActivate: [permissaoGuard(...PERMISSOES_DA_RECLASSIFICACAO)],
         data: { breadcrumb: 'Reclassificação' },
         loadComponent: () =>
@@ -169,6 +187,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'governanca/divergencias',
+        title: 'Divergências da governança',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/governanca/divergencias'])],
         data: { breadcrumb: 'Divergências da governança' },
         loadComponent: () =>
@@ -178,6 +197,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'termo-de-responsabilidade',
+        title: 'Termo de confidencialidade e responsabilidade',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/termo-de-responsabilidade'])],
         data: { breadcrumb: 'Termo de confidencialidade e responsabilidade' },
         loadComponent: () =>
@@ -185,12 +205,14 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'revisoes',
+        title: 'Revisões de acesso',
         canActivate: [permissaoGuard(...PERMISSOES_DA_REVISAO)],
         data: { breadcrumb: 'Revisões de acesso' },
         loadComponent: () => import('./revisoes/revisoes.page').then((m) => m.RevisoesPage),
       },
       {
         path: 'revisoes/:id',
+        title: 'Revisão de acessos',
         canActivate: [permissaoGuard(...PERMISSOES_DA_REVISAO)],
         data: { breadcrumb: 'Revisão de acessos' },
         loadComponent: () =>
@@ -198,6 +220,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'perfis/:id/janela',
+        title: 'Revisão das concessões do perfil',
         canActivate: [permissaoGuard(...PERMISSOES_DA_JANELA_DE_MIGRACAO)],
         data: { breadcrumb: 'Revisão das concessões do perfil' },
         loadComponent: () =>
@@ -205,6 +228,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'perfis/:id',
+        title: 'Perfil de acesso',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/perfis'])],
         data: { breadcrumb: 'Perfil de acesso' },
         loadComponent: () =>
@@ -212,6 +236,7 @@ export const ACESSOS_ROUTES: Routes = [
       },
       {
         path: 'perfis/:id/versoes/:versaoId',
+        title: 'Perfil de acesso',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['acessos/perfis'])],
         data: { breadcrumb: 'Versão do perfil de acesso' },
         loadComponent: () =>

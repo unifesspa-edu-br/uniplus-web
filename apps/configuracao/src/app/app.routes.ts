@@ -5,6 +5,7 @@ import { PERMISSOES_DAS_TELAS, entradaPelaPermissao } from './acesso/permissoes-
 export const appRoutes: Routes = [
   {
     path: 'acesso-negado',
+    title: 'Acesso negado',
     canActivate: [acessoNegadoGuard],
     loadComponent: () => import('./acesso/acesso-negado.page').then((m) => m.AcessoNegadoPage),
     data: { rotaDeVolta: '/acessos/pedidos/novo', rotuloDaRotaDeVolta: 'Pedir acesso' },
@@ -30,6 +31,7 @@ export const appRoutes: Routes = [
       },
       {
         path: 'assinantes',
+        title: 'Assinantes',
         canActivate: [permissaoGuard(...PERMISSOES_DAS_TELAS['assinantes'])],
         data: { breadcrumb: 'Assinante' },
         loadComponent: () =>
@@ -82,6 +84,7 @@ export const appRoutes: Routes = [
       {
         // Antes de `ofertas-curso` e sem a permissão dela: a consulta das turmas é de quem entrou.
         path: 'ofertas-curso/:ofertaId/turmas',
+        title: 'Turmas de ingresso',
         canActivate: [authGuard],
         data: { breadcrumb: 'Turmas de ingresso' },
         loadComponent: () =>
