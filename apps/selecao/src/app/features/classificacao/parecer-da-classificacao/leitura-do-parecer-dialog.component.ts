@@ -26,6 +26,7 @@ import {
   mensagensDasRecusas,
 } from '@uniplus/shared-ui/components';
 import { DateBrPipe } from '@uniplus/shared-ui/pipes';
+import { CursosDaInscricaoNoCalculoComponent } from '../../comum-das-bancas/cursos-da-inscricao-no-calculo.component';
 import { mudouConfiguracao } from '../../parecer-da-banca/recusas-do-ato';
 import { iniciaisEmMaiuscula } from './linha-do-parecer';
 import { TABELA_DE_RECUSAS_DA_CLASSIFICACAO, pedeNovaLeitura } from './recusas-da-classificacao';
@@ -58,13 +59,19 @@ function listaParaTras(problema: ProblemDetails): SemParecer | null {
 }
 
 /**
- * O parecer já dado, com o texto complementar. O pedido sai quando o diálogo abre e o que veio
- * fica só nele: fechado o diálogo, nada é guardado.
+ * Os dados da inscrição e o parecer já dado, com o texto complementar. O pedido sai quando o
+ * diálogo abre e o que veio fica só nele: fechado o diálogo, nada é guardado.
  */
 @Component({
   selector: 'sel-leitura-do-parecer-dialog',
   standalone: true,
-  imports: [DialogComponent, EstadoDaLeituraComponent, ValorEmConsultaComponent, DateBrPipe],
+  imports: [
+    DialogComponent,
+    EstadoDaLeituraComponent,
+    ValorEmConsultaComponent,
+    DateBrPipe,
+    CursosDaInscricaoNoCalculoComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './leitura-do-parecer-dialog.component.html',
 })

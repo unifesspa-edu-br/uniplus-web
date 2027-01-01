@@ -21,7 +21,7 @@ export class TabelaDoParecerComponent {
   readonly impedimento = input.required<string | null>();
   readonly idDoEstado = input.required<string>();
   readonly darParecer = output<LinhaDoParecer>();
-  readonly lerParecer = output<LinhaDoParecer>();
+  readonly lerInscricao = output<LinhaDoParecer>();
   readonly mostrarTodas = output<void>();
 
   protected bloqueio(): string | null {

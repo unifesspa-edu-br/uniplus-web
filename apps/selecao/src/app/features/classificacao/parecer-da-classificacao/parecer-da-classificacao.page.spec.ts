@@ -143,7 +143,12 @@ describe('parecer da classificação: o que a tela mostra', () => {
     );
 
     expect(texto(tela)).toContain('O resultado desta etapa já foi publicado');
-    expect(tela.fixture.nativeElement.querySelector('table button')).toBeNull();
+    const botoes = tela.fixture.nativeElement.querySelectorAll(
+      'table button',
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(Array.from(botoes, (botao) => botao.getAttribute('aria-label'))).toEqual([
+      'Ver os dados da inscrição 2027-001',
+    ]);
     expect(tela.fixture.nativeElement.querySelector('sel-acoes-do-parecer')).toBeNull();
   });
 

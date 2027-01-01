@@ -10,13 +10,13 @@
           <dt>Posição</dt>
           <dd>{{ curso.posicao }}</dd>
         }
-        @if ((curso.notaFinal ?? null) !== null) {
+        @if (curso.notaFinal !== null) {
           <dt>Nota final</dt>
-          <dd>{{ curso.notaFinal }}</dd>
+          <dd>{{ formatarNota(curso.notaFinal) }}</dd>
         }
-        @if ((curso.notaSemAcrescimo ?? null) !== null) {
+        @if (curso.notaSemAcrescimo !== null) {
           <dt>Nota sem acréscimo</dt>
-          <dd>{{ curso.notaSemAcrescimo }}</dd>
+          <dd>{{ formatarNota(curso.notaSemAcrescimo) }}</dd>
         }
         @if ((curso.acrescimoAplicado ?? null) !== null) {
           <dt>Acréscimo aplicado</dt>
@@ -81,13 +81,13 @@
         <dl>
           <dt>Situação</dt>
           <dd>{{ edicao.situacao.rotulo }}</dd>
-          @if ((edicao.valor ?? null) !== null) {
+          @if (edicao.valor !== null) {
             <dt>Nota</dt>
-            <dd>{{ edicao.valor }}</dd>
+            <dd>{{ formatarNota(edicao.valor) }}</dd>
           }
-          @if ((edicao.valorSemAcrescimo ?? null) !== null) {
+          @if (edicao.valorSemAcrescimo !== null) {
             <dt>Nota sem acréscimo</dt>
-            <dd>{{ edicao.valorSemAcrescimo }}</dd>
+            <dd>{{ formatarNota(edicao.valorSemAcrescimo) }}</dd>
           }
           <dt>Edição usada</dt>
           <dd>{{ edicao.usada ? 'Sim' : 'Não' }}</dd>
