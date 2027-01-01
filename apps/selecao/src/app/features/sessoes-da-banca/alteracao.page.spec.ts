@@ -8,6 +8,7 @@ import {
   acoesDaSessao,
   URL_DA_BANCA,
   assentar,
+  celulas,
   clicar,
   marcar,
   montar,
@@ -283,6 +284,23 @@ describe('agenda das sessões: alterar', () => {
       termino: '2027-02-04T12:30:00+00:00',
       local: null,
     });
+  });
+
+  it('remarca a videoconferência marcada pelo sistema e mostra a sala informada', async () => {
+    const sessao = sessaoPorVideo({ marcadaPeloSistema: true, acoes: ACOES });
+    const montagem = await abrirAlteracao(sessao);
+    preencher(montagem.tela, 'Início', '2027-02-04T09:10');
+    await assentar(montagem.tela);
+    await salvar(montagem);
+    const pedido = pedidoDe(montagem, 'sessoes/s2/alteracoes');
+    expect(pedido.request.body.inicio).toBe('2027-02-04T09:10:00-03:00');
+    pedido.flush({ id: 's2', versaoDaSessao: 4 });
+    await assentar(montagem.tela);
+    await responderReleitura(montagem, {
+      sessoes: [{ ...sessao, inicio: '2027-02-04T12:10:00+00:00', versaoDaSessao: 4 }],
+    });
+    expect(celulas(montagem.tela, 'Forma')).toEqual(['Videoconferência']);
+    expect(celulas(montagem.tela, 'Local')).toEqual(['Link da entrevista: informado']);
   });
 
   it('sem poder mudar os dados, Alterar fica indisponível com o motivo da API', async () => {
