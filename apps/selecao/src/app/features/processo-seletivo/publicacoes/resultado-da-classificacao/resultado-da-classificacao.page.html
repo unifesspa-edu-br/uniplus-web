@@ -49,8 +49,7 @@
 <p>Os PDFs gerados e os assinados que não foram publicados não estão mais disponíveis.</p>
 } @if (documentoComArquivos(); as documento) {
 <sel-arquivos-para-assinar
-  [processoId]="id()"
-  [produtoId]="produtoId()"
+  [origem]="item()"
   [documento]="documento"
   [publicado]="publicado()"
   [podeBaixar]="dados.contaPodeAbrirArquivos && documento.contaPodeAbrirArquivos"

@@ -103,9 +103,10 @@ describe('Arquivos assinados na tela', () => {
     tela.controller.expectOne(DO_DOCUMENTO).flush(documento);
     await tela.estabilizar();
     expect(abrir).toHaveBeenCalledTimes(0);
-    tela.fixture.componentRef.setInput('processoId', 'processo-2');
+    const origem = { processoSeletivoId: 'processo-2', produtoId: 'produto-1' };
+    tela.fixture.componentRef.setInput('origem', origem);
     await tela.estabilizar();
-    tela.fixture.componentRef.setInput('produtoId', 'produto-2');
+    tela.fixture.componentRef.setInput('origem', { ...origem, produtoId: 'produto-2' });
     await tela.estabilizar();
     tela.fixture.componentRef.setInput('documento', { ...documento, id: 'documento-2' });
     await tela.estabilizar();

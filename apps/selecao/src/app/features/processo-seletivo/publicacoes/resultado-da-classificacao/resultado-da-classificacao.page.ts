@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PERMISSAO, PermissoesService } from '@uniplus/shared-auth/bootstrap';
-import { SituacaoDoDocumentoDoResultadoCodigo } from '@uniplus/shared-data/selecao';
 import {
   acompanharLeitura,
   AlertComponent,
@@ -22,6 +21,7 @@ import {
 } from '@uniplus/shared-ui/components';
 
 import { ArquivosParaAssinarComponent } from '../documento-gerado/arquivos-para-assinar.component';
+import { documentoComArquivos } from '../documento-gerado/documento-com-arquivos';
 import { DocumentoGerado } from '../documento-gerado/documento-gerado.service';
 import { DocumentosGeradosComponent } from '../documento-gerado/documentos-gerados.component';
 import { DownloadDosArquivos } from '../documento-gerado/download-dos-arquivos.service';
@@ -54,6 +54,10 @@ import { geraDocumento, SituacaoDoResultado } from './situacao-do-resultado.serv
 export class ResultadoDaClassificacaoPage {
   readonly id = input.required<string>();
   readonly produtoId = input.required<string>();
+  protected readonly item = computed(() => ({
+    processoSeletivoId: this.id(),
+    produtoId: this.produtoId(),
+  }));
 
   private readonly permissoes = inject(PermissoesService);
   protected readonly gerado = inject(DocumentoGerado);
@@ -72,13 +76,9 @@ export class ResultadoDaClassificacaoPage {
     const visto = this.situacao.impedimentos()?.documento;
     return visto?.atual === false && visto.id === this.gerado.documento()?.id;
   });
-  /** Só o documento pronto e atual tem arquivos a oferecer: o que ficou para trás não se assina. */
-  protected readonly documentoComArquivos = computed(() => {
-    const documento = this.gerado.documento();
-    const pronto = documento?.situacao.codigo === SituacaoDoDocumentoDoResultadoCodigo.PRONTO;
-    const oferecer = pronto && !this.desatualizado() && documento.arquivos.length > 0;
-    return oferecer ? documento : null;
-  });
+  protected readonly documentoComArquivos = computed(() =>
+    documentoComArquivos(this.gerado.documento(), this.desatualizado()),
+  );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly avisoDaRecusa = viewChild<ElementRef<HTMLElement>>('recusa');
   private readonly registro = computed(() => `${this.id()}|${this.produtoId()}`);
@@ -108,7 +108,7 @@ export class ResultadoDaClassificacaoPage {
   constructor() {
     this.focarARecusa();
     effect(() => {
-      const item = { processoSeletivoId: this.id(), produtoId: this.produtoId() };
+      const item = this.item();
       untracked(() => {
         void this.situacao.abrir(item);
         void this.itemLido.abrir(item);

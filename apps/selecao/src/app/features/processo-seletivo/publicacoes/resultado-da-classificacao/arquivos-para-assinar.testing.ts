@@ -8,6 +8,7 @@ import {
   SituacaoDoDocumentoDoResultadoCodigo,
   type ArquivoDoDocumentoDoResultadoDto,
   type DocumentoDoResultadoDto,
+  type OrigemDoDocumento,
 } from '@uniplus/shared-data/selecao';
 import { expect, vi } from 'vitest';
 
@@ -16,6 +17,14 @@ import { DownloadDosArquivos } from '../documento-gerado/download-dos-arquivos.s
 
 const BASE = 'http://localhost:5000';
 const DO_PROCESSO = `${BASE}/api/selecao/processos-seletivos/processo-1`;
+const ITEM: OrigemDoDocumento = { processoSeletivoId: 'processo-1', produtoId: 'produto-1' };
+export const CHAMADA: OrigemDoDocumento = {
+  processoId: 'processo-1',
+  faseId: 'fase-1',
+  chamadaId: 'chamada-1',
+  produtoId: 'produto-1',
+};
+export const DA_CHAMADA = `${DO_PROCESSO}/fases/fase-1/chamadas/chamada-1/produtos/produto-1/resultado-preliminar`;
 export const DO_DOCUMENTO = `${DO_PROCESSO}/produtos-previstos/produto-1/documentos-do-resultado/documento-1`;
 
 const ANEXO_DA_CLASSIFICACAO: ArquivoDoDocumentoDoResultadoDto['anexo'] = {
@@ -130,10 +139,9 @@ export class ArquivosNaTela {
     this.fixture.detectChanges();
   }
 
-  async abrir(documento = documentoCom(), podeBaixar = true): Promise<void> {
+  async abrir(documento = documentoCom(), podeBaixar = true, origem = ITEM): Promise<void> {
     this.fixture = TestBed.createComponent(ArquivosParaAssinarComponent);
-    this.fixture.componentRef.setInput('processoId', 'processo-1');
-    this.fixture.componentRef.setInput('produtoId', 'produto-1');
+    this.fixture.componentRef.setInput('origem', origem);
     this.fixture.componentRef.setInput('documento', documento);
     this.fixture.componentRef.setInput('podeBaixar', podeBaixar);
     // O foco só se move em elemento que está no documento.

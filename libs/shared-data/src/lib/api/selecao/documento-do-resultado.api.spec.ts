@@ -111,4 +111,30 @@ describe('DocumentoDoResultadoApi', () => {
     requisicao.flush({}, { status: 202, statusText: 'Accepted' });
     await resposta;
   });
+
+  it('pede, consulta e abre a lista da chamada abaixo do resultado preliminar dela', async () => {
+    const chamada = { processoId: 'p/1', faseId: 'f 1', chamadaId: 'c/1', produtoId: 'produto-1' };
+    const daChamada = `${BASE}/api/selecao/processos-seletivos/p%2F1/fases/f%201/chamadas/c%2F1/produtos/produto-1/resultado-preliminar`;
+
+    const resposta = firstValueFrom(api.pedirGeracao(chamada, withIdempotencyKey('chave-1')));
+    const pedido = controller.expectOne(`${daChamada}/documentos-do-resultado`);
+    expect(pedido.request.method).toBe('POST');
+    expect(pedido.request.headers.get('Idempotency-Key')).toBe('chave-1');
+    expect(pedido.request.headers.get('Accept')).toBe(
+      buildVendorMimeAccept('documento-do-resultado', 1),
+    );
+    pedido.flush({});
+    await resposta;
+
+    await lido(
+      api.consultar(chamada, 'd/1'),
+      `${daChamada}/documentos-do-resultado/d%2F1`,
+      'documento-do-resultado',
+    );
+    await lido(
+      api.acessarArquivo(chamada, 'd/1', 'a 1'),
+      `${daChamada}/documentos-do-resultado/d%2F1/arquivos/a%201/acesso`,
+      'acesso-documento-a-publicar',
+    );
+  });
 });
