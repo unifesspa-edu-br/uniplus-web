@@ -37,8 +37,9 @@ import { DadosDeclaradosComponent } from './dados-declarados.component';
 import { DocumentosDoCadastroComponent } from './documentos-do-cadastro.component';
 import { DocumentosDoCadastroPipe } from './documentos-do-cadastro.pipe';
 import { DocumentosNaoPedidosComponent } from './documentos-nao-pedidos.component';
+import { IdentificacaoDaPessoaCandidataComponent } from './identificacao-da-pessoa-candidata.component';
 import { LeituraDoCadastro, type AcaoConcluida, type CadastroAAbrir } from './leitura-do-cadastro';
-import { NOME_NAO_DISPONIVEL, textoDaReserva } from '../linha-do-cadastro';
+import { textoDaReserva } from '../linha-do-cadastro';
 import { PareceresPreliminaresComponent } from './pareceres-preliminares.component';
 import { AtualizacaoComponent } from '../../comum-das-bancas/atualizacao.component';
 
@@ -68,6 +69,7 @@ const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu a
     DocumentosDoCadastroComponent,
     DocumentosDoCadastroPipe,
     DocumentosNaoPedidosComponent,
+    IdentificacaoDaPessoaCandidataComponent,
     PareceresPreliminaresComponent,
     AtualizacaoComponent,
   ],
@@ -80,7 +82,6 @@ const ACESSO_SEGUE_SEM_CONFIRMACAO = 'Ainda não foi possível confirmar o seu a
   templateUrl: './cadastro-aberto.component.html',
 })
 export class CadastroAbertoComponent {
-  protected readonly nomeNaoDisponivel = NOME_NAO_DISPONIVEL;
   protected readonly situacaoDisponivel = SituacaoDoCadastroCodigo.DISPONIVEL;
   protected readonly textoDaReserva = textoDaReserva;
   readonly local = input.required<LocalDaBancaDeAvaliacao>();
