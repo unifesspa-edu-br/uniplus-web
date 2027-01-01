@@ -95,10 +95,14 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
   private readonly alterados = signal<AlteracoesDosArquivos>(new Map());
   readonly alteracoes: Signal<AlteracoesDosArquivos> = this.alterados.asReadonly();
   private readonly contagemDeMudancas = signal(0);
-  /** Ids que esta aba enviou ou removeu, para o aviso de saída da página. */
+  /** Ids que esta aba enviou ou removeu. */
   private readonly alteradosNestaAba = signal<ReadonlySet<string>>(new Set());
-  readonly arquivosAlteradosNestaAba: Signal<ReadonlySet<string>> =
-    this.alteradosNestaAba.asReadonly();
+  /** Envios cujo início ficou sem resposta: o servidor pode ter criado um arquivo de id desconhecido. */
+  private readonly iniciosSemResposta = signal<ReadonlySet<TentativaDeEnvio>>(new Set());
+  /** Para o aviso de saída: algo enviado, removido ou iniciado sem resposta nesta aba. */
+  readonly alterouArquivosNestaAba: Signal<boolean> = computed(
+    () => this.alteradosNestaAba().size > 0 || this.iniciosSemResposta().size > 0,
+  );
   private readonly emAndamento = signal(0);
   private readonly contagemDeEncerradas = signal(0);
   readonly ocupado: Signal<boolean> = computed(() => this.emAndamento() > 0);
@@ -144,6 +148,7 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
     this.confirmados.set([]);
     this.alterados.set(new Map());
     this.alteradosNestaAba.set(new Set());
+    this.iniciosSemResposta.set(new Set());
     this.escolhidos.set(new Map());
     this.tentativas = new WeakMap();
     this.comandos.esquecerRemocoesInconclusivas();
@@ -258,11 +263,22 @@ export class EnvioDeArquivos implements EnvioDeDocumentos {
     if (vigente !== null) return { destino: vigente };
     aoAndar('iniciando', 0);
     const { resultado, inconclusiva } = await this.comandos.iniciar(tentativa);
+    this.anotarInicio(tentativa, inconclusiva);
     if (!isApiOk(resultado)) {
       return { recusa: this.recusa(resultado.problem, inconclusiva) };
     }
     this.aceitarDestino(tentativa, resultado.data);
     return { destino: resultado.data };
+  }
+
+  /** Só a falta de resposta deixa o início em aberto; o destino e a recusa conclusiva o encerram. */
+  private anotarInicio(tentativa: TentativaDeEnvio, semResposta: boolean): void {
+    this.iniciosSemResposta.update((atual) => {
+      const novo = new Set(atual);
+      if (semResposta) novo.add(tentativa);
+      else novo.delete(tentativa);
+      return novo;
+    });
   }
 
   private aceitarDestino(tentativa: TentativaDeEnvio, destino: DestinoDoArquivo): void {

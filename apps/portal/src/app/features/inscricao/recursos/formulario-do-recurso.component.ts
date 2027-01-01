@@ -74,7 +74,7 @@ export class FormularioDoRecursoComponent {
     ),
   );
   readonly temAnexosNaoEnviados = computed(
-    () => !this.envio.recibo() && (this.anexos()?.arquivosAlteradosNestaAba().size ?? 0) > 0,
+    () => !this.envio.recibo() && (this.anexos()?.alterouArquivosNestaAba() ?? false),
   );
   readonly anexoEmAndamento = computed(() => this.anexos()?.ocupado() ?? false);
   readonly temConteudoNaoEnviado = computed(() => {

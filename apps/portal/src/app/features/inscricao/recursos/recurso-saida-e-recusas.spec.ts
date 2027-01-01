@@ -137,6 +137,16 @@ it('pede confirmação enquanto o anexo está em andamento, antes de haver mudan
   expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
 });
 
+it('pede confirmação quando o início do envio fica sem resposta', async () => {
+  const { tela, elemento } = await abrir(null, () => of(falhaDaApi(503)));
+  anexarParaEnvio(elemento);
+  await tela.whenStable();
+  tela.detectChanges();
+  expect(elemento.textContent).toContain('comprovante.pdf');
+  expect(elemento.textContent).toContain('O envio não foi concluído');
+  expect(tela.componentInstance.confirmarSaida()).toBeInstanceOf(Promise);
+});
+
 it('continua pedindo confirmação depois de enviar e remover o anexo nesta aba', async () => {
   const { tela, elemento } = await abrir(null, () => of(okResult(DESTINO)));
   const campo = elemento.querySelector<HTMLInputElement>('input[type="file"]');
