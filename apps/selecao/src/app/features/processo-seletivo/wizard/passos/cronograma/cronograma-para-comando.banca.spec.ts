@@ -73,6 +73,21 @@ describe('regra de deliberação da banca no comando da fase', () => {
 
     expect(banca.categoriasDocumentoIds).toEqual(['categoria-renda']);
   });
+
+  it('mantém o id da banca existente ao mudar as categorias', () => {
+    const existente = {
+      ...fase.bancasRequeridas[0],
+      id: 'banca-existente',
+      categoriasDocumentoIds: ['outra-categoria'],
+    };
+    const [banca] =
+      comoComandoDeFase({ ...fase, bancasRequeridas: [existente] }).bancasRequeridas ?? [];
+
+    expect(banca).toMatchObject({
+      id: 'banca-existente',
+      categoriasDocumentoIds: ['outra-categoria'],
+    });
+  });
 });
 
 describe('regra de deliberação da banca no comando da etapa', () => {
