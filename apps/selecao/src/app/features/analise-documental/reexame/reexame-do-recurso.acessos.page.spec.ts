@@ -74,7 +74,7 @@ describe('acessos e trocas de recurso do reexame', () => {
   it.each([
     [
       404,
-      'uniplus.selecao.reexame.nao_encontrado',
+      'uniplus.selecao.recurso.reexame_nao_encontrado',
       'Este reexame saiu da tela',
       'Este reexame não está disponível para você. Volte aos cadastros da banca para continuar.',
     ],
@@ -86,7 +86,7 @@ describe('acessos e trocas de recurso do reexame', () => {
     ],
     [
       403,
-      'uniplus.auth.acesso_negado',
+      'uniplus.auth.forbidden',
       'Seu acesso a este reexame terminou',
       'Você não tem mais acesso a este reexame. Volte aos cadastros da banca para continuar.',
     ],
@@ -116,7 +116,7 @@ describe('acessos e trocas de recurso do reexame', () => {
   it.each([
     [
       404,
-      {},
+      { code: 'uniplus.selecao.recurso.reexame_nao_encontrado' },
       'Este reexame não está disponível para você. Volte aos cadastros da banca para continuar.',
     ],
     [
@@ -126,7 +126,7 @@ describe('acessos e trocas de recurso do reexame', () => {
     ],
     [
       403,
-      {},
+      { code: 'uniplus.auth.forbidden' },
       'Você não tem mais acesso a este reexame. Volte aos cadastros da banca para continuar.',
     ],
   ])('a leitura recusada com %s mostra só o aviso do reexame', async (status, corpo, mensagem) => {
@@ -151,7 +151,7 @@ describe('acessos e trocas de recurso do reexame', () => {
     const arquivo = tela.http.expectOne(`${URL_DO_REEXAME}/arquivos/q1/acesso?forma=PARA_VER`);
     await tela.clicar('Atualizar reexame');
     await tela.recusar(tela.pedidoDoReexame(), 404, {
-      code: 'uniplus.selecao.reexame.nao_encontrado',
+      code: 'uniplus.selecao.recurso.reexame_nao_encontrado',
     });
     arquivo.flush({ url: ENDERECO, expiraEm: '2027-02-03T14:35:00Z' });
     await tela.assentar();
@@ -199,14 +199,13 @@ describe('acessos e trocas de recurso do reexame', () => {
       .pedidoDoReexame(urlDoReexame('r2'))
       .flush(reexameAberto({ recursoId: 'r2', nome: 'Marlene Teste' }));
     await tela.assentar();
-    atualizacaoR1.flush(reexameAberto({ recursoId: 'r1', nome: 'Outro Nome' }));
+    atualizacaoR1.flush(reexameAberto({ recursoId: 'r1', nome: 'Leandro Teste' }));
     if (!arquivoR1.cancelled) arquivoR1.flush({ url: ENDERECO, expiraEm: '2027-02-03T14:35:00Z' });
     await tela.assentar();
 
     expect(aba.location.href).toBe('');
     expect(tela.texto()).toContain('Marlene Teste');
     expect(tela.texto()).not.toContain('Leandro Teste');
-    expect(tela.texto()).not.toContain('Outro Nome');
     expect(tela.texto()).not.toContain('O reexame foi atualizado.');
     expect(tela.texto()).not.toContain('Nada mudou no reexame.');
   });

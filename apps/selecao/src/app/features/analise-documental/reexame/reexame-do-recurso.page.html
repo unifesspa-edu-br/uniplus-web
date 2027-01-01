@@ -5,6 +5,17 @@
 </ui-page-header>
 <div class="form-grid form-grid--1col">
   <p>{{ avisoFixo }}</p>
+  <ui-regiao-de-aviso [aviso]="anunciador.aviso()" />
+  <sel-situacao-do-envio
+    [situacao]="envio.situacao()"
+    [mensagens]="mensagensDoEnvio"
+    (consultar)="envio.consultarDeNovo()"
+  />
+  <div #resultado tabindex="-1">
+    @if (aviso(); as texto) {
+    <ui-alert variant="success" [dynamic]="false">{{ texto }}</ui-alert>
+    }
+  </div>
   @if (leitura.retirada(); as retirada) {
   <sel-cadastro-retirado [retirada]="retirada" />
   } @else {
@@ -22,9 +33,25 @@
   />
   }
   <sel-identificacao-da-pessoa-candidata [pessoa]="reexame" />
-  <sel-documentos-do-reexame [documentos]="documentos()" />
+  @if (leitura.emTela(); as emTela) {
+  <sel-conclusao-do-reexame
+    [reexame]="reexame"
+    [emTela]="emTela"
+    [carregando]="leitura.carregando()"
+  />
+  } @if (estado.emLeitura().length > 0) {
+  <sel-documentos-do-reexame
+    [titulo]="
+            estado.pendentes().length > 0
+              ? 'Documentos que não se decidem agora'
+              : 'Documentos reenviados'
+          "
+    [documentos]="estado.emLeitura()"
+  />
+  }
   <sel-documentos-nao-pedidos [respostas]="reexame.respostasQueDispensaram" />
   } @else if (leitura.carregando()) {
   <p role="status"><ui-spinner spinnerSize="sm" [decorativo]="true" /> Carregando o reexame</p>
   } }
+  <sel-escritos-por-copiar [escritos]="escritos()" [semDesfecho]="envio.podeTerSidoRegistrado()" />
 </div>

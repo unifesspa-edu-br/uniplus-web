@@ -1,0 +1,46 @@
+<div class="form-grid form-grid--1col" [id]="id">
+  @if (estado.pendentes().length > 0) {
+    <ng-template #contexto let-documento>
+      <sel-contexto-do-documento [documento]="contextoDe(documento)" />
+    </ng-template>
+    <sel-documentos-por-situacao
+      [decisoes]="estado.decisoes"
+      [erros]="erros()"
+      [detalhes]="contexto"
+    />
+    <p role="status">{{ aDecidir() }}</p>
+    @if (impedimentos().length > 0) {
+      <ul class="u-list" [id]="id + '-impedimentos'">
+        @for (impedimento of impedimentos(); track $index) {
+          <li>{{ impedimento }}</li>
+        }
+      </ul>
+    }
+  }
+  <ui-recusa-no-dialogo [recusa]="resumo()" [complemento]="complementoDaRecusa()" />
+  @if (estado.pendentes().length > 0) {
+    @if (envio.situacao() === 'enviando') {
+      <p [id]="id + '-enviando'">Aguarde a conclusão do reexame terminar.</p>
+    } @else if (travado()) {
+      <p [id]="id + '-sem-resultado'">
+        Antes de enviar de novo, é preciso saber se o reexame foi registrado.
+      </p>
+    } @else if (carregando()) {
+      <p [id]="id + '-carregando'">Aguarde o reexame terminar de carregar.</p>
+    }
+    <div>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="idDoMotivo()"
+        [attr.aria-busy]="envio.situacao() === 'enviando' ? 'true' : null"
+        (click)="concluir()"
+      >
+        @if (envio.situacao() === 'enviando') {
+          <ui-spinner spinnerSize="sm" [decorativo]="true" />
+        }
+        Concluir reexame
+      </button>
+    </div>
+  }
+</div>
