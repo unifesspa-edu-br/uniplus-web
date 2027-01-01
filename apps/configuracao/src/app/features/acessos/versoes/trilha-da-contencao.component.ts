@@ -71,6 +71,7 @@ export class TrilhaDaContencaoComponent {
     recusada: computed(() => this.store.recusa() !== null),
     recarregar: () => this.store.tentarNovamente(),
     destino: () => document.getElementById(ID_DA_TRILHA),
+    registro: this.perfilId,
   });
 
   constructor() {

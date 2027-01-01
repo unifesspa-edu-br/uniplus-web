@@ -120,6 +120,10 @@ export class HistoricoDasManifestacoesComponent {
     falha: computed(() => (this.recusa() ? null : this.textoDaFalha())),
     recusada: computed(() => this.recusa() !== null),
     pendente: this.consulta.isLoading,
+    registro: computed(() => {
+      const item = this.item();
+      return item ? `${item.cadastro}|${item.id}|${item.origem}` : null;
+    }),
     recarregar: () => this.consulta.reload(),
     destino: () => document.getElementById('cfg-historico-das-manifestacoes'),
   });

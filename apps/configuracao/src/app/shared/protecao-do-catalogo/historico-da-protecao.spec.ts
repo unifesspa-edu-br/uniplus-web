@@ -151,6 +151,31 @@ describe('HistoricoDaProtecaoComponent', () => {
     expect(document.activeElement).toBe(raiz.querySelector('h3'));
   });
 
+  it('trocar o item durante a nova tentativa recomeça o acompanhamento', async () => {
+    const outroId = '01960000-0000-7000-0000-0000000000d3';
+    const fixture = montar('TIPO_DOCUMENTO');
+    controller.expectOne(`${ADMIN}/tipos-documento/${ID}/protecao/atos`).flush(...FALHA);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    const botao = raiz.querySelector<HTMLButtonElement>('button.btn--secondary');
+    botao?.click();
+    fixture.detectChanges();
+    const tentativa = controller.expectOne(`${ADMIN}/tipos-documento/${ID}/protecao/atos`);
+
+    fixture.componentRef.setInput('itemId', outroId);
+    fixture.detectChanges();
+    controller.expectOne(`${ADMIN}/tipos-documento/${outroId}/protecao/atos`).flush(...FALHA);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(tentativa.cancelled).toBe(true);
+    expect(texto(fixture)).not.toContain('também falhou');
+    expect(
+      raiz.querySelector<HTMLButtonElement>('button.btn--secondary')?.getAttribute('aria-disabled'),
+    ).toBeNull();
+  });
+
   it('a recusa por falta de permissão mostra o motivo sem oferecer nova tentativa', async () => {
     const fixture = montar('TIPO_DOCUMENTO');
     controller.expectOne(`${ADMIN}/tipos-documento/${ID}/protecao/atos`).flush(...RECUSA);

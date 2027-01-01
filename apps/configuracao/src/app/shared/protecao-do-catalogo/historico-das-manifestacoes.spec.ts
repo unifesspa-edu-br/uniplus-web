@@ -146,6 +146,37 @@ describe('HistoricoDasManifestacoesComponent', () => {
     expect(texto(await assentar(fixture))).toContain('Isabella Figueiredo');
   });
 
+  it('trocar o item durante a nova tentativa recomeça o acompanhamento', async () => {
+    const outroId = '01960000-0000-7000-0000-0000000000d3';
+    const fixture = montar(ItemParaSolicitarRequestCadastro.DADO_DO_CANDIDATO, 'cadastro');
+    const url = `${ADMIN}/dados-candidato/${ID}/protecao/manifestacoes`;
+    controller
+      .expectOne(url)
+      .flush(...problema(503, 'uniplus.registro', 'Registro de acesso indisponível'));
+    let tela = await assentar(fixture);
+    const tentar = Array.from(tela.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Tentar novamente'),
+    );
+    tentar?.click();
+    fixture.detectChanges();
+    const tentativa = controller.expectOne(url);
+
+    fixture.componentRef.setInput('id', outroId);
+    fixture.detectChanges();
+    controller
+      .expectOne(`${ADMIN}/dados-candidato/${outroId}/protecao/manifestacoes`)
+      .flush(...problema(503, 'uniplus.registro', 'Registro de acesso indisponível'));
+    tela = await assentar(fixture);
+
+    expect(tentativa.cancelled).toBe(true);
+    expect(texto(tela)).not.toContain('também falhou');
+    expect(
+      Array.from(tela.querySelectorAll('button'))
+        .find((b) => b.textContent?.includes('Tentar novamente'))
+        ?.getAttribute('aria-disabled'),
+    ).toBeNull();
+  });
+
   it.each([
     [403, 'Acesso negado'],
     [404, 'Item não encontrado'],

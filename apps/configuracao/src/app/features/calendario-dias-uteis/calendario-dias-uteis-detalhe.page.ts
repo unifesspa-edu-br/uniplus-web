@@ -77,6 +77,7 @@ export class CalendarioDiasUteisDetalhePage {
     recarregar: () => this.store.tentarNovamente(),
     destino: () => document.getElementById('cfg-calendario-detalhe-title'),
     recusada: this.store.naoEncontrado,
+    registro: this.store.calendarioId,
   });
 
   constructor() {

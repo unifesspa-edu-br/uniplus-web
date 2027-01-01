@@ -33,7 +33,7 @@ export class ConcessoesStore {
     params: this.montarParams(),
     context: withVendorMime('concessao', 1),
   }));
-  private readonly concessaoDaTrilha = signal<string | null>(null);
+  readonly concessaoDaTrilha = signal<string | null>(null);
   private readonly consultaDaTrilha = useApiResource<readonly EventoDaTrilhaDto[]>(() => {
     const id = this.concessaoDaTrilha();
     return id === null

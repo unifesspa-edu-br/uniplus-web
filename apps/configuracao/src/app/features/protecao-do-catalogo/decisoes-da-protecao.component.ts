@@ -132,6 +132,7 @@ export class DecisoesDaProtecaoComponent {
     recusada: this.itemInexistente,
     recarregar: () => this.pagina.recarregarHistorico(),
     destino: () => document.getElementById('cfg-decisao-dados'),
+    registro: this.pagina.registroDoHistorico,
   });
 
   /** A busca que a tela mandou para a URL: a que volta dela não reescreve o campo enquanto a pessoa digita. */

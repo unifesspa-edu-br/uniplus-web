@@ -83,6 +83,8 @@ export class DecisoesDaProtecaoStore {
   /** A falha que uma nova tentativa pode resolver; a recusa tem aviso próprio. */
   readonly falhaDaLista = computed(() => (this.recusa() ? null : this.mensagemDeErro()));
   readonly historico = computed(() => this.leituraDoItem.detalhe()?.atos ?? null);
+  /** O item cujo histórico está aberto, como texto único. */
+  readonly registroDoHistorico = this.leituraDoItem.registro;
   readonly carregandoHistorico = this.leituraDoItem.carregando;
   readonly erroDoHistorico = this.leituraDoItem.erro;
   readonly itemInexistente = this.leituraDoItem.naoEncontrado;

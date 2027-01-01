@@ -60,6 +60,7 @@ export class ConcessoesPage {
     recusada: computed(() => this.store.recusaDaTrilha() !== null),
     recarregar: () => this.store.tentarTrilhaNovamente(),
     destino: () => document.getElementById(ID_DA_TRILHA),
+    registro: this.store.concessaoDaTrilha,
   });
 
   private readonly foco = devolverFocoDaLista({

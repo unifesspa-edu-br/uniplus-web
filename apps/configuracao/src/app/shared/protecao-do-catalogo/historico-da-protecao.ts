@@ -83,6 +83,7 @@ export class HistoricoDaProtecaoComponent {
     assunto: 'histórico',
     falha: computed(() => (this.recusa() ? null : this.erro())),
     pendente: this.carregando,
+    registro: computed(() => `${this.cadastro()}|${this.itemId()}`),
     recusada: computed(() => this.recusa() !== null),
     recarregar: () => this.ler(),
     destino: () => document.getElementById(this.idDoTitulo),

@@ -97,6 +97,7 @@ export class RevisaoDetalhePage {
     recusada: computed(() => this.store.recusa() !== null),
     recarregar: () => this.store.tentarNovamente(),
     destino: () => document.getElementById(ID_DO_TITULO),
+    registro: computed(() => this.store.id() ?? null),
   });
 
   constructor() {

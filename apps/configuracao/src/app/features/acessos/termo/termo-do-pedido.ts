@@ -15,6 +15,8 @@ export class TermoDoPedido {
   readonly versao = this.leitura.versao;
   readonly carregando = this.leitura.carregando;
   readonly erro = this.leitura.erro;
+  /** A versão fixada no pedido que a tela acompanha; a lida só vale se for ela. */
+  private readonly fixada = signal<string | null>(null);
   /** A falha da leitura, com "Tentar novamente", no padrão das leituras da tela. */
   readonly falhaDeLeitura = acompanharLeitura({
     assunto: 'termo fixado no pedido',
@@ -22,10 +24,9 @@ export class TermoDoPedido {
     pendente: this.carregando,
     recarregar: () => this.tentarNovamente(),
     destino: () => document.querySelector<HTMLElement>('cfg-termo-de-responsabilidade h2'),
+    registro: this.fixada,
   });
   readonly tentou = signal(false);
-  /** A versão fixada no pedido que a tela acompanha; a lida só vale se for ela. */
-  private fixada: string | null = null;
   readonly aceite = new FormControl(false, {
     nonNullable: true,
     validators: [Validators.requiredTrue],
@@ -33,8 +34,8 @@ export class TermoDoPedido {
 
   /** Apresenta a versão fixada; sem versão a aceitar, nada é apresentado. */
   acompanhar(versaoId: string | null): void {
-    if (versaoId === this.fixada) return;
-    this.fixada = versaoId;
+    if (versaoId === this.fixada()) return;
+    this.fixada.set(versaoId);
     this.aceite.reset(false);
     this.tentou.set(false);
     if (versaoId === null) this.leitura.descartar();
@@ -58,6 +59,6 @@ export class TermoDoPedido {
    */
   versaoApresentada(): string | null {
     const versao = this.versao();
-    return versao !== null && versao.id === this.fixada && this.aceite.value ? versao.id : null;
+    return versao !== null && versao.id === this.fixada() && this.aceite.value ? versao.id : null;
   }
 }
