@@ -18,7 +18,7 @@ import {
   IndicadorDaLeituraDirective,
   SpinnerComponent,
 } from '@uniplus/shared-ui/components';
-import { EtapaDaVersao } from '@uniplus/shared-data/autorizacao';
+import { EtapaDaVersao, type PerfilDto } from '@uniplus/shared-data/autorizacao';
 import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { RecusaDaLeituraComponent } from '../../../shared/recusa-da-leitura';
 import { EdicaoDosPerfis } from '../edicao-dos-perfis';
@@ -162,15 +162,35 @@ export class PerfilDetalhePage {
     destino: () => document.getElementById(ID_DO_TITULO),
   });
   private destruida = false;
+  private versaoDoEnvioGuardado: string | null = null;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => (this.destruida = true));
     effect(() => {
       const id = this.id();
-      untracked(() => this.store.id.set(id));
+      untracked(() => this.abrirPerfil(id));
+    });
+    effect(() => {
+      const perfil = this.perfil();
+      untracked(() => this.esquecerEnvioSeMudou(perfil));
     });
     devolverFocoAoTitulo(this.escrita.gravando, ID_DO_TITULO);
     destacarAVersaoPendente(this.versaoPendenteDoLink);
+  }
+
+  private abrirPerfil(id: string): void {
+    this.store.id.set(id);
+    this.reenvio.esquecerArquivo();
+  }
+
+  /** A versão pendente trocou: o arquivo guardado e a falha do envio anterior não valem para ela. */
+  private esquecerEnvioSeMudou(perfil: PerfilDto | null): void {
+    // Sem perfil lido (em andamento ou com falha), nada se sabe sobre a versão pendente.
+    if (perfil === null) return;
+    const versaoId = perfil.versaoPendente?.versaoId ?? null;
+    if (versaoId === this.versaoDoEnvioGuardado) return;
+    this.versaoDoEnvioGuardado = versaoId;
+    this.reenvio.esquecerArquivo();
   }
 
   private readonly versaoPendenteDoLink = computed(() => {
