@@ -93,7 +93,7 @@ export class MotivosDaFaseComponent {
   protected readonly leitura = acompanharLeitura({
     falha: this.motivos.falhaDeLeitura,
     pendente: this.motivos.lendo,
-    recarregar: () => void this.motivos.recarregar(),
+    recarregar: () => void this.motivos.tentarALeitura(),
     destino: this.titulo,
   });
 

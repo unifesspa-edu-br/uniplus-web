@@ -25,9 +25,9 @@
   titulo="Não foi possível carregar os cadastros necessários para incluir documentos"
   [leitura]="leituraDosCadastros"
 />
-@if (situacao.carregando()) {
+@if (carregando()) {
   <p [uiIndicadorDaLeitura]="leituraDosCadastros">Carregando cadastros…</p>
-} @else if (situacao.erro()) {
+} @else if (falha()) {
   <!-- A falha e a nova tentativa ficam no aviso acima. -->
 } @else if (fase.faseAberta()) {
   @if (somenteConsulta()) {

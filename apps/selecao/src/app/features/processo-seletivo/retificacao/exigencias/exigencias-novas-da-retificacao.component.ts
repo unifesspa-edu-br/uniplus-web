@@ -17,6 +17,10 @@ import { rascunhoInicial } from '../../wizard/rascunho-inicial';
 import { hidratarDraft } from '../../wizard/shared/hidratacao';
 import { CATALOGOS_DO_CRONOGRAMA } from '../../wizard/passos/cronograma/catalogos/catalogos-do-cronograma';
 import { CatalogoDeDocumentos } from '../../wizard/passos/cronograma/catalogos/catalogo-de-documentos.service';
+import { CatalogoDeDados } from '../../wizard/passos/cronograma/catalogos/catalogo-de-dados.service';
+import { CatalogoDeFases } from '../../wizard/passos/cronograma/catalogos/catalogo-de-fases.service';
+import { CatalogoDasConsequenciasDeIndeferimento } from '../../wizard/passos/cronograma/catalogos/catalogo-das-consequencias-de-indeferimento.service';
+import { recarregarAsQueFalharam } from '../../wizard/passos/cronograma/catalogos/recarregar-as-que-falharam';
 import { SituacaoDosCatalogosDoCronograma } from '../../wizard/passos/cronograma/catalogos/situacao-dos-catalogos-do-cronograma.service';
 import { FormularioDoCronograma } from '../../wizard/passos/cronograma/servicos/formulario-do-cronograma.service';
 import { ReleituraDosIdentificadores } from '../../wizard/passos/cronograma/servicos/releitura-dos-identificadores.service';
@@ -72,11 +76,24 @@ export class ExigenciasNovasDaRetificacaoComponent {
   private readonly leitura = inject(LeituraDaVersaoVigente);
   private readonly conversao = inject(ConversaoDasExigenciasNovas);
   private readonly store = inject(ProcessoSeletivoStore);
-  protected readonly situacao = inject(SituacaoDosCatalogosDoCronograma);
+  private readonly situacao = inject(SituacaoDosCatalogosDoCronograma);
+  /** Os cadastros que a inclusão de documentos usa: a falha de outro não a impede. */
+  private readonly cadastros = [
+    inject(CatalogoDeFases),
+    inject(CatalogoDeDocumentos),
+    inject(CatalogoDeDados),
+    inject(CatalogoDasConsequenciasDeIndeferimento),
+  ];
+  protected readonly carregando = computed(() =>
+    this.cadastros.some((cadastro) => cadastro.carregando()),
+  );
+  protected readonly falha = computed(
+    () => this.cadastros.find((cadastro) => cadastro.erro() !== null)?.erro() ?? null,
+  );
   protected readonly leituraDosCadastros = acompanharLeitura({
-    falha: this.situacao.erro,
-    pendente: this.situacao.carregando,
-    recarregar: () => this.situacao.tentarNovamente(),
+    falha: this.falha,
+    pendente: this.carregando,
+    recarregar: () => recarregarAsQueFalharam(this.cadastros),
     destino: () => document.getElementById('exigencias-da-retificacao-titulo'),
   });
   protected readonly fase = inject(FaseEmEdicao);

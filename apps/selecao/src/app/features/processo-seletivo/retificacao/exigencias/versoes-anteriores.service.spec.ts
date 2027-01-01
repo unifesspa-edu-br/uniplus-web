@@ -64,6 +64,39 @@ describe('VersoesAnteriores', () => {
     await repetida;
     expect(leitura.estado().estado).toBe('lido');
   });
+  /** A versão 1 responde e a 2 falha. */
+  async function lerComFalhaNaSegunda(): Promise<void> {
+    const lendo = leitura.ler();
+    pedido(PROCESSO_ID, 1).flush(documentoDaVersao('Primeira', 1));
+    pedido(PROCESSO_ID, 2).flush(null, ERRO_503);
+    await lendo;
+    expect(leitura.estado().estado).toBe('falha');
+  }
+  it('na nova tentativa, pede só a versão que falhou e traz as duas', async () => {
+    edicao.abrir(baseDaRetificacao('Base', 3));
+    await lerComFalhaNaSegunda();
+    const repetida = leitura.ler();
+    http.expectNone((requisicao) => requisicao.params.get('versao') === '1');
+    pedido(PROCESSO_ID, 2).flush(documentoDaVersao('Segunda', 2));
+    await repetida;
+    expect(leitura.estado()).toEqual({
+      estado: 'lido',
+      documentos: [documentoDaVersao('Primeira', 1), documentoDaVersao('Segunda', 2)],
+    });
+  });
+  it('trocada a base, descarta o que foi lido e pede todas as versões', async () => {
+    edicao.abrir(baseDaRetificacao('Base', 3));
+    await lerComFalhaNaSegunda();
+    edicao.abrir(baseDaRetificacao('Outra base', 3));
+    const nova = leitura.ler();
+    pedido(PROCESSO_ID, 1).flush(documentoDaVersao('Outra primeira', 1));
+    pedido(PROCESSO_ID, 2).flush(documentoDaVersao('Outra segunda', 2));
+    await nova;
+    expect(leitura.estado()).toEqual({
+      estado: 'lido',
+      documentos: [documentoDaVersao('Outra primeira', 1), documentoDaVersao('Outra segunda', 2)],
+    });
+  });
   it('não faz chamada para a primeira versão', async () => {
     edicao.abrir(baseDaRetificacao('Base', 1));
     await leitura.ler();

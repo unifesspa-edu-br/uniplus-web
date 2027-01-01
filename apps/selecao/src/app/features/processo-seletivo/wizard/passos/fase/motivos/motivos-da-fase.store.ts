@@ -28,6 +28,7 @@ import type {
   MotivoNoDocumento,
 } from '../../../shared/motivos/motivo-no-documento';
 import { FasesNoServidor } from '../../cronograma/servicos/fases-no-servidor.service';
+import { queFalharam } from '../../cronograma/catalogos/recarregar-as-que-falharam';
 import { MotivosEscolhidosPeloProcesso } from '../../cronograma/servicos/motivos-escolhidos-pelo-processo.service';
 import { FaseEmEdicao } from '../fase-em-edicao';
 import { idsDoBloqueioDosMotivos } from './ids-do-bloqueio-dos-motivos';
@@ -83,6 +84,16 @@ export class MotivosDaFaseStore {
     return new ChaveDeSubstituicao();
   });
   private readonly cadastroFalhou = signal<string | null>(null);
+  /** As duas listas que as opções esperam, cada uma com a própria falha. */
+  private readonly partes = [
+    { erro: this.cadastroFalhou, ler: (leitura: number) => this.lerOCadastro(leitura) },
+    { erro: this.doProcesso.falha, ler: () => this.doProcesso.reler() },
+  ];
+  /** A última leitura das duas terminou com falha: a nova tentativa pede só o que falhou. */
+  private readonly leituraIncompleta = linkedSignal({
+    source: this.processo.geracao,
+    computation: () => false,
+  });
   private iniciada = false;
   /** Só a leitura mais recente vale: a resposta atrasada de outra não entra na tela. */
   private leituraMaisRecente = 0;
@@ -154,21 +165,31 @@ export class MotivosDaFaseStore {
   });
 
   /**
-   * Lê o cadastro e a escolha do processo, uma vez; `recarregar()` repete depois de uma falha.
-   * A consulta mostra a cópia gravada no processo e dispensa o cadastro.
+   * Lê o cadastro e a escolha do processo, uma vez. A consulta mostra a cópia gravada no processo
+   * e dispensa o cadastro.
    */
   carregar(): void {
     if (this.processo.emConsulta()) this.doProcesso.carregar();
     else if (!this.iniciada) void this.recarregar();
   }
 
-  async recarregar(): Promise<void> {
+  /** Lê as duas listas de novo. */
+  recarregar(): Promise<void> {
+    return this.ler(this.partes);
+  }
+
+  /** A nova tentativa do aviso. Depois de uma leitura completa, pede as duas listas. */
+  tentarALeitura(): Promise<void> {
+    return this.ler(this.leituraIncompleta() ? queFalharam(this.partes) : this.partes);
+  }
+
+  private async ler(partes: MotivosDaFaseStore['partes']): Promise<void> {
     this.iniciada = true;
     const leitura = ++this.leituraMaisRecente;
     this.repetindoALeitura.set(this.leituraJaFalhou());
     this.lendo.set(true);
     try {
-      await Promise.all([this.lerOCadastro(leitura), this.doProcesso.reler()]);
+      await Promise.all(partes.map((parte) => parte.ler(leitura)));
     } finally {
       if (leitura === this.leituraMaisRecente) this.terminarDeLer();
     }
@@ -246,6 +267,7 @@ export class MotivosDaFaseStore {
   private terminarDeLer(): void {
     this.lendo.set(false);
     this.repetindoALeitura.set(false);
+    this.leituraIncompleta.set(this.falhaDeLeitura() !== null);
   }
 
   private terminarDeGravar(): void {

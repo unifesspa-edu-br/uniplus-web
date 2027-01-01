@@ -17,7 +17,7 @@ import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { VersoesAnteriores } from './versoes-anteriores.service';
 import { ListaDasExigenciasDaFaseComponent } from './lista-das-exigencias-da-fase.component';
 import type { RecusaPorExigencia } from './recusas-por-exigencia';
-import { RecusaDoCampoComponent } from '@uniplus/shared-ui/components';
+import { RecusaDoCampoComponent, acompanharLeitura } from '@uniplus/shared-ui/components';
 
 @Component({
   selector: 'sel-exigencias-da-retificacao',
@@ -41,6 +41,16 @@ export class ExigenciasDaRetificacaoComponent {
   protected readonly leitura = inject(LeituraDaVersaoVigente);
   protected readonly permissao = inject(PermissaoDeEnviarARetificacao);
   protected readonly versoes = inject(VersoesAnteriores);
+  /** O botão fica na tela durante a nova leitura, para o foco do teclado não se perder. */
+  protected readonly leituraDasVersoes = acompanharLeitura({
+    falha: computed(() => {
+      const versoes = this.versoes.estado();
+      return versoes.estado === 'falha' ? versoes.mensagem : null;
+    }),
+    pendente: computed(() => this.versoes.estado().estado === 'lendo'),
+    recarregar: () => void this.versoes.ler(),
+    destino: () => document.getElementById('exigencias-da-retificacao-titulo'),
+  });
   protected readonly catalogo = inject(CatalogoDeDocumentos);
   protected readonly aberta = signal(false);
   protected readonly retiradasAntes = computed(() => this.versoes.retiradasAntes().restauraveis);

@@ -218,7 +218,7 @@ describe('MotivosDaFaseComponent: conferência da escolha gravada', () => {
     (await escolher()).flush(null, ERRO_DO_SERVIDOR);
     await assentar();
     await tentarNovamente();
-    leitura().flush([SEM_RESULTADO]);
+    leitura().flush(null, ERRO_DO_SERVIDOR);
     cadastro().flush(null, ERRO_DO_SERVIDOR);
     await assentar();
 

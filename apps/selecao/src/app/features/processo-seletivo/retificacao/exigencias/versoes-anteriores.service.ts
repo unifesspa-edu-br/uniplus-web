@@ -12,6 +12,7 @@ import {
 } from '@uniplus/shared-data/selecao';
 
 import { LeiturasEmOrdem } from '../../leitura';
+import { ConsultaDoConjunto } from '../../wizard/passos/cronograma/catalogos/consulta-do-conjunto';
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { exigenciasRetiradasAntes } from './exigencias-retiradas-antes';
 import type { VersaoBaseDaRetificacao } from '../versao-base-da-retificacao';
@@ -22,12 +23,19 @@ export type EstadoDasVersoesAnteriores =
   | { readonly estado: 'lido'; readonly documentos: readonly DocumentoDaConfiguracao[] }
   | { readonly estado: 'falha'; readonly mensagem: string };
 
+interface ConsultasDaBase {
+  readonly base: VersaoBaseDaRetificacao;
+  readonly porVersao: readonly ConsultaDoConjunto<DocumentoDaConfiguracao>[];
+}
+
 @Injectable()
 export class VersoesAnteriores {
   private readonly api = inject(RetificacaoDoProcessoApi);
   private readonly edicao = inject(RetificacaoEmEdicao);
   private readonly problemI18n = inject(ProblemI18nService);
   private readonly ordem = new LeiturasEmOrdem();
+  /** Versão publicada não muda: a resposta boa vale enquanto a base for a mesma. */
+  private consultas: ConsultasDaBase | null = null;
   private readonly leitura = signal<{
     base: VersaoBaseDaRetificacao;
     estado: EstadoDasVersoesAnteriores;
@@ -51,13 +59,23 @@ export class VersoesAnteriores {
     if (!base) return;
     this.leitura.set({ base, estado: { estado: 'lendo' } });
     const respostas = await Promise.all(
-      Array.from({ length: Math.max(0, base.versao - 1) }, (_, indice) =>
-        firstValueFrom(this.api.lerConfiguracaoDaVersao(base.id, indice + 1)),
-      ),
+      this.consultasDa(base).map((consulta) => firstValueFrom(consulta.ler())),
     );
     if (!vigente() || this.edicao.base() !== base) return;
     this.leitura.set({ base, estado: this.desfecho(respostas) });
     this.registrarExigencias();
+  }
+
+  private consultasDa(base: VersaoBaseDaRetificacao): ConsultasDaBase['porVersao'] {
+    if (this.consultas?.base !== base) {
+      const porVersao = Array.from(
+        { length: Math.max(0, base.versao - 1) },
+        (_, indice) =>
+          new ConsultaDoConjunto(() => this.api.lerConfiguracaoDaVersao(base.id, indice + 1)),
+      );
+      this.consultas = { base, porVersao };
+    }
+    return this.consultas.porVersao;
   }
 
   private registrarExigencias(): void {
