@@ -11,7 +11,6 @@ import type {
   SessaoAgendadaDto,
 } from '@uniplus/shared-data/selecao';
 
-import { descricaoDaPessoa } from './identificacao-da-pessoa';
 import type { PessoaMarcada } from './marcacao-de-pessoas';
 
 export interface AlvoDoAgendamento {
@@ -68,19 +67,18 @@ export interface LinksEnviados {
   readonly pedido: InformarLinksDaSessaoRequest;
 }
 
-function pessoasDoEnvio(pessoas: readonly PessoaMarcada[]): string {
-  return pessoas.map(descricaoDaPessoa).join('; ');
+// O diálogo já lista quem está no envio: o aviso não repete nome nem número da inscrição.
+function descricaoDaSessaoNova({ length }: readonly PessoaMarcada[]): string {
+  return length === 1 ? 'sessão nova com 1 pessoa' : `sessão nova com ${length} pessoas`;
 }
 
 /** Um envio por tipo de gravação, repetido com a mesma chave enquanto não houver confirmação. */
 @Injectable()
 export class EnviosDaAgenda {
   readonly agendamento = new PedidoIncerto<AgendamentoEnviado>(({ alvo }) =>
-    pessoasDoEnvio(alvo.pessoas),
+    descricaoDaSessaoNova(alvo.pessoas),
   );
-  readonly inclusao = new PedidoIncerto<InclusaoEnviada>(({ alvo }) =>
-    pessoasDoEnvio(alvo.pessoas),
-  );
+  readonly inclusao = new PedidoIncerto<InclusaoEnviada>(({ alvo }) => `sessão de ${alvo.periodo}`);
 
   readonly alteracao = new PedidoIncerto<AlteracaoEnviada>(
     ({ alvo }) => `sessão de ${alvo.periodo}`,
