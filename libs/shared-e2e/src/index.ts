@@ -134,6 +134,8 @@ export { criarProcessoComManifestacao } from './lib/processo-com-manifestacao';
 export * from './lib/preenchimento-da-inscricao';
 export { buscarCepNaApi } from './lib/busca-de-cep';
 export { esperarListaCarregada } from './lib/lista-carregada';
+export { cortarDownloadDaTela } from './lib/download-de-tela';
+export type { DownloadCortado } from './lib/download-de-tela';
 export * from './lib/nome-social-da-conta';
 export {
   PROCESSO_ID as PROCESSO_DA_INSCRICAO,
