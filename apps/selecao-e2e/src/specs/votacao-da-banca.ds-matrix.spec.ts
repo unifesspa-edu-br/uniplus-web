@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { assertReflowContract, runAxeWcagAA } from '@uniplus/shared-e2e';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { assertReflowContract, elementosCobertos, runAxeWcagAA } from '@uniplus/shared-e2e';
 import {
   PARECER_DA_VOTACAO,
   cadastroEmVotacao,
@@ -7,6 +7,7 @@ import {
 } from '../fixtures/votacao-da-banca';
 import { ampliarPara200PorCento } from '../support/ampliacao';
 import { ServidorDaVotacao } from '../support/api-da-votacao';
+import { comecaAbaixo } from '../support/empilhamento';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 import {
@@ -14,12 +15,25 @@ import {
   abrirParecerComFotos,
   abrirVotacao,
   botaoDeEncerrar,
+  campoDaJustificativa,
+  campoDoMotivoFinal,
+  campoDosItens,
   confirmacaoDoEncerramento,
   formularioDoParecer,
   preencherVoto,
 } from '../support/tela-da-votacao';
 
 const LARGURA_MINIMA = { width: 320, height: 720 };
+const LARGURA_LARGA = { width: 1280, height: 720 };
+
+async function ficaAEsquerda(primeiro: Locator, segundo: Locator): Promise<boolean> {
+  const [daEsquerda, daDireita] = await Promise.all([
+    primeiro.boundingBox(),
+    segundo.boundingBox(),
+  ]);
+  if (!daEsquerda || !daDireita) return false;
+  return daEsquerda.x + daEsquerda.width <= daDireita.x;
+}
 
 type Abrir = (page: Page) => Promise<void>;
 
@@ -92,6 +106,33 @@ test.describe('Votação da banca: acessibilidade e largura @ds', () => {
       expect(await transbordo(page)).toBe(false);
     });
   }
+
+  test('a 320 px, as fotos ficam acima do parecer e nenhum campo some', async ({ page }) => {
+    await abrirParecerComFotos(page);
+    await page.setViewportSize(LARGURA_MINIMA);
+    const fotos = page.locator('sel-fotos-do-parecer');
+    const motivo = campoDoMotivoFinal(page);
+    const campos = [
+      motivo,
+      campoDaJustificativa(page),
+      campoDosItens(page),
+      page.getByRole('button', { name: 'Registrar parecer' }),
+    ];
+    const cobertos = () => elementosCobertos(page, 'sel-formulario-do-parecer-final');
+
+    for (const campo of campos) {
+      await expect.poll(() => comecaAbaixo(fotos, campo)).toBe(true);
+    }
+    await expect.poll(cobertos).toEqual([]);
+    for (const campo of campos) {
+      await campo.scrollIntoViewIfNeeded();
+      await expect.poll(cobertos).toEqual([]);
+    }
+    await expect.poll(() => transbordo(page)).toBe(false);
+
+    await page.setViewportSize(LARGURA_LARGA);
+    await expect.poll(() => ficaAEsquerda(fotos, motivo)).toBe(true);
+  });
 
   test('o cadastro aberto cumpre o contrato de redistribuição do conteúdo', async ({ page }) => {
     await page.setViewportSize(LARGURA_MINIMA);
