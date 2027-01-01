@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
 import { OperacoesDePublicacaoDoRascunho } from './operacoes-de-publicacao-do-rascunho';
 import { RascunhoAbertoService } from './rascunho-aberto.service';
-import { montarPagina } from './rascunho-importado.testing';
+import { montarPagina, montarPaginaTrocandoDeProcesso } from './rascunho-importado.testing';
 
 const documento = {
   formato: 'uniplus.selecao.configuracao',
@@ -100,6 +100,124 @@ describe('falhas de leitura', () => {
     await tela.whenStable();
 
     expect(elemento.querySelector('[role="alert"]')).toBeNull();
+    expect(document.activeElement).toBe(elemento.querySelector('h1'));
+  });
+
+  it('mantém o aviso e o foco no botão quando a nova tentativa falha de novo', async () => {
+    const problema = problemaDeLeitura(500);
+    const estado = signal<unknown>({ tipo: 'falha', status: 500, problema });
+    const tela = montarPagina(estado);
+    const elemento = tela.nativeElement as HTMLElement;
+    const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
+    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+    vi.mocked(leitura.carregar).mockClear();
+
+    const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
+    tentarNovamente.focus();
+    tentarNovamente.click();
+    tela.detectChanges();
+
+    // Durante a espera: o aviso continua na tela, o botão fica indisponível e a espera é anunciada.
+    expect(elemento.querySelector('ui-alerta-nova-tentativa')).not.toBeNull();
+    expect(tentarNovamente.getAttribute('aria-disabled')).toBe('true');
+    expect(elemento.querySelector('ui-alerta-nova-tentativa')?.textContent).toContain(
+      'Tentando novamente',
+    );
+    expect(document.activeElement).toBe(tentarNovamente);
+    // Os detalhes da falha ficam na tela durante a espera, no mesmo elemento que virá depois.
+    const detalhesDuranteEspera = elemento.querySelector('sel-falha-da-api');
+    expect(detalhesDuranteEspera).not.toBeNull();
+
+    // A leitura falha de novo com o mesmo problema: o aviso continua, o foco continua no botão e
+    // os detalhes seguem no mesmo elemento, sem recriação.
+    estado.set({ tipo: 'falha', status: 500, problema: problemaDeLeitura(500) });
+    tela.detectChanges();
+    await tela.whenStable();
+
+    expect(elemento.querySelector('ui-alerta-nova-tentativa')).not.toBeNull();
+    expect(document.activeElement).toBe(tentarNovamente);
+    expect(elemento.querySelector('sel-falha-da-api')).toBe(detalhesDuranteEspera);
+  });
+
+  it('troca o aviso quando a nova tentativa falha de outro jeito', async () => {
+    const estado = signal<unknown>({
+      tipo: 'falha',
+      status: 500,
+      problema: problemaDeLeitura(500),
+    });
+    const tela = montarPagina(estado);
+    const elemento = tela.nativeElement as HTMLElement;
+    const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
+    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+    vi.mocked(leitura.carregar).mockClear();
+
+    const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
+    tentarNovamente.focus();
+    tentarNovamente.click();
+    tela.detectChanges();
+
+    // A segunda leitura recusa com 404: o aviso de nova tentativa sai, o 404 entra, sem botão.
+    estado.set({ tipo: 'falha', status: 404, problema: problemaDeLeitura(404) });
+    tela.detectChanges();
+    await tela.whenStable();
+
+    expect(elemento.querySelector('ui-alerta-nova-tentativa')).toBeNull();
+    expect(elemento.querySelector('button')).toBeNull();
+    expect(elemento.textContent).toContain('Processo importado não encontrado');
+    // O foco não vai para o corpo: vai para o título, como na tentativa que dá certo.
+    expect(document.activeElement).toBe(elemento.querySelector('h1'));
+  });
+
+  it('não deixa o aviso do processo anterior na tela ao trocar durante a nova tentativa', async () => {
+    const estado = signal<unknown>({
+      tipo: 'falha',
+      status: 500,
+      problema: problemaDeLeitura(500),
+    });
+    const { tela, trocarPara } = montarPaginaTrocandoDeProcesso(estado);
+    const elemento = tela.nativeElement as HTMLElement;
+    const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
+    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+    vi.mocked(leitura.carregar).mockClear();
+
+    const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
+    tentarNovamente.focus();
+    tentarNovamente.click();
+    tela.detectChanges();
+    expect(elemento.querySelector('ui-alerta-nova-tentativa')).not.toBeNull();
+
+    // Troca de processo durante a tentativa: o aviso anterior sai e o novo processo carrega.
+    trocarPara('outro');
+    tela.detectChanges();
+    await tela.whenStable();
+
+    expect(elemento.querySelector('ui-alerta-nova-tentativa')).toBeNull();
+    expect(elemento.textContent).toContain('Carregando processo importado');
+  });
+
+  it('leva o foco ao título quando o processo trocado falha durante a nova tentativa', async () => {
+    const problema = problemaDeLeitura(500);
+    const estado = signal<unknown>({ tipo: 'falha', status: 500, problema });
+    const { tela, trocarPara } = montarPaginaTrocandoDeProcesso(estado);
+    const elemento = tela.nativeElement as HTMLElement;
+    const leitura = tela.debugElement.injector.get(RascunhoAbertoService);
+    vi.mocked(leitura.carregar).mockImplementation(() => estado.set({ tipo: 'carregando' }));
+    vi.mocked(leitura.carregar).mockClear();
+
+    const tentarNovamente = elemento.querySelector('button') as HTMLButtonElement;
+    tentarNovamente.focus();
+    tentarNovamente.click();
+    tela.detectChanges();
+
+    // Troca de processo durante a tentativa; o novo processo também falha com 500.
+    trocarPara('outro');
+    tela.detectChanges();
+    await tela.whenStable();
+    estado.set({ tipo: 'falha', status: 500, problema });
+    tela.detectChanges();
+    await tela.whenStable();
+
+    // Sem tentativa própria do novo processo, o foco vai ao título, não para o corpo.
     expect(document.activeElement).toBe(elemento.querySelector('h1'));
   });
 });

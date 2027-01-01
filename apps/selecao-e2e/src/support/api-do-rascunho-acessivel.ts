@@ -66,15 +66,28 @@ function conteudo(caminho: string, pendencias: boolean): unknown {
   return Object.entries(respostas).find(([final]) => caminho.endsWith(final))?.[1];
 }
 
+/** Segura a resposta da leitura com falha; o teste arma uma espera por tentativa e a libera. */
+export type SeguravelDaLeitura = {
+  /** Promessa que o route espera antes de responder; `null` não segura nada. */
+  espera: Promise<void> | null;
+  /** Resolve a espera armada, liberando a resposta. */
+  liberar: () => void;
+};
+
 type OpcoesDePreparacao = {
   statusPublicacao?: number;
   importar?: boolean;
   segurarPublicacao?: Promise<void>;
+  /** A leitura do rascunho devolve 500, para o cenário da nova tentativa. */
+  falhaNaLeitura?: boolean;
+  /** Segura cada resposta da leitura com falha até o teste liberar. */
+  seguravelDaLeitura?: SeguravelDaLeitura;
 };
 type OpcoesDaApi = OpcoesDePreparacao & {
   pendencias: boolean;
   statusPublicacao: number;
   importar: boolean;
+  falhaNaLeitura: boolean;
 };
 
 async function responderEnvio(route: Route, corpo: unknown, status: number): Promise<void> {
@@ -107,9 +120,36 @@ async function atender(route: Route, opcoes: OpcoesDaApi): Promise<void> {
   if (pedido.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CABECALHOS });
   if (pedido.method() === 'POST') return atenderEnvio(route, opcoes);
   if (pedido.method() !== 'GET') return route.abort('connectionrefused');
-  const corpo = conteudo(new URL(pedido.url()).pathname, opcoes.pendencias);
+  const caminho = new URL(pedido.url()).pathname;
+  if (opcoes.falhaNaLeitura && caminho === `${rascunhos}/${PROCESSO_ID}`) {
+    await opcoes.seguravelDaLeitura?.espera;
+    return responderErroInterno(route);
+  }
+  const corpo = conteudo(caminho, opcoes.pendencias);
   if (corpo === undefined) return route.abort('connectionrefused');
   return responderCom(route, corpo, CABECALHOS);
+}
+
+/** Um 500 em problem+json, para a tela oferecer a nova tentativa. */
+async function responderErroInterno(route: Route): Promise<void> {
+  await route.fulfill({
+    status: 500,
+    headers: CABECALHOS,
+    contentType: 'application/problem+json',
+    body: JSON.stringify({ type: 'about:blank', title: 'Erro interno', status: 500 }),
+  });
+}
+
+/** Cria um seguravel da leitura sem espera armada. */
+export function novoSeguravelDaLeitura(): SeguravelDaLeitura {
+  return { espera: null, liberar: () => undefined };
+}
+
+/** Arma uma espera nova na leitura com falha; o teste chama antes de cada tentativa. */
+export function segurarLeitura(seguravel: SeguravelDaLeitura): void {
+  seguravel.espera = new Promise<void>((resolver) => {
+    seguravel.liberar = resolver;
+  });
 }
 
 function configurarApi(pendencias: boolean, opcoes: OpcoesDePreparacao): OpcoesDaApi {
@@ -118,6 +158,8 @@ function configurarApi(pendencias: boolean, opcoes: OpcoesDePreparacao): OpcoesD
     segurarPublicacao: opcoes.segurarPublicacao,
     statusPublicacao: opcoes.statusPublicacao ?? 422,
     importar: opcoes.importar ?? false,
+    falhaNaLeitura: opcoes.falhaNaLeitura ?? false,
+    seguravelDaLeitura: opcoes.seguravelDaLeitura,
   };
 }
 
