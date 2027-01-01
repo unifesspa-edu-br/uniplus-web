@@ -15,6 +15,7 @@ import {
 import {
   ModelosDocumentoApi,
   SituacaoDoModeloDeDocumentoCodigo,
+  type ArquivoDoModeloDto,
   type DadosDoModeloDeDocumento,
   type ModeloDeDocumentoDto,
   type ModelosDocumentoQuery,
@@ -28,11 +29,16 @@ import { NotificationService } from '@uniplus/shared-core/notifications';
 import { deveRotacionarIdempotencyKey } from '@uniplus/shared-core/idempotency';
 import { podeAtivar, podeRetirarArquivo } from './regras-do-modelo-de-documento';
 import { EnvioPendente } from '../../shared/escrita/envio-pendente';
+import { telaAberta } from '../../shared/escrita';
 
 export interface FalhaDeArquivo {
   readonly formato: string | null;
   readonly mensagem: string;
 }
+
+export type DesfechoDoArquivo =
+  | { readonly ok: true; readonly arquivo: ArquivoDoModeloDto }
+  | { readonly ok: false; readonly mensagem: string };
 
 @Injectable()
 export class ModelosDocumentoStore {
@@ -67,6 +73,7 @@ export class ModelosDocumentoStore {
   readonly tituloDoErro = this.tituloInterno.asReadonly();
   readonly falhaLocal = signal<string | null>(null);
   readonly falhasDeArquivos = signal<readonly FalhaDeArquivo[]>([]);
+  private readonly aberta = telaAberta();
 
   constructor() {
     this.envioDoCadastro.abrir('novo');
@@ -86,7 +93,8 @@ export class ModelosDocumentoStore {
 
   private registrarErro(problema: ProblemDetails): void {
     this.erroInterno.set(problema);
-    this.tituloInterno.set(tituloDaFalha(problema, this.problemas, this.notificacoes));
+    if (this.aberta())
+      this.tituloInterno.set(tituloDaFalha(problema, this.problemas, this.notificacoes));
   }
 
   private temPermissao(): boolean {
@@ -94,7 +102,8 @@ export class ModelosDocumentoStore {
   }
 
   async carregar(): Promise<void> {
-    if (await this.autorizado()) this.pagina.carregar(this.paginaAtual);
+    if (!(await this.autorizado()) || !this.aberta()) return;
+    this.pagina.carregar(this.paginaAtual);
   }
 
   filtrar(campo: 'tipoDeDocumentoId' | 'situacao', valor: string): void {
@@ -125,8 +134,9 @@ export class ModelosDocumentoStore {
   }
 
   async abrir(id: string): Promise<boolean> {
-    if (!(await this.autorizado())) return false;
+    if (!(await this.autorizado()) || !this.aberta()) return false;
     const resposta = await firstValueFrom(this.api.obter(id));
+    if (!this.aberta()) return false;
     if (resposta.ok) this.modeloAberto.set(resposta.data);
     else this.registrarErro(resposta.problem);
     return resposta.ok;
@@ -160,15 +170,17 @@ export class ModelosDocumentoStore {
     arquivos: readonly File[],
     progresso: ProgressoDoEnvio,
   ): Promise<boolean> {
-    if (!resposta.ok) {
-      this.registrarErro(resposta.problem);
-      return false;
-    }
+    if (!resposta.ok) return this.recusarCadastro(resposta.problem);
     const id = resposta.data || idDoCabecalho(resposta.headers.get('Location'));
     if (!id) return this.semIdentificadorDoModelo();
     this.idDoModeloCriado.set(id);
     await this.enviarArquivosCriados(id, arquivos, progresso);
     return true;
+  }
+
+  private recusarCadastro(problema: ProblemDetails): false {
+    this.registrarErro(problema);
+    return false;
   }
 
   private semIdentificadorDoModelo(): boolean {
@@ -183,32 +195,46 @@ export class ModelosDocumentoStore {
     arquivos: readonly File[],
     progresso: ProgressoDoEnvio,
   ): Promise<void> {
-    await this.abrir(id);
+    if (this.aberta()) await this.abrir(id);
     this.falhasDeArquivos.set([]);
     for (const arquivo of arquivos) {
       await this.acrescentarArquivo(id, arquivo, (fase, percentual) =>
         progresso(fase, percentual, arquivo),
       );
     }
-    await this.carregar();
+    if (this.aberta()) await this.carregar();
   }
 
   async acrescentarArquivo(
     id: string,
     arquivo: File,
     progresso: ProgressoDoEnvio,
-  ): Promise<DesfechoDoEnvioDoModelo | null> {
+  ): Promise<DesfechoDoArquivo | null> {
     if (!(await this.autorizado())) return null;
     const desfecho = await this.envio.enviar(id, arquivo, progresso);
+    return this.aplicarDesfechoDoArquivo(id, arquivo, desfecho);
+  }
+
+  private async aplicarDesfechoDoArquivo(
+    id: string,
+    arquivo: File,
+    desfecho: DesfechoDoEnvioDoModelo,
+  ): Promise<DesfechoDoArquivo | null> {
     const formato = formatoDoArquivo(arquivo);
     this.falhasDeArquivos.update((falhas) => falhas.filter((falha) => falha.formato !== formato));
-    if (!desfecho.ok) this.registrarFalhaDeArquivo(formato, desfecho.mensagem);
-    else await this.abrir(id);
+    if (!desfecho.ok) return this.aplicarFalhaDoArquivo(formato, desfecho);
+    if (this.aberta()) await this.abrir(id);
     return desfecho;
   }
 
-  private registrarFalhaDeArquivo(formato: string | null, mensagem: string): void {
+  private aplicarFalhaDoArquivo(
+    formato: string | null,
+    desfecho: Extract<DesfechoDoEnvioDoModelo, { readonly ok: false }>,
+  ): DesfechoDoArquivo | null {
+    if (!this.aberta()) return null;
+    const mensagem = this.envio.textoDaFalha(desfecho);
     this.falhasDeArquivos.update((falhas) => [...falhas, { formato, mensagem }]);
+    return { ok: false, mensagem };
   }
 
   async atualizar(id: string, dados: DadosDoModeloDeDocumento): Promise<boolean> {

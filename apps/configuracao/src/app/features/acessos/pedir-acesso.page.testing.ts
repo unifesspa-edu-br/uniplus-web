@@ -18,7 +18,7 @@ import {
 import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import { AnexoDoPedidoService } from './anexo-do-pedido.service';
 import { PedirAcessoPage } from './pedir-acesso.page';
-import { TIPO_DE_ESCOPO, UNIDADES, ok, versaoDoTermo, type recusa } from './testes';
+import { TIPO_DE_ESCOPO, UNIDADES, ok, traduzirFalha, versaoDoTermo, type recusa } from './testes';
 
 export { versaoDoTermo } from './testes';
 
@@ -59,7 +59,10 @@ export function dublesDoPedirAcesso() {
   return {
     api: { criar: vi.fn(), perfisParaPedir: vi.fn() },
     termos: { vigente: vi.fn(() => of(ok(versaoDoTermo()))) },
-    anexos: { anexar: vi.fn() },
+    anexos: {
+      anexar: vi.fn(),
+      textoDaFalha: traduzirFalha,
+    },
     notificacoes: { success: vi.fn(), warning: vi.fn(), errorFromProblem: vi.fn() },
   };
 }

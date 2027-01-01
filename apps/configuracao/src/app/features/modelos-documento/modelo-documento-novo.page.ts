@@ -34,6 +34,7 @@ import {
   comAvisoDoEnvioPendente,
   travarEnquantoAguardaReenvio,
 } from '../../shared/escrita/envio-pendente';
+import { telaAberta } from '../../shared/escrita';
 
 const ARQUIVO_NAO_ESCOLHIDO =
   'Nenhum arquivo foi escolhido. Escolha pelo menos um arquivo para cadastrar o modelo.';
@@ -123,6 +124,7 @@ export class ModeloDocumentoNovoPage {
   protected readonly ocupado = signal(true);
   protected readonly enviado = signal(false);
   protected readonly falhaDoFormulario = signal<string | null>(null);
+  private readonly aberta = telaAberta();
   protected readonly erroVisivel = computed(() =>
     comAvisoDoEnvioPendente(
       erroVisivelDoModelo(this.store.erro(), this.store.tituloDoErro(), this.falhaDoFormulario()) ??
@@ -141,7 +143,7 @@ export class ModeloDocumentoNovoPage {
   private async iniciar(): Promise<void> {
     try {
       await this.store.autorizado();
-      if (!this.store.acessoNegado()) await this.tipos.carregar();
+      if (this.aberta() && !this.store.acessoNegado()) await this.tipos.carregar();
     } finally {
       this.ocupado.set(false);
     }
@@ -281,10 +283,10 @@ export class ModeloDocumentoNovoPage {
   }
 
   private async enviarNovamente(id: string, arquivo: File): Promise<void> {
-    await this.store.acrescentarArquivo(id, arquivo, (fase, percentual) =>
+    const resultado = await this.store.acrescentarArquivo(id, arquivo, (fase, percentual) =>
       this.progresso(arquivo, fase, percentual),
     );
-    await this.concluirEnvios();
+    if (resultado) await this.concluirEnvios();
   }
 
   private async concluirEnvios(): Promise<void> {
@@ -301,6 +303,6 @@ export class ModeloDocumentoNovoPage {
 
   private async irAoDetalhe(): Promise<void> {
     const id = this.store.idDoModeloCriado();
-    if (id) await this.router.navigate(['../', id], { relativeTo: this.rota });
+    if (id && this.aberta()) await this.router.navigate(['../', id], { relativeTo: this.rota });
   }
 }

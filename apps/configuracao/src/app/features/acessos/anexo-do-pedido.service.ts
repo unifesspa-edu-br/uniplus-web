@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
-  tituloDaFalha,
   falhaDoArmazenamento,
   type ProgressoDoEnvio,
   type ApiResult,
@@ -16,11 +15,10 @@ import {
 } from '@uniplus/shared-core/http';
 import { NotificationService } from '@uniplus/shared-core/notifications';
 import { PedidosDeConcessaoApi, type AnexoParaEnvioDto } from '@uniplus/shared-data/autorizacao';
+import { textoDaFalha as traduzirFalha, type FalhaDoEnvio } from '../../shared/escrita';
 import { EnvioPendente } from '../../shared/escrita/envio-pendente';
 
-export type DesfechoDoAnexo =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly mensagem: string };
+export type DesfechoDoAnexo = { readonly ok: true } | ({ readonly ok: false } & FalhaDoEnvio);
 
 /** O registro ficou sem desfecho: o anexo pode ou não ter sido registrado na API. */
 type RegistroDoAnexo = { readonly fase: 'registro' };
@@ -98,8 +96,13 @@ export class AnexoDoPedidoService {
     return abrirAcessoComRecusa(
       () => firstValueFrom(this.api.acessoAoAnexo(pedidoId, anexoId)),
       aindaVale,
-      (problema) => this.texto(problema),
+      (problema) => this.textoDaFalha({ problema }),
     );
+  }
+
+  /** Traduz a falha do anexo e a avisa quando é do servidor; chamar só quando ela ainda vale. */
+  textoDaFalha(falha: FalhaDoEnvio): string {
+    return traduzirFalha(falha, this.problemas, this.notificacoes);
   }
 
   /** Envia os bytes direto ao armazenamento, pela URL assinada que a API devolveu no registro. */
@@ -148,10 +151,6 @@ export class AnexoDoPedidoService {
   }
 
   private recusa(problema: ProblemDetails): DesfechoDoAnexo {
-    return { ok: false, mensagem: this.texto(problema) };
-  }
-
-  private texto(problema: ProblemDetails): string {
-    return tituloDaFalha(problema, this.problemas, this.notificacoes);
+    return { ok: false, problema };
   }
 }

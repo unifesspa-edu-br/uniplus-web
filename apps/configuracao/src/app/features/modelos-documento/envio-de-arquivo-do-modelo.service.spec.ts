@@ -61,14 +61,17 @@ describe('envio de arquivo do modelo', () => {
     expect(fases).toEqual(['registrando', 'enviando', 'confirmando']);
   });
 
-  it.each(['inicio', 'confirmacao'])('devolve o título da recusa em %s', async (etapa) => {
-    const problema = problemaModelo();
-    const metodo = etapa === 'inicio' ? api.iniciarEnvio : api.confirmarArquivo;
-    metodo.mockReturnValue(of(apiFailure(problema, 422, new HttpHeaders())));
-    const resultado = await enviar();
-    expect(resultado).toEqual({ ok: false, mensagem: problema.title });
-    if (etapa === 'inicio') expect(storage.enviar).not.toHaveBeenCalled();
-  });
+  it.each(['inicio', 'confirmacao'])(
+    'devolve a recusa da API em %s sem traduzir',
+    async (etapa) => {
+      const problema = problemaModelo();
+      const metodo = etapa === 'inicio' ? api.iniciarEnvio : api.confirmarArquivo;
+      metodo.mockReturnValue(of(apiFailure(problema, 422, new HttpHeaders())));
+      const resultado = await enviar();
+      expect(resultado).toMatchObject({ ok: false, problema });
+      if (etapa === 'inicio') expect(storage.enviar).not.toHaveBeenCalled();
+    },
+  );
 
   it('interrompe quando o endereço do armazenamento vence', async () => {
     storage.enviar.mockReturnValue(throwError(() => ({ status: 403 })));
@@ -208,8 +211,11 @@ describe('envio de arquivo do modelo', () => {
         ),
       ),
     );
-    const resultado = await enviar();
-    expect(resultado.ok ? null : resultado.mensagem).toBe('Formato inválido. Nome inválido.');
+    const servico = TestBed.inject(EnvioDeArquivoDoModeloService);
+    const resultado = await servico.enviar('m1', arquivo, () => undefined);
+    expect(resultado.ok ? null : servico.textoDaFalha(resultado)).toBe(
+      'Formato inválido. Nome inválido.',
+    );
   });
 });
 

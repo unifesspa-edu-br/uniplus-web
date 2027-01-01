@@ -7,6 +7,7 @@ import { type ApiResult, apiFailure } from '@uniplus/shared-core/http';
 import { IDEMPOTENCY_KEY_TOKEN, IDEMPOTENCY_PROBLEM_CODES } from '@uniplus/shared-core/idempotency';
 import { ModelosDocumentoApi } from '@uniplus/shared-data/configuracao';
 import { EnvioDeArquivoDoModeloService } from './envio-de-arquivo-do-modelo.service';
+import type { FalhaDoEnvio } from '../../shared/escrita';
 import { ModelosDocumentoStore } from './modelos-documento.store';
 import {
   ARQUIVO,
@@ -32,7 +33,11 @@ const api = {
   retirarArquivo: vi.fn(),
 };
 const permissoes = { garantir: vi.fn(), temAlguma: vi.fn() };
-const envio = { enviar: vi.fn() };
+const envio = {
+  enviar: vi.fn(),
+  textoDaFalha: (falha: FalhaDoEnvio) =>
+    'problema' in falha ? falha.problema.title : falha.mensagem,
+};
 const ativo = { ...MODELO_ATIVO, id: 'ativo' };
 
 describe('ModelosDocumentoStore', () => {

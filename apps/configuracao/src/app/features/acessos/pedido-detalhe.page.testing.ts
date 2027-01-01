@@ -20,7 +20,16 @@ import { UnidadesApi } from '@uniplus/shared-data/organizacao';
 import { AnexoDoPedidoService } from './anexo-do-pedido.service';
 import { EdicaoDoPedido } from './edicao-do-pedido';
 import { PedidoDetalhePage } from './pedido-detalhe.page';
-import { EU, UNIDADES, concedidas, ok, pedido, recusa, versaoDoTermo } from './testes';
+import {
+  EU,
+  UNIDADES,
+  concedidas,
+  ok,
+  pedido,
+  recusa,
+  traduzirFalha,
+  versaoDoTermo,
+} from './testes';
 
 /** Apoio dos specs da página do pedido: dublês da API, montagem da página e interações. */
 
@@ -128,17 +137,24 @@ export async function selecionarArquivo(
 export const pdf = () => new File(['%PDF'], 'd.pdf', { type: 'application/pdf' });
 
 /** Os dublês da API de pedidos, do anexo e das notificações, compartilhados pelos casos de um spec. */
+function dubleDaApi() {
+  return {
+    obter: vi.fn(),
+    trilha: vi.fn(),
+    aprovar: vi.fn(),
+    aceitar: vi.fn(),
+    recusar: vi.fn(),
+    cancelar: vi.fn(),
+    iniciarAnexo: vi.fn(),
+    confirmarAnexo: vi.fn(),
+    acessoAoAnexo: vi.fn(),
+  };
+}
+
 export function dublesDoPedido() {
   return {
-    api: {
-      obter: vi.fn(),
-      trilha: vi.fn(),
-      aprovar: vi.fn(),
-      aceitar: vi.fn(),
-      recusar: vi.fn(),
-      cancelar: vi.fn(),
-    },
-    anexos: { anexar: vi.fn(), abrir: vi.fn() },
+    api: dubleDaApi(),
+    anexos: { anexar: vi.fn(), abrir: vi.fn(), textoDaFalha: traduzirFalha },
     termos: { versao: vi.fn() },
     notificacoes: { success: vi.fn(), errorFromProblem: vi.fn() },
   };
