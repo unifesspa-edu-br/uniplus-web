@@ -25,6 +25,7 @@ import { DadoDirective, ListaDeDadosComponent } from '@uniplus/shared-ui/compone
       }
     </ui-lista-de-dados>
   `,
+  styles: ':host { display: block; }',
 })
 export class ItensDoComprovanteComponent {
   readonly itens = input.required<readonly ItemDoComprovanteDto[]>();
