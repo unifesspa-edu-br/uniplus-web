@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { passoDoPonteiro } from '../wizard/documento/ponteiro/passo-do-ponteiro';
 import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
 import { ChangeDetectionStrategy, Component, computed, inject, model, output } from '@angular/core';
-import { ConfirmDialogComponent } from '@uniplus/shared-ui/components';
+import { AlertComponent, ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 import { nomeDaData, nomeDaParte } from './campos-da-retificacao';
 import { dataLegivelDaRetificacao } from './data-legivel-da-retificacao';
 import { identidadeDoCiclo } from './ciclos-novos-da-retificacao';
@@ -10,6 +10,7 @@ import { PublicacaoDaRetificacao } from './publicacao-da-retificacao';
 import { ResumoDasExigenciasAlteradasComponent } from './exigencias/resumo-das-exigencias-alteradas.component';
 import { ResumoDasBancasAlteradasComponent } from './bancas/resumo-das-bancas-alteradas.component';
 import { ResumoDoArquivoComponent } from './configuracao-preparada/resumo-do-arquivo.component';
+import { AssinantesDasFasesComponent } from './configuracao-preparada/assinantes-das-fases.component';
 import { NomesDoArquivo } from './configuracao-preparada/nomes-do-arquivo.service';
 import { partesQueMudam } from './configuracao-preparada/partes-que-mudam';
 import { RetificacaoEmEdicao } from './retificacao-em-edicao';
@@ -39,9 +40,11 @@ const NOMES_PELO_PONTEIRO: Readonly<Record<string, string>> = {
   standalone: true,
   imports: [
     ConfirmDialogComponent,
+    AlertComponent,
     ResumoDasExigenciasAlteradasComponent,
     ResumoDasBancasAlteradasComponent,
     ResumoDoArquivoComponent,
+    AssinantesDasFasesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -55,6 +58,7 @@ const NOMES_PELO_PONTEIRO: Readonly<Record<string, string>> = {
       [(visible)]="visivel"
       heading="Enviar retificação"
       [message]="mensagem()"
+      [additionalDescriptionId]="idDosAvisos()"
       confirmLabel="Enviar retificação"
       (confirmed)="confirmado.emit()"
     >
@@ -123,6 +127,20 @@ const NOMES_PELO_PONTEIRO: Readonly<Record<string, string>> = {
       } @else {
         <sel-resumo-das-exigencias-alteradas />
       }
+      @if (analiseDaJanela(); as analise) {
+        @if (avisosDaJanela().length) {
+          <div id="avisos-da-retificacao">
+            <ui-alert variant="warning" [dynamic]="false">
+              <ul class="u-list">
+                @for (aviso of avisosDaJanela(); track $index) {
+                  <li class="quebra-palavra-longa">{{ aviso.mensagem }}</li>
+                }
+              </ul>
+            </ui-alert>
+          </div>
+        }
+        <sel-assinantes-das-fases [fases]="analise.assinantesDasFases" />
+      }
       <sel-resumo-das-bancas-alteradas (selecionado)="selecionarBanca($event)" />
       @if (publicacao.arquivos.anexos(); as anexos) {
         @if (anexos.length === 0) {
@@ -179,6 +197,14 @@ export class ConfirmacaoDaRetificacaoComponent {
     destino.scrollIntoView?.({ block: 'nearest' });
   }
   protected readonly publicacao = inject(PublicacaoDaRetificacao);
+  /** A janela mostra a análise do envio, feita antes de abrir; a do arquivo é de outra instância. */
+  protected readonly analiseDaJanela = computed(() =>
+    this.publicacao.analiseAtual() ? this.publicacao.analise.resultado() : null,
+  );
+  protected readonly avisosDaJanela = computed(() => this.analiseDaJanela()?.avisos ?? []);
+  protected readonly idDosAvisos = computed(() =>
+    this.avisosDaJanela().length ? 'avisos-da-retificacao' : null,
+  );
   protected readonly partesAlteradas = computed(() => {
     const partes = this.partesDaAnalise();
     return partes.map((parte) => ({
