@@ -29,14 +29,22 @@ test.describe('Cronograma — matriz DS @ds', () => {
 
   /**
    * O rótulo da ação é longo para a tela estreita: ele quebra em vez de passar da borda do
-   * cartão, que o `.page` corta sem rolagem. Lado a lado com o campo, os dois têm a mesma
-   * altura e a mesma base.
+   * cartão, que o `.page` corta sem rolagem, e a ação cai abaixo do campo. Em qualquer
+   * largura o rótulo fica inteiro dentro da caixa da ação; lado a lado com o campo, os dois
+   * têm a mesma altura e a mesma base.
    */
   test('mantém a ação de acrescentar fase dentro do cartão, na base do campo', async ({ page }) => {
     const medida = await medirAcaoDeAcrescentarFase(page);
 
     expect(medida.direitaDaAcao).toBeLessThanOrEqual(medida.direitaDoCartao + 1);
-    expect(Math.abs(medida.alturaDaAcao - medida.alturaDoCampo)).toBeLessThanOrEqual(1);
+    expect(
+      medida.conteudoDentroDaCaixa,
+      `o rótulo da ação (largura ${medida.larguraDoConteudo} px, altura ${medida.alturaDoConteudo} px) passa da caixa dela (largura ${medida.larguraDaAcao} px, altura ${medida.alturaDaAcao} px)`,
+    ).toBe(true);
+    expect(
+      !medida.ladoALado || Math.abs(medida.alturaDaAcao - medida.alturaDoCampo) <= 1,
+      `altura da ação (${medida.alturaDaAcao} px) e do campo (${medida.alturaDoCampo} px), lado a lado`,
+    ).toBe(true);
     expect(
       !medida.ladoALado || medida.desalinhamentoDaBase <= 1,
       `base da ação e do campo (${medida.desalinhamentoDaBase} px)`,
@@ -267,12 +275,16 @@ test.describe('Cronograma — matriz DS @ds', () => {
   });
 });
 
-/** Ação de acrescentar fase, o campo ao lado dela e a borda do conteúdo do cartão. */
+/** Ação de acrescentar fase, o campo ao lado dela, o rótulo dentro da caixa da ação e a borda do cartão. */
 async function medirAcaoDeAcrescentarFase(page: Page): Promise<{
   direitaDaAcao: number;
   direitaDoCartao: number;
+  larguraDaAcao: number;
   alturaDaAcao: number;
   alturaDoCampo: number;
+  larguraDoConteudo: number;
+  alturaDoConteudo: number;
+  conteudoDentroDaCaixa: boolean;
   ladoALado: boolean;
   desalinhamentoDaBase: number;
 }> {
@@ -284,12 +296,24 @@ async function medirAcaoDeAcrescentarFase(page: Page): Promise<{
     }
     const caixaDaAcao = acao.getBoundingClientRect();
     const caixaDoCampo = campo.getBoundingClientRect();
+    const conteudoDaAcao = document.createRange();
+    conteudoDaAcao.selectNodeContents(acao);
+    const caixaDoConteudo = conteudoDaAcao.getBoundingClientRect();
+    const conteudoDentroDaCaixa =
+      caixaDoConteudo.left >= caixaDaAcao.left - 1 &&
+      caixaDoConteudo.right <= caixaDaAcao.right + 1 &&
+      caixaDoConteudo.top >= caixaDaAcao.top - 1 &&
+      caixaDoConteudo.bottom <= caixaDaAcao.bottom + 1;
     return {
       direitaDaAcao: caixaDaAcao.right,
       direitaDoCartao:
         cartao.getBoundingClientRect().right - parseFloat(getComputedStyle(cartao).paddingRight),
+      larguraDaAcao: caixaDaAcao.width,
       alturaDaAcao: caixaDaAcao.height,
       alturaDoCampo: caixaDoCampo.height,
+      larguraDoConteudo: caixaDoConteudo.width,
+      alturaDoConteudo: caixaDoConteudo.height,
+      conteudoDentroDaCaixa,
       ladoALado: caixaDaAcao.top < caixaDoCampo.bottom,
       desalinhamentoDaBase: Math.abs(caixaDaAcao.bottom - caixaDoCampo.bottom),
     };
