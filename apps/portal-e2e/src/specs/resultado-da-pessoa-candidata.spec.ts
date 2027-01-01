@@ -254,7 +254,7 @@ for (const largura of [1280, 320]) {
     await simularResultados(page, [resultadoDaHabilitacao]);
     await abrirInscricoes(page);
     const apresentar = page.getByRole('link', {
-      name: /^Apresentar recurso ?: Resultado da habilitação, Processo de teste$/,
+      name: /^Apresentar recurso ?: Resultado da habilitação — Preliminar , Processo de teste$/,
     });
     await tabularAte(page, apresentar);
     await page.keyboard.press('Enter');
