@@ -62,9 +62,9 @@ describe('AuthService — serialização de refreshToken', () => {
     ]);
 
     expect(updateToken).toHaveBeenCalledTimes(1);
-    expect(a).toBe(true);
-    expect(b).toBe(true);
-    expect(c).toBe(true);
+    expect(a).toBe('renovado');
+    expect(b).toBe('renovado');
+    expect(c).toBe('renovado');
   });
 
   it('permite novo refresh após a promise em voo resolver', async () => {
@@ -83,7 +83,7 @@ describe('AuthService — serialização de refreshToken', () => {
 
     const result = await service.refreshToken(30);
 
-    expect(result).toBe(false);
+    expect(result).toBe('nao-renovado');
     expect(service.sessaoEncerrada()).toBe(true);
     expect(service.authenticated()).toBe(false);
     expect(logout).not.toHaveBeenCalled();
@@ -104,7 +104,7 @@ describe('AuthService — serialização de refreshToken', () => {
 
     const result = await service.refreshToken(30);
 
-    expect(result).toBe(false);
+    expect(result).toBe('nao-renovado');
     expect(service.sessaoEncerrada()).toBe(false);
     expect(service.authenticated()).toBe(true);
   });
@@ -124,7 +124,10 @@ describe('AuthService — serialização de refreshToken', () => {
     it('muda a cada renovação efetiva do token e não muda quando o token segue válido', async () => {
       marcarComoAutenticado();
       const antes = service.sessao();
-      attachFakeKeycloak(service, { updateToken: async () => false });
+      attachFakeKeycloak(service, {
+        updateToken: async () => false,
+        refreshToken: 'credencial-do-teste',
+      });
 
       await service.refreshToken(30);
       expect(service.sessao()).toBe(antes);

@@ -80,6 +80,8 @@ export {
 
 export { conteudoIgualSemOrdemDeChaves } from './utils/conteudo-igual-sem-ordem-de-chaves';
 
+export { PRAZO_DA_RENOVACAO_SEM_RESPOSTA_MS } from './utils/prazo-de-renovacao';
+
 export {
   campoDoInstante,
   hojeNoFusoInstitucional,

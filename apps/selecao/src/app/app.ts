@@ -49,6 +49,7 @@ import {
       [aberto]="vencimento.aberto()"
       [restanteEmSegundos]="vencimento.restanteEmSegundos()"
       [podeContinuar]="vencimento.situacao() === 'podeContinuar'"
+      [mensagemSemResposta]="vencimento.mensagemSemResposta()"
       (continuar)="vencimento.continuar()"
       (entrar)="vencimento.entrarDeNovo()"
       (dispensar)="vencimento.dispensar()"

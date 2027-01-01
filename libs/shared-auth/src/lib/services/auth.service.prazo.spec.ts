@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type Keycloak from 'keycloak-js';
-import { AuthService } from './auth.service';
+import { AuthService, type ResultadoDaRenovacao } from './auth.service';
 import type { AuthConfig } from '../models/auth-config.model';
 import { espiarCriacaoDoKeycloak } from './auth.service.testing';
 
@@ -23,7 +23,10 @@ interface KeycloakDeTeste {
   timeSkew?: number;
 }
 
-function renovarCom(service: AuthService, keycloak: KeycloakDeTeste): Promise<boolean> {
+function renovarCom(
+  service: AuthService,
+  keycloak: KeycloakDeTeste,
+): Promise<ResultadoDaRenovacao> {
   (service as unknown as { keycloak: KeycloakDeTeste }).keycloak = keycloak;
   return service.refreshToken(30);
 }

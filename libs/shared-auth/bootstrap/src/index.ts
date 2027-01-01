@@ -42,7 +42,10 @@ export type {
 } from '../../src/lib/services/permissoes.service';
 export { PerfisDeAcessoService } from '../../src/lib/services/perfis-de-acesso.service';
 export type { EstadoDosPerfis } from '../../src/lib/services/perfis-de-acesso.service';
-export { RenovacaoDoAcesso } from '../../src/lib/services/renovacao-do-acesso.service';
+export {
+  RenovacaoDoAcesso,
+  RenovacaoSemResposta,
+} from '../../src/lib/services/renovacao-do-acesso.service';
 export { PERMISSAO } from '../../src/lib/permissoes/catalogo';
 export type { CodigoDePermissao, ModuloDePermissao } from '../../src/lib/permissoes/catalogo';
 export type { AceitePendente, AceiteRegistrado } from '../../src/lib/models/aceite-pendente.model';

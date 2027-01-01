@@ -14,6 +14,14 @@ const MILISSEGUNDOS_POR_SEGUNDO = 1000;
 /** Espera antes de tentar de novo quando a renovação não renovou nada. */
 const ESPERA_PARA_TENTAR_DE_NOVO_MS = 15 * MILISSEGUNDOS_POR_SEGUNDO;
 
+/** A renovação do acesso ficou sem resposta do servidor de login no prazo, e o pedido não deve sair. */
+export class RenovacaoSemResposta extends Error {
+  constructor() {
+    super('A renovação do acesso ficou sem resposta do servidor de login.');
+    this.name = 'RenovacaoSemResposta';
+  }
+}
+
 /**
  * Renova o acesso antes de vencer, enquanto a pessoa usa a aplicação. A hora de agir vem dos
  * prazos que o login informou e da antecedência configurada; o temporizador é só um lembrete, e a
@@ -122,7 +130,8 @@ export class RenovacaoDoAcesso {
   /**
    * O acesso para anexar a um pedido. Renova antes, se está para vencer, só quando a pessoa agiu
    * desde que ele foi emitido: pedido automático, como o de uma tela que consulta sozinha, não
-   * adia a sessão. Sem a hora de emissão não há como saber, e vale renovar.
+   * adia a sessão. Sem a hora de emissão não há como saber, e vale renovar. Se o servidor de login
+   * não responder dentro do prazo, lança `RenovacaoSemResposta` e o pedido não sai.
    */
   async acessoParaOPedido(): Promise<string | undefined> {
     if (this.auth.getToken() === undefined) return undefined;
@@ -130,20 +139,21 @@ export class RenovacaoDoAcesso {
     const antecedencia = this.antecedenciaEmSegundos(acesso);
     const pessoaAgiu = acesso === null || this.atividade.houveDesde(acesso.emitidoEm);
     if (pessoaAgiu && this.auth.isTokenExpired(antecedencia)) {
-      await this.auth.refreshToken(antecedencia);
+      const resultado = await this.auth.refreshToken(antecedencia);
+      if (resultado === 'sem-resposta') throw new RenovacaoSemResposta();
     }
     return this.auth.getToken();
   }
 
   /**
-   * Quando a renovação devolve falso, o acesso não mudou: ou o cliente de login não renovou por
-   * estar no limite exato, ou a falha foi passageira. Sem prazo novo nada reagenda sozinho, então
-   * tenta de novo depois de uma espera; se a sessão tiver acabado, a tentativa recebe a recusa e a
-   * encerra.
+   * Quando a renovação não renova, o acesso não mudou: ou o cliente de login não renovou por estar
+   * no limite exato, ou a falha foi passageira, ou o provedor não respondeu a tempo. Sem prazo novo
+   * nada reagenda sozinho, então tenta de novo depois de uma espera; se a sessão tiver acabado, a
+   * tentativa recebe a recusa e a encerra.
    */
   private async renovar(minimaEmSegundos: number): Promise<void> {
-    const renovou = await this.auth.refreshToken(minimaEmSegundos);
-    if (!renovou && this.auth.prazoDoAcesso() !== null) {
+    const resultado = await this.auth.refreshToken(minimaEmSegundos);
+    if (resultado !== 'renovado' && this.auth.prazoDoAcesso() !== null) {
       this.lembrarEm(ESPERA_PARA_TENTAR_DE_NOVO_MS);
     }
   }

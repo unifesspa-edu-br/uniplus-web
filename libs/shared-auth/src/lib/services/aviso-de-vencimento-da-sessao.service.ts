@@ -11,6 +11,11 @@ const ANTECEDENCIA_DO_AVISO_MS = 2 * 60 * 1000;
 /** De quanto em quanto tempo o aviso aberto reconfere o tempo que falta. */
 const INTERVALO_DE_ATUALIZACAO_MS = 30 * 1000;
 const RENOVAR_SEMPRE = -1;
+const TITULO_SEM_RESPOSTA = 'O servidor de login não respondeu.';
+/** Pedir mais tempo ficou sem resposta: o aviso continua aberto para a pessoa tentar de novo. */
+const MENSAGEM_SEM_RESPOSTA_AO_CONTINUAR = `${TITULO_SEM_RESPOSTA} A sessão não foi renovada e continua ativa. Tente de novo em instantes.`;
+/** Entrar de novo ficou sem resposta: nada foi recarregado, então o preenchimento fica na tela. */
+const MENSAGEM_SEM_RESPOSTA_AO_ENTRAR_DE_NOVO = `${TITULO_SEM_RESPOSTA} A sessão não foi reiniciada, e o que você preencheu não se perdeu. Tente de novo em instantes.`;
 
 /** O que a pessoa pode fazer ao ser avisada: pedir mais tempo ou só entrar de novo. */
 export type SituacaoDoAviso = 'podeContinuar' | 'soEntrandoDeNovo';
@@ -30,6 +35,7 @@ export class AvisoDeVencimentoDaSessao {
   private readonly documento = inject(DOCUMENT);
   private readonly _restanteEmMs = signal<number | null>(null);
   private readonly _semMaisTempo = signal(false);
+  private readonly _mensagemSemResposta = signal<string | null>(null);
   private dispensadoAteOVencimento: number | null = null;
   private temporizador: ReturnType<typeof setTimeout> | null = null;
 
@@ -44,6 +50,8 @@ export class AvisoDeVencimentoDaSessao {
       ? 'soEntrandoDeNovo'
       : 'podeContinuar',
   );
+  /** O que houve na última tentativa que ficou sem resposta do login; nulo sem falha ou ao fechar. */
+  readonly mensagemSemResposta = this._mensagemSemResposta.asReadonly();
 
   constructor() {
     effect(() => {
@@ -63,20 +71,30 @@ export class AvisoDeVencimentoDaSessao {
    * oferecendo tentar de novo.
    */
   async continuar(): Promise<void> {
+    this._mensagemSemResposta.set(null);
     const antes = this.auth.prazoDaCredencial()?.venceEm ?? 0;
-    const renovou = await this.auth.refreshToken(RENOVAR_SEMPRE);
+    const resultado = await this.auth.refreshToken(RENOVAR_SEMPRE);
     const depois = this.auth.prazoDaCredencial()?.venceEm ?? 0;
-    if (renovou && depois <= antes) this._semMaisTempo.set(true);
+    if (resultado === 'renovado' && depois <= antes) this._semMaisTempo.set(true);
+    if (resultado === 'sem-resposta') {
+      this._mensagemSemResposta.set(MENSAGEM_SEM_RESPOSTA_AO_CONTINUAR);
+    }
   }
 
   /**
    * Começa uma sessão nova. Se a renovação mostra que esta aplicação ainda está na sessão antiga,
    * encerra-a no provedor; se a sessão já acabou (outra aba entrou de novo antes), só entra, e o
-   * cookie do provedor devolve a pessoa na sessão nova, sem encerrá-la.
+   * cookie do provedor devolve a pessoa na sessão nova, sem encerrá-la. Sem resposta do provedor,
+   * nada é recarregado para não perder o preenchimento.
    */
   async entrarDeNovo(): Promise<void> {
+    this._mensagemSemResposta.set(null);
     const rota = rotaPedida(this.router);
-    await this.auth.refreshToken(RENOVAR_SEMPRE);
+    const resultado = await this.auth.refreshToken(RENOVAR_SEMPRE);
+    if (resultado === 'sem-resposta') {
+      this._mensagemSemResposta.set(MENSAGEM_SEM_RESPOSTA_AO_ENTRAR_DE_NOVO);
+      return;
+    }
     if (this.auth.sessaoEncerrada()) await this.auth.login(rota);
     else await this.auth.encerrarParaEntrarDeNovo(rota);
   }
@@ -117,6 +135,7 @@ export class AvisoDeVencimentoDaSessao {
   private abrirOuManter(prazo: PrazoDaCredencial, restante: number): void {
     if (this.dispensadoAteOVencimento === prazo.venceEm) {
       this._restanteEmMs.set(null);
+      this._mensagemSemResposta.set(null);
       return;
     }
     this._restanteEmMs.set(restante);
@@ -126,6 +145,7 @@ export class AvisoDeVencimentoDaSessao {
   private fechar(): void {
     this._restanteEmMs.set(null);
     this._semMaisTempo.set(false);
+    this._mensagemSemResposta.set(null);
   }
 
   private lembrarEm(esperaEmMs: number): void {

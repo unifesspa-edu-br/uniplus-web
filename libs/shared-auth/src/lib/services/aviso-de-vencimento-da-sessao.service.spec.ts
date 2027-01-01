@@ -17,7 +17,7 @@ function sessaoQueVenceEm(segundos: number, limite: LimiteDaSessao = 'inatividad
 
 function preparar(segundos = 1800, limite: LimiteDaSessao = 'inatividade') {
   const prazoDaCredencial = signal<PrazoDaCredencial | null>(sessaoQueVenceEm(segundos, limite));
-  const refreshToken = vi.fn(async () => true);
+  const refreshToken = vi.fn(async () => 'renovado');
   const login = vi.fn(async () => undefined);
   const encerrarParaEntrarDeNovo = vi.fn(async () => undefined);
   const sessaoEncerrada = vi.fn(() => false);
@@ -140,7 +140,7 @@ describe('AvisoDeVencimentoDaSessao', () => {
     const { aviso, prazoDaCredencial, refreshToken } = preparar(100);
     refreshToken.mockImplementationOnce(async () => {
       prazoDaCredencial.set(sessaoQueVenceEm(1900));
-      return true;
+      return 'renovado';
     });
 
     await aviso.continuar();
@@ -161,11 +161,71 @@ describe('AvisoDeVencimentoDaSessao', () => {
 
   it('continuar que falha, sem renovar, continua oferecendo tentar de novo', async () => {
     const { aviso, refreshToken } = preparar(100);
-    refreshToken.mockResolvedValueOnce(false);
+    refreshToken.mockResolvedValueOnce('nao-renovado');
 
     await aviso.continuar();
 
     expect(aviso.situacao()).toBe('podeContinuar');
+  });
+
+  it('continuar sem resposta do login mantém o aviso aberto e expõe a mensagem', async () => {
+    const { aviso, refreshToken, login, encerrarParaEntrarDeNovo } = preparar(100);
+    refreshToken.mockResolvedValueOnce('sem-resposta');
+
+    await aviso.continuar();
+
+    expect(aviso.aberto()).toBe(true);
+    expect(aviso.situacao()).toBe('podeContinuar');
+    expect(login).not.toHaveBeenCalled();
+    expect(encerrarParaEntrarDeNovo).not.toHaveBeenCalled();
+    expect(aviso.mensagemSemResposta()).toBe(
+      'O servidor de login não respondeu. A sessão não foi renovada e continua ativa. ' +
+        'Tente de novo em instantes.',
+    );
+  });
+
+  it('entrar de novo sem resposta do login não navega, mantém o aviso aberto e expõe a mensagem', async () => {
+    const { aviso, refreshToken, login, encerrarParaEntrarDeNovo } = preparar(100);
+    refreshToken.mockResolvedValueOnce('sem-resposta');
+
+    await aviso.entrarDeNovo();
+
+    expect(aviso.aberto()).toBe(true);
+    expect(login).not.toHaveBeenCalled();
+    expect(encerrarParaEntrarDeNovo).not.toHaveBeenCalled();
+    expect(aviso.mensagemSemResposta()).toBe(
+      'O servidor de login não respondeu. A sessão não foi reiniciada, e o que você preencheu não ' +
+        'se perdeu. Tente de novo em instantes.',
+    );
+  });
+
+  it('limpa a mensagem a cada nova tentativa', async () => {
+    const { aviso, refreshToken } = preparar(100);
+    refreshToken.mockResolvedValueOnce('sem-resposta');
+    await aviso.continuar();
+    expect(aviso.mensagemSemResposta()).not.toBeNull();
+
+    refreshToken.mockResolvedValueOnce('nao-renovado');
+    await aviso.continuar();
+
+    expect(aviso.mensagemSemResposta()).toBeNull();
+  });
+
+  it('limpa a mensagem ao fechar ou dispensar o aviso', async () => {
+    const { aviso, refreshToken, prazoDaCredencial } = preparar(100);
+    refreshToken.mockResolvedValueOnce('sem-resposta');
+    await aviso.continuar();
+
+    prazoDaCredencial.set(null);
+    TestBed.tick();
+    expect(aviso.mensagemSemResposta()).toBeNull();
+
+    prazoDaCredencial.set(sessaoQueVenceEm(100));
+    TestBed.tick();
+    refreshToken.mockResolvedValueOnce('sem-resposta');
+    await aviso.continuar();
+    aviso.dispensar();
+    expect(aviso.mensagemSemResposta()).toBeNull();
   });
 
   it('entrar de novo, com a sessão ainda viva, a encerra para começar outra e volta à rota', async () => {
