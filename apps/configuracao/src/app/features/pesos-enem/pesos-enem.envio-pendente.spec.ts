@@ -73,6 +73,9 @@ describe('PesosEnemPage — envio sem resposta final', () => {
     expect(reenvio.request.body).toEqual(original.request.body);
   }
 
+  const tituloDoAviso = (seletor: string): string =>
+    t.elemento(`${seletor} .alert__title`).textContent?.trim() ?? '';
+
   async function recusarReenviosDaCriacao(): Promise<TestRequest[]> {
     await t.carregarUmaPagina([]);
     await t.abrirCadastroPreenchido();
@@ -125,7 +128,9 @@ describe('PesosEnemPage — envio sem resposta final', () => {
     await t.recarregarCom([]);
 
     t.criacao.abrir();
+    await t.atualizarAplicacao();
 
+    expect(tituloDoAviso('cfg-pesos-enem-formulario')).toBe('Envio sem confirmação');
     expect(t.criacao.erro()).toBe(AVISO_DO_ENVIO_PENDENTE);
     expect(t.gruposDoCadastroDesabilitados()).toEqual([true, false, false, false]);
     const reenvio = await t.reenviarCriacaoPeloModelo();
@@ -174,6 +179,7 @@ describe('PesosEnemPage — envio sem resposta final', () => {
     const original = await salvarSemRespostaNaPrimeira();
     await reabrirEdicaoDaResolucao();
 
+    expect(tituloDoAviso('#grid-pe-bar')).toBe('Envio sem confirmação');
     const linha = t.formularioDaEdicao().controls[0];
     expect(linha?.disabled).toBe(true);
     expect(areaDo(linha, 'MATEMATICA').controls.peso.value).toBe(3);
@@ -196,9 +202,6 @@ describe('PesosEnemPage — envio sem resposta final', () => {
     envios.forEach(confirmarSemCorpo);
     await t.atualizarAplicacao();
   });
-
-  const tituloDoAviso = (seletor: string): string =>
-    t.elemento(`${seletor} .alert__title`).textContent?.trim() ?? '';
 
   it('na criação, sem resposta em nenhum grupo, não afirma que não foram criados', async () => {
     await t.carregarUmaPagina([]);

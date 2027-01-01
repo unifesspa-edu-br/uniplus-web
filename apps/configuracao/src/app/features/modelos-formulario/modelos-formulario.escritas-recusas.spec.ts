@@ -38,7 +38,7 @@ describe('ModelosFormularioPage — recusas e troca de situação', () => {
     });
     await pagina.propagar();
     const alerta = pagina.elemento('ui-alert[variant="danger"]');
-    expect(alerta.querySelector('[role="alert"]')?.textContent?.trim()).toBe(titulo);
+    expect(alerta.querySelector('[role="alert"] .alert__msg')?.textContent?.trim()).toBe(titulo);
   });
 
   it('Enter num campo leva o foco ao botão de salvar e, na falha 500, os dados travam e o envio segue disponível', async () => {

@@ -9,6 +9,7 @@ import {
   SpinnerComponent,
   type LeituraAcompanhada,
 } from '@uniplus/shared-ui/components';
+import { TituloDoAvisoPipe } from '@uniplus/shared-ui/pipes';
 import { acompanharFocoDoEnvio } from '../../shared/foco';
 import {
   LIMITE_DO_CODIGO_DO_MODELO_DE_FORMULARIO,
@@ -25,6 +26,7 @@ import {
     DrawerComponent,
     FalhaDeLeituraDoCampoComponent,
     SpinnerComponent,
+    TituloDoAvisoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './modelo-formulario-criacao.component.html',

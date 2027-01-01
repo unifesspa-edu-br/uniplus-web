@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { FormArray } from '@angular/forms';
-import { MENSAGEM_SEM_RESPOSTA, TITULO_SEM_RESPOSTA } from '@uniplus/shared-core/http';
+import {
+  AVISO_DO_ENVIO_PENDENTE,
+  MENSAGEM_SEM_RESPOSTA,
+  TITULO_ENVIO_SEM_CONFIRMACAO,
+  TITULO_SEM_RESPOSTA,
+} from '@uniplus/shared-core/http';
 
 import { AssinanteFormularioComponent } from './features/assinantes/assinante-formulario.component';
 import { CalendarioFormularioComponent } from './features/calendario-dias-uteis/calendario-formulario.component';
@@ -80,5 +85,9 @@ describe('título do aviso de um envio nos diálogos e formulários avulsos', ()
 
   it.each(AVISOS)('$componente.name: com recusa, mantém "$titulo"', (caso) => {
     expect(titulosDoAviso(caso, RECUSA)).toEqual([caso.titulo]);
+  });
+
+  it.each(AVISOS)('$componente.name: só o aviso, não afirma a recusa', (caso) => {
+    expect(titulosDoAviso(caso, AVISO_DO_ENVIO_PENDENTE)).toEqual([TITULO_ENVIO_SEM_CONFIRMACAO]);
   });
 });
