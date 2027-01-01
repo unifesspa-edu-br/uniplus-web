@@ -241,6 +241,75 @@ describe('Foco após a retirada de arquivo', () => {
     expect(document.activeElement).toBe(host.querySelector('[data-recusa="a1"]'));
   });
 
+  it('move o foco para o próximo arquivo quando o arquivo focado sai da lista', async () => {
+    const primeiro = item();
+    const segundo = item({ id: 'a2' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro, segundo] });
+    botaoDeRemocao(host, 'a1').focus();
+    fixture.componentRef.setInput('itens', [segundo]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(botaoDeRemocao(host, 'a2'));
+  });
+
+  it('foca o último arquivo quando o focado no fim sai da lista', async () => {
+    const primeiro = item();
+    const segundo = item({ id: 'a2' });
+    const { host, fixture } = montarModoControlado({ itens: [primeiro, segundo] });
+    botaoDeRemocao(host, 'a2').focus();
+    fixture.componentRef.setInput('itens', [primeiro]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(botaoDeRemocao(host, 'a1'));
+  });
+
+  it('leva o foco ao botão de anexar quando o último arquivo focado sai da lista', async () => {
+    const { host, fixture } = montarModoControlado({ itens: [item()] });
+    botaoDeRemocao(host, 'a1').focus();
+    fixture.componentRef.setInput('itens', []);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(host.querySelector('.uni-uploader__drop'));
+  });
+
+  it('mantém o foco na linha quando o arquivo em envio troca de id', async () => {
+    const local = item({ id: 'local-1', fase: 'enviando' });
+    const { host, fixture } = montarModoControlado({ itens: [local] });
+    botaoDeRemocao(host, 'local-1').focus();
+    fixture.componentRef.setInput('itens', [{ ...local, id: 'servidor-1' }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(botaoDeRemocao(host, 'servidor-1'));
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).not.toBe(host.querySelector('.uni-uploader__drop'));
+  });
+
+  it('mantém o foco na mesma posição quando o arquivo em envio troca de id entre dois', async () => {
+    const local = item({ id: 'local-1', fase: 'enviando' });
+    const outro = item({ id: 'a2' });
+    const { host, fixture } = montarModoControlado({ itens: [local, outro] });
+    botaoDeRemocao(host, 'local-1').focus();
+    fixture.componentRef.setInput('itens', [{ ...local, id: 'servidor-1' }, outro]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(botaoDeRemocao(host, 'servidor-1'));
+  });
+
+  it('não move o foco quando ele está fora da lista', async () => {
+    const { fixture } = montarModoControlado({ itens: [item()] });
+    const fora = document.createElement('button');
+    document.body.appendChild(fora);
+    try {
+      fora.focus();
+      fixture.componentRef.setInput('itens', []);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(fora);
+    } finally {
+      fora.remove();
+    }
+  });
+
   it('não desloca o foco de outro arquivo quando chega a recusa', async () => {
     const primeiro = item();
     const segundo = item({ id: 'a2' });
