@@ -128,11 +128,13 @@ export function configurarRota() {
 }
 
 export function simularLeitura(estado: unknown) {
+  const idDoRascunho = signal<string | null>(null);
   return {
     provide: RascunhoAbertoService,
     useValue: {
       estado,
-      carregar: vi.fn(),
+      idDoRascunho,
+      carregar: vi.fn((id: string) => idDoRascunho.set(id)),
       revisaoDivergente: signal(false),
       atualizando: signal(false),
       registrarRecusa: vi.fn(),

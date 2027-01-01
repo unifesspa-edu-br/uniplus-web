@@ -1,5 +1,5 @@
 @if (leitura.estado(); as estado) { @switch (estado.tipo) { @case ("carregando") { @if
-(!avisoDaLeituraVisivel()) {
+(!leituraDoDocumento.visivel()) {
 <p role="status">Carregando processo importado…</p>
 } } @case ("sem-revisao") {
 <h1 #titulo tabindex="-1">Processo importado</h1>
@@ -106,7 +106,7 @@
   (corrigido)="documentoCorrigido.set(true)"
 />
 <sel-exclusao-do-rascunho (recarregar)="carregar()" />
-} } @if (avisoDaLeituraVisivel()) {
+} } @if (leituraDoDocumento.visivel()) {
 <ui-falha-de-leitura
   titulo="Não foi possível carregar o processo importado"
   [leitura]="leituraDoDocumento"
