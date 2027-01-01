@@ -38,11 +38,29 @@
             [allowedMimeTypes]="['application/pdf']"
             [maxSizeMb]="10"
             [disabled]="indisponivel()"
+            [selectedFile]="arquivoDoDocumento()"
             [mensagemExterna]="erroDoDocumento()"
             (selectedFileChange)="documentoEscolhido.emit($event)"
+            (escolhaRecusada)="documentoEscolhido.emit(null)"
           />
+          @if (tentativaOferecida()) {
+            <button
+              type="button"
+              class="btn btn--tertiary"
+              [uiIndisponivelPeloMotivo]="motivoDaTentativa()"
+              (click)="tentarDeNovo()"
+            >
+              Tentar de novo
+            </button>
+          }
           @if (enviandoDocumento()) {
-            <p role="status"><ui-spinner spinnerSize="sm" /> Enviando o documento…</p>
+            <p id="cfg-documento-enviando" role="status">
+              <ui-spinner spinnerSize="sm" /> Enviando o documento…
+            </p>
+          } @else if (tentativaOferecida() && indisponivel()) {
+            <p id="cfg-documento-tela-ocupada" role="status">
+              Aguarde a atualização da página para tentar de novo.
+            </p>
           }
         }
       </div>

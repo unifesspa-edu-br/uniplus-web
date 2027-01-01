@@ -54,6 +54,15 @@ export async function assentar(fixture: Assentavel): Promise<void> {
   fixture.detectChanges();
 }
 
+/**
+ * Assenta sem esperar a leitura: quando uma leitura está sem resposta, esperar por ela trava o
+ * teste. Serve para agir com a tela em um estado de espera.
+ */
+export async function assentarSemEsperarLeitura(fixture: Assentavel): Promise<void> {
+  await new Promise((resolver) => setTimeout(resolver));
+  fixture.detectChanges();
+}
+
 export function botao(host: HTMLElement, texto: string): HTMLButtonElement | undefined {
   return [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === texto);
 }
