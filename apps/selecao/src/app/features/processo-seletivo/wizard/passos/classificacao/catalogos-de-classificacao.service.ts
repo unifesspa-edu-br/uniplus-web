@@ -1,7 +1,7 @@
 import { TipoRegraCodigo } from '@uniplus/shared-data/selecao';
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, WritableSignal, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ObservedValueOf, Subscription, catchError, finalize, forkJoin, of } from 'rxjs';
+import { Subscription, catchError, finalize, forkJoin, map, of } from 'rxjs';
 import { ApiResult, coletarPaginas, isApiOk, ProblemI18nService } from '@uniplus/shared-core/http';
 import { acompanharLeitura } from '@uniplus/shared-ui/components';
 import {
@@ -12,6 +12,8 @@ import {
 import { RegraCatalogoDto, RegrasCatalogoApi } from '@uniplus/shared-data/selecao';
 
 import { tituloDoPasso } from '../../shared/titulo-do-passo';
+import { ConsultaDoConjunto } from '../cronograma/catalogos/consulta-do-conjunto';
+import { LeituraDeCatalogo } from '../cronograma/catalogos/leitura-de-catalogo';
 
 const TIPO_REGRA_CALCULO = TipoRegraCodigo.REGRA_CALCULO;
 const TIPO_REGRA_ARREDONDAMENTO = TipoRegraCodigo.REGRA_ARREDONDAMENTO;
@@ -22,39 +24,36 @@ const TIPO_CRITERIO_DESEMPATE = TipoRegraCodigo.CRITERIO_DESEMPATE;
 
 const COMPARADOR_DE_RESOLUCAO = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
 
-function lerCatalogos(
-  lerRegras: (tipo: string) => ReturnType<typeof coletarPaginas<RegraCatalogoDto>>,
+type Regras = ApiResult<readonly RegraCatalogoDto[]>;
+type ParteDaFormula = 'calculo' | 'arredondamento' | 'ordemAlocacao';
+
+/** As regras que a Fórmula escolhe juntas: vêm todas ou nenhuma. */
+function lerRegrasDaFormula(
+  consultas: Readonly<Record<ParteDaFormula, ConsultaDoConjunto<readonly RegraCatalogoDto[]>>>,
 ) {
   return forkJoin({
-    calculo: lerRegras(TIPO_REGRA_CALCULO),
-    arredondamento: lerRegras(TIPO_REGRA_ARREDONDAMENTO),
-    ordemAlocacao: lerRegras(TIPO_REGRA_ORDEM_ALOCACAO),
-    eliminacao: lerRegras(TIPO_REGRA_ELIMINACAO),
-    fada: lerRegras(TIPO_REGRA_FADA),
-    desempate: lerRegras(TIPO_CRITERIO_DESEMPATE),
-  });
+    calculo: consultas.calculo.ler(),
+    arredondamento: consultas.arredondamento.ler(),
+    ordemAlocacao: consultas.ordemAlocacao.ler(),
+  }).pipe(map(reunirRegrasDaFormula));
+}
+
+function reunirRegrasDaFormula(lidas: Record<ParteDaFormula, Regras>) {
+  const { calculo, arredondamento, ordemAlocacao } = lidas;
+  if (!calculo.ok) return calculo;
+  if (!arredondamento.ok) return arredondamento;
+  if (!ordemAlocacao.ok) return ordemAlocacao;
+  const data = {
+    calculo: calculo.data,
+    arredondamento: arredondamento.data,
+    ordemAlocacao: ordemAlocacao.data,
+  };
+  return { ...calculo, data };
 }
 
 interface LeituraDosPesos {
   readonly linhas: ApiResult<readonly PesoAreaEnemDto[]>;
   readonly areas: ApiResult<readonly AreaPesoAreaEnemDto[]> | null;
-}
-
-type CatalogosLidos = ObservedValueOf<ReturnType<typeof lerCatalogos>>;
-
-type CatalogosValidos = {
-  [K in keyof CatalogosLidos]: Extract<CatalogosLidos[K], { ok: true }>;
-};
-
-function catalogosValidos(catalogos: CatalogosLidos): catalogos is CatalogosValidos {
-  return (
-    isApiOk(catalogos.calculo) &&
-    isApiOk(catalogos.arredondamento) &&
-    isApiOk(catalogos.ordemAlocacao) &&
-    isApiOk(catalogos.eliminacao) &&
-    isApiOk(catalogos.fada) &&
-    isApiOk(catalogos.desempate)
-  );
 }
 
 /**
@@ -89,15 +88,15 @@ export class CatalogosDeClassificacao {
   readonly regrasFada = signal<readonly RegraCatalogoDto[]>([]);
   readonly criteriosDesempate = signal<readonly RegraCatalogoDto[]>([]);
 
-  readonly carregando = signal(true);
-  readonly erro = signal<string | null>(null);
-  /** A leitura dos seis catálogos de regras, uma só para os passos que os usam. */
-  readonly leitura = acompanharLeitura({
-    falha: this.erro,
-    pendente: this.carregando,
-    recarregar: () => this.carregar(),
-    destino: tituloDoPasso,
-  });
+  /** Cada passo acompanha só a leitura das regras que usa: a falha de uma não atinge os outros. */
+  readonly formula = this.acompanhar(this.leituraDaFormula());
+  readonly eliminacao = this.acompanhar(
+    this.leituraDoTipo(TIPO_REGRA_ELIMINACAO, this.regrasEliminacao),
+  );
+  readonly fada = this.acompanhar(this.leituraDoTipo(TIPO_REGRA_FADA, this.regrasFada));
+  readonly desempate = this.acompanhar(
+    this.leituraDoTipo(TIPO_CRITERIO_DESEMPATE, this.criteriosDesempate),
+  );
 
   /** As linhas vivas do cadastro de Peso por Área — uma por resolução e grupo de área. */
   readonly pesosAreaEnem = signal<readonly PesoAreaEnemDto[]>([]);
@@ -131,44 +130,52 @@ export class CatalogosDeClassificacao {
   private areasLidas = false;
   private areasBuscando = false;
 
-  /**
-   * Já buscou, ou está buscando. Fórmula, Eliminação, FADA e Desempate pedem
-   * o carregamento ao nascer; sem a guarda, cada abertura do editor faria a
-   * mesma rodada de requisições quatro vezes.
-   */
-  private buscaIniciada = false;
+  private consultasDaFormula() {
+    return {
+      calculo: this.consultaDoTipo(TIPO_REGRA_CALCULO),
+      arredondamento: this.consultaDoTipo(TIPO_REGRA_ARREDONDAMENTO),
+      ordemAlocacao: this.consultaDoTipo(TIPO_REGRA_ORDEM_ALOCACAO),
+    };
+  }
 
-  carregar(): void {
-    if (this.buscaIniciada) return;
-    this.buscaIniciada = true;
-    this.carregando.set(true);
-    this.erro.set(null);
+  private leituraDaFormula() {
+    const consultas = this.consultasDaFormula();
+    return new LeituraDeCatalogo({
+      buscar: () => lerRegrasDaFormula(consultas),
+      aplicar: (regras) => {
+        Object.values(consultas).forEach((consulta) => consulta.esquecer());
+        this.regrasCalculo.set(regras.calculo);
+        this.regrasArredondamento.set(regras.arredondamento);
+        this.regrasOrdemAlocacao.set(regras.ordemAlocacao);
+      },
+    });
+  }
 
-    lerCatalogos((tipo) => this.lerRegras(tipo))
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (resultados) => this.guardarCatalogos(resultados),
-        error: (erro: unknown) => this.anunciarErro(erro),
-      });
+  private leituraDoTipo(tipo: string, regras: WritableSignal<readonly RegraCatalogoDto[]>) {
+    return new LeituraDeCatalogo({
+      buscar: () => this.lerRegras(tipo),
+      aplicar: (lidas) => regras.set(lidas),
+    });
+  }
+
+  private consultaDoTipo(tipo: string) {
+    return new ConsultaDoConjunto(() => this.lerRegras(tipo));
   }
 
   private lerRegras(tipo: string) {
     return coletarPaginas((cursor) => this.regrasApi.listar({ tipo, cursor }));
   }
 
-  private guardarCatalogos(resultados: CatalogosLidos): void {
-    if (!catalogosValidos(resultados)) {
-      this.anunciarErro(Object.values(resultados).find((item) => !item.ok));
-      return;
-    }
-    const { calculo, arredondamento, ordemAlocacao, eliminacao, fada, desempate } = resultados;
-    this.regrasCalculo.set(calculo.data);
-    this.regrasArredondamento.set(arredondamento.data);
-    this.regrasOrdemAlocacao.set(ordemAlocacao.data);
-    this.regrasEliminacao.set(eliminacao.data);
-    this.regrasFada.set(fada.data);
-    this.criteriosDesempate.set(desempate.data);
-    this.carregando.set(false);
+  private acompanhar<T>(catalogo: LeituraDeCatalogo<T>) {
+    const { carregando, erro } = catalogo;
+    const carregar = () => catalogo.carregar();
+    const leitura = acompanharLeitura({
+      falha: erro,
+      pendente: carregando,
+      recarregar: carregar,
+      destino: tituloDoPasso,
+    });
+    return { carregando, erro, carregar, leitura };
   }
 
   /** Lê o cadastro para a `marca` informada, se nenhuma leitura dela, ou posterior, já foi pedida. */
@@ -309,13 +316,5 @@ export class CatalogosDeClassificacao {
     this.aoLerPendentes.length = 0;
     this.pesosErro.set(this.problemI18n.mensagemDaFalha(erro));
     this.pesosCarregando.set(false);
-  }
-
-  private anunciarErro(erro: unknown): void {
-    // Libera a guarda: o que impediu a rodada anterior pode ter passado, e a
-    // tela precisa de um caminho de volta que não seja recarregar a página.
-    this.buscaIniciada = false;
-    this.erro.set(this.problemI18n.mensagemDaFalha(erro));
-    this.carregando.set(false);
   }
 }

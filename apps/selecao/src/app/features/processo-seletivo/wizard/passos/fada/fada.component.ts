@@ -146,7 +146,7 @@ export class FadaPassoComponent {
     });
     this.sincronizarAplicacao();
 
-    this.catalogos.carregar();
+    this.catalogos.fada.carregar();
     this.catalogoDeDados.carregar();
   }
 

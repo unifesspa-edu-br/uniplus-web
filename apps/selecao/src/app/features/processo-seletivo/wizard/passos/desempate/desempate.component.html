@@ -7,10 +7,10 @@
   }
 </p>
 @if (!store.emConsulta()) {
-  @if (catalogos.carregando()) {
+  @if (catalogos.desempate.carregando()) {
     <span class="sr-only" [id]="idDoCarregamento">{{ textoDoCarregamento }}</span>
   }
-  <ui-falha-de-leitura titulo="Catálogos de regras" [leitura]="catalogos.leitura" />
+  <ui-falha-de-leitura titulo="Catálogos de regras" [leitura]="catalogos.desempate.leitura" />
 }
 
 @if (!store.emConsulta() && areas.temCriterioPorArea()) {

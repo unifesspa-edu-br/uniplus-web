@@ -105,12 +105,21 @@ function montar(
   };
 }
 
+function leiturasDeRegras({ formula, eliminacao, fada, desempate }: CatalogosDeClassificacao) {
+  return [formula, eliminacao, fada, desempate];
+}
+
+/** Os quatro passos pedindo, cada um, as regras que usa. */
+function carregarTudo(servico: CatalogosDeClassificacao): void {
+  leiturasDeRegras(servico).forEach((regras) => regras.carregar());
+}
+
 describe('CatalogosDeClassificacao', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
   it('carrega os seis tipos de regra por `tipo`, cada um na sua própria consulta', () => {
     const { servico, listar } = montar();
-    servico.carregar();
+    carregarTudo(servico);
 
     expect(servico.regrasCalculo().map((r) => r.codigo)).toEqual(['FORMULA_MEDIA_PONDERADA']);
     expect(servico.regrasArredondamento().map((r) => r.codigo)).toEqual(['PRECISAO_TRUNCAR']);
@@ -120,7 +129,12 @@ describe('CatalogosDeClassificacao', () => {
     expect(servico.regrasEliminacao().map((r) => r.codigo)).toEqual(['ELIMINACAO_ZERO_EM_AREA']);
     expect(servico.regrasFada().map((r) => r.codigo)).toEqual(['BONUS-MULTIPLICATIVO']);
     expect(servico.criteriosDesempate().map((r) => r.codigo)).toEqual(['DESEMPATE_MAIOR_IDADE']);
-    expect(servico.carregando()).toBe(false);
+    expect(leiturasDeRegras(servico).map((regras) => regras.carregando())).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
 
     const tiposPedidos = listar.mock.calls.map(([query]: [RegrasCatalogoQuery]) => query.tipo);
     expect(new Set(tiposPedidos)).toEqual(
@@ -137,8 +151,8 @@ describe('CatalogosDeClassificacao', () => {
 
   it('não repete a busca quando dois passos pedem o carregamento', () => {
     const { servico, listar } = montar();
-    servico.carregar();
-    servico.carregar();
+    carregarTudo(servico);
+    carregarTudo(servico);
 
     expect(listar).toHaveBeenCalledTimes(6);
   });
@@ -151,20 +165,40 @@ describe('CatalogosDeClassificacao', () => {
     );
     const { servico } = montar(listar);
 
-    servico.carregar();
+    carregarTudo(servico);
 
-    expect(servico.erro()).toBeTruthy();
-    expect(servico.carregando()).toBe(false);
+    expect(servico.fada.erro()).toBeTruthy();
+    expect(servico.fada.carregando()).toBe(false);
+    expect(leiturasDeRegras(servico).filter((regras) => regras.erro() !== null)).toHaveLength(1);
 
-    servico.carregar();
-    expect(listar).toHaveBeenCalledTimes(12);
+    carregarTudo(servico);
+    expect(listar).toHaveBeenCalledTimes(7);
+    expect(listar.mock.calls.at(-1)?.[0].tipo).toBe(TipoRegraCodigo.REGRA_FADA);
+  });
+
+  it('na Fórmula, pede de novo só a lista que falhou e aplica as três', () => {
+    const listar = vi.fn((query: RegrasCatalogoQuery) => pagina(POR_TIPO[query.tipo ?? ''] ?? []));
+    listar.mockImplementationOnce((query) => pagina(POR_TIPO[query.tipo ?? ''] ?? []));
+    listar.mockImplementationOnce(() => throwError(() => new Error('falhou')));
+    const { servico } = montar(listar);
+    servico.formula.carregar();
+    expect(servico.formula.erro()).toBeTruthy();
+    expect(servico.regrasCalculo()).toEqual([]);
+    const falha = listar.mock.calls[1][0].tipo;
+    listar.mockClear();
+
+    servico.formula.carregar();
+
+    expect(listar.mock.calls.map(([query]) => query.tipo)).toContain(falha);
+    expect(listar.mock.calls.map(([query]) => query.tipo)).not.toContain('REGRA_CALCULO');
+    expect(servico.regrasCalculo().map((r) => r.codigo)).toEqual(['FORMULA_MEDIA_PONDERADA']);
   });
 
   describe('cadastro de Peso por Área', () => {
     it('não lê o cadastro até alguém precisar dele, e lê uma vez só', () => {
       const { servico, listarPesos } = montar();
 
-      servico.carregar();
+      carregarTudo(servico);
       expect(listarPesos).not.toHaveBeenCalled();
 
       servico.garantirPesosAreaEnem(0);

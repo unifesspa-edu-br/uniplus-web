@@ -52,7 +52,7 @@ function conferirCampos(montagem: Montagem, desabilitados: readonly string[]): v
 }
 
 function carregarCatalogos(montagem: Montagem): void {
-  catalogos().carregando.set(true);
+  catalogos().formula.carregando.set(true);
   montagem.fixture.detectChanges();
 }
 

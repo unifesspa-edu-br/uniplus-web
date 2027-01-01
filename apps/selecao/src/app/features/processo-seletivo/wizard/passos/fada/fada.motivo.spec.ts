@@ -99,7 +99,7 @@ describe('Motivo da edição parada no FADA', () => {
   });
 
   function iniciarCarregamentos(): void {
-    TestBed.inject(CatalogosDeClassificacao).carregando.set(true);
+    TestBed.inject(CatalogosDeClassificacao).fada.carregando.set(true);
     passo.basesLegais.carregando.set(true);
   }
 

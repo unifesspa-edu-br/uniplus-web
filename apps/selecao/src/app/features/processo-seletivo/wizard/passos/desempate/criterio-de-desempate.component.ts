@@ -57,7 +57,7 @@ export class CriterioDeDesempateComponent {
   protected readonly descricaoDaRegra = computed(() =>
     idsDeDescricao(
       this.idDaRecusa('regra'),
-      this.catalogos.carregando() ? ID_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS : null,
+      this.catalogos.desempate.carregando() ? ID_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS : null,
     ),
   );
   protected readonly store = inject(ProcessoSeletivoStore);

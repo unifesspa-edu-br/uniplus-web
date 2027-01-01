@@ -3,7 +3,7 @@
   e "não aplica" é uma resposta válida.
 </p>
 @if (!store.emConsulta()) {
-  <ui-falha-de-leitura titulo="Catálogos de regras" [leitura]="catalogos.leitura" />
+  <ui-falha-de-leitura titulo="Catálogos de regras" [leitura]="catalogos.fada.leitura" />
   <ui-falha-de-leitura
     titulo="Bases legais do Fator de Atenuação"
     [leitura]="basesLegais.leituraDasBasesLegais"
@@ -95,11 +95,11 @@
                 </option>
               }
             </select>
-            @if (catalogos.carregando()) {
+            @if (catalogos.fada.carregando()) {
               <span
                 class="field__hint"
                 [id]="ids.regrasCarregando"
-                [uiIndicadorDaLeitura]="catalogos.leitura"
+                [uiIndicadorDaLeitura]="catalogos.fada.leitura"
                 >{{ textoDasRegras }}</span
               >
             }

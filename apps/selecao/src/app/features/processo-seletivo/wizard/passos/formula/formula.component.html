@@ -3,7 +3,7 @@
   próximo passo.
 </p>
 @if (!store.emConsulta()) {
-  <ui-falha-de-leitura titulo="Catálogos de regras" [leitura]="catalogos.leitura" />
+  <ui-falha-de-leitura titulo="Catálogos de regras" [leitura]="catalogos.formula.leitura" />
 }
 <div class="step-card">
   @if (store.emConsulta()) {
@@ -36,7 +36,7 @@
       }
     </div>
   } @else {
-    @if (catalogos.carregando()) {
+    @if (catalogos.formula.carregando()) {
       <p class="field__hint" [id]="idsDosMotivos.carregando">
         {{ textoDoCarregamentoDosCatalogos }}
       </p>

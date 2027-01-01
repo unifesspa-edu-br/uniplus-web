@@ -5,6 +5,7 @@ import { idsDeDescricao } from '@uniplus/shared-utils';
 
 import { RecusaAnunciadaComponent } from '../../shared/recusas/recusa-anunciada.component';
 import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { ID_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS } from '../../shared/motivo-da-indisponibilidade/texto-do-carregamento-dos-catalogos-de-regras';
 import { NOME_DO_PASSO_DA_FORMULA } from '../../processo-seletivo.data';
 import type { RegraEliminacaoConfigurada } from '../../processo-seletivo.models';
 import { ProcessoSeletivoStore } from '../../processo-seletivo.store';
@@ -28,6 +29,9 @@ import {
   type QuadroDoCorte,
 } from './regras-de-eliminacao';
 
+/** O Desempate usa o mesmo aviso de carga e fica no DOM ao mesmo tempo: o id não pode repetir. */
+export const ID_DO_CARREGAMENTO_NA_ELIMINACAO = `${ID_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS}-eliminacao`;
+
 /**
  * Uma regra de eliminação em edição: a escolha da regra e os campos que ela usa — a etapa e a nota
  * mínima, ou a área do ENEM e o corte. Trocar de regra apaga o que a nova não usa, e a recusa do
@@ -44,7 +48,7 @@ export class RegraDeEliminacaoComponent {
   protected readonly store = inject(ProcessoSeletivoStore);
   protected readonly paradaDaEdicao = paradaDaEdicaoDoPasso();
   protected readonly nomeDoPassoDaFormula = NOME_DO_PASSO_DA_FORMULA;
-  private readonly catalogos = inject(CatalogosDeClassificacao);
+  protected readonly catalogos = inject(CatalogosDeClassificacao);
   private readonly gravacao = inject(GravacaoDaClassificacao);
 
   /** A posição da regra na lista, que também compõe os ids dos campos. */
@@ -87,8 +91,11 @@ export class RegraDeEliminacaoComponent {
   protected readonly recusasDaRegra = computed<readonly RecusaDoCampo[]>(() =>
     this.gravacao.recusasDoControle(`regraEliminacao.${this.indice()}`),
   );
-  protected readonly idDaRecusaDaRegra = computed(() =>
-    this.recusasDaRegra().length > 0 ? `elim-regra-erro-${this.indice()}` : null,
+  protected readonly descricaoDaRegra = computed(() =>
+    idsDeDescricao(
+      this.recusasDaRegra().length > 0 ? `elim-regra-erro-${this.indice()}` : null,
+      this.catalogos.eliminacao.carregando() ? ID_DO_CARREGAMENTO_NA_ELIMINACAO : null,
+    ),
   );
 
   protected recusaDoCampo(campo: CampoDaRegra): string | null {

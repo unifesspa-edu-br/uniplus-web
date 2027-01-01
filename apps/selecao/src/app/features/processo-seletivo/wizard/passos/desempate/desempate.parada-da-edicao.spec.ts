@@ -121,7 +121,7 @@ describe('Desempate com a edição parada', () => {
 
   it('anuncia uma única vez o carregamento dos catálogos para todos os critérios', () => {
     const catalogos = TestBed.inject(CatalogosDeClassificacao);
-    catalogos.carregando.set(true);
+    catalogos.desempate.carregando.set(true);
     passo.fixture.detectChanges();
     const raiz = passo.fixture.nativeElement as HTMLElement;
     expect(raiz.querySelectorAll('#desemp-catalogos-carregando')).toHaveLength(1);
@@ -133,7 +133,7 @@ describe('Desempate com a edição parada', () => {
         anuncio.id,
       );
     }
-    catalogos.carregando.set(false);
+    catalogos.desempate.carregando.set(false);
     passo.fixture.detectChanges();
     expect(raiz.querySelector('#desemp-catalogos-carregando')).toBeNull();
   });

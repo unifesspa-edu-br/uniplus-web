@@ -15,6 +15,7 @@ import type { ConfirmacaoDeGravacao } from '../../passo-do-wizard';
 import { provePassoDoWizard } from '../../passo-do-wizard';
 import { focarAposRenderizar } from '../../shared/foco-apos-renderizar';
 import { paradaDaEdicaoDoPasso } from '../../shared/motivo-da-indisponibilidade/parada-da-edicao-do-passo';
+import { TEXTO_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS } from '../../shared/motivo-da-indisponibilidade/texto-do-carregamento-dos-catalogos-de-regras';
 import { LeituraDoCadastroDePesos } from '../classificacao/leitura-do-cadastro-de-pesos.service';
 import { CatalogosDeClassificacao } from '../classificacao/catalogos-de-classificacao.service';
 import {
@@ -25,7 +26,10 @@ import {
 import { CatalogoDeTiposDeEtapa } from '../cronograma/catalogos/catalogo-de-tipos-de-etapa.service';
 import { declaraNotaDoEnem } from '../cronograma/regras-da-etapa';
 import { GravacaoDaClassificacao } from '../classificacao/gravacao-da-classificacao.service';
-import { RegraDeEliminacaoComponent } from './regra-de-eliminacao.component';
+import {
+  ID_DO_CARREGAMENTO_NA_ELIMINACAO,
+  RegraDeEliminacaoComponent,
+} from './regra-de-eliminacao.component';
 import {
   REGRA_ELIMINACAO_VAZIA,
   leituraDaRegra,
@@ -65,10 +69,12 @@ export class EliminacaoPassoComponent {
   private readonly gravacao = inject(GravacaoDaClassificacao);
 
   constructor() {
-    this.catalogos.carregar();
+    this.catalogos.eliminacao.carregar();
   }
 
   protected readonly nomeDoPassoDaFormula = NOME_DO_PASSO_DA_FORMULA;
+  protected readonly idDoCarregamento = ID_DO_CARREGAMENTO_NA_ELIMINACAO;
+  protected readonly textoDoCarregamento = TEXTO_DO_CARREGAMENTO_DOS_CATALOGOS_DE_REGRAS;
 
   readonly usaFormulaLocal = computed(() =>
     classificacaoUsaFormulaLocal(this.store.draft().classificacao.regraCalculoCodigo),

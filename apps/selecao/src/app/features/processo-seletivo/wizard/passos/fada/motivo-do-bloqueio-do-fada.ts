@@ -17,7 +17,7 @@ export function bloqueiosDosCatalogosDoFada(
 ) {
   const edicao = razaoDaEdicaoParada(parada.parada, parada.idDoMotivo);
   const ids = IDS_DO_MOTIVO_DO_FADA;
-  const regras = { ativa: catalogos.carregando, valor: ids.regrasCarregando };
+  const regras = { ativa: catalogos.fada.carregando, valor: ids.regrasCarregando };
   const bases = { ativa: basesLegais.carregando, valor: ids.basesLegaisCarregando };
   return {
     regra: bloqueioComMotivo([edicao, regras]),

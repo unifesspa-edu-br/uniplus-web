@@ -96,7 +96,7 @@ describe('FADA: acessibilidade', () => {
   it('associa os seletores aos avisos de carregamento e mantém a acessibilidade', async () => {
     const { fixture } = paginaDoFada();
     const injector = fixture.debugElement.query(By.directive(FadaPassoComponent)).injector;
-    injector.get(CatalogosDeClassificacao).carregando.set(true);
+    injector.get(CatalogosDeClassificacao).fada.carregando.set(true);
     injector.get(BasesLegaisDoFada).carregando.set(true);
     fixture.detectChanges();
     const pagina = fixture.nativeElement as HTMLElement;
