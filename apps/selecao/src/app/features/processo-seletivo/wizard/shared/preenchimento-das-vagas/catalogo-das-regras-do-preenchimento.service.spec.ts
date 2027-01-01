@@ -80,7 +80,7 @@ describe('CatalogoDasRegrasDoPreenchimento', () => {
     catalogo.carregar();
     expect(catalogo.situacao()).toBe('carregando');
     listar.mockReturnValue(of(apiOk([], 200, headers)));
-    catalogo.carregar();
+    catalogo.recarregar();
     resposta.next(apiOk([{ codigo: 'ANTIGA' } as RegraCatalogoDto], 200, headers));
     resposta.complete();
     expect(catalogo.situacao()).toBe('pronta');

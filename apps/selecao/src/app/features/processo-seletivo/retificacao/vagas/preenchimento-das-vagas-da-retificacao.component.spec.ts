@@ -22,6 +22,7 @@ import type { RecusaOrdenada } from '../../wizard/shared/recusas/ordem-das-recus
 const aberta = signal(false);
 const situacao = signal<'pronta' | 'falhou'>('pronta');
 const regras = signal<RegraCatalogoDto[]>([]);
+const recarregar = vi.fn();
 const ocupacao = {
   codigo: 'O',
   versao: '1',
@@ -39,6 +40,7 @@ beforeEach(() => {
   aberta.set(false);
   situacao.set('pronta');
   regras.set([]);
+  recarregar.mockReset();
   TestBed.configureTestingModule({
     providers: [
       RetificacaoEmEdicao,
@@ -59,7 +61,7 @@ beforeEach(() => {
         PreenchimentoDasVagasDaRetificacao,
         {
           provide: CatalogoDasRegrasDoPreenchimento,
-          useValue: { regras, situacao, carregar: vi.fn() },
+          useValue: { regras, situacao, carregar: vi.fn(), recarregar },
         },
         {
           provide: RegrasDeDistribuicaoDoDocumento,
@@ -212,7 +214,7 @@ it.each([false, true])(
   },
 );
 
-function montar(modalidades: string[]): HTMLElement {
+function abrirTela(modalidades: string[]) {
   const documento = {
     distribuicaoVagas: [{ modalidades: modalidades.map((codigo) => ({ codigo })) }],
   } as unknown as DocumentoDaConfiguracao;
@@ -224,7 +226,11 @@ function montar(modalidades: string[]): HTMLElement {
   });
   const fixture = TestBed.createComponent(PreenchimentoDasVagasDaRetificacaoComponent);
   fixture.detectChanges();
-  return fixture.nativeElement as HTMLElement;
+  return fixture;
+}
+
+function montar(modalidades: string[]): HTMLElement {
+  return abrirTela(modalidades).nativeElement as HTMLElement;
 }
 
 it('oculta a seção quando não há modalidades ofertadas', () => {
@@ -243,6 +249,25 @@ it('explica a indisponibilidade da gravação para distribuição institucional 
 it('oferece nova tentativa quando o catálogo falha', () => {
   situacao.set('falhou');
   expect(montar(['A']).textContent).toContain('Carregar de novo');
+});
+
+it('pede as regras de novo ao clicar e mostra o conteúdo quando a leitura volta', () => {
+  situacao.set('falhou');
+  recarregar.mockImplementation(() => {
+    situacao.set('pronta');
+    regras.set([ocupacao, quadro]);
+  });
+  const fixture = abrirTela(['A']);
+  const botao = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+  expect(botao.textContent).toContain('Carregar de novo');
+  expect(fixture.nativeElement.textContent).toContain(
+    'Não foi possível carregar as regras do preenchimento das vagas.',
+  );
+  botao.click();
+  fixture.detectChanges();
+  expect(recarregar).toHaveBeenCalledOnce();
+  expect(fixture.nativeElement.textContent).toContain('Regras de preenchimento');
+  expect(fixture.nativeElement.querySelector('button')).toBeNull();
 });
 
 it.each([

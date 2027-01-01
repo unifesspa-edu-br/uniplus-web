@@ -184,7 +184,11 @@ export class CatalogosDeDistribuicao {
     return this.detalheDaOferta().get(ofertaCursoId) ?? '';
   }
 
+  private buscaIniciada = false;
+
   carregar(): void {
+    if (this.buscaIniciada) return;
+    this.buscaIniciada = true;
     this.carregando.set(true);
     this.erro.set(null);
 
@@ -236,6 +240,7 @@ export class CatalogosDeDistribuicao {
   }
 
   private anunciarErro(mensagem = this.textos.semResposta().title): void {
+    this.buscaIniciada = false;
     this.erro.set(mensagem);
     this.carregando.set(false);
   }

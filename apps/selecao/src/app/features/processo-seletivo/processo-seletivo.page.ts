@@ -58,6 +58,8 @@ import { VocabulariosDaRegra } from './wizard/shared/deliberacao/vocabularios-da
 import { FormularioPassoComponent } from './wizard/passos/formulario/formulario.component';
 import { LeituraDoCadastroDePesos } from './wizard/passos/classificacao/leitura-do-cadastro-de-pesos.service';
 import { CatalogosDeClassificacao } from './wizard/passos/classificacao/catalogos-de-classificacao.service';
+import { CatalogosDeDistribuicao } from './wizard/passos/vagas/catalogos-de-distribuicao.service';
+import { CatalogoDasRegrasDoPreenchimento } from './wizard/shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { GravacaoDasEdicoes } from './wizard/passos/classificacao/gravacao-das-edicoes.service';
 import { GravacaoDaClassificacao } from './wizard/passos/classificacao/gravacao-da-classificacao.service';
 import { FormulaPassoComponent } from './wizard/passos/formula/formula.component';
@@ -129,6 +131,8 @@ import { avisarAoFecharAJanelaEnquanto } from './wizard/shared/aviso-ao-fechar-a
     ...CATALOGOS_DO_CRONOGRAMA,
     GravacaoDosCamposPressupostos,
     CatalogosDeClassificacao,
+    CatalogosDeDistribuicao,
+    CatalogoDasRegrasDoPreenchimento,
     GravacaoDaClassificacao,
     GravacaoDasEdicoes,
     LeituraDoCadastroDePesos,

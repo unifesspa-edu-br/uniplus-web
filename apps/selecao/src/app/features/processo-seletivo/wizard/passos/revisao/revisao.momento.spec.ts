@@ -15,6 +15,14 @@ import {
   type CenarioDaRevisao,
 } from './revisao.testing';
 
+function situar(
+  catalogo: CatalogoDasRegrasDoPreenchimento,
+  situacao: 'carregando' | 'falhou' | 'pronta',
+): void {
+  catalogo.leitura.carregando.set(situacao === 'carregando');
+  catalogo.leitura.erro.set(situacao === 'falhou' ? 'Falha ao ler as regras.' : null);
+}
+
 const aviso = 'Escolha a regra do momento do remanejamento.';
 const regra = {
   codigo: 'momento',
@@ -41,7 +49,7 @@ describe('aviso do momento na Revisão', () => {
     catalogo = cenario.fixture.debugElement.injector.get(CatalogoDasRegrasDoPreenchimento);
     gravarSemARegra(cenario);
     catalogo.regras.set([regra]);
-    catalogo.situacao.set('pronta');
+    situar(catalogo, 'pronta');
   });
 
   function texto(): string {
@@ -67,7 +75,7 @@ describe('aviso do momento na Revisão', () => {
     expect(texto()).not.toContain(aviso);
   });
   it.each(['carregando', 'falhou'] as const)('não mostra com catálogo %s', (situacao) => {
-    catalogo.situacao.set(situacao);
+    situar(catalogo, situacao);
     expect(texto()).not.toContain(aviso);
   });
 });

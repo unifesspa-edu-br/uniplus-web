@@ -28,6 +28,8 @@ import {
 } from '../../shared/formulario-do-servidor.testing';
 import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.service';
 import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
+import { CatalogosDeDistribuicao } from './catalogos-de-distribuicao.service';
+import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import {
   recusaComReferencia,
   REFERENCIA_DA_RECUSA_DE_TESTE,
@@ -75,6 +77,8 @@ describe('VagasPassoComponent — perguntas das modalidades ofertadas', () => {
         GravacaoDoProcesso,
         CatalogoDeDados,
         GravacaoDosCamposPressupostos,
+        CatalogosDeDistribuicao,
+        CatalogoDasRegrasDoPreenchimento,
         { provide: PUBLICACOES_BASE_PATH, useValue: BASE },
         provideHttpClient(withInterceptors([apiResultInterceptor, ACEITA_AS_OPCOES])),
         provideHttpClientTesting(),

@@ -80,7 +80,6 @@ function contagemEmTexto(quantidade: number, singular: string, plural: string): 
   providers: [
     provePassoDoWizard(RevisaoPassoComponent),
     ...PROVIDERS_DA_PUBLICACAO,
-    CatalogoDasRegrasDoPreenchimento,
     LeituraDoAtoPublicado,
   ],
 })

@@ -19,6 +19,8 @@ import { ReleituraDoSnapshot } from '../../shared/releitura-do-snapshot.service'
 import { GravacaoDosCamposPressupostos } from '../../shared/campos-pressupostos.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { CatalogoDeDados } from '../cronograma/catalogos/catalogo-de-dados.service';
+import { CatalogosDeDistribuicao } from './catalogos-de-distribuicao.service';
+import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { VagasPassoComponent } from './vagas.component';
 import { regrasDoPreenchimento } from './regras-do-preenchimento.testing';
 import { quantidadeSimulada, simulada } from './simulacao.testing';
@@ -46,6 +48,8 @@ function servicosDoPasso(): Provider[] {
     GravacaoDoProcesso,
     CatalogoDeDados,
     GravacaoDosCamposPressupostos,
+    CatalogosDeDistribuicao,
+    CatalogoDasRegrasDoPreenchimento,
   ];
 }
 

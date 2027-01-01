@@ -115,7 +115,7 @@ export class PreenchimentoDasVagasDoPassoComponent {
 
   protected recarregarCatalogo(): void {
     if (this.parada.parada()) return;
-    this.catalogo.carregar();
+    this.catalogo.recarregar();
   }
 
   protected converter(recusas: readonly RecusaDaEscolha[]): RecusaDoCampo[] {

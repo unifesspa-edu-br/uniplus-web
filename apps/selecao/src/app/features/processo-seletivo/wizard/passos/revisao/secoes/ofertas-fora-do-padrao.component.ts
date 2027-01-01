@@ -12,7 +12,6 @@ import { ofertasForaDoPadrao } from '../../vagas/diferencas-do-padrao';
   selector: 'sel-ofertas-fora-do-padrao-na-revisao',
   templateUrl: './ofertas-fora-do-padrao.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [CatalogosDeDistribuicao],
 })
 export class OfertasForaDoPadraoNaRevisaoComponent {
   private readonly store = inject(ProcessoSeletivoStore);

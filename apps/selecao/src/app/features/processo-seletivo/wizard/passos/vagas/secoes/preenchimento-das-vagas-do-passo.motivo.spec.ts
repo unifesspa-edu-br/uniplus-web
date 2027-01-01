@@ -93,7 +93,7 @@ describe('Motivo da indisponibilidade', () => {
     const catalogo = TestBed.inject(CatalogoDasRegrasDoPreenchimento);
     vi.spyOn(catalogo, 'situacao').mockReturnValue(situacao);
     const carregar = vi.fn();
-    Object.assign(catalogo, { carregar });
+    Object.assign(catalogo, { carregar, recarregar: carregar });
     p.fixture.detectChanges();
     const botao = p.tela.querySelector<HTMLButtonElement>('button');
     if (botao === null) throw new Error('O botão de recarga não está na tela.');

@@ -8,6 +8,7 @@ import { of } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { EnvioDoEdital } from '../../shared/envio-do-edital.service';
+import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { ID_AVALIACAO, ID_RESULTADO } from '../cronograma/cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from '../cronograma/cronograma-passo.testing';
 import { RevisaoPassoComponent } from './revisao.component';
@@ -50,6 +51,7 @@ describe('Publicação recusada com ponteiro e identificador', () => {
     TestBed.configureTestingModule({
       providers: [
         EnvioDoEdital,
+        CatalogoDasRegrasDoPreenchimento,
         {
           provide: RegrasCatalogoApi,
           useValue: { listar: () => of(apiOk([], 200, new HttpHeaders())) },

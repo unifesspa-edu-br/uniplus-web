@@ -23,6 +23,8 @@ import { RecusasDaPublicacao } from '../../shared/recusas/recusas-da-publicacao.
 import { EnvioDoEdital } from '../../shared/envio-do-edital.service';
 import { GravacaoDoProcesso } from '../../shared/gravacao/gravacao-do-processo';
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
+import { CatalogosDeDistribuicao } from '../vagas/catalogos-de-distribuicao.service';
+import { CatalogoDasRegrasDoPreenchimento } from '../../shared/preenchimento-das-vagas/catalogo-das-regras-do-preenchimento.service';
 import { RevisaoPassoComponent } from './revisao.component';
 import { PublicacaoDoProcesso } from './servicos/publicacao-do-processo.service';
 import { processoJaPublicado } from '../../shared/processo-ja-publicado';
@@ -220,6 +222,8 @@ const PROVEDORES_DA_PAGINA: (Provider | EnvironmentProviders)[] = [
   CadastroInicial,
   GravacaoDoProcesso,
   EnvioDoEdital,
+  CatalogosDeDistribuicao,
+  CatalogoDasRegrasDoPreenchimento,
   NumeracaoDasRespostasRecusadas,
   RecusasDaPublicacao,
   provideHttpClient(withInterceptors([apiResultInterceptor])),
