@@ -4,6 +4,17 @@ import { noComeco, rolarAteOFim } from './atalho-de-conteudo';
 const COM_O_MENU_RECOLHIDO = { width: 800, height: 900 };
 const COM_A_NAVEGACAO_A_VISTA = { width: 1280, height: 900 };
 
+const menuAberto = (page: Page): Locator =>
+  page.getByRole('dialog', { name: 'Menu de navegação', exact: true });
+
+/** O botão recebe o foco antes de o menu aparecer: o Esc só fecha o menu que já está à vista. */
+async function fecharComEscDepoisDeAberto(page: Page, antesDoEsc?: () => Promise<void>) {
+  await expect(menuAberto(page)).toBeVisible();
+  await antesDoEsc?.();
+  await page.keyboard.press('Escape');
+  await expect(menuAberto(page)).toBeHidden();
+}
+
 /**
  * No Safari e no iOS o toque não dá o foco ao botão: o clique aqui é disparado sem movê-lo, com o
  * foco em outro controle, a quem o diálogo o devolveria ao fechar.
@@ -11,16 +22,17 @@ const COM_A_NAVEGACAO_A_VISTA = { width: 1280, height: 900 };
 async function conferirAVoltaAoBotao(page: Page, botao: Locator): Promise<void> {
   await page.getByRole('link', { name: 'Ir para o conteúdo principal' }).focus();
   await botao.dispatchEvent('click');
-  await page.keyboard.press('Escape');
+  await fecharComEscDepoisDeAberto(page);
   await expect(botao).toBeFocused();
 }
 
 async function conferirAIdaAoConteudo(page: Page, botao: Locator): Promise<void> {
   const conteudo = page.getByRole('main');
   await botao.click();
-  await rolarAteOFim(conteudo);
-  await page.setViewportSize(COM_A_NAVEGACAO_A_VISTA);
-  await page.keyboard.press('Escape');
+  await fecharComEscDepoisDeAberto(page, async () => {
+    await rolarAteOFim(conteudo);
+    await page.setViewportSize(COM_A_NAVEGACAO_A_VISTA);
+  });
   await expect(conteudo).toBeFocused();
   await expect.poll(() => noComeco(conteudo)).toBe(true);
 }
