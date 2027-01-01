@@ -50,6 +50,9 @@
       "@uniplus/shared-ui/aceite-do-termo": [
         "libs/shared-ui/src/lib/components/aceite-do-termo.ts"
       ],
+      "@uniplus/shared-ui/aviso-de-tela-nao-baixada": [
+        "libs/shared-ui/src/lib/components/aviso-de-tela-nao-baixada.ts"
+      ],
       "@uniplus/shared-ui/sessao": ["libs/shared-ui/src/lib/components/sessao.ts"],
       "@uniplus/shared-ui/components": ["libs/shared-ui/src/lib/components/index.ts"],
       "@uniplus/shared-ui/editor-de-texto-formatado": [

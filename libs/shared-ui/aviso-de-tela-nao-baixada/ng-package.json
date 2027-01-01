@@ -1,0 +1,5 @@
+{
+  "lib": {
+    "entryFile": "../src/lib/components/aviso-de-tela-nao-baixada.ts"
+  }
+}
