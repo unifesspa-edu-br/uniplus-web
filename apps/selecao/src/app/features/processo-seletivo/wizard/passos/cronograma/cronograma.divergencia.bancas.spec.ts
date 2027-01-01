@@ -144,4 +144,42 @@ describe('Cronograma: divergência nas declarações da banca', () => {
     await concluirGravacao(tela);
     expect((await segunda.gravacao).valid).toBe(true);
   });
+
+  it('avisa quando o limite da banca da fase mudou e envia o valor lido ao gravar de novo', async () => {
+    prepararTela(tela);
+    const { gravacao } = await enviarFasesEEtapas(tela);
+    tela.controller.expectOne(ROTA_PROCESSO).flush(processoRelido(LIMITE_DO_OUTRO, LIMITE_DA_TELA));
+    await tela.proximoPasso();
+
+    tela.detectar();
+    expect(tela.releituraDosIdentificadores.aviso()).toBe(AVISO);
+    expect(tela.nativo.querySelector('[role="alert"]')?.textContent).toBe(AVISO);
+    expect(limiteDaBancaDaFase(tela)).toBe(LIMITE_DO_OUTRO);
+    expect(limiteDaBancaDaEtapa(tela)).toBe(LIMITE_DA_TELA);
+    expect(await gravacao).toEqual({ valid: false, messages: [AVISO] });
+
+    const segunda = await enviarFasesEEtapas(tela, ({ fase, etapa }) => {
+      expect(fase?.[0].limiteDeCadastrosPorAvaliador).toBe(LIMITE_DO_OUTRO);
+      expect(etapa?.[0].limiteDeCadastrosPorAvaliador).toBe(LIMITE_DA_TELA);
+    });
+    tela.controller.expectOne(ROTA_PROCESSO).flush(processoRelido(LIMITE_DO_OUTRO, LIMITE_DA_TELA));
+    await tela.proximoPasso();
+    await concluirGravacao(tela);
+    expect((await segunda.gravacao).valid).toBe(true);
+  });
+
+  it('grava até o fim, sem aviso, quando as bancas das fases e das etapas não mudaram', async () => {
+    prepararTela(tela);
+    const { gravacao } = await enviarFasesEEtapas(tela);
+    tela.controller.expectOne(ROTA_PROCESSO).flush(processoRelido(LIMITE_DA_TELA, LIMITE_DA_TELA));
+    await tela.proximoPasso();
+    await concluirGravacao(tela);
+
+    expect(await gravacao).toEqual({ valid: true });
+    tela.detectar();
+    expect(tela.releituraDosIdentificadores.aviso()).toBeNull();
+    expect(tela.nativo.querySelector('[role="alert"]')).toBeNull();
+    expect(limiteDaBancaDaFase(tela)).toBe(LIMITE_DA_TELA);
+    expect(limiteDaBancaDaEtapa(tela)).toBe(LIMITE_DA_TELA);
+  });
 });
