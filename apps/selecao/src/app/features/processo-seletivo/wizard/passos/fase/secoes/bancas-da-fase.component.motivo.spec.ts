@@ -72,6 +72,24 @@ describe('motivo dos candidatos atendidos', () => {
     expect(idsRepetidos(tela.nativo)).toEqual([]);
   });
 
+  it('mantém o id da banca existente ao marcar e desmarcar uma categoria', () => {
+    tela.comCronograma(fase({ bancasRequeridas: [{ ...BANCA, id: 'banca-existente' }] }));
+    const caixa = grupos()[0].querySelector<HTMLInputElement>('input');
+    if (!caixa) throw new Error('Categoria não encontrada');
+    caixa.click();
+    tela.detectar();
+    expect(tela.store.draft().cronograma.fases[0].bancasRequeridas[0].id).toBe('banca-existente');
+    expect(
+      tela.store.draft().cronograma.fases[0].bancasRequeridas[0].categoriasDocumentoIds,
+    ).toHaveLength(1);
+    caixa.click();
+    tela.detectar();
+    expect(tela.store.draft().cronograma.fases[0].bancasRequeridas[0]).toMatchObject({
+      id: 'banca-existente',
+      categoriasDocumentoIds: [],
+    });
+  });
+
   it('retira o motivo quando a edição é liberada', () => {
     abrir();
     parar();
