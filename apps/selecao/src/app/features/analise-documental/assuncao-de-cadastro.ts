@@ -9,7 +9,7 @@ import {
 import { recusaVista, type TabelaDeRecusas } from '@uniplus/shared-ui/components';
 
 import { CADASTRO_NAO_DISPONIVEL, comTextoDaPermissao } from '../../acesso/textos-da-recusa';
-import { textoDeQuemNaoEscolhe } from './regras-para-assumir';
+import { textoDeQuemNaoEscolhe } from './trabalho-da-banca';
 
 export interface CadastroEmAssuncao {
   readonly local: LocalDaBancaDeAvaliacao;

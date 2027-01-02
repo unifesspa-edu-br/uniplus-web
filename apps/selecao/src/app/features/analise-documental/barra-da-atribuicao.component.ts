@@ -15,6 +15,7 @@ import { IndisponivelPeloMotivoDirective } from '@uniplus/shared-ui/components';
 import { AtribuicaoDeCadastros, type PedidoDaAtribuicao } from './atribuicao-de-cadastros';
 import { AtribuirCadastrosDialogComponent } from './atribuir-cadastros-dialog.component';
 import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
+import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
 
 let semente = 0;
 
@@ -37,6 +38,7 @@ export class BarraDaAtribuicaoComponent {
 
   protected readonly marcacao = inject(MarcacaoDeCadastros);
   protected readonly atribuicao = inject(AtribuicaoDeCadastros);
+  protected readonly trabalho = inject(TRABALHO_DA_BANCA);
   protected readonly aberto = signal(false);
   private readonly numero = ++semente;
   protected readonly idDaContagem = `sel-marcados-${this.numero}`;

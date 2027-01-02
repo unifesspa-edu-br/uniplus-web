@@ -57,6 +57,7 @@ import {
 } from '../comum-das-bancas/justificativa';
 import { MarcacaoDeCadastros } from './marcacao-de-cadastros';
 import { opcoesDeDestino } from './opcoes-de-destino';
+import { TRABALHO_DA_BANCA } from './trabalho-da-banca';
 
 let semente = 0;
 
@@ -96,6 +97,7 @@ export class AtribuirCadastrosDialogComponent {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly atribuicao = inject(AtribuicaoDeCadastros);
+  protected readonly trabalho = inject(TRABALHO_DA_BANCA);
   private readonly marcacao = inject(MarcacaoDeCadastros);
 
   private readonly numero = ++semente;
@@ -112,7 +114,9 @@ export class AtribuirCadastrosDialogComponent {
   );
   protected readonly carregandoPessoas = this.pessoas.isLoading;
   protected readonly semPessoas = computed(() => this.pessoas.data()?.length === 0);
-  protected readonly opcoes = computed(() => opcoesDeDestino(this.pessoas.data() ?? []));
+  protected readonly opcoes = computed(() =>
+    opcoesDeDestino(this.pessoas.data() ?? [], this.trabalho.emAndamento),
+  );
   protected readonly leitura = acompanharLeitura({
     falha: computed(() => textoDaFalhaDaLeitura(this.pessoas, this.problemI18n)),
     pendente: this.pessoas.isLoading,

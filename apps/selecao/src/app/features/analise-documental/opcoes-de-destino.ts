@@ -17,9 +17,9 @@ function mesmoNome(a: DesignacaoEmExercicioNaBancaDto, b: DesignacaoEmExercicioN
   return nomeNaLista(a).localeCompare(nomeNaLista(b), 'pt-BR', { sensitivity: 'base' }) === 0;
 }
 
-function carga(emAnalise: number): string {
-  const quantos = emAnalise === 0 ? 'nenhum cadastro' : quantidadeDeCadastros(emAnalise);
-  return `${quantos} em análise`;
+function carga(quantidade: number, emAndamento: string): string {
+  const quantos = quantidade === 0 ? 'nenhum cadastro' : quantidadeDeCadastros(quantidade);
+  return `${quantos} ${emAndamento}`;
 }
 
 /** Quem tem o mesmo nome ganha a ordem entre os homônimos, para as opções não ficarem iguais. */
@@ -35,12 +35,13 @@ function ordemEntreHomonimas(
 function opcao(
   pessoa: DesignacaoEmExercicioNaBancaDto,
   todas: readonly DesignacaoEmExercicioNaBancaDto[],
+  emAndamento: string,
 ): OpcaoDeDestino {
   const ordem = ordemEntreHomonimas(pessoa, todas);
   const nome = pessoa.nome?.trim();
   return {
     value: pessoa.designacaoId,
-    label: `${nomeNaLista(pessoa)}${ordem} — ${carga(pessoa.emAnalise)}`,
+    label: `${nomeNaLista(pessoa)}${ordem} — ${carga(pessoa.emAnalise, emAndamento)}`,
     paraQuem: nome ? `a ${nome}${ordem}` : `à pessoa sem nome informado${ordem}`,
   };
 }
@@ -48,11 +49,12 @@ function opcao(
 /** Em ordem de nome, e de designação entre homônimos, para a numeração não mudar a cada leitura. */
 export function opcoesDeDestino(
   pessoas: readonly DesignacaoEmExercicioNaBancaDto[],
+  emAndamento: string,
 ): readonly OpcaoDeDestino[] {
   const ordenadas = [...pessoas].sort(
     (a, b) =>
       nomeNaLista(a).localeCompare(nomeNaLista(b), 'pt-BR') ||
       a.designacaoId.localeCompare(b.designacaoId),
   );
-  return ordenadas.map((pessoa) => opcao(pessoa, ordenadas));
+  return ordenadas.map((pessoa) => opcao(pessoa, ordenadas, emAndamento));
 }

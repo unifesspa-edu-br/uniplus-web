@@ -39,26 +39,40 @@ export interface TrabalhoDaBanca {
   readonly rota: (local: LocalDaBancaDeAvaliacao) => string[];
   /** Por que a chamada não permite assumir, quando a API diz que não permite. */
   readonly motivoDeNaoPermitir: (
+    conduz: boolean,
     comecaEm: string | null | undefined,
     agora: Date,
-    semEscolha: string,
   ) => string;
 }
 
 const SEM_PERMISSAO_PARA_ASSUMIR = 'Os cadastros desta chamada ainda não podem ser assumidos.';
+const SEM_ESCOLHA = 'Nesta banca quem avalia não escolhe os cadastros.';
+
+/** O que fazer na banca em que quem avalia não escolhe os cadastros, conforme quem lê. */
+export function textoDeQuemNaoEscolhe(conduz: boolean): string {
+  const providencia = conduz
+    ? 'Você pode atribuir este cadastro na lista de cadastros da banca.'
+    : 'Peça a atribuição à presidência.';
+  return `${SEM_ESCOLHA} ${providencia}`;
+}
 
 /** Quem decide é `permiteAssumir`; a data só escolhe como explicar a recusa. */
-function naAnalise(comecaEm: string | null | undefined, agora: Date, semEscolha: string): string {
+function naAnalise(conduz: boolean, comecaEm: string | null | undefined, agora: Date): string {
   if (comecaEm === undefined) return SEM_PERMISSAO_PARA_ASSUMIR;
   if (comecaEm === null || comecaEm <= hojeNoFusoInstitucional(agora)) {
-    return semEscolha;
+    return textoDeQuemNaoEscolhe(conduz);
   }
   return `A análise dos cadastros desta chamada ainda não começou. Ela começa em ${formatarDataBr(comecaEm)}.`;
 }
 
 /** Na pré-análise a API não diz qual dos dois motivos vale. */
-function naPreAnalise(): string {
-  return 'Os cadastros desta chamada não podem ser assumidos agora: ou o prazo de envio já terminou, ou nesta banca quem avalia não escolhe os cadastros.';
+function naPreAnalise(conduz: boolean): string {
+  const motivo =
+    'Os cadastros desta chamada não podem ser assumidos agora: ou o prazo de envio já terminou, ou nesta banca quem avalia não escolhe os cadastros.';
+  // Depois do prazo a API não atribui o cadastro livre.
+  return conduz
+    ? `${motivo} Se o prazo de envio ainda não terminou, você pode atribuir este cadastro na lista de cadastros da banca.`
+    : motivo;
 }
 
 export const ANALISE_DOCUMENTAL: TrabalhoDaBanca = {
@@ -82,7 +96,7 @@ export const PRE_ANALISE: TrabalhoDaBanca = {
   rotuloEmAndamento: 'Em pré-análise',
   nomeDaLista: 'Cadastros para pré-análise',
   reexamina: false,
-  distribui: false,
+  distribui: true,
   seAssume: true,
   atende: ehBancaDePreAnalise,
   rota: rotaDaPreAnalise,
