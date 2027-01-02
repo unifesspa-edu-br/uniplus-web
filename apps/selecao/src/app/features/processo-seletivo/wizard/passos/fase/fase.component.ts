@@ -89,7 +89,6 @@ export class FasePassoComponent {
   readonly problemas = this.faseEmEdicao.problemas;
   readonly erroDoCampo = this.faseEmEdicao.erroDoCampo;
   readonly recusasDaConfiguracao = this.faseEmEdicao.recusasDaConfiguracao;
-  readonly nomeDaBanca = this.faseEmEdicao.nomeDaBanca;
   readonly idDaFase = this.faseEmEdicao.idDaFase;
 
   constructor() {

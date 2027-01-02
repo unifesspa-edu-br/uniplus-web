@@ -9,13 +9,11 @@ import type { FormularioDaFase } from '../../shared/exigencias/formulario-da-exi
 import { emOrdemDoCronograma, rotuloDoFormulario } from '../formulario/formularios-do-rascunho';
 import { emOrdem, type RecusaOrdenada } from '../../shared/recusas/ordem-das-recusas';
 import { CatalogoDeAtos } from '../cronograma/catalogos/catalogo-de-atos.service';
-import { CatalogoDeBancas } from '../cronograma/catalogos/catalogo-de-bancas.service';
 import { CatalogoDeFases } from '../cronograma/catalogos/catalogo-de-fases.service';
 import { RecusasDoServidorNasFases } from '../cronograma/servicos/recusas-do-servidor-nas-fases.service';
 import { NO_TOPO_DA_FASE, posicaoDaPublicacao, type CampoDaRecusaDaFase } from './campo-da-fase';
 import { problemasDaFase, type AtoDoCatalogo, type ProblemaDaFase } from './configuracao-da-fase';
 import { produtosPreliminares } from './problemas-do-recurso-da-fase';
-import { bancasEscolhiveis, nomeDaBanca } from './secoes/bancas-da-fase';
 import { EspelhoDaFase } from './espelho-da-fase';
 import { PREFIXO_DA_HOMOLOGACAO } from './homologacao/campo-da-homologacao';
 import { idDaFase } from './ids-da-fase';
@@ -50,7 +48,6 @@ export interface FaseNoSeletor {
 export class FaseEmEdicao {
   private readonly store = inject(ProcessoSeletivoStore);
   private readonly catalogoDeAtos = inject(CatalogoDeAtos);
-  private readonly catalogoDeBancas = inject(CatalogoDeBancas);
   private readonly catalogoDeFases = inject(CatalogoDeFases);
   private readonly recusasDoServidor = inject(RecusasDoServidorNasFases);
 
@@ -131,15 +128,6 @@ export class FaseEmEdicao {
 
   /** A fase abre ciclo recursal: publica ao menos um resultado preliminar. */
   readonly publicaPreliminar = computed(() => this.ancorasPossiveis().length > 0);
-
-  /** Bancas que o seletor oferece. */
-  readonly bancasEscolhiveis = computed(() => {
-    this.espelho.versao();
-    const doCadastro = this.catalogoDeBancas
-      .bancas()
-      .map((banca) => ({ id: banca.id, nome: banca.nome }));
-    return bancasEscolhiveis(doCadastro, this.faseDoRascunho());
-  });
 
   readonly atoPorCodigo = computed<ReadonlyMap<string, AtoDoCatalogo>>(
     () =>
@@ -222,9 +210,6 @@ export class FaseEmEdicao {
     this.problemaLocal(campo) ??
     this.recusasDoCampo(campo).find((recusa) => !recusa.aConferir)?.mensagem ??
     null;
-
-  readonly nomeDaBanca = (tipoBancaId: string): string =>
-    nomeDaBanca(this.bancasEscolhiveis(), tipoBancaId);
 
   /**
    * O id de um elemento desta fase, único por instância. Todo id do template passa por aqui.
