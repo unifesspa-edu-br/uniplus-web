@@ -1,5 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import type {
+  DecisaoContestavelDto,
+  DecisaoPublicadaDto,
   FormularioApresentadoDoProcessoDto,
   DocumentoNaoAceitoNoRecursoDto,
   DocumentoDoRecursoDto,
@@ -26,12 +28,13 @@ export const PRAZO_ID = '0199e000-0000-7000-8000-0000000026b1';
 export const DADO = 'JUSTIFICATIVA_DO_RECURSO';
 export const EXIGENCIA = '0199e000-0000-7000-8000-0000000027e2';
 export const CAMINHO = `/inscricao/${PROCESSO_SIMULADO_ID}/recursos`;
+const FORA_DO_PRAZO = 'uniplus.selecao.recurso.fora_do_prazo';
 const prazo = {
   inicioDaAdmissao: '2027-01-26T21:00:00Z',
   inicioDaContagem: '2027-01-27T03:00:00Z',
   encerraEm: '2027-01-29T03:00:00Z',
 };
-const decisao = {
+export const decisao = {
   tipoFaseOrigemId: '0199e000-0000-7000-8000-0000000026c1',
   etapaProcessoId: null,
   tipoDeDecisao: 'CLASSIFICACAO',
@@ -144,6 +147,12 @@ export interface ApiDoRecurso {
   documentos: JsonDaApi<DocumentoDoRecursoDto>[];
   versao: number;
   acessos: number;
+  /** As decisões que o recurso enviado contesta. */
+  decisoesContestaveis: JsonDaApi<DecisaoContestavelDto>[];
+  /** Ausente enquanto nada foi publicado. */
+  decisoesPublicadas?: JsonDaApi<DecisaoPublicadaDto>[];
+  /** A leitura do recurso gravado falha. */
+  falhaDaConsulta?: boolean;
 }
 export const documentoNaoAceito: DocumentoNaoAceitoNoRecursoDto = {
   decisao: {
@@ -225,17 +234,6 @@ const comprovante = {
   termos: [],
   documentos: [],
 };
-const recursoGravado = {
-  prazoDeRecursoId: PRAZO_ID,
-  versao: 1,
-  apresentadaEm: INSTANTE,
-  podeAlterar: true,
-  decisoes: [decisao],
-  respostas: {},
-  grupos: {},
-  aceites: [],
-  documentos: [],
-};
 const situacaoComRecurso: RecursoDaInscricaoDto = {
   ...situacao,
   recurso: { versaoAtual: 1, apresentadoEm: INSTANTE, ultimaVersaoEm: INSTANTE },
@@ -252,7 +250,7 @@ function situacaoDaInscricao(api: ApiDoRecurso): RecursoDaInscricaoDto[] {
       {
         ...atual,
         podeAlterar: false,
-        impedimento: { codigo: 'PRAZO_ENCERRADO', mensagem: 'O prazo do recurso terminou.' },
+        impedimento: { codigo: FORA_DO_PRAZO, mensagem: 'O prazo do recurso terminou.' },
       },
     ];
   return [api.apresentado ? atual : situacao];
@@ -276,6 +274,33 @@ function comprovanteDaVersao(versao: number, api: ApiDoRecurso) {
     documentos: api.prazoEncerrado ? [documentoDoComprovante] : [],
   };
 }
+function recursoGravado(api: ApiDoRecurso) {
+  return {
+    prazoDeRecursoId: PRAZO_ID,
+    versao: api.versao,
+    apresentadaEm: INSTANTE,
+    podeAlterar: !api.prazoEncerrado,
+    decisoes: api.decisoesContestaveis.map((item) => item.decisao),
+    decisoesPublicadas: api.decisoesPublicadas,
+    respostas: {},
+    grupos: {},
+    aceites: [],
+    documentos: [],
+  };
+}
+function falharAConsulta(rota: Route): Promise<void> {
+  return rota.fulfill({
+    status: 500,
+    headers: cabecalhos(rota.request()),
+    contentType: 'application/problem+json',
+    json: {
+      title: 'Erro interno do servidor',
+      status: 500,
+      code: 'uniplus.internal.unexpected',
+      traceId: 'a'.repeat(32),
+    },
+  });
+}
 function dadosDeLeitura(url: string, api: ApiDoRecurso): unknown {
   if (url.endsWith('/formulario'))
     return {
@@ -286,9 +311,9 @@ function dadosDeLeitura(url: string, api: ApiDoRecurso): unknown {
   if (url.endsWith('/versoes'))
     return [1, 2].map((versao) => ({ versao, vale: versao === 2, apresentadaEm: INSTANTE }));
   if (/\/versoes\/[12]$/.test(url)) return comprovanteDaVersao(Number(url.slice(-1)), api);
-  if (url.endsWith(PRAZO_ID))
-    return { ...recursoGravado, versao: api.versao, podeAlterar: !api.prazoEncerrado };
-  return situacaoDaInscricao(api);
+  if (url.endsWith(PRAZO_ID)) return recursoGravado(api);
+  const { decisoesContestaveis } = api;
+  return situacaoDaInscricao(api).map((item) => ({ ...item, decisoesContestaveis }));
 }
 function acessoAoArquivo(rota: Route, api: ApiDoRecurso): Promise<void> {
   api.acessos++;
@@ -332,6 +357,7 @@ function responder(rota: Route, api: ApiDoRecurso): Promise<void> {
   if (pedido.url().endsWith('/acesso')) return acessoAoArquivo(rota, api);
   if (pedido.url().includes('/documentos/envios')) return responderEnvioDeDocumento(rota, api);
   if (pedido.method() === 'POST' || pedido.method() === 'PUT') return enviar(rota, api);
+  if (api.falhaDaConsulta && pedido.url().endsWith(PRAZO_ID)) return falharAConsulta(rota);
   return rota.fulfill({
     headers: { ...cabecalhos(pedido), ETag: `"v${api.versao}"` },
     contentType: pedido.headers()['accept'],
@@ -350,6 +376,7 @@ export function novaApiDoRecurso(): ApiDoRecurso {
     apresentado: false,
     prazoEncerrado: false,
     acessos: 0,
+    decisoesContestaveis: [...situacao.decisoesContestaveis],
   };
 }
 export async function simularRecurso(
