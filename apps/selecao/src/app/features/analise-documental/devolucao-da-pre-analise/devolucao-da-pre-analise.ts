@@ -15,6 +15,8 @@ export type DevolucaoDaPreAnaliseAEnviar =
 
 export const PRE_ANALISE_DEVOLVIDA =
   'Pré-análise devolvida. Quem a concluiu precisa concluir de novo.';
+export const DEVOLUCAO_DA_PRE_ANALISE_TALVEZ_REGISTRADA =
+  'A devolução da pré-análise pode já ter sido registrada.';
 export const DEVOLUCAO_DA_PRE_ANALISE_SEM_ACESSO =
   'Não foi possível confirmar a devolução da pré-análise, porque você não tem mais acesso a este cadastro.';
 
@@ -45,6 +47,12 @@ export class DevolucaoDaPreAnalise {
   readonly rascunho = signal('');
   /** A pré-análise cuja devolução ficou sem confirmação; nulo quando nenhuma ficou. */
   readonly pendente = computed(() => this.envio.semConfirmacao()?.preAnaliseId ?? null);
+  /** Enviada ou sem confirmação, a devolução pode estar gravada. */
+  readonly talvezRegistrada = computed(() => this.envio.enviando() || this.pendente() !== null);
+  /** O que está a caminho da API não se conta como perdido. */
+  readonly temJustificativaPorEnviar = computed(
+    () => !this.talvezRegistrada() && this.rascunho().trim() !== '',
+  );
   /** A recusa de uma repetição não diz se o primeiro envio foi gravado. */
   readonly repeticaoRecusada = computed(
     () => this.envio.recusa() !== null && this.pendente() === null && this.envio.semDesfecho(),

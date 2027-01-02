@@ -24,7 +24,10 @@ import {
 } from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
-import { DevolucaoDaPreAnalise } from '../devolucao-da-pre-analise/devolucao-da-pre-analise';
+import {
+  DEVOLUCAO_DA_PRE_ANALISE_TALVEZ_REGISTRADA,
+  DevolucaoDaPreAnalise,
+} from '../devolucao-da-pre-analise/devolucao-da-pre-analise';
 import { PreAnalisesDoConvocadoComponent } from '../devolucao-da-pre-analise/pre-analises-do-convocado.component';
 import { localDaRota } from '../local-da-rota';
 import { rotaDaVotacao } from '../rota-da-analise-documental';
@@ -96,6 +99,7 @@ export class CadastroDaVotacaoPage {
   private readonly parecer = inject(PreenchimentoDoParecerFinal);
   private readonly atos = inject(AtosDaVotacao);
   private readonly devolucao = inject(DevolucaoDoCadastro);
+  private readonly devolucaoDaPreAnalise = inject(DevolucaoDaPreAnalise);
   protected readonly local = computed(() => localDaRota(this.parametros()));
   protected readonly avaliacaoId = computed(() => this.parametros().get('avaliacaoId') ?? '');
   protected readonly rotaDaLista = computed(() => rotaDaVotacao(this.local()));
@@ -129,12 +133,19 @@ export class CadastroDaVotacaoPage {
 
   private talvezRegistrados(): readonly string[] {
     const daDevolucao = this.devolucao.envio.emAndamento() ? [DEVOLUCAO_TALVEZ_REGISTRADA] : [];
-    return [...this.atos.talvezRegistrados(), ...daDevolucao];
+    const daPreAnalise = this.devolucaoDaPreAnalise.talvezRegistrada()
+      ? [DEVOLUCAO_DA_PRE_ANALISE_TALVEZ_REGISTRADA]
+      : [];
+    return [...this.atos.talvezRegistrados(), ...daDevolucao, ...daPreAnalise];
   }
 
   /** O que está a caminho da API não se conta como perdido. */
   private perdidos(): readonly string[] {
-    const perde = this.votoPorEnviar() || this.parecerPorEnviar() || this.devolucaoPorEnviar();
+    const perde =
+      this.votoPorEnviar() ||
+      this.parecerPorEnviar() ||
+      this.devolucaoPorEnviar() ||
+      this.devolucaoDaPreAnalise.temJustificativaPorEnviar();
     return perde ? [ESCOLHAS_PERDIDAS] : [];
   }
 
