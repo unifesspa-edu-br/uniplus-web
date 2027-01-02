@@ -93,6 +93,26 @@ describe('apiResultInterceptor: causas do problema', () => {
     expect(causas).toEqual([{ code: 'Ok', message: 'ok' }]);
   });
 
+  it('leva o endereço da página de cada causa', () => {
+    const type = 'https://exemplo.unifesspa.edu.br/erros/A';
+
+    const causas = causasRecebidas([{ field: 'cpf', code: 'A', message: 'a', type }]);
+
+    expect(causas).toEqual([{ field: 'cpf', code: 'A', message: 'a', type }]);
+  });
+
+  it('omite o endereço que não é texto, sem descartar a causa', () => {
+    const causas = causasRecebidas([
+      { code: 'A', message: 'a', type: 7 },
+      { code: 'B', message: 'b', type: null },
+    ]);
+
+    expect(causas).toEqual([
+      { code: 'A', message: 'a' },
+      { code: 'B', message: 'b' },
+    ]);
+  });
+
   it('leva os identificadores dos itens de lista, na ordem do caminho', () => {
     const identificadores = [
       { lista: 'etapas', identificador: 'a1' },

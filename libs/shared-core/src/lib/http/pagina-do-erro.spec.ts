@@ -65,6 +65,45 @@ describe('paginaDoErro', () => {
   });
 });
 
+describe('paginaDoErro pelo type da causa', () => {
+  const CODIGO = 'uniplus.selecao.banca_recusada';
+  const SEM_PAGINA = { type: 'about:blank' };
+  const causa = (type?: string) => ({ code: CODIGO, message: 'Recusada', type });
+
+  it('usa o type da causa quando o do problema não localiza a página', () => {
+    const errors = [causa(BASE + CODIGO)];
+
+    expect(paginaDoErro({ ...SEM_PAGINA, errors }, CODIGO)).toBe(BASE + CODIGO);
+  });
+
+  it('prefere a página ao lado do type do problema à pasta da causa', () => {
+    const errors = [causa(`https://exemplo.unifesspa.edu.br/outra-pasta/${CODIGO}`)];
+
+    expect(paginaDoErro({ ...problema, errors }, CODIGO)).toBe(BASE + CODIGO);
+  });
+
+  it.each([
+    ['em http', `http://exemplo.unifesspa.edu.br/erros/${CODIGO}`],
+    ['uma URN', `urn:uniplus:erro:${CODIGO}`],
+    ['terminado em outro código', `${BASE}outro.codigo`],
+    ['ausente', undefined],
+  ])('não indica página quando o type da causa é %s', (_nome, type) => {
+    expect(paginaDoErro({ ...SEM_PAGINA, errors: [causa(type)] }, CODIGO)).toBeNull();
+  });
+
+  it('pula a causa de mesmo código com type que não serve', () => {
+    const errors = [causa(`${BASE}outro.codigo`), causa(BASE + CODIGO)];
+
+    expect(paginaDoErro({ ...SEM_PAGINA, errors }, CODIGO)).toBe(BASE + CODIGO);
+  });
+
+  it('não usa o type de causa com outro código', () => {
+    const errors = [causa(BASE + CODIGO)];
+
+    expect(paginaDoErro({ ...SEM_PAGINA, errors }, 'uniplus.selecao.outro')).toBeNull();
+  });
+});
+
 describe('paginaDoProblema', () => {
   it('devolve o próprio type quando ele é montado com o code', () => {
     expect(paginaDoProblema(problema)).toBe(problema.type);
