@@ -1,5 +1,9 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { OPCAO_DA_FERNANDA } from '../fixtures/atribuicao-na-banca';
+import {
+  BANCA_DE_PRE_ANALISE,
+  OPCAO_DA_FERNANDA,
+  URL_DA_PRE_ANALISE,
+} from '../fixtures/atribuicao-na-banca';
 import { numeroDaInscricao } from '../fixtures/lista-da-banca';
 import { ServidorDaAtribuicao, type OpcoesDaAtribuicao } from './api-da-atribuicao-na-banca';
 import { abrirPagina } from './tela-da-lista-da-banca';
@@ -10,6 +14,18 @@ export async function abrirComoPresidencia(
 ): Promise<ServidorDaAtribuicao> {
   const servidor = new ServidorDaAtribuicao(opcoes);
   await abrirPagina(page, servidor);
+  await expect(page.getByRole('table')).toBeVisible();
+  return servidor;
+}
+
+/** A lista da pré-análise de quem conduz a banca, salvo quando as opções dizem o contrário. */
+export async function abrirAtribuicaoNaPreAnalise(
+  page: Page,
+  opcoes: OpcoesDaAtribuicao = {},
+): Promise<ServidorDaAtribuicao> {
+  const servidor = new ServidorDaAtribuicao({ banca: BANCA_DE_PRE_ANALISE, ...opcoes });
+  await servidor.instalar(page);
+  await page.goto(URL_DA_PRE_ANALISE);
   await expect(page.getByRole('table')).toBeVisible();
   return servidor;
 }
