@@ -9,6 +9,7 @@ export {
 export { cadastroAbertoRequest } from './cadastro-aberto.request';
 export * from './cadastro-aberto.contrato';
 export * from './parecer-da-banca.api';
+export { preAnalisesDoConvocadoRequest } from './pre-analises-do-convocado.request';
 export { ReexamesDeRecursoApi } from './reexames-de-recurso.api';
 export * from './reexames-de-recurso.contrato';
 export { reexameAbertoRequest, reexamesDaBancaRequest } from './reexames-de-recurso.request';
