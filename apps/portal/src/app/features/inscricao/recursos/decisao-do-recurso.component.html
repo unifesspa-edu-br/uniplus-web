@@ -1,0 +1,33 @@
+<h2 #titulo class="recurso-titulo" tabindex="-1">Decisão do recurso</h2>
+<ui-falha-de-leitura
+  titulo="Não foi possível carregar a decisão do recurso"
+  [leitura]="leitura.acompanhamento"
+/>
+@if (leitura.recusa(); as motivo) {
+  <ui-alert variant="danger" heading="A decisão do recurso não está disponível">{{
+    motivo
+  }}</ui-alert>
+} @else if (leitura.carregando()) {
+  <p role="status">Carregando a decisão do recurso...</p>
+} @else {
+  @for (item of decisoes(); track $index) {
+    <h3>{{ item.nome }}</h3>
+    @if (item.publicada; as publicada) {
+      <ui-lista-de-dados>
+        <ng-template uiDado rotulo="Resultado" [valor]="publicada.resultado.rotulo" />
+        @if (publicada.motivo; as motivo) {
+          <ng-template uiDado rotulo="Motivo" [valor]="motivo.descricao" />
+          @if (motivo.itensDoEdital.length > 0) {
+            <ng-template uiDado rotulo="Itens do edital" [valor]="motivo.itensDoEdital" />
+          }
+        }
+        <ng-template uiDado rotulo="Justificativa" [valor]="publicada.justificativa" />
+        <ng-template uiDado rotulo="Banca" [valor]="publicada.banca.nome" />
+        <ng-template uiDado rotulo="Unidade responsável" [valor]="publicada.unidadeResponsavel" />
+        <ng-template uiDado rotulo="Publicada em" [valor]="data(publicada.publicadaEm)" />
+      </ui-lista-de-dados>
+    } @else {
+      <p>A decisão do recurso aparece aqui depois da publicação do resultado definitivo.</p>
+    }
+  }
+}

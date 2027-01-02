@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { DecisaoContestadaDto } from '@uniplus/shared-data/selecao';
+import type { DecisaoContestadaDto, DecisaoPublicadaDto } from '@uniplus/shared-data/selecao';
 
 import {
+  decisaoPublicadaDe,
   decisoesDoEnvio,
   decisoesJaContestadas,
   decisoesMarcadasDeInicio,
@@ -74,5 +75,44 @@ describe('nomeDaDecisao', () => {
   it('diz o nome e o lugar da decisão, e nulo para a que a lista não traz', () => {
     expect(nomeDaDecisao(CONTESTAVEIS, NOTA.decisao)).toBe('Nota da etapa (Resultado Final)');
     expect(nomeDaDecisao(CONTESTAVEIS, decisao('OUTRA'))).toBeNull();
+  });
+});
+
+describe('decisaoPublicadaDe', () => {
+  const publicadaDe = (decisaoRespondida: DecisaoContestadaDto): DecisaoPublicadaDto => ({
+    decisao: decisaoRespondida,
+    resultado: {
+      codigo: 'DEFERIDO' as DecisaoPublicadaDto['resultado']['codigo'],
+      rotulo: 'Deferido',
+    },
+    motivo: null,
+    justificativa: 'Justificativa fictícia.',
+    banca: { codigo: 'BANCA', nome: 'Banca de classificação' },
+    unidadeResponsavel: 'Unidade fictícia',
+    publicadaEm: '2027-01-27T14:05:09Z',
+  });
+
+  it('acha a resposta pelo conteúdo da decisão, sem depender da ordem das chaves', () => {
+    const publicada = publicadaDe(comOutraOrdemDeChaves(NOTA.decisao));
+
+    expect(decisaoPublicadaDe([publicada], NOTA.decisao)).toBe(publicada);
+  });
+
+  it('é nulo para a decisão sem publicação', () => {
+    const publicadas = [publicadaDe(CLASSIFICACAO.decisao)];
+
+    expect(decisaoPublicadaDe(publicadas, NOTA.decisao)).toBeNull();
+    expect(decisaoPublicadaDe([], NOTA.decisao)).toBeNull();
+  });
+
+  it.each([
+    ['na chamada', { chamadaId: 'outra-chamada' }],
+    ['na etapa', { etapaProcessoId: 'outra-etapa' }],
+  ])('não dá a resposta de uma decisão que só difere %s', (_nome, diferenca) => {
+    const outra = { ...NOTA.decisao, ...diferenca };
+    const publicadas = [publicadaDe(outra)];
+
+    expect(decisaoPublicadaDe(publicadas, NOTA.decisao)).toBeNull();
+    expect(decisaoPublicadaDe(publicadas, outra)).toBe(publicadas[0]);
   });
 });
