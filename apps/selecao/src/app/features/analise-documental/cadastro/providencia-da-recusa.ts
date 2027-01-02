@@ -31,12 +31,11 @@ function codigosDa(problema: ProblemDetails): readonly string[] {
 }
 
 export function providenciaDaRecusa(problema: ProblemDetails): ProvidenciaDaRecusa {
-  const { status } = problema;
   const codigos = codigosDa(problema);
   const retira = codigos.some((codigo) => CODIGOS_QUE_RETIRAM.includes(codigo));
   if (ehRecusaSoDaAcao(problema)) return 'conferir';
   if (ehRecusaDeAcesso(problema) || retira) return 'retirar';
-  return mudouNoServidor(status, codigos) ? 'reler' : 'nenhuma';
+  return mudouNoServidor(problema) ? 'reler' : 'nenhuma';
 }
 
 /** A recusa diz que o cadastro deixou de ser da pessoa; o resultado publicado não diz isso. */
@@ -45,9 +44,10 @@ export function recusaEncerraOAcesso(problema: ProblemDetails): boolean {
   return retira && !codigosDa(problema).includes(PUBLICADO);
 }
 
-function mudouNoServidor(status: number, codigos: readonly string[]): boolean {
-  if (STATUS_DE_MUDANCA.includes(status)) return true;
-  return codigos.some(
+/** O que foi lido já não vale: a versão, a situação ou o prazo mudaram. */
+export function mudouNoServidor(problema: ProblemDetails): boolean {
+  if (STATUS_DE_MUDANCA.includes(problema.status)) return true;
+  return codigosDa(problema).some(
     (codigo) => codigo === CODIGO_DE_PRAZO_ENCERRADO || codigo.endsWith('precondicao_malformada'),
   );
 }

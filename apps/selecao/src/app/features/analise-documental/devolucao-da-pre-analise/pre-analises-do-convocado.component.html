@@ -3,6 +3,7 @@
     <h2 #titulo id="sel-pre-analises-titulo" tabindex="-1">Pré-análises da pessoa candidata</h2>
     <div>
       <button
+        #botaoDeLeitura
         type="button"
         class="btn btn--secondary"
         [uiIndisponivelPeloMotivo]="lista.isLoading() ? 'sel-pre-analises-situacao' : null"
@@ -16,8 +17,43 @@
       titulo="Não foi possível carregar as pré-análises"
       [leitura]="acompanhamento"
     />
+    @if (pendenteForaDaLista(); as pendente) {
+      <div>
+        <p class="wrap-anywhere">{{ pendente.bancaNome }}: a devolução ficou sem confirmação.</p>
+        <button
+          #botaoDoAviso
+          type="button"
+          class="btn btn--secondary"
+          [attr.aria-label]="'Repetir devolução: ' + pendente.bancaNome"
+          [uiIndisponivelPeloMotivo]="
+            impedimentoDaTela(pendente.preAnaliseId) ? 'sel-pre-analises-impedimento' : null
+          "
+          (click)="abrirDevolucao(pendente.preAnaliseId, botaoDoAviso)"
+        >
+          Repetir devolução
+        </button>
+        @if (impedimentoDaTela(pendente.preAnaliseId); as impedimento) {
+          <p id="sel-pre-analises-impedimento">{{ impedimento }}</p>
+        }
+      </div>
+    }
     @for (preAnalise of itens(); track preAnalise.preAnaliseId) {
-      <sel-pre-analise-do-convocado [preAnalise]="preAnalise" />
+      <sel-pre-analise-do-convocado
+        [preAnalise]="preAnalise"
+        [semConfirmacao]="devolucao.pendente() === preAnalise.preAnaliseId"
+        [impedimentoDaTela]="impedimentoDaTela(preAnalise.preAnaliseId)"
+        (devolver)="abrirDevolucao(preAnalise.preAnaliseId, $event)"
+      />
     }
   </section>
+  <sel-devolver-pre-analise-dialog
+    [aberto]="aberto()"
+    (abertoChange)="mudarAbertura($event)"
+    [preAnalise]="escolhida()"
+    [impedimentoDaLista]="impedimentoDaLista()"
+    [restaurarFoco]="restaurarFoco()"
+    (confirmada)="devolver($event)"
+    (repetida)="repetir()"
+    (fechado)="retomarOFoco()"
+  />
 }
