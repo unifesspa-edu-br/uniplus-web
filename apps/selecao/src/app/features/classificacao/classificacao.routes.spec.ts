@@ -45,4 +45,13 @@ describe('rotas da classificação do processo', () => {
   it('nega as pendências a quem só configura processos', async () => {
     expect(await abrirAsPendencias(['selecao:processos:configurar'])).toBe('/acesso-negado');
   });
+
+  it('nega a página do cálculo, com as decisões por aplicar, a quem não consulta', async () => {
+    permissoes.set(['selecao:classificacao:calcular']);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/processo-seletivo/abc/classificacao/p-1');
+
+    expect(router.url).toBe('/acesso-negado');
+  });
 });

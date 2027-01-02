@@ -244,6 +244,7 @@ function leituraDosCalculos(
   servidor: ServidorDaClassificacao,
 ): unknown {
   const { calculado, semModalidade } = servidor;
+  if (caminho.endsWith('/decisoes-de-recurso-por-aplicar')) return [];
   if (caminho.endsWith('/situacao')) return situacao(calculado);
   if (caminho.endsWith('/pessoas'))
     return pessoasDaSituacao(searchParams.get('situacao'), servidor);

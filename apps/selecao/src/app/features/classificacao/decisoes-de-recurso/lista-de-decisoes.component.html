@@ -1,0 +1,98 @@
+<section aria-labelledby="decisoes-por-aplicar">
+  <h2 class="form-section__title" id="decisoes-por-aplicar" tabindex="-1">
+    Decisões de recurso por aplicar
+  </h2>
+  <div id="recusa-do-reenvio">
+    @if (recusa()) {
+      <p>Decisão de {{ identificacaoDaDecisao() }}.</p>
+    }
+    <ui-recusa-no-dialogo [recusa]="recusaDoReenvio()" />
+  </div>
+  <p id="aviso-do-reenvio" role="status">{{ aviso() }}</p>
+  @if (envioEmAndamento()) {
+    <p id="envio-de-decisao">Reenviando uma decisão. Aguarde para reenviar outra.</p>
+  }
+  @if (lista().recomecou()) {
+    <p role="status">A lista voltou à primeira página.</p>
+  }
+  <ui-falha-de-leitura titulo="Não foi possível carregar" [leitura]="leitura" />
+  @switch (vistaDasDecisoes()) {
+    @case ('recusada') {
+      <ui-alert variant="danger" heading="Não é possível consultar as decisões">
+        <ui-recusa-do-campo [recusas]="recusasDaLeitura()" />
+      </ui-alert>
+    }
+    @case ('nao-encontrado') {
+      <ui-empty-state [level]="3" heading="Item não encontrado ou sem permissão neste processo" />
+    }
+    @case ('sem-acesso') {
+      <ui-alert variant="warning" heading="Você não tem acesso a esta consulta">
+        <p>{{ motivoSemAcesso() }}</p>
+      </ui-alert>
+    }
+    @default {
+      @if (lista().situacao().estado === 'lendo') {
+        <p class="u-body-sm" role="status">Carregando…</p>
+      }
+      @if (linhas().length > 0) {
+        <div
+          class="table-responsive"
+          role="group"
+          tabindex="0"
+          aria-labelledby="decisoes-por-aplicar"
+          [attr.inert]="lista().carregando() ? '' : null"
+        >
+          <table aria-labelledby="decisoes-por-aplicar">
+            <thead>
+              <tr>
+                <th scope="col">Data da decisão</th>
+                <th scope="col">Código</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Causa</th>
+                @if (podeReenviar()) {
+                  <th scope="col">Ação</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of linhas(); track linha.decisaoId) {
+                <tr [attr.data-decisao]="linha.decisaoId">
+                  <th scope="row" data-label="Data da decisão">{{ linha.data }}</th>
+                  <td data-label="Código">{{ linha.codigo }}</td>
+                  <td data-label="Situação">{{ linha.situacao.rotulo }}</td>
+                  <td data-label="Causa">{{ linha.causa?.rotulo ?? '—' }}</td>
+                  @if (podeReenviar()) {
+                    <td data-label="Ação">
+                      <button
+                        type="button"
+                        class="btn btn--secondary"
+                        [id]="'reenviar-' + linha.decisaoId"
+                        [attr.aria-label]="
+                          'Reenviar decisão de ' + linha.data + ', código ' + linha.codigo
+                        "
+                        [uiIndisponivelPeloMotivo]="envioEmAndamento() ? 'envio-de-decisao' : null"
+                        (click)="reenviar(linha.decisaoId)"
+                      >
+                        Reenviar
+                      </button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (lista().situacao().estado === 'lido' && lista().lidaSemCursor()) {
+        <ui-empty-state [level]="3" heading="Não há decisão de recurso por aplicar." />
+      }
+      <ui-list-footer
+        navigationLabel="Paginação das decisões"
+        [hasPrevious]="lista().cursores().anterior !== null"
+        [hasNext]="lista().cursores().proximo !== null"
+        [isDisabled]="lista().carregando()"
+        (previous)="lista().paginaAnterior()"
+        (next)="lista().proximaPagina()"
+      />
+    }
+  }
+</section>
