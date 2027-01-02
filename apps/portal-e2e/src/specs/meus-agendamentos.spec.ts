@@ -143,6 +143,9 @@ test('mostra as sessões dos processos por data, com a sala, o local ou a falta 
   await expect(sessoes(page).nth(0)).toContainText('01/02/2027, das 09:00 às 10:00');
   await expect(sessoes(page).nth(1)).toContainText('Prédio de exemplo, sala 1');
   await expect(sessoes(page).nth(2)).toContainText('Videoconferência');
+  await expect(sessoes(page).nth(2)).toContainText('O link da sala ainda não foi informado.');
+  await expect(sessoes(page).getByRole('link')).toHaveCount(1);
+  await expect(page.getByRole('main')).not.toContainText(/discussão/i);
   await expect(sessoes(page).nth(2).getByRole('link')).toHaveCount(0);
   const sala = page.getByRole('link', {
     name: /^Abrir a sala ?, Heteroidentificação, .*abre em nova aba$/,
