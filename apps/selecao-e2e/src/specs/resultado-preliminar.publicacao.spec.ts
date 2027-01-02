@@ -1,18 +1,28 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { SENHA_DAS_PERSONAS } from '@uniplus/shared-e2e';
 
 import {
   abrirConferenciaParaPublicar,
-  ATO,
   RECUSAS_DA_PUBLICACAO,
   SEM_ASSINADO,
 } from '../support/api-da-publicacao-da-chamada';
 import { ARQUIVO_DA_LISTA } from '../support/api-da-lista-da-chamada';
 import { conferirTelaEmCadaLargura } from '../support/api-das-publicacoes-da-fase';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
-import { arquivoPdf, conferirArquivosVerificados } from '../support/envio-de-arquivos-na-tela';
+import { conferirArquivosVerificados } from '../support/envio-de-arquivos-na-tela';
 import { pdfAssinado } from '../support/envio-dos-assinados';
 import { resetPasswords } from '../support/keycloak-login';
+import {
+  acionarPeloTeclado,
+  conferirAtoPublicado,
+  confirmacao,
+  confirmarNaJanela,
+  enviarFormulario,
+  formulario,
+  preencherFormulario,
+  publicarNaConfirmacao,
+  publicarResultado,
+} from '../support/publicacao-da-chamada-na-tela';
 import { conferirFocoVisivel } from '../support/teclado-do-rascunho-acessivel';
 import { instalarPreferencia } from '../support/tema';
 
@@ -59,13 +69,6 @@ const IMPEDIMENTOS = [
   },
 ];
 
-const publicarResultado = (page: Page) => page.getByRole('button', { name: 'Publicar resultado' });
-const formulario = (page: Page) =>
-  page.getByRole('dialog', { name: 'Formulário de publicação de documento' });
-const enviarFormulario = (page: Page) => page.locator('button[form="pub-form"]');
-const confirmacao = (page: Page) => page.getByRole('dialog', { name: 'Publicar o resultado?' });
-/** O título que recebe o foco, e não o aviso passageiro de mesmo texto. */
-const tituloDoResultado = (page: Page) => page.locator('#publicacao-resultado-titulo');
 const resumoDoErro = (page: Page) => formulario(page).getByRole('alert');
 
 /** Quanto o corpo do formulário passa da largura dele: a conferência da página não o alcança. */
@@ -73,27 +76,6 @@ const transbordoDoFormulario = (page: Page) =>
   formulario(page)
     .locator('.uni-drawer__body')
     .evaluate((corpo) => corpo.scrollWidth - corpo.clientWidth);
-
-async function acionarPeloTeclado(page: Page, alvo: Locator, tecla = 'Enter'): Promise<void> {
-  await tabularAte(page, alvo);
-  await conferirFocoVisivel(page);
-  await page.keyboard.press(tecla);
-}
-
-async function preencherFormulario(page: Page): Promise<void> {
-  await page.locator('#pub-principal').setInputFiles(arquivoPdf('resultado.pdf'));
-  await conferirArquivosVerificados(page, 'Documento principal', 1);
-  await acionarPeloTeclado(page, page.locator('#pub-politica'), 'Space');
-}
-
-const publicarNaConfirmacao = (page: Page) =>
-  confirmacao(page).getByRole('button', { name: 'Publicar', exact: true });
-
-/** O botão fica indisponível enquanto a confirmação relê a conferência. */
-async function confirmarNaJanela(page: Page): Promise<void> {
-  await expect(publicarNaConfirmacao(page)).not.toHaveAttribute('aria-disabled', 'true');
-  await acionarPeloTeclado(page, publicarNaConfirmacao(page));
-}
 
 async function confirmar(page: Page): Promise<void> {
   await acionarPeloTeclado(page, enviarFormulario(page));
@@ -104,18 +86,6 @@ async function publicar(page: Page): Promise<void> {
   await publicarResultado(page).click();
   await preencherFormulario(page);
   await confirmar(page);
-}
-
-async function conferirAtoPublicado(page: Page): Promise<void> {
-  const secao = page.locator('section[aria-labelledby="publicacao-resultado-titulo"]');
-  await expect(tituloDoResultado(page)).toHaveText('Resultado publicado');
-  await expect(tituloDoResultado(page)).toBeFocused();
-  await expect(secao).toContainText(`${ATO.tipoNome} nº ${ATO.numero}`);
-  await expect(secao).toContainText('15/01/2027');
-  await expect(secao).toContainText('Recurso aceito a partir de');
-  await expect(secao.getByRole('button', { name: /edital\.pdf/ })).toBeVisible();
-  await expect(publicarResultado(page)).toHaveCount(0);
-  await expect(page.locator('sel-lista-da-chamada input[type="file"]')).toHaveCount(0);
 }
 
 test('pelo teclado, envia o assinado que falta, publica e vê o ato', async ({ page }) => {
