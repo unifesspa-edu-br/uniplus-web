@@ -1,10 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 import type { PreAnaliseDoConvocadoDto } from '@uniplus/shared-data/selecao';
-import {
-  URL_DO_CADASTRO,
-  cadastroConcluidoDeOutraPessoa,
-} from '../fixtures/parecer-dos-documentos';
+import { URL_DA_ANALISE, cadastroDisponivel } from '../fixtures/parecer-dos-documentos';
 import {
   ServidorDoParecer,
   problema,
@@ -23,7 +20,7 @@ export const MOTIVO_PRAZO_VENCIDO =
 const HABILITACAO = {
   formularioCodigo: 'HABILITACAO',
   titulo: 'Habilitação',
-  fimDoPrazo: '2027-02-03T02:59:00Z',
+  fimDoPrazo: '2099-02-03T02:59:00Z',
   prazoEncerrado: false,
   novoEnvioBloqueadoSeDevolvida: true,
 };
@@ -36,7 +33,7 @@ const CONCLUIDA: PreAnaliseSimulada = {
   formularios: [HABILITACAO],
   podeDevolver: true,
   situacao: 'CONCLUIDA',
-  concluidaEm: '2027-01-30T14:20:00Z',
+  concluidaEm: '2099-01-30T14:20:00Z',
 };
 
 function semConclusao(preAnalise: PreAnaliseSimulada, eTag: string): PreAnaliseSimulada {
@@ -68,10 +65,20 @@ const SEGUNDA = semConclusao(
   '"3"',
 );
 
-export const URL_DAS_PRE_ANALISES = `${URL_DO_CADASTRO}/pre-analises`;
+export type DeliberacaoDaBanca = 'por uma só pessoa' | 'por votação';
 
-/** A API da banca de análise para a presidência, com as pré-análises da pessoa candidata. */
+const LISTAS: Record<DeliberacaoDaBanca, string> = {
+  'por uma só pessoa': URL_DA_ANALISE,
+  'por votação': URL_DA_ANALISE.replace('analise-documental', 'votacao'),
+};
+
+/**
+ * A API da banca de análise para a presidência, com as pré-análises da pessoa candidata. O envio
+ * dos documentos está aberto: a análise só começa no dia seguinte ao fim do prazo, e o cadastro
+ * ainda não abre.
+ */
 export class ServidorDaDevolucaoDaPreAnalise extends ServidorDoParecer {
+  protected override readonly hoje = '2099-02-02';
   /** O prazo de envio vence entre a leitura e a devolução. */
   prazoVenceAntesDaDevolucao = false;
   /** A primeira devolução é gravada, e a resposta se perde no caminho. */
@@ -86,8 +93,20 @@ export class ServidorDaDevolucaoDaPreAnalise extends ServidorDoParecer {
   gravacoes = 0;
   private preAnalises: PreAnaliseSimulada[] = [CONCLUIDA, SEGUNDA];
 
-  constructor() {
-    super({ cadastros: [cadastroConcluidoDeOutraPessoa()], podeConduzir: true });
+  constructor(private readonly deliberacao: DeliberacaoDaBanca = 'por uma só pessoa') {
+    const cadastros = [cadastroDisponivel()];
+    super({ cadastros, podeConduzir: true, analiseComecaEm: '2099-02-03' });
+  }
+
+  /** De onde se parte para as pré-análises: a lista de cadastros, que abre durante o envio. */
+  get urlDaLista(): string {
+    return LISTAS[this.deliberacao];
+  }
+
+  protected override banca() {
+    const porVotacao = this.deliberacao === 'por votação';
+    const modoDeDeliberacao = porVotacao ? 'COLEGIADA_COM_VOTACAO' : 'ATO_INDIVIDUAL';
+    return { ...super.banca(), modoDeDeliberacao } as const;
   }
 
   override async instalar(page: Page): Promise<void> {
@@ -124,7 +143,7 @@ export class ServidorDaDevolucaoDaPreAnalise extends ServidorDoParecer {
     const repetida = this.chavesRecebidas.includes(chave);
     this.chavesRecebidas.push(chave);
     if (!repetida) this.devolverAPrimeira();
-    const corpo = { preAnaliseId: CONCLUIDA.preAnaliseId, registradoEm: '2027-02-02T14:20:00Z' };
+    const corpo = { preAnaliseId: CONCLUIDA.preAnaliseId, registradoEm: '2099-02-02T14:20:00Z' };
     return { status: 201, corpo };
   }
 
