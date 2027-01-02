@@ -1,0 +1,87 @@
+<ui-dialog
+  #dialogo
+  [(visible)]="aberto"
+  heading="Devolver pré-análise"
+  [restoreFocus]="restaurarFoco()"
+  [operacaoEmCurso]="operacaoEmCurso()"
+  [describedBy]="semConfirmacao() ? id + '-sem-resposta ' + idDaExplicacao : idDaExplicacao"
+  (closed)="fechado.emit()"
+>
+  <div class="form-grid form-grid--1col" [id]="id">
+    @if (semConfirmacao()) {
+      <div data-recusa-geral tabindex="-1" [id]="id + '-sem-resposta'">
+        <ui-alert variant="warning" [dynamic]="false">
+          Sem resposta do servidor. Não sabemos se a pré-análise foi devolvida. Repita a devolução:
+          ela não será gravada duas vezes.
+        </ui-alert>
+      </div>
+    } @else {
+      <ui-recusa-no-dialogo
+        [recusa]="devolucao.recusa()"
+        [titulo]="tituloDaRecusa()"
+        [complemento]="complementoDaRecusa()"
+      />
+    }
+    <div class="form-grid form-grid--1col" [id]="idDaExplicacao">
+      @if (preAnalise(); as pre) {
+        <p class="wrap-anywhere">{{ pre.bancaNome }}</p>
+      }
+      <p>A pré-análise volta para quem a concluiu, que precisa concluir de novo.</p>
+      @if (aviso(); as novoEnvio) {
+        <ui-alert variant="warning" [dynamic]="false">
+          <p class="wrap-anywhere">{{ novoEnvio.texto }}</p>
+          @if (novoEnvio.prazos.length > 0) {
+            <ul class="u-list wrap-anywhere">
+              @for (prazo of novoEnvio.prazos; track $index) {
+                <li>{{ prazo }}</li>
+              }
+            </ul>
+          }
+        </ui-alert>
+      }
+    </div>
+    @if (justificativaEnviada(); as enviada) {
+      <ui-valor-em-consulta rotulo="Justificativa" [valor]="enviada" />
+    } @else {
+      <ui-textarea
+        fieldLabel="Justificativa"
+        [isRequired]="true"
+        [formControl]="justificativa"
+        [hint]="'Só quem vai refazer a pré-análise lê este texto. ' + contador()"
+        [invalid]="erroExibido() !== ''"
+        [errorMessage]="erroExibido()"
+      />
+    }
+    @if (impedimentos().length > 0) {
+      <ul class="u-list wrap-anywhere" [id]="id + '-impedida'">
+        @for (motivo of impedimentos(); track $index) {
+          <li>{{ motivo }}</li>
+        }
+      </ul>
+    }
+  </div>
+  <ng-container uiDialogFooter>
+    <button
+      type="button"
+      class="btn btn--tertiary"
+      [uiIndisponivelPeloMotivo]="enviando() ? dialogo.idDaOperacao : null"
+      (click)="cancelar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [uiIndisponivelPeloMotivo]="
+        enviando() ? dialogo.idDaOperacao : impedimentos().length > 0 ? id + '-impedida' : null
+      "
+      [attr.aria-busy]="enviando() ? 'true' : null"
+      (click)="enviar()"
+    >
+      @if (enviando()) {
+        <ui-spinner spinnerSize="sm" [decorativo]="true" />
+      }
+      {{ semConfirmacao() ? 'Repetir devolução' : 'Confirmar devolução' }}
+    </button>
+  </ng-container>
+</ui-dialog>

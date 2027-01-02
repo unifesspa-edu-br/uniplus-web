@@ -24,6 +24,7 @@ import {
 } from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
+import { DevolucaoDaPreAnalise } from '../devolucao-da-pre-analise/devolucao-da-pre-analise';
 import { PreAnalisesDoConvocadoComponent } from '../devolucao-da-pre-analise/pre-analises-do-convocado.component';
 import { localDaRota } from '../local-da-rota';
 import { rotaDaVotacao } from '../rota-da-analise-documental';
@@ -61,6 +62,7 @@ import { TrabalhoDaVotacaoComponent } from './trabalho-da-votacao.component';
     PreenchimentoDoVoto,
     PreenchimentoDoParecerFinal,
     DevolucaoDoCadastro,
+    DevolucaoDaPreAnalise,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

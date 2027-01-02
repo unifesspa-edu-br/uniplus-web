@@ -28,6 +28,7 @@ import {
 } from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
+import { DevolucaoDaPreAnalise } from '../devolucao-da-pre-analise/devolucao-da-pre-analise';
 import { PreAnalisesDoConvocadoComponent } from '../devolucao-da-pre-analise/pre-analises-do-convocado.component';
 import { localDaRota } from '../local-da-rota';
 import {
@@ -58,7 +59,7 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
     SituacaoDoEnvioComponent,
     TextoNaoRegistradoComponent,
   ],
-  providers: [DevolucaoDoCadastro, EnvioDoParecer, EstadoDoParecer],
+  providers: [DevolucaoDaPreAnalise, DevolucaoDoCadastro, EnvioDoParecer, EstadoDoParecer],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-page-header heading="Cadastro para análise">
