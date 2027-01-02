@@ -71,7 +71,8 @@ function problema(errors: ProblemDetails['errors'], type = PAGINAS + CODIGO): Pr
 }
 
 function causa(field: string, code = FASE + SUFIXOS[1]) {
-  return { field, code, message: 'Texto livre do servidor não deve aparecer.' };
+  const message = 'Texto livre do servidor não deve aparecer.';
+  return { field, code, type: PAGINAS + code, message };
 }
 
 const daFase = (field: string, code = FASE + SUFIXOS[1]) =>
@@ -180,8 +181,8 @@ describe('recusas no documento enviado', () => {
       revisao: 2,
       diagnosticos: [
         causa(RAIZ_DA_FASE, FASE + SUFIXOS[0]),
-        { field: null, code: FASE + SUFIXOS[1], message: 'Geral' },
-        { code: FASE + SUFIXOS[1], message: 'Geral' },
+        { ...causa('', FASE + SUFIXOS[1]), field: null },
+        { code: FASE + SUFIXOS[1], type: PAGINAS + FASE + SUFIXOS[1], message: 'Geral' },
       ],
     };
     const recusas = recusasDosProcedimentosDaFase(resposta, 1, documento());

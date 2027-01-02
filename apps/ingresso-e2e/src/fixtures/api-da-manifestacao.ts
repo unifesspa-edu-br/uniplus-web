@@ -87,6 +87,7 @@ const TIPO_DAS_CONFIRMACOES =
   'application/vnd.uniplus.manifestacao-de-interesse-da-chamada.v1+json';
 const CAMINHO_DOS_PROCESSOS = /\/api\/selecao\/processos-seletivos(\?.*)?$/;
 const CAMINHO_DAS_CONFIRMACOES = /\/chamadas\/\d+\/manifestacoes-de-interesse(\?.*)?$/;
+const PAGINAS_DE_ERRO = 'https://unifesspa-edu-br.github.io/uniplus-developers/erros/';
 
 export interface RecusaSimulada {
   readonly field: string;
@@ -140,7 +141,7 @@ async function gravar(route: Route, servidor: ServidorDaManifestacao): Promise<v
     status: 422,
     code: primeiraRecusa.code,
     traceId: '00000000000000000000000000000000',
-    errors: servidor.recusas,
+    errors: servidor.recusas.map((item) => ({ ...item, type: PAGINAS_DE_ERRO + item.code })),
   };
   return responder(route, 422, recusa, 'application/problem+json');
 }

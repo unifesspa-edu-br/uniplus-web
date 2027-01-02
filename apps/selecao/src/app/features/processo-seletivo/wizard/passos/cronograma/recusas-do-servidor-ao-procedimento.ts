@@ -14,7 +14,7 @@ import { textoDaRecusaDoProcedimento } from './procedimentos-do-recurso/textos-d
 type RespostaDoServidor =
   | Pick<ProblemDetails, 'type' | 'code' | 'errors'>
   | Pick<RascunhoSubstituidoResponse, 'diagnosticos'>;
-type Causa = RascunhoSubstituidoResponse['diagnosticos'][number];
+type Causa = Pick<RascunhoSubstituidoResponse['diagnosticos'][number], 'field' | 'code'>;
 type Procedimento = DocumentoDaConfiguracaoProcedimentoDeRecurso;
 type Destino = Omit<RecusaDoProcedimento, 'recusa'>;
 

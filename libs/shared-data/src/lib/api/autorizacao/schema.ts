@@ -1770,6 +1770,8 @@ export interface components {
                 readonly code: string;
                 /** @description A mensagem do erro, que nunca repete o valor recusado. */
                 readonly message: string;
+                /** @description O endereço da página que explica o erro de `code`. */
+                readonly type: string;
                 /** @description O identificador estável de cada item de lista que o campo atravessa, na ordem do caminho, para achar o item mesmo depois de outra gravação mudar as posições. Ausente quando a violação não aponta item com identificador; o identificador que já não existe não aponta outro item. */
                 readonly identificadores?: readonly {
                     /** @description O nome da lista, como aparece no caminho do campo. */
