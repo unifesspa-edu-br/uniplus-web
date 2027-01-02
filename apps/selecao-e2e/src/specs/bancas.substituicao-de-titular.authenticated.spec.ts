@@ -34,6 +34,9 @@ const AVISO_DO_VICE =
 const SEM_VICE =
   'A banca não tem vice disponível: enquanto a presidência estiver ausente, ninguém preside ' +
   'até a unidade trocar a designação.';
+const SEM_PRESIDENCIA_E_SEM_VICE =
+  'Esta banca está sem presidência e sem vice. Enquanto for assim, ninguém pode passar a outra ' +
+  'pessoa o trabalho de quem sair.';
 const PERIODO_ENVIADO = {
   inicio: '2027-02-08T08:00:00-03:00',
   fim: '2027-02-10T18:00:00-03:00',
@@ -158,6 +161,24 @@ test.describe('Substituição de titulares da banca', () => {
     await botaoSubstituir(page, MARLENE.nome).click();
     await expect(janela(page)).toContainText('A banca não tem vice com designação confirmada.');
     await substituidaNaJanela(page).selectOption(RENATO.id);
+    await substitutaNaJanela(page).selectOption(ISABELLA.id);
+    await preencherPeriodoEMotivo(page);
+    await enviarASubstituicao(page);
+
+    await expect(tabelaDasSubstituicoes(page)).toContainText(RENATO.nome);
+    expect(servidor.pedidos).toHaveLength(1);
+  });
+
+  test('banca sem presidência e sem vice avisa e continua aceitando substituições', async ({
+    page,
+  }) => {
+    const servidor = servidorDasSubstituicoes([RENATO, ISABELLA]);
+    await abrirAComposicao(page, servidor);
+    await expect(avisos(page)).toContainText(SEM_PRESIDENCIA_E_SEM_VICE);
+    await expect(avisos(page)).not.toContainText('A banca não tem vice disponível');
+    await conferirAcessibilidadeDaTela(page);
+
+    await botaoSubstituir(page, RENATO.nome).click();
     await substitutaNaJanela(page).selectOption(ISABELLA.id);
     await preencherPeriodoEMotivo(page);
     await enviarASubstituicao(page);

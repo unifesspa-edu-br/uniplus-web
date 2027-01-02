@@ -5,6 +5,11 @@ import { ampliarPara200PorCento } from '../support/ampliacao';
 import { ServidorDaPreAnalise } from '../support/api-da-pre-analise';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
 import {
+  abrirAtribuicaoNaPreAnalise,
+  abrirDialogo,
+  dialogo,
+} from '../support/tela-da-atribuicao-na-banca';
+import {
   abrirCadastro,
   abrirLista,
   botaoDeConcluir,
@@ -68,6 +73,12 @@ async function cadastroSemListaDeConferencia(page: Page): Promise<void> {
   await expect(page.getByText('Análise sem lista de conferência.', { exact: true })).toBeVisible();
 }
 
+async function atribuicaoDeQuemConduz(page: Page): Promise<void> {
+  await abrirAtribuicaoNaPreAnalise(page);
+  await abrirDialogo(page, 1, 2);
+  await expect(dialogo(page).getByRole('combobox', { name: /Pessoa que vai/ })).toBeVisible();
+}
+
 const TELAS: readonly (readonly [string, Abrir])[] = [
   ['a lista de cadastros', lista],
   ['o cadastro aberto', cadastroAberto],
@@ -77,6 +88,7 @@ const TELAS: readonly (readonly [string, Abrir])[] = [
   ['o pedido de reenvio sem o motivo', pedidoSemMotivo],
   ['a confirmação da conclusão', confirmacao],
   ['o cadastro sem lista de conferência', cadastroSemListaDeConferencia],
+  ['a atribuição por quem conduz a banca', atribuicaoDeQuemConduz],
 ];
 
 test.describe('Pré-análise da banca: acessibilidade e largura @ds', () => {
