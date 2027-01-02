@@ -23,9 +23,9 @@
     </p>
   }
   <div class="form-field form-grid__full">
-    <label class="label" [attr.for]="id('modo')" [id]="id('modo') + '-rotulo'"
-      >Deliberação da banca</label
-    >
+    <label class="label" [attr.for]="id('modo')" [id]="id('modo') + '-rotulo'">{{
+      nome.modo
+    }}</label>
     <select
       #seletorDeModo
       class="input"
@@ -62,7 +62,7 @@
       @if (!ocultarIntegrantes()) {
         @let doIntegrantes = estado('integrantes');
         <div class="form-field">
-          <label class="label" [attr.for]="id('integrantes')">Integrantes titulares</label>
+          <label class="label" [attr.for]="id('integrantes')">{{ nome.integrantes }}</label>
           <input
             class="input"
             type="text"
@@ -96,7 +96,7 @@
       }
       @let doSuplentes = estado('suplentes');
       <div class="form-field">
-        <label class="label" [attr.for]="id('suplentes')">Suplentes</label>
+        <label class="label" [attr.for]="id('suplentes')">{{ nome.suplentes }}</label>
         <input
           class="input"
           type="text"

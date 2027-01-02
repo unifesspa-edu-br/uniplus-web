@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { COLEGIADA } from '../../shared/deliberacao/regra-de-deliberacao.testing';
 import { ID_AVALIACAO, ID_BANCA_HETERO } from './cronograma.testing';
 import { type ContextoDoCronograma, usarCronograma } from './cronograma-passo.testing';
 import {
@@ -32,12 +33,13 @@ describe('CronogramaPassoComponent: recusas da gravação à regra de deliberaç
   let comFases: ContextoDoCronograma['comFases'];
   let comUmaEtapa: ContextoDoCronograma['comUmaEtapa'];
   let proximoPasso: ContextoDoCronograma['proximoPasso'];
+  let store: ContextoDoCronograma['store'];
   let recusarFases: AjudantesDeRecusasDasFases['recusarFases'];
   let requererBanca: AjudantesDeRecusasDasFases['requererBanca'];
   let bloco: AjudantesDeRecusasDasFases['bloco'];
 
   usarCronograma((tela) => {
-    ({ expansao, nativo, detectar, comFases, comUmaEtapa, proximoPasso } = tela);
+    ({ expansao, nativo, detectar, comFases, comUmaEtapa, proximoPasso, store } = tela);
     ({ recusarFases, requererBanca, bloco } = new AjudantesDeRecusasDasFases(tela));
   });
 
@@ -63,6 +65,43 @@ describe('CronogramaPassoComponent: recusas da gravação à regra de deliberaç
     expect(resultado.messages).toEqual([
       `1. Avaliação: ${DO_QUORUM.message} (código ${DO_QUORUM.code}; entenda a recusa em ${PAGINAS_DE_ERRO}${DO_QUORUM.code})`,
     ]);
+  });
+
+  it('nomeia no resumo a banca que a recusa aponta, como o cartão dela mostra', async () => {
+    comFases(ID_AVALIACAO);
+    comUmaEtapa();
+    const [fase] = store.draft().cronograma.fases;
+    const copia = {
+      rotulo: 'Heteroidentificação',
+      papel: null,
+      exigeDuasOuMaisBancas: false,
+      encerraRecursoNaPrimeiraInstancia: false,
+    };
+    const bancas = ['banca-um', 'banca-dois'].map((identificadorLocal) => ({
+      id: null,
+      identificadorLocal,
+      tipoBancaId: ID_BANCA_HETERO,
+      consequenciaDaAusencia: null,
+      copiaDoTipo: copia,
+      categoriasDocumentoIds: [],
+      regraDeDeliberacao: COLEGIADA,
+    }));
+    store.patchObjectSection('cronograma', { fases: [{ ...fase, bancasRequeridas: bancas }] });
+    detectar();
+
+    const resultado = await recusarFases([
+      {
+        field: 'fases[0].bancasRequeridas[1].regraDeDeliberacao.quorum',
+        code: QUORUM,
+        message: 'O quórum fica entre 1 e o número de integrantes.',
+      },
+    ]);
+
+    const titulo = nativo
+      .querySelector('#fase-AVALIACAO-bancas-banca-dois-titulo')
+      ?.textContent?.trim();
+    expect(titulo).toBe('Heteroidentificação 2');
+    expect(resultado.messages?.[0]).toContain(`${titulo} — Quórum`);
   });
 
   it('não repete no bloco "Quem julga" a recusa que está sob o Quórum', async () => {

@@ -11,6 +11,7 @@ import {
 
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
 import { RecusasDoCampoComponent } from '../recusas/recusas-do-campo.component';
+import { NOME_DO_CAMPO_DA_BANCA } from '../bancas/nome-do-campo-da-banca';
 import { estadoDoControle, type EstadoDoControle } from './estado-do-controle';
 import type { CampoDaBanca, RecusasDaBancaPorCampo } from './recusas-da-regra';
 import {
@@ -43,6 +44,7 @@ export class VotacaoDaBancaComponent {
   private readonly entradaQuorum = entradaInteiraDaRetificacao();
   protected readonly vocabularios = inject(VocabulariosDaRegra);
   protected readonly opcoesComValorAtual = opcoesComValorAtual;
+  protected readonly nome = NOME_DO_CAMPO_DA_BANCA;
   protected readonly quorumFixo = computed(() => quorumSegueOsIntegrantes(this.regra()));
   protected readonly aVista = computed(() => controlesAVista(this.regra()));
 

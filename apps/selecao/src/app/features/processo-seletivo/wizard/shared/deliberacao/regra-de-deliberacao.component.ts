@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { razaoDaEdicaoParada } from '../motivo-da-indisponibilidade/razao-da-edicao-parada';
 import { bloqueioComMotivo } from '../bloqueio-com-motivo';
+import { NOME_DO_CAMPO_DA_BANCA } from '../bancas/nome-do-campo-da-banca';
 import { ModoDeDeliberacao } from '@uniplus/shared-data/selecao';
 
 import type { RegraDeDeliberacaoDaBanca } from '../../modelos/deliberacao.models';
@@ -61,6 +62,7 @@ export class RegraDeDeliberacaoComponent implements OnInit {
   private readonly entradaSuplentes = entradaInteiraDaRetificacao();
   protected readonly vocabularios = inject(VocabulariosDaRegra);
   protected readonly opcoesComValorAtual = opcoesComValorAtual;
+  protected readonly nome = NOME_DO_CAMPO_DA_BANCA;
   protected readonly idDoAvisoDasOpcoes = computed(() => this.idBase() + '-aviso-das-opcoes');
   protected readonly razaoDaEdicao = razaoDaEdicaoParada(
     this.desabilitada,

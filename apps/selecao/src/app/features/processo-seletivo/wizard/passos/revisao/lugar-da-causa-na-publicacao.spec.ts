@@ -1,17 +1,71 @@
 import type { IdentificadorDoItem } from '@uniplus/shared-core/http';
 import { describe, expect, it } from 'vitest';
 
+import {
+  umaBancaDeclarada,
+  umaBancaRequeridaDaFase,
+} from '../../shared/bancas/banca-declarada.testing';
 import { umaEtapaDoCronograma, umRecursoDaEtapa } from '../../shared/etapa-do-cronograma.testing';
 import { umaFaseDoCronograma } from '../../shared/fase-do-cronograma.testing';
 import { lugarDaCausaNaPublicacao } from './lugar-da-causa-na-publicacao';
 
+const COPIA_HETERO = {
+  rotulo: 'Heteroidentificação',
+  papel: null,
+  exigeDuasOuMaisBancas: false,
+  encerraRecursoNaPrimeiraInstancia: false,
+};
+
 const CRONOGRAMA = {
   fases: [
-    umaFaseDoCronograma({ codigo: 'INSCRICAO', tipoFaseId: 'f1', ordem: 1 }),
+    umaFaseDoCronograma({
+      codigo: 'INSCRICAO',
+      tipoFaseId: 'f1',
+      ordem: 1,
+      bancasRequeridas: [
+        umaBancaRequeridaDaFase({
+          id: 'id-aaa',
+          identificadorLocal: 'banca-um',
+          tipoBancaId: 'heteroidentificacao',
+          copiaDoTipo: COPIA_HETERO,
+        }),
+        umaBancaRequeridaDaFase({
+          id: 'id-bbb',
+          identificadorLocal: 'banca-dois',
+          tipoBancaId: 'heteroidentificacao',
+          copiaDoTipo: COPIA_HETERO,
+        }),
+        umaBancaRequeridaDaFase({
+          id: 'id-ccc',
+          identificadorLocal: 'banca-tres',
+          tipoBancaId: 'entrevista',
+          copiaDoTipo: { ...COPIA_HETERO, rotulo: 'Entrevista' },
+        }),
+        umaBancaRequeridaDaFase({ id: 'id-ddd', identificadorLocal: 'banca-quatro' }),
+      ],
+    }),
     umaFaseDoCronograma({ codigo: 'CLASSIFICACAO', tipoFaseId: 'f2', ordem: 2 }),
   ],
   etapas: [
-    umaEtapaDoCronograma({ id: 'etapa-0', nome: 'Prova objetiva' }),
+    umaEtapaDoCronograma({
+      id: 'etapa-0',
+      nome: 'Prova objetiva',
+      bancas: [
+        umaBancaDeclarada({
+          id: 'id-eee',
+          identificadorLocal: 'banca-um',
+          tipoBancaId: 'entrevista',
+          copiaDoTipo: { ...COPIA_HETERO, rotulo: 'Entrevista' },
+        }),
+        umaBancaDeclarada({
+          id: 'id-fff',
+          identificadorLocal: 'banca-dois',
+          tipoBancaId: 'heteroidentificacao',
+          copiaDoTipo: COPIA_HETERO,
+        }),
+        umaBancaDeclarada({ id: 'id-ggg', identificadorLocal: 'banca-tres' }),
+      ],
+    }),
     umaEtapaDoCronograma({
       id: 'etapa-1',
       nome: '',
@@ -25,6 +79,8 @@ const NOMES: Readonly<Record<string, string>> = { f1: 'Inscrição', f2: 'Classi
 const daFase = (identificador: string) => ({ lista: 'fases', identificador });
 const daEtapa = (identificador: string) => ({ lista: 'etapas', identificador });
 const doRecurso = (identificador: string) => ({ lista: 'recursos', identificador });
+const daBancaDaFase = (identificador: string) => ({ lista: 'bancasRequeridas', identificador });
+const daBancaDaEtapa = (identificador: string) => ({ lista: 'bancas', identificador });
 
 function lugar(campo: string, identificadores: IdentificadorDoItem[] = [], codigo = 'x') {
   const causa = { field: campo, code: codigo, message: 'Recusa', identificadores };
@@ -77,5 +133,91 @@ describe('lugarDaCausaNaPublicacao', () => {
     ['/classificacao/escalaNotaFinal', []],
   ])('não dá nome a %s sem lugar conhecido', (campo, identificadores) => {
     expect(lugar(campo, identificadores)).toBeUndefined();
+  });
+});
+
+describe('lugarDaCausaNaPublicacao: a banca da causa', () => {
+  it('nomeia a banca que a causa aponta, como o cartão dela mostra', () => {
+    expect(
+      lugar('fases[0].bancasRequeridas[1].regraDeDeliberacao.quorum', [
+        daFase('INSCRICAO'),
+        daBancaDaFase('id-bbb'),
+      ]),
+    ).toBe('1. Inscrição — Heteroidentificação 2 — Quórum');
+  });
+
+  it('sem controle da regra, fica só com o nome da banca', () => {
+    expect(
+      lugar('fases[0].bancasRequeridas[1]', [daFase('INSCRICAO'), daBancaDaFase('id-bbb')]),
+    ).toBe('1. Inscrição — Heteroidentificação 2');
+  });
+
+  it('a regra inteira fica só com o nome da banca', () => {
+    expect(
+      lugar('fases[0].bancasRequeridas[1].regraDeDeliberacao', [
+        daFase('INSCRICAO'),
+        daBancaDaFase('id-bbb'),
+      ]),
+    ).toBe('1. Inscrição — Heteroidentificação 2');
+  });
+
+  it('bancas de tipos diferentes recebem o nome de cada uma', () => {
+    expect(
+      lugar('fases[0].bancasRequeridas[2].regraDeDeliberacao.quorum', [
+        daFase('INSCRICAO'),
+        daBancaDaFase('id-ccc'),
+      ]),
+    ).toBe('1. Inscrição — Entrevista 1 — Quórum');
+  });
+
+  it('banca sem cópia do tipo deixa o lugar com o nome da fase', () => {
+    expect(
+      lugar('fases[0].bancasRequeridas[3].regraDeDeliberacao.quorum', [
+        daFase('INSCRICAO'),
+        daBancaDaFase('id-ddd'),
+      ]),
+    ).toBe('1. Inscrição');
+  });
+
+  it('banca que não está mais na tela deixa o lugar com o nome da fase', () => {
+    expect(
+      lugar('fases[0].bancasRequeridas[1].regraDeDeliberacao.quorum', [
+        daFase('INSCRICAO'),
+        daBancaDaFase('id-que-saiu'),
+      ]),
+    ).toBe('1. Inscrição');
+  });
+
+  it('nomeia a banca da etapa como o cartão dela mostra', () => {
+    expect(
+      lugar('etapas[0].bancas[1].regraDeDeliberacao.quorum', [
+        daEtapa('etapa-0'),
+        daBancaDaEtapa('id-fff'),
+      ]),
+    ).toBe('Prova objetiva — Heteroidentificação 1 — Quórum');
+  });
+
+  it('sem controle da regra na etapa, fica só com o nome da banca', () => {
+    expect(lugar('etapas[0].bancas[1]', [daEtapa('etapa-0'), daBancaDaEtapa('id-fff')])).toBe(
+      'Prova objetiva — Heteroidentificação 1',
+    );
+  });
+
+  it('banca sem cópia do tipo na etapa deixa o lugar com o nome da etapa', () => {
+    expect(
+      lugar('etapas[0].bancas[2].regraDeDeliberacao.quorum', [
+        daEtapa('etapa-0'),
+        daBancaDaEtapa('id-ggg'),
+      ]),
+    ).toBe('Prova objetiva');
+  });
+
+  it('banca que não está mais na tela na etapa deixa o lugar com o nome da etapa', () => {
+    expect(
+      lugar('etapas[0].bancas[1].regraDeDeliberacao.quorum', [
+        daEtapa('etapa-0'),
+        daBancaDaEtapa('id-que-saiu'),
+      ]),
+    ).toBe('Prova objetiva');
   });
 });

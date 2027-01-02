@@ -7,6 +7,7 @@ import {
   type LugarDaRecusaDaPublicacao,
 } from '../../shared/recusas/lugar-da-recusa-da-publicacao';
 import type { LugarDoCampo } from '../../shared/recusas/texto-da-recusa-no-resumo';
+import { nomeDaBancaNoLugar } from '../../shared/bancas/nome-do-campo-da-banca';
 import { lugarNaEtapaComControle, tituloDaEtapa } from '../cronograma/lugar-da-recusa-na-etapa';
 import { lugarNaFaseComControle } from '../fase/lugar-da-recusa-na-fase';
 import { nomeDaFase } from '../fase/nome-do-campo-da-fase';
@@ -34,6 +35,33 @@ function tituloDaFase(fase: FaseDoCronograma, nomeDoTipo: NomeDoTipoDeFase): str
   return nomeDaFase(fase.ordem, nomeDoTipo(fase.tipoFaseId));
 }
 
+function nomeNaFase(
+  lugar: LugarDaRecusaDaPublicacao,
+  campo: string,
+  cronograma: CronogramaConferido,
+  nomeDoTipo: NomeDoTipoDeFase,
+): string | undefined {
+  if (lugar.tipo !== 'fase') return undefined;
+  const fase = cronograma.fases.find((candidata) => candidata.codigo === lugar.codigo);
+  if (fase === undefined) return undefined;
+  const titulo = tituloDaFase(fase, nomeDoTipo);
+  const daBanca = nomeDaBancaNoLugar(lugar.campo, 'bancasRequeridas', fase.bancasRequeridas);
+  const semBanca = lugarNaFaseComControle(titulo, campo, lugar.campo);
+  return daBanca === undefined ? semBanca : `${titulo} — ${daBanca}`;
+}
+
+function nomeNaEtapa(
+  lugar: LugarDaRecusaDaPublicacao,
+  cronograma: CronogramaConferido,
+): string | undefined {
+  if (lugar.tipo !== 'etapa') return undefined;
+  const posicao = cronograma.etapas.findIndex((etapa) => etapa.id === lugar.etapaId);
+  const titulo = tituloDaEtapa(cronograma.etapas[posicao], posicao);
+  const daBanca = nomeDaBancaNoLugar(lugar.campo, 'bancas', cronograma.etapas[posicao].bancas);
+  const semBanca = lugarNaEtapaComControle(titulo, lugar.campo);
+  return daBanca === undefined ? semBanca : `${titulo} — ${daBanca}`;
+}
+
 function nomeNoCronograma(
   lugar: LugarDaRecusaDaPublicacao,
   campo: string,
@@ -41,13 +69,10 @@ function nomeNoCronograma(
   nomeDoTipo: NomeDoTipoDeFase,
 ): string | undefined {
   if (lugar.tipo === 'passo') return undefined;
-  if (lugar.tipo === 'fase') {
-    const fase = cronograma.fases.find((candidata) => candidata.codigo === lugar.codigo);
-    return fase && lugarNaFaseComControle(tituloDaFase(fase, nomeDoTipo), campo, lugar.campo);
-  }
+  if (lugar.tipo === 'fase') return nomeNaFase(lugar, campo, cronograma, nomeDoTipo);
+  if (lugar.tipo === 'etapa') return nomeNaEtapa(lugar, cronograma);
   const posicao = cronograma.etapas.findIndex((etapa) => etapa.id === lugar.etapaId);
-  const titulo = tituloDaEtapa(cronograma.etapas[posicao], posicao);
-  return lugarNaEtapaComControle(titulo, lugar.tipo === 'etapa' ? lugar.campo : null);
+  return lugarNaEtapaComControle(tituloDaEtapa(cronograma.etapas[posicao], posicao), null);
 }
 
 /**

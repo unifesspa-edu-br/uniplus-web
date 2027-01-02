@@ -12,6 +12,7 @@ import {
   alterarConsequenciaDaBanca,
   identificacaoDaBanca,
 } from '../../../shared/bancas/lista-de-bancas';
+import { NOME_DO_CAMPO_DA_BANCA } from '../../../shared/bancas/nome-do-campo-da-banca';
 import type { RecusasDasBancas } from '../../../shared/bancas/recusas-das-bancas';
 import { bancaLida, type BancaLida } from '../../../shared/bancas/banca-lida';
 import { BancasEmConsultaComponent } from '../../../shared/bancas/bancas-em-consulta.component';
@@ -44,6 +45,7 @@ export class BancasDaFaseComponent {
   private readonly catalogoDeBancas = inject(CatalogoDeBancas);
   private readonly faseEmEdicao = inject(FaseEmEdicao);
   protected readonly idsDeDescricao = idsDeDescricao;
+  protected readonly nome = NOME_DO_CAMPO_DA_BANCA;
   private readonly espelho = this.faseEmEdicao.espelho;
   protected readonly idDaFase = this.faseEmEdicao.idDaFase;
   protected readonly problemaLocal = this.faseEmEdicao.problemaLocal;
