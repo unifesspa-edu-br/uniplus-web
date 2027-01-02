@@ -187,12 +187,12 @@ export class ServidorDoParecer {
     return resumoDaBanca(regras, minhas, this.opcoes.podeConduzir === true);
   }
 
-  private lista(): Resposta {
+  protected lista(): Resposta {
     const corpo = this.cadastros.map(naLista);
     return { corpo, cabecalhos: { 'X-Total-Count': String(corpo.length) } };
   }
 
-  private leitura(cadastro: CadastroSimulado): Resposta {
+  protected leitura(cadastro: CadastroSimulado): Resposta {
     if (cadastro.meu && this.leiturasComFalhaDepoisDeAssumir > 0) {
       this.leiturasComFalhaDepoisDeAssumir -= 1;
       return problema(500, 'uniplus.falha.simulada', 'Falha ao ler o cadastro.');
