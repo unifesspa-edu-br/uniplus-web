@@ -28,6 +28,7 @@ import {
 } from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
+import { PreAnalisesDoConvocadoComponent } from '../devolucao-da-pre-analise/pre-analises-do-convocado.component';
 import { localDaRota } from '../local-da-rota';
 import {
   EnvioDoParecer,
@@ -50,6 +51,7 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
     RegiaoDeAvisoComponent,
     CadastroAbertoComponent,
     DevolverCadastroComponent,
+    PreAnalisesDoConvocadoComponent,
     UltimaDevolucaoComponent,
     PreenchimentoDoParecerComponent,
     RegistroDoParecerComponent,
@@ -81,6 +83,7 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
       />
       <sel-registro-do-parecer avisosDoCadastro />
       <sel-devolver-cadastro avisosDoCadastro />
+      <sel-pre-analises-do-convocado avisosDoCadastro />
       <sel-preenchimento-do-parecer #preenchimento />
       <sel-texto-nao-registrado
         aposARetirada
