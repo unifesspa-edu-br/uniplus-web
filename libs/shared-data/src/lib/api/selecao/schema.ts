@@ -1392,6 +1392,54 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}/produtos/{produtoId}/resultado-preliminar/documentos-do-resultado/{documentoId}/arquivos/{arquivoId}/assinado": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["IniciarEnvioDoAssinadoDaListaDaChamada"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}/produtos/{produtoId}/resultado-preliminar/documentos-do-resultado/{documentoId}/arquivos/{arquivoId}/assinado/{assinadoId}/confirmacao": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["ConfirmarEnvioDoAssinadoDaListaDaChamada"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}/produtos/{produtoId}/resultado-preliminar/documentos-do-resultado/{documentoId}/arquivos/{arquivoId}/assinado/{assinadoId}/acesso": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterAcessoAoAssinadoDaListaDaChamada"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/selecao/processos-seletivos/{id}/inscricao/convocacoes/{convocacaoId}/formularios/{codigo}/documentos/envios": {
         readonly parameters: {
             readonly query?: never;
@@ -25065,6 +25113,294 @@ export interface operations {
                 };
             };
             /** @description Unprocessable Entity */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O acesso ou a leitura não pôde ser registrado (uniplus.autorizacao.registro_de_acesso.falha_ao_gravar), e o endereço não foi entregue. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly IniciarEnvioDoAssinadoDaListaDaChamada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+                readonly produtoId: string;
+                readonly documentoId: string;
+                readonly arquivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description O envio do PDF assinado foi aberto; o endereço de PUT, de validade curta, e o identificador do envio estão no corpo. */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["IniciarEnvioDoAssinadoDto"];
+                    readonly "application/json": components["schemas"]["IniciarEnvioDoAssinadoDto"];
+                    readonly "text/json": components["schemas"]["IniciarEnvioDoAssinadoDto"];
+                };
+            };
+            /** @description Falta a Idempotency-Key (uniplus.idempotency.key_ausente) ou ela está malformada (uniplus.idempotency.key_malformada). */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description É preciso entrar na conta para enviar o PDF assinado. */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A conta está inscrita no processo e não pode atuar nele (uniplus.auth.impedido_por_inscricao_no_processo). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A fase, a chamada, o produto, o documento ou o arquivo não existe, o documento não é desta chamada ou o arquivo não é um PDF dele, ou a conta não pode publicar os documentos da fase (uniplus.selecao.resultado_da_chamada.nao_encontrado ou uniplus.selecao.processo_seletivo.nao_encontrado). */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O resultado do item já foi publicado neste ciclo (uniplus.selecao.documento_do_resultado.resultado_ja_publicado), o processo mudou durante o envio (uniplus.concorrencia.conflito) ou outra requisição com a mesma Idempotency-Key ainda está em processamento (uniplus.idempotency.processing_conflict). */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O documento não corresponde mais aos dados atuais (uniplus.selecao.documento_do_resultado.documento_desatualizado), o documento não está pronto (uniplus.selecao.documento_do_resultado.documento_nao_gerado) ou a mesma Idempotency-Key foi reusada com outro corpo (uniplus.idempotency.body_mismatch). */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O servidor de identidade não respondeu, o armazenamento não gerou o endereço de envio ou a gravação não pôde ser concluída. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ConfirmarEnvioDoAssinadoDaListaDaChamada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+                readonly produtoId: string;
+                readonly documentoId: string;
+                readonly arquivoId: string;
+                readonly assinadoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["ConfirmacaoDoDocumentoAPublicar"];
+                readonly "text/json": components["schemas"]["ConfirmacaoDoDocumentoAPublicar"];
+                readonly "application/*+json": components["schemas"]["ConfirmacaoDoDocumentoAPublicar"];
+            };
+        };
+        readonly responses: {
+            /** @description O envio foi confirmado e ficou em verificação; a situação e a validade estão no corpo. */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "text/plain": components["schemas"]["AssinadoDoResultadoDto"];
+                    readonly "application/json": components["schemas"]["AssinadoDoResultadoDto"];
+                    readonly "text/json": components["schemas"]["AssinadoDoResultadoDto"];
+                };
+            };
+            /** @description Falta a Idempotency-Key (uniplus.idempotency.key_ausente) ou ela está malformada (uniplus.idempotency.key_malformada). */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description É preciso entrar na conta para confirmar o envio do PDF assinado. */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A conta está inscrita no processo e não pode atuar nele (uniplus.auth.impedido_por_inscricao_no_processo). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A fase, a chamada, o produto, o documento, o arquivo ou o envio não existe, o documento não é desta chamada, o arquivo não é um PDF dele, o envio é de outro PDF, ou a conta não pode publicar os documentos da fase (uniplus.selecao.resultado_da_chamada.nao_encontrado ou uniplus.selecao.processo_seletivo.nao_encontrado). */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O resultado do item já foi publicado neste ciclo (uniplus.selecao.documento_do_resultado.resultado_ja_publicado), o processo mudou durante o envio (uniplus.concorrencia.conflito) ou outra requisição com a mesma Idempotency-Key ainda está em processamento (uniplus.idempotency.processing_conflict). */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O corpo da requisição passa do limite de tamanho aceito pela operação (uniplus.requisicao.corpo_acima_do_limite). Com o tamanho declarado acima do limite, a recusa vem antes de verificar o acesso e de ler o conteúdo. Sem tamanho declarado, com o conteúdo enviado em partes, a leitura é interrompida ao passar do limite, e a verificação de acesso pode recusar antes disso. */
+            readonly 413: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O documento não corresponde mais aos dados atuais (uniplus.selecao.documento_do_resultado.documento_desatualizado), o documento não está pronto (uniplus.selecao.documento_do_resultado.documento_nao_gerado), o envio não está pendente ou o ETag do arquivo enviado falta ou é inválido, ou a mesma Idempotency-Key foi reusada com outro corpo (uniplus.idempotency.body_mismatch). */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O servidor de identidade não respondeu, ou a confirmação ou a mensagem de verificação não pôde ser gravada. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterAcessoAoAssinadoDaListaDaChamada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+                readonly produtoId: string;
+                readonly documentoId: string;
+                readonly arquivoId: string;
+                readonly assinadoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Endereço temporário de leitura do PDF assinado, válido por poucos minutos. */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.acesso-documento-a-publicar.v1+json": components["schemas"]["AcessoDocumentoAPublicarDto"];
+                };
+            };
+            /** @description É preciso entrar na conta para abrir o PDF assinado. */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A conta está inscrita no processo e não pode atuar nele (uniplus.auth.impedido_por_inscricao_no_processo). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A fase, a chamada, o produto, o documento, o arquivo ou o envio não existe, o documento não é desta chamada, o arquivo não é um PDF dele, o envio é de outro PDF, ou a conta não pode publicar os documentos da fase (uniplus.selecao.resultado_da_chamada.nao_encontrado) ou não tem as permissões de consultar os dados identificadores e os sensíveis na unidade da fase (uniplus.selecao.processo_seletivo.nao_encontrado). */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A versão pedida do formato da resposta não é aceita. */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O documento não está pronto (uniplus.selecao.documento_do_resultado.documento_nao_gerado), o arquivo não está mais disponível (uniplus.selecao.documento_do_resultado.arquivo_apagado) ou o envio ainda não foi confirmado (uniplus.selecao.documento_a_publicar.nao_confirmado). */
             readonly 422: {
                 headers: {
                     readonly [name: string]: unknown;
