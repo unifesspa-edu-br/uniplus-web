@@ -1,4 +1,8 @@
-import type { DecisaoContestadaDto, DecisaoContestavelDto } from '@uniplus/shared-data/selecao';
+import type {
+  DecisaoContestadaDto,
+  DecisaoContestavelDto,
+  DecisaoPublicadaDto,
+} from '@uniplus/shared-data/selecao';
 import { conteudoIgualSemOrdemDeChaves } from '@uniplus/shared-utils';
 
 import type { ModoDoRecurso } from './situacao-do-recurso';
@@ -63,4 +67,15 @@ export function nomeDaDecisao(
 ): string | null {
   const contestavel = contestaveis.find((c) => conteudoIgualSemOrdemDeChaves(c.decisao, decisao));
   return contestavel ? `${contestavel.descricao} (${contestavel.lugar})` : null;
+}
+
+/** A resposta publicada para a decisão contestada; nulo enquanto não há publicação dela. */
+export function decisaoPublicadaDe(
+  publicadas: readonly DecisaoPublicadaDto[],
+  decisao: DecisaoContestadaDto,
+): DecisaoPublicadaDto | null {
+  return (
+    publicadas.find((publicada) => conteudoIgualSemOrdemDeChaves(publicada.decisao, decisao)) ??
+    null
+  );
 }

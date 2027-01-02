@@ -7,6 +7,7 @@ export type PrazoDeRecursoAbertoDto = Schemas['PrazoDeRecursoAbertoDto'];
 export type ResultadoRecorrivelDto = Schemas['ResultadoRecorrivelDto'];
 export type DecisaoContestadaDto = Schemas['DecisaoContestadaDto'];
 export type DecisaoContestavelDto = Schemas['DecisaoContestavelDto'];
+export type DecisaoPublicadaDto = Schemas['DecisaoPublicadaDto'];
 export type SituacaoDoRecursoApresentadoDto = Schemas['SituacaoDoRecursoApresentadoDto'];
 export type ImpedimentoDoRecursoDto = Schemas['ImpedimentoDoRecursoDto'];
 export type RecursoDaInscricaoDto = Schemas['RecursoDaInscricaoDto'];
