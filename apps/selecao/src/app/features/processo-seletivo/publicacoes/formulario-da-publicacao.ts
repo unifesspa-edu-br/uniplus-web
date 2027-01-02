@@ -30,6 +30,8 @@ export interface ExigenciasDoFormulario {
   readonly atoCorrigido: boolean;
   readonly tipoDoAto: boolean;
   readonly confirmacaoDaPolitica: boolean;
+  /** `false` onde o ato não declara quem assina; os demais atos o pedem. */
+  readonly assinante?: boolean;
 }
 
 function textoDoFormulario(
@@ -162,6 +164,7 @@ const EXIGENCIA_DO_CAMPO: Partial<Record<CampoDoFormulario, keyof ExigenciasDoFo
   atoCorrigidoId: 'atoCorrigido',
   tipoAtoCodigo: 'tipoDoAto',
   politicaDeDivulgacaoConfirmada: 'confirmacaoDaPolitica',
+  assinante: 'assinante',
 };
 
 /** Se o campo aparece na tela com as exigências do modo e do tipo escolhido. */
@@ -170,7 +173,7 @@ export function campoVisivel(
   campo: CampoDoFormulario,
 ): boolean {
   const exigencia = EXIGENCIA_DO_CAMPO[campo];
-  return exigencia === undefined || exigencias[exigencia];
+  return exigencia === undefined || exigencias[exigencia] !== false;
 }
 
 /** Liga ou desliga a obrigatoriedade dos campos que dependem do modo e do tipo escolhido. */
@@ -182,6 +185,7 @@ export function ajustarObrigatoriedade(
   trocarObrigatoriedade(controls.motivoDaCorrecao, exigencias.motivoDaCorrecao);
   trocarObrigatoriedade(controls.atoCorrigidoId, exigencias.atoCorrigido);
   trocarObrigatoriedade(controls.tipoAtoCodigo, exigencias.tipoDoAto);
+  trocarObrigatoriedade(controls.assinante, exigencias.assinante !== false, obrigatorioSemEspacos);
   trocarObrigatoriedade(
     controls.politicaDeDivulgacaoConfirmada,
     exigencias.confirmacaoDaPolitica,

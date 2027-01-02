@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   computed,
@@ -62,6 +63,7 @@ import {
 import { impedimentosDaPublicacao } from './impedimentos-da-publicacao';
 import {
   atoDaCorrecao,
+  chamadaDo,
   faseDo,
   escolheOTipo,
   itemDo,
@@ -73,6 +75,7 @@ import { RotasDosArquivosDoAto } from './rotas-dos-arquivos-do-ato';
 import { PoliticaDeDivulgacaoComponent } from './politica-de-divulgacao.component';
 import { ESPERA_DA_PUBLICACAO } from './motivos-de-espera';
 import { nomeDoProduto, rotuloDoPapel } from './previstos-do-edital';
+import { textosDaPublicacao } from './publicacao-da-chamada';
 import { distribuirRecusaDaPublicacao } from './recusa-da-publicacao';
 import { LeituraParaPublicar } from './resultado-da-classificacao/leitura-para-publicar.service';
 import { focarAvisoDaPublicacao, primeiroCampoInvalido } from './foco-da-publicacao';
@@ -109,6 +112,7 @@ export class PublicarDocumentoComponent {
   protected readonly abertura = inject(AberturaDeDocumento);
   private readonly notificacoes = inject(NotificationService);
   private readonly injector = inject(Injector);
+  private readonly destruicao = inject(DestroyRef);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
 
   readonly processoId = input.required<string>();
@@ -122,6 +126,8 @@ export class PublicarDocumentoComponent {
 
   /** O ato foi publicado pelo servidor. */
   readonly publicado = output<void>();
+  /** O pedido voltou sem publicar, recusado ou sem resposta: quem hospeda relê a situação. */
+  readonly naoPublicado = output<void>();
   protected readonly idsDeDescricao = idsDeDescricao;
   protected readonly espera = ESPERA_DA_PUBLICACAO;
   protected readonly tamanhoMaximoDoPrincipalMb = TAMANHO_MAXIMO_DO_DOCUMENTO_PRINCIPAL_MB;
@@ -150,14 +156,15 @@ export class PublicarDocumentoComponent {
   protected readonly confirmando = signal(false);
   protected readonly tentouEnviar = signal(false);
 
-  protected readonly impedimentos = computed(() =>
-    this.tentouEnviar()
-      ? impedimentosDaPublicacao(
-          this.arquivos,
-          this.escolheOAtoCorrigido() && this.atosCorrigiveis().length === 0,
-        )
-      : [],
+  protected readonly chamada = computed(() => chamadaDo(this.modo()));
+  protected readonly mostrarAssinante = computed(
+    () => !this.chamada() && this.leitura.mostrarAssinante(this.processoId(), this.modo()),
   );
+  protected readonly impedimentos = computed(() => {
+    if (!this.tentouEnviar()) return [];
+    const semAto = this.escolheOAtoCorrigido() && this.atosCorrigiveis().length === 0;
+    return impedimentosDaPublicacao(this.arquivos, semAto, this.chamada() !== null);
+  });
 
   private chave = new ChaveDeSubstituicao();
   private readonly publicacoesSemResposta = new PublicacoesSemResposta();
@@ -179,9 +186,10 @@ export class PublicarDocumentoComponent {
   protected readonly impedimentosDaLeitura = this.leitura.impedimentos;
   protected readonly mostrarOrientacao = computed(
     () =>
-      this.item()?.decideClassificacao === true &&
-      this.atoDaCorrecao() === null &&
-      this.leitura.mostrarOrientacao(),
+      this.chamada() !== null ||
+      (this.item()?.decideClassificacao === true &&
+        this.atoDaCorrecao() === null &&
+        this.leitura.mostrarOrientacao()),
   );
   protected readonly politica = computed(() => politicaDo(this.modo()));
   protected readonly titulo = computed(() => tituloDa(this.modo()));
@@ -204,6 +212,7 @@ export class PublicarDocumentoComponent {
     atoCorrigido: this.escolheOAtoCorrigido(),
     tipoDoAto: this.escolheOTipo(),
     confirmacaoDaPolitica: this.politica() !== null,
+    assinante: this.chamada() === null,
   }));
 
   protected readonly resumoVisivel = computed(
@@ -254,25 +263,16 @@ export class PublicarDocumentoComponent {
   }
 
   private podeConfirmar(): boolean {
-    if (this.impedimentos().length > 0) {
-      focarAvisoDaPublicacao(
-        this.host.nativeElement,
-        this.injector,
-        () => this.resumo()?.nativeElement,
-      );
-      return false;
-    }
-    if (this.form.invalid) {
-      this.focarCampoInvalido();
-      return false;
-    }
-    return true;
+    const faltaArquivo = this.impedimentos().length > 0;
+    if (!faltaArquivo && !this.form.invalid) return true;
+    this.focar(() =>
+      faltaArquivo ? this.resumo()?.nativeElement : primeiroCampoInvalido(this.host.nativeElement),
+    );
+    return false;
   }
 
-  private focarCampoInvalido(): void {
-    focarAvisoDaPublicacao(this.host.nativeElement, this.injector, () =>
-      primeiroCampoInvalido(this.host.nativeElement),
-    );
+  private focar(alvo: () => HTMLElement | null | undefined): void {
+    focarAvisoDaPublicacao(this.host.nativeElement, this.injector, alvo);
   }
 
   protected async publicar(): Promise<void> {
@@ -284,11 +284,10 @@ export class PublicarDocumentoComponent {
     if (!envio) return;
 
     const { resultado, inconclusiva } = await this.enviarPublicacao(envio);
-    if (isApiOk(resultado)) {
-      this.concluirPublicacao();
-    } else {
-      this.mostrarRecusa(resultado.problem, inconclusiva);
-    }
+    // A resposta de uma chamada que a pessoa já deixou não muda a tela da outra.
+    if (this.destruicao.destroyed && this.chamada()) return;
+    if (isApiOk(resultado)) this.concluirPublicacao();
+    else this.mostrarRecusa(resultado.problem, inconclusiva);
   }
 
   protected erroDoCampo(campo: CampoDoFormulario): string | null {
@@ -323,10 +322,8 @@ export class PublicarDocumentoComponent {
   }
 
   private concluirPublicacao(): void {
-    this.notificacoes.success(
-      'Documento publicado',
-      'Ele já aparece na lista de documentos publicados.',
-    );
+    const { titulo, detalhe } = textosDaPublicacao(this.modo()).publicado;
+    this.notificacoes.success(titulo, detalhe);
     this.aberto.set(false);
     this.publicado.emit();
   }
@@ -378,6 +375,7 @@ export class PublicarDocumentoComponent {
       escolheAtoCorrigido: this.escolheOAtoCorrigido(),
       atoDaCorrecao: this.atoDaCorrecao(),
       anexos: this.anexos.confirmados(),
+      chamada: this.chamada(),
       documentoDoResultado: this.leitura.documentoParaPublicar(),
     };
   }
@@ -388,13 +386,13 @@ export class PublicarDocumentoComponent {
       motivo: motivoDaRecusa(problema),
       exigencias: this.exigencias(),
       inconclusiva,
+      semConfirmacao: textosDaPublicacao(this.modo()).semConfirmacao,
     });
     marcarRecusasDoServidor(this.form, recusa.dosCampos);
     this.recusa.set(recusa.mensagens);
-    focarAvisoDaPublicacao(
-      this.host.nativeElement,
-      this.injector,
+    this.focar(
       () => this.resumo()?.nativeElement ?? primeiroCampoInvalido(this.host.nativeElement),
     );
+    this.naoPublicado.emit();
   }
 }

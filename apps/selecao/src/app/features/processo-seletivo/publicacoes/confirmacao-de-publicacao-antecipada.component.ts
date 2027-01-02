@@ -27,6 +27,7 @@ import { formatarDataBr, idsDeDescricao } from '@uniplus/shared-utils';
 import { filter, firstValueFrom, type ObservedValueOf } from 'rxjs';
 import { itemDo, type ModoDaPublicacao } from './modo-da-publicacao';
 import { ehResultado } from './previstos-do-edital';
+import { textosDaPublicacao } from './publicacao-da-chamada';
 
 @Component({
   selector: 'sel-confirmacao-de-publicacao-antecipada',
@@ -44,6 +45,7 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
   readonly aberto = model(false);
   readonly confirmado = output<void>();
   protected readonly item = computed(() => itemDo(this.modo()));
+  protected readonly textos = computed(() => textosDaPublicacao(this.modo()));
   protected readonly avisoAtual = signal<string | null>(null);
   protected readonly aviso = computed(() =>
     this.exigeLeitura() ? this.avisoAtual() : (this.item()?.avisoAntesDePublicar ?? null),

@@ -149,6 +149,7 @@ export class TelaDePublicarDocumento {
   fixture!: ComponentFixture<PublicarDocumentoComponent>;
   host!: HTMLElement;
   publicados = 0;
+  naoPublicados = 0;
   /** A rota dos arquivos, que o modo aberto decide: a da fase no item, a do processo no resto. */
   rotaDosDocumentos = ROTA_DOCUMENTOS;
 
@@ -164,11 +165,17 @@ export class TelaDePublicarDocumento {
     this.controller = TestBed.inject(HttpTestingController);
   }
 
-  async abrir(modo: ModoDaPublicacao): Promise<void> {
-    this.rotaDosDocumentos = modo.tipo === 'previsto' ? ROTA_DOCUMENTOS_DA_FASE : ROTA_DOCUMENTOS;
+  private criar(): void {
     this.fixture = TestBed.createComponent(PublicarDocumentoComponent);
     this.host = this.fixture.nativeElement as HTMLElement;
     this.fixture.componentInstance.publicado.subscribe(() => (this.publicados += 1));
+    this.fixture.componentInstance.naoPublicado.subscribe(() => (this.naoPublicados += 1));
+  }
+
+  async abrir(modo: ModoDaPublicacao): Promise<void> {
+    const deUmaFase = modo.tipo === 'previsto' || modo.tipo === 'chamada';
+    this.rotaDosDocumentos = deUmaFase ? ROTA_DOCUMENTOS_DA_FASE : ROTA_DOCUMENTOS;
+    this.criar();
     this.fixture.componentRef.setInput('processoId', PROCESSO_ID);
     this.fixture.componentRef.setInput('modo', modo);
     this.fixture.componentRef.setInput('tipos', [AVISO, ERRATA]);
@@ -287,16 +294,9 @@ export class TelaDePublicarDocumento {
   async responderPrevistos(): Promise<void> {
     const modo = this.fixture.componentInstance.modo();
     if (modo?.tipo !== 'previsto') throw new Error('Item previsto ausente.');
-    this.controller.expectOne(`${ROTA_PROCESSO}/produtos-previstos`).flush({
-      fases: [
-        {
-          id: modo.faseId,
-          inicioDaFase: null,
-          produtos: [{ ...modo.item, cabeRecurso: false, prazoPrevistoDoRecurso: null }],
-          etapas: [],
-        },
-      ],
-    });
+    const produtos = [{ ...modo.item, cabeRecurso: false, prazoPrevistoDoRecurso: null }];
+    const fase = { id: modo.faseId, inicioDaFase: null, produtos, etapas: [] };
+    this.controller.expectOne(`${ROTA_PROCESSO}/produtos-previstos`).flush({ fases: [fase] });
     await tick();
     this.fixture.detectChanges();
   }

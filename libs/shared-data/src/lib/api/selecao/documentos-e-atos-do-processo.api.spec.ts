@@ -218,6 +218,32 @@ describe('DocumentosEAtosDoProcessoApi', () => {
 
     expect(isApiOk(await promise)).toBe(true);
   });
+  it('publicarChamada() posta na chamada do item, com a chave de idempotência', async () => {
+    const chamada = { processoId: ID, faseId: 'fase-1', chamadaId: 'ch/1', produtoId: 'produto-1' };
+    const pedido = {
+      dataDoAto: '2027-02-10',
+      documentoPrincipalId: DOCUMENTO_ID,
+      documentoDoResultadoId: 'lista-1',
+      arquivosAssinados: [{ arquivoId: 'a1', assinadoId: 's1' }],
+      politicaDeDivulgacaoConfirmada: true,
+    };
+    const resposta = firstValueFrom(
+      api.publicarChamada(chamada, pedido, withIdempotencyKey('chave-da-chamada')),
+    );
+
+    const requisicao = controller.expectOne(
+      `${BASE}/api/selecao/processos-seletivos/${ID}/produtos-previstos/produto-1/chamadas/ch%2F1/publicacoes`,
+    );
+    expect(requisicao.request.method).toBe('POST');
+    expect(requisicao.request.body).toEqual(pedido);
+    expect(requisicao.request.headers.get('Idempotency-Key')).toBe('chave-da-chamada');
+    expect(requisicao.request.headers.get('Accept')).toBe('application/json');
+    requisicao.flush({ atoId: 'ato-1' }, { status: 201, statusText: 'Created' });
+
+    const resultado = await resposta;
+    expect(isApiOk(resultado) && resultado.data.atoId).toBe('ato-1');
+  });
+
   it('listarCamposDivulgacao() lê o vocabulário dos campos da política pelo vendor MIME', async () => {
     const promise = firstValueFrom(api.listarCamposDivulgacao());
     const req = controller.expectOne(`${BASE}/api/selecao/campos-divulgacao`);
