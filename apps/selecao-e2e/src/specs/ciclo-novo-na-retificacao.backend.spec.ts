@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import {
   assertReflowContract,
   garantirConcessao,
@@ -23,6 +23,12 @@ import { sobraHorizontalDe } from '../support/anexo-de-nome-longo';
 
 const CODIGO = 'uniplus.selecao.retificacao.ciclo_novo_nao_declarado';
 const MENSAGEM = 'A retificação muda a regra ou os dados de entrada';
+const PAGINA_DA_RECUSA = new RegExp(`^https://.+/${CODIGO.replaceAll('.', '\\.')}$`);
+
+async function conferirPaginaDaRecusa(lugar: Locator): Promise<void> {
+  const link = lugar.getByRole('link', { name: /Entenda a recusa/ });
+  await expect(link).toHaveAttribute('href', PAGINA_DA_RECUSA);
+}
 
 async function conferirRecusa(pagina: Page): Promise<void> {
   const lista = pagina.locator('#retificacao-ciclos-novos');
@@ -35,6 +41,8 @@ async function conferirRecusa(pagina: Page): Promise<void> {
   await expect(lista).toContainText(CODIGO);
   await expect(resumo).toContainText(MENSAGEM);
   await expect(resumo).toContainText(CODIGO);
+  await conferirPaginaDaRecusa(lista);
+  await conferirPaginaDaRecusa(resumo);
 }
 
 async function conferirAcessibilidade(pagina: Page): Promise<void> {

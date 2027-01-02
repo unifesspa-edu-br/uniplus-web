@@ -37,6 +37,8 @@ export interface ProblemValidationError {
   readonly field?: string;
   readonly code: string;
   readonly message: string;
+  /** Endereço da página do erro desta causa; ausente na resposta que não o informa. */
+  readonly type?: string;
   readonly posicaoNoArquivo?: { readonly linha: number; readonly coluna?: number };
   /**
    * O identificador estável de cada item de lista que o campo atravessa, na ordem do caminho.

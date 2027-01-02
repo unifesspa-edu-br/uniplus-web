@@ -200,16 +200,22 @@ it.each(['análise', 'envio'])(
   },
 );
 
-it('mostra mensagem e código de causa sem campo na análise concluída', async () => {
-  const errors = [recusas[2], { code: 'sem.campo', message: 'Sem campo' }];
+it('liga cada causa da análise concluída à página que ela informa', async () => {
+  const paginaDe = (causa: string) => `https://exemplo.org/erros/${causa}`;
+  const errors = [recusas[2], recusas[0], { code: 'sem.campo', message: 'Sem campo' }];
   [...tela().querySelectorAll('button')]
     .find((botao) => botao.textContent?.trim() === 'Enviar retificação')
     ?.click();
   pagina.detectChanges();
-  http.expectOne(`${rota()}/analise`).flush({ partesAlteradas: [], errors });
+  http.expectOne(`${rota()}/analise`).flush({
+    partesAlteradas: [],
+    errors: errors.map((causa) => ({ ...causa, type: paginaDe(causa.code) })),
+  });
   await atualizar();
   const resumo = tela().querySelector('#resumo-da-falha');
   expect(resumo?.textContent).toContain('Sem campo');
   expect(resumo?.textContent).toContain('sem.campo');
-  expect(resumo?.querySelector('a[href*="sem.campo"]')).toBeNull();
+  expect(resumo?.querySelector(`a[href="${paginaDe('sem.campo')}"]`)).not.toBeNull();
+  const banca = tela().querySelector('[data-chave-da-banca="banca-etapa"]');
+  expect(banca?.querySelector(`a[href="${paginaDe('banca')}"]`)).not.toBeNull();
 });

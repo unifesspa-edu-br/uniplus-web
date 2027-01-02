@@ -138,21 +138,31 @@ function normalizeErrors(
 
 /**
  * Lê uma causa do fio. `field` ausente ou `null` vira causa geral, sem a chave; `field` de outro
- * tipo ou causa sem `code`/`message` em texto não é causa válida e é descartada. Os
- * `identificadores` só passam se forem pares de texto, e a chave some quando nenhum é válido.
+ * tipo ou causa sem `code`/`message` em texto não é causa válida e é descartada.
  */
 function causaDoFio(entry: unknown): ProblemValidationError | null {
   if (typeof entry !== 'object' || entry === null) return null;
-  const { field, code, message, identificadores, posicaoNoArquivo } = entry as Record<
-    string,
-    unknown
-  >;
+  const { field, code, message, ...opcionais } = entry as Record<string, unknown>;
   if (typeof code !== 'string' || typeof message !== 'string') return null;
-  const itens = identificadoresDoFio(identificadores);
-  const posicao = posicaoDoFio(posicaoNoArquivo);
-  const causa = { code, message, ...(itens.length > 0 && { identificadores: itens }), ...posicao };
+  const causa = { code, message, ...membrosOpcionaisDaCausa(opcionais) };
   if (typeof field === 'string') return { field, ...causa };
   return field === undefined || field === null ? causa : null;
+}
+
+/**
+ * O membro opcional de formato inesperado é omitido, sem invalidar a causa. Os `identificadores`
+ * só passam se forem pares de texto, e a chave some quando nenhum é válido.
+ */
+function membrosOpcionaisDaCausa(
+  bruto: Record<string, unknown>,
+): Pick<ProblemValidationError, 'type' | 'identificadores' | 'posicaoNoArquivo'> {
+  const { type, identificadores, posicaoNoArquivo } = bruto;
+  const itens = identificadoresDoFio(identificadores);
+  return {
+    ...(typeof type === 'string' && { type }),
+    ...(itens.length > 0 && { identificadores: itens }),
+    ...posicaoDoFio(posicaoNoArquivo),
+  };
 }
 
 function identificadoresDoFio(bruto: unknown): readonly IdentificadorDoItem[] {

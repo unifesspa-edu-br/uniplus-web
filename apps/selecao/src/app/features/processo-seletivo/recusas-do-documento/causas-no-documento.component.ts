@@ -45,7 +45,7 @@ interface CausaNoDocumento {
 export class CausasNoDocumentoComponent {
   readonly causas = input.required<readonly CausaNoDocumento[]>();
   readonly problema = input<
-    (Pick<ProblemDetails, 'type'> & Partial<Pick<ProblemDetails, 'code'>>) | null
+    (Pick<ProblemDetails, 'type'> & Partial<Pick<ProblemDetails, 'code' | 'errors'>>) | null
   >(null);
   readonly nomeDoCampo = input<(campo: string) => string | null | undefined>(() => null);
   protected readonly itens = computed(() => {

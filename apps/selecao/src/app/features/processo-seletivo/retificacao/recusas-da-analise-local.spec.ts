@@ -17,7 +17,7 @@ describe('recusas locais da análise', () => {
   });
 });
 
-it('mostra as causas sem inventar código para o resumo', () => {
+it('mostra as causas, com a página de cada uma, sem inventar código para o resumo', () => {
   const componente = TestBed.createComponent(FalhaDaApiComponent);
   componente.componentRef.setInput(
     'problema',
@@ -30,5 +30,6 @@ it('mostra as causas sem inventar código para o resumo', () => {
   const texto: string = componente.nativeElement.textContent;
   expect(texto).toContain('Recusado');
   expect(texto).toContain('codigo.da.api');
+  expect(componente.nativeElement.querySelector(`a[href="${PAGINA}"]`)).not.toBeNull();
   expect(texto).not.toContain('recusas_da_conferencia');
 });

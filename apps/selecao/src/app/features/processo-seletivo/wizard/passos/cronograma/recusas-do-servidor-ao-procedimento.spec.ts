@@ -163,8 +163,8 @@ describe('recusas no documento enviado', () => {
     );
   });
 
-  it('não inventa página para URN nem para type incompatível com o código', () => {
-    const errors = [causa(`${RAIZ_DA_FASE}/procedimentosDeRecurso/0`)];
+  it('não inventa página para URN nem para type incompatível, sem type na causa', () => {
+    const errors = [{ ...causa(`${RAIZ_DA_FASE}/procedimentosDeRecurso/0`), type: undefined }];
     for (const type of [
       'urn:uniplus:erro',
       'http://example.test/erros/' + CODIGO,
