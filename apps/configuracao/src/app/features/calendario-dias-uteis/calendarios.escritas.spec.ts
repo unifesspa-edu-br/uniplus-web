@@ -3,6 +3,7 @@ import {
   esperarFecharIndisponivel,
   esperarOperacaoEmCurso,
 } from '@uniplus/shared-testing';
+import { MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CALENDARIO_ANTERIOR,
@@ -185,6 +186,18 @@ describe('CalendarioDiasUteisListPage — escritas pela interface', () => {
       expect(p.erros).toHaveBeenCalledTimes(1);
       expect(p.edicao.gravando()).toBe(false);
       p.http.expectNone((r) => r.url === LISTA && r.method === 'GET');
+    });
+
+    it('o problema tratado como sem resposta mostra a mensagem de sem resposta, não o detalhe', async () => {
+      const del = await p.confirmarRemocao();
+
+      del.flush(
+        ...problema(422, { code: 'uniplus.client.network_error', detail: 'Detalhe da raiz' }),
+      );
+      await p.propagar();
+
+      expect(textoDoDialogo('remocao')).toContain(MENSAGEM_SEM_RESPOSTA);
+      expect(textoDoDialogo('remocao')).not.toContain('Detalhe da raiz');
     });
 
     it('a recusa antiga some ao confirmar de novo, e o sucesso seguinte fecha o diálogo', async () => {
