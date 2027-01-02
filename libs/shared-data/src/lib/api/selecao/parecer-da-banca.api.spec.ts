@@ -59,4 +59,15 @@ describe('ParecerDaBancaApi', () => {
 
     expect((await resposta).ok).toBe(true);
   });
+
+  it('devolve a pré-análise pelo endereço dela, com a versão do item e a chave do envio', async () => {
+    const api = TestBed.inject(ParecerDaBancaApi);
+    const pedido = { justificativa: 'Conferir a renda.' };
+    const comando = { local: LOCAL, avaliacaoId: 'a1', preAnaliseId: 'pa/1', etag: '"7"', pedido };
+    const resposta = firstValueFrom(api.devolverPreAnalise(comando, withIdempotencyKey(CHAVE)));
+
+    conferir('pre-analises/pa%2F1/devolucoes', 'devolucao-da-pre-analise', comando.pedido);
+
+    expect((await resposta).ok).toBe(true);
+  });
 });
