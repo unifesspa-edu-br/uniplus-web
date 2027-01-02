@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page, type Request } from '@playwright/test';
 import type {
   AnalisesComBancasDoProcessoDto,
   DetalheDaPortariaDto,
@@ -28,6 +28,9 @@ const APLICACAO = process.env['BASE_URL'] ?? 'http://localhost:4200';
 const PRAZO_DA_VERIFICACAO_DO_TERMO_MS = 180_000;
 const PRAZO_DE_CADA_ACAO_MS = 30_000;
 const OUTRAS_PESSOAS = ['erick.ramos', 'breno.novaes'] as const;
+const CPF_SEM_CONTA = '12345678909';
+const ORIENTACAO_DA_CONTA =
+  'Peça à pessoa que acesse o Uni+ e tente novamente. Se ela já acessou e a conta continuar indisponível, procure o suporte institucional.';
 const PERMISSOES = [
   'selecao:processos:acompanhar',
   'selecao:bancas:consultar',
@@ -100,6 +103,7 @@ async function incluirBrunaPelaTela(pagina: Page, numero: string): Promise<void>
   const dialogo = pagina.getByRole('dialog', { name: `Incluir pessoa na portaria ${numero}` });
   await dialogo.getByLabel('CPF da pessoa', { exact: true }).fill(conta.cpf);
   await dialogo.getByRole('button', { name: 'Consultar conta', exact: true }).click();
+  await expect(dialogo.getByText(BRUNA.nome, { exact: true })).toBeVisible();
   await dialogo.getByLabel('Telefone com DDD', { exact: true }).fill('94999990000');
   await dialogo.getByLabel('E-mail de contato', { exact: true }).fill(conta.email);
   await dialogo.locator('input[type="file"]').setInputFiles({
@@ -115,6 +119,44 @@ async function incluirBrunaPelaTela(pagina: Page, numero: string): Promise<void>
   await pagina.keyboard.press('Escape');
   await expect(dialogo).toBeHidden();
   await expect(pagina.getByRole('rowheader', { name: BRUNA.nome, exact: true })).toBeVisible();
+}
+
+async function consultarContaInexistente(dialogo: Locator): Promise<void> {
+  await dialogo.getByLabel('CPF da pessoa').fill(CPF_SEM_CONTA);
+  await dialogo.getByRole('button', { name: 'Consultar conta' }).click();
+  await expect(dialogo.getByLabel('CPF da pessoa')).toHaveAccessibleDescription(
+    ORIENTACAO_DA_CONTA,
+  );
+  await expect(dialogo.getByLabel('Telefone com DDD')).toHaveCount(0);
+}
+
+async function conferirRecusaSemInclusao(pagina: Page, dialogo: Locator): Promise<void> {
+  let inclusoes = 0;
+  const observarInclusao = (pedido: Request): void => {
+    inclusoes += Number(
+      pedido.method() === 'POST' && /\/portarias\/[^/]+\/pessoas$/.test(pedido.url()),
+    );
+  };
+  pagina.on('request', observarInclusao);
+  await consultarContaInexistente(dialogo);
+  await dialogo.getByRole('button', { name: 'Incluir', exact: true }).click();
+  await expect(dialogo.getByLabel('CPF da pessoa')).toHaveAccessibleDescription(
+    ORIENTACAO_DA_CONTA,
+  );
+  expect(inclusoes).toBe(0);
+  pagina.off('request', observarInclusao);
+}
+
+async function consultarPessoaSemConta(pagina: Page, numero: string): Promise<void> {
+  await pagina.getByRole('button', { name: `Pessoas da portaria ${numero}`, exact: true }).click();
+  await pagina
+    .getByRole('button', { name: `Incluir pessoa na portaria ${numero}`, exact: true })
+    .click();
+  const dialogo = pagina.getByRole('dialog', { name: `Incluir pessoa na portaria ${numero}` });
+  await conferirRecusaSemInclusao(pagina, dialogo);
+  await pagina.keyboard.press('Escape');
+  await expect(dialogo).toBeHidden();
+  await pagina.getByRole('button', { name: `Pessoas da portaria ${numero}`, exact: true }).click();
 }
 
 async function idDaPessoaNaPortaria(base: string, nome: string): Promise<string> {
@@ -195,6 +237,7 @@ test('mostra a própria designação e sua revogação', async ({ browser }) => 
   const designada = await entrarComoPersona(browser, APLICACAO, BRUNA.usuario);
   for (const pagina of [quemDesigna, designada]) pagina.setDefaultTimeout(PRAZO_DE_CADA_ACAO_MS);
   try {
+    await consultarPessoaSemConta(quemDesigna, numero);
     await incluirBrunaPelaTela(quemDesigna, numero);
     const pessoas = [await idDaPessoaNaPortaria(portaria, BRUNA.nome)];
     for (const usuario of OUTRAS_PESSOAS) pessoas.push(await incluirNaPortaria(portaria, usuario));
