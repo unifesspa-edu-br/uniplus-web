@@ -1,7 +1,10 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PERMISSAO } from '@uniplus/shared-auth/bootstrap';
-import { SituacaoDaBancaCodigo } from '@uniplus/shared-data/selecao';
+import {
+  EstadoDaDesignacaoNaBancaCodigo,
+  SituacaoDaBancaCodigo,
+} from '@uniplus/shared-data/selecao';
 import axe from 'axe-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -198,12 +201,20 @@ describe('BancasCadastradasDaFaseComponent', () => {
     origem.dispatchEvent(new Event('change'));
     TestBed.tick();
 
-    // A segunda terminou antes da consulta, ainda que não pelo relógio de quem testa.
-    const terminou = { designacaoId: 'b', vigenteAte: '2027-02-01T00:00:00Z' };
-    const dados = composicao([designacao({ designacaoId: 'a' }), designacao(terminou)]);
+    // Carla terminou antes da consulta, ainda que não pelo relógio de quem testa.
+    const terminou = { designacaoId: 'b', nome: 'Carla Teste', vigenteAte: '2027-02-01T00:00:00Z' };
+    const dados = composicao([
+      designacao({ designacaoId: 'a' }),
+      designacao({ designacaoId: 'c', nome: 'Ana Teste' }),
+      designacao(terminou),
+    ]);
     http.expectOne(`${ROTA_DA_BANCA_DA_FASE}/composicao`).flush(dados);
     await assentar(fixture);
-    expect(janela().querySelectorAll('li')).toHaveLength(1);
+    const previa = [...janela().querySelectorAll('li')].map((item) => item.textContent);
+    expect(previa).toEqual([
+      expect.stringContaining('Ana Teste'),
+      expect.stringContaining('Betina Teste'),
+    ]);
     [...janela().querySelectorAll('button')]
       .find((botao) => botao.textContent?.trim() === 'Cadastrar')
       ?.click();
@@ -213,8 +224,26 @@ describe('BancasCadastradasDaFaseComponent', () => {
     pedido.flush({ bancaId: 'nova' }, { status: 201, statusText: 'Created' });
     TestBed.tick();
     await assentar(fixture);
-    http.expectOne(LISTA).flush({ analises: [analiseComBancas()] });
+    const nova = bancaCadastrada({ bancaId: 'nova', numero: 2, nome: 'Banca da tarde' });
+    http.expectOne(LISTA).flush({ analises: [analiseComBancas({ bancas: [nova] })] });
     await assentar(fixture);
+    botao('Banca da tarde')?.click();
+    TestBed.tick();
+    const estado = { codigo: EstadoDaDesignacaoNaBancaCodigo.EM_MONTAGEM, rotulo: 'Em montagem' };
+    http
+      .expectOne(`${ROTA_DA_BANCA_DA_FASE.replace(BANCA_DA_FASE, 'nova')}/composicao`)
+      .flush(
+        composicao([
+          designacao({ designacaoId: 'nova-a', estado }),
+          designacao({ designacaoId: 'nova-c', nome: 'Ana Teste', estado }),
+        ]),
+      );
+    await assentar(fixture);
+    const linhas = [...raiz.querySelectorAll('[data-banca="nova"] tbody tr')];
+    expect(linhas).toHaveLength(2);
+    expect(linhas.some((linha) => linha.textContent?.includes('Betina Teste'))).toBe(true);
+    expect(linhas.some((linha) => linha.textContent?.includes('Ana Teste'))).toBe(true);
+    expect(linhas.every((linha) => linha.textContent?.includes('Em montagem'))).toBe(true);
   });
 
   it('diz que a duração não foi informada e a pede onde a análise tem entrevista', async () => {
@@ -224,6 +253,26 @@ describe('BancasCadastradasDaFaseComponent', () => {
     await clicar(fixture, 'Informar os dados da entrevista');
 
     expect(textoDe(fixture)).toContain('Dados da entrevista — Banca de heteroidentificação');
+  });
+
+  it.each([
+    ['toleranciaDeAtrasoDaPessoaCandidataEmMinutos', 'Tolerância de atraso da pessoa candidata'],
+    ['toleranciaDeAtrasoDaBancaEmMinutos', 'Tolerância de atraso da banca'],
+    ['antecedenciaMinimaDeAvisoEmHoras', 'Antecedência mínima do aviso ao remarcar'],
+  ] as const)('informa a ausência de %s no item correspondente', async (campo, rotulo) => {
+    await montar([
+      analiseComBancas({
+        temEntrevista: true,
+        duracaoDaEntrevistaEmMinutos: 30,
+        toleranciaDeAtrasoDaPessoaCandidataEmMinutos: 10,
+        toleranciaDeAtrasoDaBancaEmMinutos: 10,
+        antecedenciaMinimaDeAvisoEmHoras: 24,
+        [campo]: null,
+      }),
+    ]);
+
+    const item = [...raiz.querySelectorAll('p')].find((p) => p.textContent?.includes(rotulo));
+    expect(item?.textContent).toContain('não informada');
   });
 
   it('não fala de entrevista na análise que não a tem', async () => {
