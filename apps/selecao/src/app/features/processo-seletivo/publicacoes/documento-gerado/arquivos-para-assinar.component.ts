@@ -201,10 +201,9 @@ export class ArquivosParaAssinarComponent {
   }
 
   protected abrirAssinado(arquivo: ArquivoDoDocumentoDoResultadoDto): void {
-    const id = arquivo.assinadoConfirmado?.id;
-    const item = this.item();
-    if (!id || !item || !this.acesso()) return;
-    void this.download.baixar(this.fila([{ ...arquivo, assinadoAPedir: { item, id } }]));
+    const assinadoId = arquivo.assinadoConfirmado?.id;
+    if (!assinadoId || !this.acesso()) return;
+    void this.download.baixar(this.fila([{ ...arquivo, assinadoId }]));
   }
 
   protected continuar(fila: FilaDeDownload, posicao: number): void {
