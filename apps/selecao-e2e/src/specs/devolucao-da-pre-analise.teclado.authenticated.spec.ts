@@ -6,11 +6,11 @@ import {
   MOTIVO_NAO_CONCLUIDA,
   MOTIVO_PRAZO_VENCIDO,
   ServidorDaDevolucaoDaPreAnalise,
+  URL_DAS_PRE_ANALISES,
 } from '../support/api-da-devolucao-da-pre-analise';
 import { tabularAte } from '../support/cenario-das-regras-de-comprovacao';
 import { identificadoresDe, transbordo } from '../support/medicoes-da-tela-de-notas';
 import { instalarPreferencia } from '../support/tema';
-import { abrirCadastro } from '../support/tela-do-parecer-dos-documentos';
 
 const JUSTIFICATIVA = 'Rever o contracheque.';
 const SEM_RESPOSTA = 'Não sabemos se a pré-análise foi devolvida.';
@@ -22,9 +22,9 @@ async function teclarEm(page: Page, destino: Locator): Promise<void> {
 }
 
 async function lerPreAnalises(page: Page, servidor = new ServidorDaDevolucaoDaPreAnalise()) {
-  await abrirCadastro(page, servidor);
-  const secao = page.getByRole('region', { name: 'Pré-análises da pessoa candidata' });
-  await teclarEm(page, secao.getByRole('button', { name: 'Ver pré-análises' }));
+  await servidor.instalar(page);
+  await page.goto(URL_DAS_PRE_ANALISES);
+  const secao = page.getByRole('main');
   await expect(secao.getByText('2 pré-análises encontradas.')).toBeVisible();
   return { servidor, secao };
 }
@@ -69,9 +69,8 @@ test.describe('Análise documental: devolução da pré-análise', () => {
     await teclarEm(page, confirmar);
 
     await expect(dialogo).toBeHidden();
-    await expect(
-      page.locator('[tabindex="-1"]:focus', { hasText: 'Pré-análise devolvida.' }),
-    ).toBeVisible();
+    await expect(secao.locator('ui-alert', { hasText: 'Pré-análise devolvida.' })).toBeVisible();
+    await expect(secao.getByRole('button', { name: 'Atualizar pré-análises' })).toBeFocused();
     await expect(
       preAnalise(secao, BANCA_DA_PRIMEIRA).getByText(MOTIVO_NAO_CONCLUIDA),
     ).toBeVisible();

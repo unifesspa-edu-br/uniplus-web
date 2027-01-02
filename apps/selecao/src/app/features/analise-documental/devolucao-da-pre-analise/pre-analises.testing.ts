@@ -1,24 +1,19 @@
+import { ActivatedRoute, convertToParamMap, type ParamMap } from '@angular/router';
 import {
   SituacaoDaPreAnaliseCodigo,
-  SituacaoDoCadastroCodigo,
-  type CadastroAbertoDto,
   type FormularioDaDevolucaoDto,
   type PreAnaliseDoConvocadoDto,
 } from '@uniplus/shared-data/selecao';
+import { of, type Observable } from 'rxjs';
 
-import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
-import { PARECER, ParecerNaTela, cadastroAberto } from '../parecer/parecer.testing';
+import { TelaDoCadastro, URL_DO_CADASTRO, cadastroAberto } from '../cadastro/cadastro.testing';
+import { PreAnalisesDoConvocadoPage } from './pre-analises-do-convocado.page';
 
 export const ROTA_DAS_PRE_ANALISES = `${URL_DO_CADASTRO}/pre-analises`;
 
-/** O cadastro concluído de outra pessoa, como a presidência da banca de análise o recebe. */
-export const CADASTRO_DE_QUEM_CONDUZ: CadastroAbertoDto = cadastroAberto({
-  situacao: SituacaoDoCadastroCodigo.CONCLUIDA,
-  atribuidaAMim: false,
-  parecerVigente: PARECER,
-  podeDevolver: true,
-  impedimentosDaDevolucao: [],
-});
+export function parametrosDoCadastro(avaliacaoId: string): ParamMap {
+  return convertToParamMap({ id: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b', avaliacaoId });
+}
 
 export const HABILITACAO: FormularioDaDevolucaoDto = {
   formularioCodigo: 'HABILITACAO',
@@ -64,8 +59,14 @@ export function rotaDaDevolucao(preAnaliseId = 'pa1'): string {
   return `${ROTA_DAS_PRE_ANALISES}/${preAnaliseId}/devolucoes`;
 }
 
-/** A página do cadastro, com a seção das pré-análises. */
-export class PreAnalisesNaTela extends ParecerNaTela {
+/** A página das pré-análises de um cadastro. */
+export class PreAnalisesNaTela extends TelaDoCadastro<PreAnalisesDoConvocadoPage> {
+  constructor(paramMap: Observable<ParamMap> = of(parametrosDoCadastro('a1'))) {
+    super(PreAnalisesDoConvocadoPage, cadastroAberto, [
+      { provide: ActivatedRoute, useValue: { paramMap } },
+    ]);
+  }
+
   pedidoDaLista() {
     return this.http.expectOne(ROTA_DAS_PRE_ANALISES);
   }
@@ -75,12 +76,9 @@ export class PreAnalisesNaTela extends ParecerNaTela {
     await this.assentar();
   }
 
-  async ver(
-    lista: readonly PreAnaliseDoConvocadoDto[],
-    cadastro: CadastroAbertoDto = CADASTRO_DE_QUEM_CONDUZ,
-  ): Promise<void> {
-    await this.abrir(cadastro);
-    await this.clicar('Ver pré-análises');
+  /** Abre a página, que lê a lista sozinha, e a responde. */
+  async ver(lista: readonly PreAnaliseDoConvocadoDto[]): Promise<void> {
+    await this.assentar();
     await this.responderLista(lista);
   }
 
@@ -94,7 +92,7 @@ export class PreAnalisesNaTela extends ParecerNaTela {
 
   pre(bancaNome: string): HTMLElement {
     const achada = this.todos('sel-pre-analise-do-convocado').find(
-      (item) => item.querySelector('h3')?.textContent?.trim() === bancaNome,
+      (item) => item.querySelector('h2')?.textContent?.trim() === bancaNome,
     );
     if (!achada) throw new Error(`Sem a pré-análise da ${bancaNome}`);
     return achada;

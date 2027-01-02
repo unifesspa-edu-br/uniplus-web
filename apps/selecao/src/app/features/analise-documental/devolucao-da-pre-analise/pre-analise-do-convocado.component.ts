@@ -33,7 +33,7 @@ export function motivosParaNaoDevolver({
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="form-grid form-grid--1col" [attr.aria-labelledby]="idDoTitulo">
-      <h3 class="wrap-anywhere" [id]="idDoTitulo">{{ preAnalise().bancaNome }}</h3>
+      <h2 class="wrap-anywhere" [id]="idDoTitulo">{{ preAnalise().bancaNome }}</h2>
       <ui-valor-em-consulta rotulo="Situação" [valor]="situacao()" />
       @if (preAnalise().concluidaEm; as conclusao) {
         <ui-valor-em-consulta rotulo="Concluída em" [valor]="momento(conclusao)" />

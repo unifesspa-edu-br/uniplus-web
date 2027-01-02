@@ -103,6 +103,11 @@ describe('rotas da banca de avaliação', () => {
     ['a banca de análise não entra na votação', BANCA, URL_DA_VOTACAO, false],
     ['nem no cadastro em votação', BANCA, `${URL_DA_VOTACAO}/a1`, false],
     ['a banca que vota não entra na análise documental', QUE_VOTA, URL, false],
+    ['as pré-análises abrem para a banca de análise', BANCA, `${URL}/a1/pre-analises`, true],
+    ['e para a banca que vota', QUE_VOTA, `${URL_DA_VOTACAO}/a1/pre-analises`, true],
+    ['a banca que vota não as abre pela análise', QUE_VOTA, `${URL}/a1/pre-analises`, false],
+    ['a de análise não as abre pela votação', BANCA, `${URL_DA_VOTACAO}/a1/pre-analises`, false],
+    ['a de pré-análise não as abre', PRE_ANALISE, `${URL}/a1/pre-analises`, false],
   ])('%s', async (_regra, banca, endereco, permitido) => {
     capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeAvaliacao: [banca] });
     const router = TestBed.inject(Router);
@@ -112,16 +117,20 @@ describe('rotas da banca de avaliação', () => {
     expect(router.url).toBe(permitido ? endereco : '/acesso-negado');
   });
 
-  it('sair do cadastro aberto passa pela guarda do texto não enviado', async () => {
-    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeAvaliacao: [BANCA] });
+  it.each([
+    ['do cadastro aberto', BANCA, `${URL}/a1`],
+    ['das pré-análises', BANCA, `${URL}/a1/pre-analises`],
+    ['das pré-análises pela votação', QUE_VOTA, `${URL_DA_VOTACAO}/a1/pre-analises`],
+  ])('sair %s passa pela guarda do texto não enviado', async (_caso, banca, endereco) => {
+    capacidadesDoTeste.set({ ...SEM_CAPACIDADES, bancasDeAvaliacao: [banca] });
     const router = TestBed.inject(Router);
     const tela = await RouterTestingHarness.create();
-    await tela.navigateByUrl(`${URL}/a1`);
-    saidaPermitida.mockReturnValueOnce(false);
+    await tela.navigateByUrl(endereco);
+    saidaPermitida.mockClear().mockReturnValueOnce(false);
 
-    await router.navigateByUrl(URL);
+    await router.navigateByUrl('/acesso-negado');
 
     expect(saidaPermitida).toHaveBeenCalled();
-    expect(router.url).toBe(`${URL}/a1`);
+    expect(router.url).toBe(endereco);
   });
 });

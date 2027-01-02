@@ -1,11 +1,17 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, type Route } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { SELECAO_BASE_PATH } from '@uniplus/shared-data/selecao';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { appRoutes } from '../../../app.routes';
 import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
-import { APURADA, CADASTRO_EM_VOTACAO, TelaDaVotacao } from '../votacao/votacao.testing';
 import {
   BANCA_1,
   BANCA_2,
-  CADASTRO_DE_QUEM_CONDUZ,
   HABILITACAO,
   PreAnalisesNaTela,
   ROTA_DAS_PRE_ANALISES,
@@ -23,35 +29,71 @@ describe('pré-análises da pessoa candidata', () => {
 
   afterEach(() => tela.desmontar());
 
-  it('não lê antes do pedido, porque a leitura registra acesso', async () => {
-    await tela.abrir(CADASTRO_DE_QUEM_CONDUZ);
+  const titulo = () => tela.um('h1');
+  const itens = () => tela.todos('sel-pre-analise-do-convocado');
+
+  it('lê a lista uma vez ao abrir, sem pedir o cadastro da análise', async () => {
+    await tela.ver([preAnalise()]);
 
     tela.http.expectNone(ROTA_DAS_PRE_ANALISES);
-    expect(tela.textoDaSecao()).toContain('Pré-análises da pessoa candidata');
-    expect(tela.botao('Ver pré-análises')).toBeDefined();
+    tela.http.expectNone(URL_DO_CADASTRO);
+    expect(titulo().textContent?.trim()).toBe('Pré-análises da pessoa candidata');
+    expect(itens()).toHaveLength(1);
   });
 
-  it('não aparece a quem não conduz a banca', async () => {
-    await tela.abrir({ ...CADASTRO_DE_QUEM_CONDUZ, podeDevolver: undefined });
+  it.each([
+    [403, 'Você não tem acesso a estas pré-análises.'],
+    [404, 'Estas pré-análises não estão disponíveis para você.'],
+  ])('recusada a leitura com %s, mostra só o motivo, que recebe o foco', async (status, motivo) => {
+    await tela.assentar();
 
-    expect(tela.textoDaSecao()).toBe('');
+    await tela.recusar(tela.pedidoDaLista(), status, {});
+
+    const retirado = tela.um('sel-cadastro-retirado');
+    expect(retirado.textContent).toContain('Não é possível ver estas pré-análises');
+    expect(retirado.textContent).toContain(motivo);
+    expect(document.activeElement).toBe(retirado);
+    expect(tela.textoDaSecao()).not.toContain('Atualizar pré-análises');
+    expect(tela.todos('ui-falha-de-leitura button')).toHaveLength(0);
+  });
+
+  it('recusada a nova tentativa, o foco fica no motivo, e não no título', async () => {
+    await tela.assentar();
+    await tela.recusar(tela.pedidoDaLista(), 500, {});
+    tela.botao('Tentar novamente').focus();
+    await tela.clicar('Tentar novamente');
+
+    await tela.recusar(tela.pedidoDaLista(), 403, {});
+
+    expect(document.activeElement).toBe(tela.um('sel-cadastro-retirado'));
+  });
+
+  it('perdido o acesso ao atualizar, as pré-análises saem da tela', async () => {
+    await tela.ver([preAnalise()]);
+    expect(itens()).toHaveLength(1);
+
+    await tela.clicar('Atualizar pré-análises');
+    await tela.recusar(tela.pedidoDaLista(), 403, {});
+
+    expect(itens()).toHaveLength(0);
+    expect(tela.texto()).not.toContain(BANCA_1);
+    expect(document.activeElement).toBe(tela.um('sel-cadastro-retirado'));
   });
 
   it('anuncia o carregamento, mantém o foco no botão e diz quantas encontrou', async () => {
-    await tela.abrir(CADASTRO_DE_QUEM_CONDUZ);
-    const botao = tela.botao('Ver pré-análises');
-    botao.focus();
-    await tela.clicar('Ver pré-análises');
-
+    await tela.assentar();
+    const botao = tela.botao('Atualizar pré-análises');
     const situacao = tela.um('#sel-pre-analises-situacao');
+    botao.focus();
+
     expect(situacao.getAttribute('role')).toBe('status');
     expect(situacao.textContent?.trim()).toBe('Carregando as pré-análises');
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
     botao.click();
     await tela.responderLista([preAnalise(), SEGUNDA]);
 
     expect(situacao.textContent?.trim()).toBe('2 pré-análises encontradas.');
     expect(document.activeElement).toBe(botao);
-    expect(botao.textContent?.trim()).toBe('Atualizar pré-análises');
   });
 
   it.each([
@@ -70,26 +112,25 @@ describe('pré-análises da pessoa candidata', () => {
     await tela.clicar('Atualizar pré-análises');
     await tela.responderLista([preAnalise(), SEGUNDA]);
 
-    expect(tela.todos('sel-pre-analise-do-convocado')).toHaveLength(2);
+    expect(itens()).toHaveLength(2);
   });
 
   it('a falha ao ler oferece tentar de novo e, lida a lista, leva o foco ao título', async () => {
-    await tela.abrir(CADASTRO_DE_QUEM_CONDUZ);
-    await tela.clicar('Ver pré-análises');
+    await tela.assentar();
     await tela.recusar(tela.pedidoDaLista(), 500, {});
 
     expect(tela.textoDaSecao()).toContain('Não foi possível carregar as pré-análises');
     tela.botao('Tentar novamente').focus();
     await tela.clicar('Tentar novamente');
     await tela.responderLista([preAnalise()]);
-    expect(tela.todos('sel-pre-analise-do-convocado')).toHaveLength(1);
-    expect(document.activeElement?.textContent?.trim()).toBe('Pré-análises da pessoa candidata');
+    expect(itens()).toHaveLength(1);
+    expect(document.activeElement).toBe(titulo());
   });
 
   it('dá a cada pré-análise o nome da banca, a situação, a conclusão e o prazo', async () => {
     await tela.ver([preAnalise(), SEGUNDA]);
 
-    expect(tela.titulos('sel-pre-analise-do-convocado h3')).toEqual([BANCA_1, BANCA_2]);
+    expect(tela.titulos('sel-pre-analise-do-convocado h2')).toEqual([BANCA_1, BANCA_2]);
     expect(tela.dados(BANCA_1)).toEqual({
       Situação: 'Concluída',
       'Concluída em': '30/01/2027, 11:20, horário de Belém',
@@ -137,35 +178,69 @@ describe('pré-análises da pessoa candidata', () => {
       'Não é possível devolver esta pré-análise agora.',
     );
   });
-
-  it('descarta a lista quando o cadastro deixa de ser conduzido pela pessoa', async () => {
-    await tela.ver([preAnalise()]);
-    await tela.clicar('Atualizar cadastro');
-    await tela.responder({ ...CADASTRO_DE_QUEM_CONDUZ, podeDevolver: undefined });
-
-    expect(tela.textoDaSecao()).toBe('');
-    tela.http.expectNone(URL_DO_CADASTRO);
-  });
 });
 
-describe('pré-análises no cadastro para votação', () => {
-  let tela: TelaDaVotacao;
+const PESSOA = 'inscrição 2027000001, Pessoa Candidata 1, Ampla concorrência, chamada 1';
+const SEM_O_NOME =
+  'O nome da pessoa candidata não fica guardado quando a página é recarregada ou aberta em outra aba.';
+const DA_BANCA = '/processo-seletivo/p/fases/f/etapas/e/bancas/b';
 
-  beforeEach(() => {
-    tela = new TelaDaVotacao();
+/** A rota do aplicativo, sem as guardas, que têm teste próprio. */
+function rotaDasPreAnalises(trabalho: string): Route {
+  const rota = appRoutes
+    .flatMap(({ children }) => children ?? [])
+    .find(({ path }) => path?.endsWith(`/${trabalho}/:avaliacaoId/pre-analises`));
+  if (!rota) throw new Error(`Sem a rota das pré-análises em ${trabalho}`);
+  return { ...rota, canActivate: [], canDeactivate: [] };
+}
+
+/** A página aberta por uma navegação de verdade, que é o que leva a pessoa até ela. */
+async function navegar(trabalho: string, info?: object): Promise<HTMLElement> {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([rotaDasPreAnalises(trabalho)]),
+      provideHttpClient(withInterceptors([apiResultInterceptor])),
+      provideHttpClientTesting(),
+      { provide: SELECAO_BASE_PATH, useValue: '' },
+    ],
+  });
+  const harness = await RouterTestingHarness.create();
+  await TestBed.inject(Router).navigateByUrl(`${DA_BANCA}/${trabalho}/a1/pre-analises`, { info });
+  harness.detectChanges();
+  return harness.routeNativeElement as HTMLElement;
+}
+
+const texto = (elemento: HTMLElement) => elemento.textContent?.replace(/\s+/g, ' ') ?? '';
+
+describe('de quem são as pré-análises', () => {
+  it('diz a pessoa que a navegação trouxe, sem levá-la ao endereço', async () => {
+    const pagina = await navegar('analise-documental', { avaliacaoId: 'a1', descricao: PESSOA });
+
+    expect(texto(pagina)).toContain(`Cadastro da ${PESSOA}.`);
+    expect(texto(pagina)).not.toContain(SEM_O_NOME);
+    expect(TestBed.inject(Router).url).toBe(`${DA_BANCA}/analise-documental/a1/pre-analises`);
+    expect(JSON.stringify(history.state)).not.toContain('Pessoa Candidata');
   });
 
-  afterEach(() => tela.desmontar());
+  it.each([
+    ['sem nada da navegação, como ao recarregar', undefined],
+    ['com a pessoa de outro cadastro', { avaliacaoId: 'a2', descricao: PESSOA }],
+  ])('%s, diz que o nome não fica guardado, sem aviso de erro', async (_caso, info) => {
+    const pagina = await navegar('analise-documental', info);
 
-  it('são oferecidas a quem conduz e lidas só a pedido', async () => {
-    const cadastro = { ...CADASTRO_EM_VOTACAO, podeDevolver: false, impedimentosDaDevolucao: [] };
-    await tela.abrirCom(APURADA, cadastro);
-    tela.http.expectNone(ROTA_DAS_PRE_ANALISES);
-
-    await tela.clicar('Ver pré-análises');
-    tela.http.expectOne(ROTA_DAS_PRE_ANALISES).flush([preAnalise()]);
-    await tela.assentar();
-
-    expect(tela.titulos('sel-pre-analise-do-convocado h3')).toEqual([BANCA_1]);
+    expect(texto(pagina)).toContain(SEM_O_NOME);
+    expect(texto(pagina)).not.toContain('Pessoa Candidata');
+    expect(pagina.querySelector('ui-alert')).toBeNull();
   });
+
+  it.each(['analise-documental', 'votacao'])(
+    'aberta por %s, volta à lista de onde se chega a ela',
+    async (trabalho) => {
+      const pagina = await navegar(trabalho);
+
+      expect(pagina.querySelector('ui-page-header a')?.getAttribute('href')).toBe(
+        `${DA_BANCA}/${trabalho}`,
+      );
+    },
+  );
 });

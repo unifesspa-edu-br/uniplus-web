@@ -1,4 +1,4 @@
-import { convertToParamMap, type ParamMap } from '@angular/router';
+import type { ParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -7,12 +7,12 @@ import { PRE_ANALISE_DEVOLVIDA } from './devolucao-da-pre-analise';
 import {
   BANCA_1,
   BANCA_2,
-  CADASTRO_DE_QUEM_CONDUZ,
   HABILITACAO,
   PreAnalisesNaTela,
   ROTA_DAS_PRE_ANALISES,
   SEGUNDA,
   impedida,
+  parametrosDoCadastro,
   preAnalise,
   rotaDaDevolucao,
 } from './pre-analises.testing';
@@ -92,7 +92,7 @@ describe('devolução da pré-análise', () => {
     tela.http.expectNone(rotaDaDevolucao());
   });
 
-  it('devolve com a versão do item, anuncia, leva o foco ao aviso e lê só a lista', async () => {
+  it('devolve com a versão do item, anuncia, leva o foco a atualizar e lê só a lista', async () => {
     await tela.ver([preAnalise(), SEGUNDA]);
     await tela.devolver(BANCA_2, '  Conferir a renda.  ');
 
@@ -106,7 +106,9 @@ describe('devolução da pré-análise', () => {
     await tela.responderLista([preAnalise(), devolvida]);
 
     expect(tela.dialogoDaDevolucao().open).toBe(false);
-    expect(document.activeElement?.textContent).toContain(PRE_ANALISE_DEVOLVIDA);
+    expect(document.activeElement).toBe(tela.botao('Atualizar pré-análises'));
+    expect(tela.um('ui-alert').textContent).toContain(PRE_ANALISE_DEVOLVIDA);
+    expect(tela.um('ui-regiao-de-aviso').textContent).toContain(PRE_ANALISE_DEVOLVIDA);
     expect(tela.pre(BANCA_2).querySelector('button')).toBeNull();
     tela.http.expectNone(URL_DO_CADASTRO);
     tela.http.expectNone(ROTA_DAS_PRE_ANALISES);
@@ -210,6 +212,7 @@ describe('devolução da pré-análise', () => {
     await recusar(409, { code: `${PREFIXO}pre_analise.quem_concluiu_fora_de_exercicio` });
     await tela.recusar(tela.pedidoDaLista(), 500, {});
 
+    expect(tela.dialogoDaDevolucao().open).toBe(true);
     const confirmar = tela.botaoDoDialogo('Confirmar devolução');
     expect(tela.motivoDo(confirmar)).toBe(
       'Não foi possível atualizar a pré-análise. Feche e atualize a lista.',
@@ -238,84 +241,88 @@ describe('devolução da pré-análise', () => {
     expect(tela.campo().value).toBe('');
   });
 
-  it('no 403, confere o acesso antes de reler a lista', async () => {
+  it('no 403, relê a lista e, mantido o acesso, deixa a recusa no diálogo', async () => {
     await recusar(403, {});
 
     expect(tela.textoDoDialogo()).toContain('Você não tem permissão para esta ação.');
-    tela.http.expectNone(ROTA_DAS_PRE_ANALISES);
-    await tela.responder(CADASTRO_DE_QUEM_CONDUZ);
     await tela.responderLista([preAnalise()]);
     expect(focoNaRecusa()).toBe(true);
+    expect(tela.dialogoDaDevolucao().open).toBe(true);
   });
 
-  it('perdido o acesso, o cadastro sai da tela e a lista não é relida', async () => {
-    await recusar(404, {});
-    await tela.recusar(tela.pedidoDoCadastro(), 404, {});
+  it.each([403, 404])(
+    'no %s, falhando a releitura por outro motivo, fecha o diálogo e deixa a falha na página',
+    async (status) => {
+      await recusar(status, {});
 
-    expect(document.activeElement?.tagName).toBe('SEL-CADASTRO-RETIRADO');
-    expect(tela.texto()).not.toContain('Não foi possível confirmar a devolução');
-    tela.http.expectNone(ROTA_DAS_PRE_ANALISES);
-  });
+      await tela.recusar(tela.pedidoDaLista(), 500, {});
 
-  async function perderAConfirmacaoDoAcesso(): Promise<void> {
+      expect(tela.dialogoDaDevolucao().open).toBe(false);
+      expect(tela.textoDaSecao()).toContain('Não foi possível carregar as pré-análises');
+      expect(document.activeElement).toBe(tela.botao('Atualizar pré-análises'));
+    },
+  );
+
+  it('fechado sem confirmar o acesso, lida de novo a lista, devolve com a justificativa escrita', async () => {
     await recusar(403, {});
-    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
-  }
+    await tela.recusar(tela.pedidoDaLista(), 500, {});
+    const tentar = tela.botao('Tentar novamente');
+    tentar.focus();
+    await tela.clicar('Tentar novamente');
+    await tela.recusar(tela.pedidoDaLista(), 500, {});
+    expect(document.activeElement).toBe(tentar);
 
-  it('sem confirmar o acesso, fecha o diálogo, leva o foco ao aviso e não deixa devolver', async () => {
-    await perderAConfirmacaoDoAcesso();
-
-    expect(tela.dialogoDaDevolucao().open).toBe(false);
-    expect(document.activeElement?.textContent).toContain('Não foi possível confirmar se você');
-    const botao = tela.botaoDa(BANCA_1);
-    expect(tela.motivoDo(botao)).toBe('Confirme o seu acesso a este cadastro antes de devolver.');
-    await tela.acionarNa(BANCA_1);
-    expect(tela.dialogoDaDevolucao().open).toBe(false);
-    tela.http.expectNone(ROTA_DAS_PRE_ANALISES);
-  });
-
-  it('confirmado o acesso, o diálogo reabre com o texto que a tela não deixou terminar', async () => {
-    await perderAConfirmacaoDoAcesso();
-    await tela.clicar('Confirmar o acesso de novo');
-    await tela.responder(CADASTRO_DE_QUEM_CONDUZ);
-
+    await tela.clicar('Tentar novamente');
+    await tela.responderLista([preAnalise()]);
     await tela.acionarNa(BANCA_1);
 
     expect(tela.campo().value).toBe('Conferir a renda.');
-    expect(tela.textoDoDialogo()).not.toContain('Você não tem permissão');
+    await tela.clicarNoDialogo('Confirmar devolução');
+    const pedido = tela.pedidoDeDevolucao();
+    expect(pedido.request.body).toEqual({ justificativa: 'Conferir a renda.' });
+    pedido.flush({}, { status: 201, statusText: 'Created' });
+    await tela.assentar();
+    await tela.responderLista([]);
+  });
+
+  it('recusada também a releitura, os dados saem e o foco vai ao motivo', async () => {
+    await recusar(404, {});
+
+    await tela.recusar(tela.pedidoDaLista(), 404, {});
+
+    expect(document.activeElement?.tagName).toBe('SEL-CADASTRO-RETIRADO');
+    expect(tela.todos('sel-pre-analise-do-convocado')).toHaveLength(0);
+    expect(tela.todos('dialog')).toHaveLength(0);
+    expect(tela.texto()).not.toContain('Não foi possível confirmar a devolução');
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
   });
 });
-
-const rota = (avaliacaoId: string) =>
-  convertToParamMap({ id: 'p', faseId: 'f', etapaId: 'e', bancaId: 'b', avaliacaoId });
 
 describe('troca de cadastro com a devolução aberta', () => {
   let parametros: BehaviorSubject<ParamMap>;
   let tela: PreAnalisesNaTela;
 
   beforeEach(() => {
-    parametros = new BehaviorSubject(rota('a1'));
+    parametros = new BehaviorSubject(parametrosDoCadastro('a1'));
     tela = new PreAnalisesNaTela(parametros);
   });
 
   afterEach(() => tela.desmontar());
 
-  it('descarta a lista, a justificativa e o diálogo', async () => {
+  it('descarta a lista, a justificativa e o diálogo, e lê a do novo cadastro', async () => {
     await tela.ver([preAnalise()]);
     await tela.acionarNa(BANCA_1);
     await tela.escrever(tela.campo(), 'Conferir a renda.');
 
-    parametros.next(rota('a2'));
-    await tela.assentar();
-    tela.http
-      .expectOne(URL_DO_CADASTRO.replace('/a1', '/a2'))
-      .flush(CADASTRO_DE_QUEM_CONDUZ, { headers: { ETag: '"1"' } });
+    parametros.next(parametrosDoCadastro('a2'));
     await tela.assentar();
 
     expect(tela.dialogoDaDevolucao().open).toBe(false);
-    expect(tela.campo().value).toBe('');
     expect(tela.todos('sel-pre-analise-do-convocado')).toHaveLength(0);
-    expect(tela.botao('Ver pré-análises')).toBeDefined();
     expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
+    tela.http.expectOne(ROTA_DAS_PRE_ANALISES.replace('/a1/', '/a2/')).flush([SEGUNDA]);
+    await tela.assentar();
+    await tela.acionarNa(BANCA_2);
+    expect(tela.campo().value).toBe('');
   });
 });

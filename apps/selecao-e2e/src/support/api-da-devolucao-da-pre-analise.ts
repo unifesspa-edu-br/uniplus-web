@@ -1,7 +1,10 @@
 import type { Page, Route } from '@playwright/test';
 import type { JsonDaApi } from '@uniplus/shared-e2e';
 import type { PreAnaliseDoConvocadoDto } from '@uniplus/shared-data/selecao';
-import { cadastroConcluidoDeOutraPessoa } from '../fixtures/parecer-dos-documentos';
+import {
+  URL_DO_CADASTRO,
+  cadastroConcluidoDeOutraPessoa,
+} from '../fixtures/parecer-dos-documentos';
 import {
   ServidorDoParecer,
   problema,
@@ -65,6 +68,8 @@ const SEGUNDA = semConclusao(
   '"3"',
 );
 
+export const URL_DAS_PRE_ANALISES = `${URL_DO_CADASTRO}/pre-analises`;
+
 /** A API da banca de análise para a presidência, com as pré-análises da pessoa candidata. */
 export class ServidorDaDevolucaoDaPreAnalise extends ServidorDoParecer {
   /** O prazo de envio vence entre a leitura e a devolução. */
@@ -87,7 +92,9 @@ export class ServidorDaDevolucaoDaPreAnalise extends ServidorDoParecer {
 
   override async instalar(page: Page): Promise<void> {
     await super.instalar(page);
-    await page.route(/\/pre-analises(\/[^/]+\/devolucoes)?$/, (route) => this.atender(route));
+    // Só a API: o endereço da própria página também termina em `pre-analises`.
+    const daApi = /\/api\/.*\/pre-analises(\/[^/]+\/devolucoes)?$/;
+    await page.route(daApi, (route) => this.atender(route));
   }
 
   private async atender(route: Route): Promise<void> {
