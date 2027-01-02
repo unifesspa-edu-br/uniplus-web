@@ -12,8 +12,8 @@
       [textoIncerto]="textoIncerto()"
     />
     <p>
-      A pessoa escolhida passa a analisar os cadastros marcados. O cadastro que está em análise com
-      outra pessoa é redistribuído para ela.
+      A pessoa escolhida passa a analisar os cadastros marcados. O cadastro que está
+      {{ trabalho.emAndamento }} com outra pessoa é redistribuído para ela.
     </p>
     @if (atribuicao.envio.semConfirmacao(); as pendente) {
       <ui-valor-em-consulta rotulo="Pessoa escolhida" [valor]="pendente.destino.label" />
