@@ -165,7 +165,7 @@ docker compose -f docker/docker-compose.yml \
   -f docker/docker-compose.override.yml \
   up -d --build postgres redis kafka kafka-init minio minio-init \
     rabbitmq mailpit openldap keycloak clamd-verificador verificador \
-    apicurio uniplus-api geo-api portal-api ambiente-init traefik
+    apicurio uniplus-api consulta-de-conta geo-api portal-api ambiente-init traefik
 ```
 
 Ordem da base nova: `ambiente-init` (gestores) → serviços no ar → roteiro
