@@ -20,6 +20,10 @@ import {
 } from './publicar-documento.component.testing';
 
 const ROTA_DA_CHAMADA = ROTA_PRODUTO.replace('/publicacoes', '/chamadas/chamada-1/publicacoes');
+const ROTA_DA_CONFERENCIA = ROTA_PRODUTO.replace(
+  'produtos-previstos',
+  'fases/fase-1/chamadas/chamada-1/produtos',
+).replace('/publicacoes', '/resultado-preliminar');
 const FORMATO_PDF = 'PDF' as DocumentoDoResultadoDto['arquivos'][number]['formato']['codigo'];
 
 type Arquivo = DocumentoDoResultadoDto['arquivos'][number];
@@ -61,6 +65,7 @@ const CONFERENCIA: ConferenciaDoResultadoPreliminar = {
   faseNome: 'Habilitação',
   ciclo: 1,
   fimDoEnvio: '2027-02-05T02:59:00Z',
+  inicioDaFase: null,
   produto: { produtoId: 'produto-1', nome: 'Resultado preliminar da habilitação' },
   bancas: [],
   totalDePessoas: 45,
@@ -102,7 +107,19 @@ function pedirConfirmacao(): void {
   tela.clicar('button[type="submit"]');
 }
 
+/** A confirmação relê a conferência antes de deixar publicar. */
+async function responderAReleitura(): Promise<void> {
+  tela.controller.expectOne(ROTA_DA_CONFERENCIA).flush(CONFERENCIA);
+  await assentar();
+}
+
 async function confirmar() {
+  await responderAReleitura();
+  return confirmarSemReler();
+}
+
+/** O pedido que ficou sem resposta se repete sem reler a conferência. */
+async function confirmarSemReler() {
   tela.clicar('[data-testid="confirm-dialog-confirm"]');
   await tick();
   return tela.controller.expectOne(ROTA_DA_CHAMADA);
@@ -167,6 +184,7 @@ describe('PublicarDocumentoComponent com o resultado de uma chamada', () => {
     await preparar();
 
     pedirConfirmacao();
+    await responderAReleitura();
 
     const texto = dialogo()?.textContent?.replace(/\s+/g, ' ') ?? '';
     expect(texto).toContain('Publicar o resultado?');
@@ -256,7 +274,7 @@ describe('PublicarDocumentoComponent com o resultado de uma chamada', () => {
     expect(confirmacaoMarcada()).toBe(true);
     expect(avisoDaLista()?.textContent).toBe('');
     pedirConfirmacao();
-    const repetido = await confirmar();
+    const repetido = await confirmarSemReler();
 
     expect(repetido.request.body).toEqual(perdido.request.body);
     expect(repetido.request.headers.get('Idempotency-Key')).toBe(
@@ -302,9 +320,12 @@ describe('PublicarDocumentoComponent com o resultado de uma chamada', () => {
   it('com a confirmação aberta, a lista nova a fecha', async () => {
     await preparar();
     pedirConfirmacao();
+    await responderAReleitura();
     expect(dialogo()?.hasAttribute('open')).toBe(true);
 
     await reler(modoDaChamada(lista(arquivo('a1', 's2'))));
+    // A conferência começa a ser relida antes de a lista nova fechar a confirmação.
+    await responderAReleitura();
 
     expect(dialogo()?.hasAttribute('open')).toBe(false);
     expect(confirmacaoMarcada()).toBe(false);
@@ -318,7 +339,7 @@ describe('PublicarDocumentoComponent com o resultado de uma chamada', () => {
     await reler(modoDaChamada(lista(arquivo('a1', 's2'))));
     pedirConfirmacao();
 
-    const repetido = await confirmar();
+    const repetido = await confirmarSemReler();
     const recusa = problema(422, 'uniplus.validation', 'Há erros');
     repetido.flush(recusa.body, recusa.opts);
     await assentar();

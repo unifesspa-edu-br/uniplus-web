@@ -10,7 +10,7 @@ import { vi } from 'vitest';
 
 import { documentoConfirmado } from '../../processo-seletivo/wizard/shared/anexo-edital/anexo-edital.testing';
 import { verificacaoTermina } from '../../processo-seletivo/wizard/shared/verificacao.testing';
-import { DO_PROCESSO, type TelaDoResultado } from '../resultado-preliminar.testing';
+import { CONFERENCIA, DO_PROCESSO, type TelaDoResultado } from '../resultado-preliminar.testing';
 import { ARQUIVO_DA_LISTA, DOCUMENTO, PRONTA, comLista, lista } from './lista-da-chamada.testing';
 
 export const PUBLICACOES = `${DO_PROCESSO}/produtos-previstos/produto-1/chamadas/chamada-1/publicacoes`;
@@ -129,16 +129,23 @@ function destino() {
   };
 }
 
-/** Do botão da conferência até o pedido de publicação, ainda sem resposta. */
-export async function pedirAPublicacao(tela: TelaDoResultado): Promise<void> {
+/** Do botão da conferência até o formulário pronto para enviar. */
+export async function preencherAPublicacao(tela: TelaDoResultado): Promise<void> {
   await tela.clicar('Publicar resultado');
   await enviarOTexto(tela);
   await clicarNoFormulario(tela, 'sel-politica-de-divulgacao input[type="checkbox"]');
+}
+
+/** Do botão da conferência até o pedido de publicação, ainda sem resposta. */
+export async function pedirAPublicacao(tela: TelaDoResultado): Promise<void> {
+  await preencherAPublicacao(tela);
   await confirmarAPublicacao(tela);
 }
 
+/** Envia o formulário, responde à releitura que a confirmação faz e confirma. */
 export async function confirmarAPublicacao(tela: TelaDoResultado): Promise<void> {
   await clicarNoFormulario(tela, 'button[type="submit"]');
+  await tela.responder(CONFERENCIA, prontaParaPublicar());
   await clicarNoFormulario(tela, '[data-testid="confirm-dialog-confirm"]');
 }
 
