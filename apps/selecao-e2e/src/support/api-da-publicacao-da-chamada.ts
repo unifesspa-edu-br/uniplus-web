@@ -65,6 +65,8 @@ export interface CenarioDaPublicacao {
   /** `false` é a conta a que a API não oferece a publicação. */
   readonly podePublicar?: boolean;
   readonly impedimentos?: Conferencia['impedimentos'];
+  /** Início da fase; com data futura, a publicação é antes da data prevista. */
+  readonly inicioDaFase?: string;
   /** Na recusa, a chamada já foi fechada de novo: a releitura traz outra lista, assinada. */
   readonly listaNovaNaRecusa?: boolean;
   /** Segura a resposta da publicação até o teste a soltar. */
@@ -97,13 +99,23 @@ export class PublicacaoSimulada {
     const { podePublicar = true } = this.cenario;
     return {
       ...CONFERENCIA_DA_CHAMADA,
+      inicioDaFase: this.cenario.inicioDaFase ?? null,
       lista,
       contaPodeAbrirArquivos: true,
       impedimentos,
       podePublicar: podePublicar && !this.publicado && impedimentos.length === 0,
-      ato: this.publicado ? ATO : null,
-      recurso: this.publicado ? RECURSO : null,
+      ...this.atoERecurso(),
     };
+  }
+
+  /** O ato e o prazo de recurso só existem depois de publicado. */
+  private atoERecurso(): Pick<Conferencia, 'ato' | 'recurso'> {
+    return this.publicado ? { ato: ATO, recurso: RECURSO } : { ato: null, recurso: null };
+  }
+
+  /** A partir daqui, as leituras trazem o ato publicado fora desta tela. */
+  publicarPorOutraPessoa(): void {
+    this.publicado = true;
   }
 
   /** A lista pronta, com o assinado de cada parte como está no momento. */
