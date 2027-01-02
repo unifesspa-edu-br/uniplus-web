@@ -69,6 +69,16 @@
                   Abrir
                 </a>
               }
+              @if (linha.preAnalises; as pessoa) {
+                <a
+                  class="btn btn--secondary btn--sm"
+                  [attr.aria-label]="'Ver pré-análises da ' + pessoa.descricao"
+                  [routerLink]="[...rotaDaBanca(), linha.avaliacaoId, 'pre-analises']"
+                  [info]="pessoa"
+                >
+                  Ver pré-análises
+                </a>
+              }
               @if (linha.disponivel && !linha.reservadaAOutraPessoa) {
                 <button
                   type="button"
