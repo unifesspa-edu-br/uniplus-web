@@ -14,10 +14,6 @@
   margin: 0;
 }
 
-.table-responsive {
-  overflow-wrap: anywhere;
-}
-
 .indicacao__descricao {
   white-space: pre-line;
   overflow-wrap: anywhere;

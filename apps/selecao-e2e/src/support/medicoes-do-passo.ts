@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { runAxeWcagAA } from '@uniplus/shared-e2e';
 import type { AxeResults } from 'axe-core';
 
@@ -27,4 +27,27 @@ export async function medirTransbordo(
 /** Falhar por id diz qual regra caiu; a coleção crua não. */
 export function identificadoresDe(resultado: AxeResults): string[] {
   return resultado.violations.map((violacao) => violacao.id);
+}
+
+type LinhasDaPalavra = { palavra: string; linhas: number };
+
+/** Em quantas linhas da tela cada palavra das células aparece: mais de uma é palavra partida. */
+export function medirPalavras(celulas: Locator): Promise<LinhasDaPalavra[]> {
+  return celulas.evaluateAll(contarLinhasDasPalavras);
+}
+
+/** Roda dentro da página: não pode usar nada de fora dela. */
+function contarLinhasDasPalavras(celulas: Element[]): LinhasDaPalavra[] {
+  const textos = celulas
+    .flatMap((celula) => [celula, ...celula.querySelectorAll('*')])
+    .flatMap((elemento) => [...elemento.childNodes])
+    .filter((no) => no.nodeType === Node.TEXT_NODE);
+  return textos.flatMap((no) =>
+    [...(no.textContent ?? '').matchAll(/[\p{L}\p{N}]+/gu)].map(({ 0: palavra, index }) => {
+      const trecho = document.createRange();
+      trecho.setStart(no, index);
+      trecho.setEnd(no, index + palavra.length);
+      return { palavra, linhas: trecho.getClientRects().length };
+    }),
+  );
 }

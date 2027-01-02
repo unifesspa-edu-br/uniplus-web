@@ -5,9 +5,37 @@ import {
   simularAIndicacao,
 } from '../support/api-da-indicacao';
 import { conferirAcessibilidadeDaTela } from '../support/passo-das-bancas';
+import { medirPalavras } from '../support/medicoes-do-passo';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
 test.describe('Indicação da banca pela unidade — matriz DS @ds', () => {
+  for (const largura of [1366, 1024]) {
+    test(`mantém as palavras da tabela inteiras a ${largura} px`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width: largura, height: 900 });
+      await instalarPreferencia(page, temaDoProject(testInfo.project.name));
+      const servidor = servidorDaIndicacao();
+      servidor.pessoas = servidor.pessoas.map((pessoa) => ({
+        ...pessoa,
+        banca: { id: 'banca-1', numero: 1 },
+      }));
+      await simularAIndicacao(page, servidor);
+      await page.goto(ROTA_DA_INDICACAO);
+      const tabela = page.getByRole('region', { name: 'Pessoas da análise' });
+      await expect(tabela.locator('tbody tr')).toHaveCount(2);
+      const celulas = tabela.locator(
+        'thead th:not(:has(.sr-only)), tbody td[data-label="Situação"], tbody td[data-label="Modalidade"], tbody td[data-label="Banca"]',
+      );
+      const palavras = await medirPalavras(celulas);
+      expect(palavras.map(({ palavra }) => palavra)).toEqual(
+        expect.arrayContaining(['Situação', 'Modalidade', 'Banca', 'Espera', 'LB', '1']),
+      );
+      expect(palavras.filter(({ linhas }) => linhas !== 1)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        largura,
+      );
+    });
+  }
+
   test('a lista e a confirmação cumprem axe, reflow e o uso pelo teclado', async ({
     page,
   }, testInfo) => {
