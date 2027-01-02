@@ -8,6 +8,7 @@ import { LeituraDosPreliminaresAbertos } from '../leitura-dos-preliminares-abert
 import { RetificacaoEmEdicao } from '../retificacao-em-edicao';
 import { baseDaRetificacao } from '../retificacao.testing';
 import { PermissaoDeEnviarARetificacao } from '../permissao-de-enviar-a-retificacao';
+import { PreenchimentoDasVagasDaRetificacao } from '../vagas/preenchimento-das-vagas-da-retificacao.service';
 
 const palavrasPreservadas = [
   'envios',
@@ -40,6 +41,7 @@ function preparar(): void {
       { provide: CatalogoDeDocumentos, useValue: { tiposDocumento: signal([]) } },
       { provide: PublicacaoDaRetificacao, useValue: publicacao },
       { provide: PermissaoDeEnviarARetificacao, useValue: { podeEnviar: signal(true) } },
+      { provide: PreenchimentoDasVagasDaRetificacao, useValue: { conjunto: signal([]) } },
     ],
   });
   const edicao = TestBed.inject(RetificacaoEmEdicao);

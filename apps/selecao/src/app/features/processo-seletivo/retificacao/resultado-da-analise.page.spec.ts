@@ -89,10 +89,10 @@ async function recusarConferencia(resposta: object = respostaIndisponivel): Prom
   await atualizar();
 }
 
-const parteDoRecurso = {
-  codigo: 'recurso',
-  nome: 'Recurso',
-  ponteiro: '/cronograma/fases/0/regraRecurso',
+const parteDosMotivos = {
+  codigo: 'motivos',
+  nome: 'Cronograma',
+  ponteiro: '/motivosDeDecisao',
 };
 
 const fasesDaRecusa = [
@@ -224,12 +224,12 @@ describe('resultado da análise', () => {
     await new Promise((resolver) => setTimeout(resolver));
     expect(document.activeElement?.id).toBe('retificacao-datas-titulo');
   });
-  it('leva a alteração de recurso à seção de bancas', async () => {
-    await analisar({ partesAlteradas: [parteDoRecurso], errors: [] });
+  it('leva os motivos de decisão à seção de bancas', async () => {
+    await analisar({ partesAlteradas: [parteDosMotivos], errors: [] });
     const botoes = tela().querySelectorAll<HTMLButtonElement>(
       'sel-confirmacao-da-retificacao dialog button',
     );
-    const botao = [...botoes].find((item) => item.textContent?.trim() === 'Recurso');
+    const botao = [...botoes].find((item) => item.textContent?.trim() === 'Motivos de decisão');
     expect(botao).toBeDefined();
     botao?.click();
     pagina.detectChanges();
