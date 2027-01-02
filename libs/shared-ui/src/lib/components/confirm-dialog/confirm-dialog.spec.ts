@@ -91,6 +91,31 @@ describe('ConfirmDialogComponent', () => {
     }
   });
 
+  it('não tira o foco de onde a tela o pôs quando o aviso nativo de fechamento chega depois', () => {
+    const acionador = document.createElement('button');
+    const destino = document.createElement('button');
+    document.body.append(acionador, destino);
+    try {
+      acionador.focus();
+      const { fixture } = setup();
+      open(fixture);
+      const dialogo = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+      // Como no navegador: fecha na hora e só depois entrega o evento `close`.
+      dialogo.close = () => dialogo.removeAttribute('open');
+      fixture.componentRef.setInput('visible', false);
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(acionador);
+
+      destino.focus();
+      dialogo.dispatchEvent(new Event('close'));
+
+      expect(document.activeElement).toBe(destino);
+    } finally {
+      acionador.remove();
+      destino.remove();
+    }
+  });
+
   describe('estado inicial', () => {
     it('inicializa o componente sem erros', () => {
       const { component } = setup();

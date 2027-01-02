@@ -9,6 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { FechamentoDeDialogo } from '../fechamento-de-dialogo/fechamento-de-dialogo';
 
 let dialogIdSeed = 0;
 
@@ -27,7 +28,7 @@ let dialogIdSeed = 0;
         additionalDescriptionId() ? messageId() + ' ' + additionalDescriptionId() : messageId()
       "
       (cancel)="onCancel($event)"
-      (close)="onNativeClose()"
+      (close)="fechamento.tratarAvisoDeFechamento()"
     >
       <div class="uni-dialog__panel">
         <div class="uni-dialog__header">
@@ -92,6 +93,7 @@ export class ConfirmDialogComponent {
 
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialog');
   private readonly closeButtonRef = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
+  protected readonly fechamento = new FechamentoDeDialogo(this.visible, () => this.devolverOFoco());
   private lastFocusedElement: HTMLElement | null = null;
   private abertura = 0;
 
@@ -114,7 +116,9 @@ export class ConfirmDialogComponent {
         return;
       }
 
-      this.closeDialog(dialog);
+      // Invalida o foco inicial ainda pendente de uma abertura que já acabou.
+      this.abertura++;
+      this.fechamento.fechar(dialog);
     });
   }
 
@@ -130,21 +134,7 @@ export class ConfirmDialogComponent {
     this.visible.set(false);
   }
 
-  /**
-   * O evento nativo `close` do <dialog> é assíncrono o bastante para chegar
-   * depois de um fechar+reabrir rápido (ex.: reabrir o mesmo dialog com uma
-   * mensagem de erro após uma falha assíncrona). Se o elemento já está
-   * `open` de novo quando este handler roda, o evento se refere a um
-   * fechamento anterior já superado — sincronizar `visible=false` aqui
-   * fecharia incorretamente um dialog que acabou de reabrir.
-   */
-  protected onNativeClose(): void {
-    if (this.dialogRef()?.nativeElement.open) {
-      return;
-    }
-    if (this.visible()) {
-      this.visible.set(false);
-    }
+  private devolverOFoco(): void {
     this.lastFocusedElement?.focus();
     this.lastFocusedElement = null;
   }
@@ -163,16 +153,5 @@ export class ConfirmDialogComponent {
       if (this.abertura === abertura && this.visible() && dialog.open)
         this.closeButtonRef()?.nativeElement.focus();
     });
-  }
-
-  private closeDialog(dialog: HTMLDialogElement): void {
-    this.abertura++;
-    if (!dialog.open) return;
-    if (typeof dialog.close === 'function') {
-      dialog.close();
-    } else {
-      dialog.removeAttribute('open');
-      this.onNativeClose();
-    }
   }
 }
