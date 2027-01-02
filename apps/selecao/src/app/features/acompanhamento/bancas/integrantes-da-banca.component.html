@@ -54,8 +54,13 @@
       <span class="alert__icon" aria-hidden="true">i</span>
       <div class="alert__body">
         <p class="alert__msg">
-          A banca não tem vice disponível: enquanto a presidência estiver ausente, ninguém preside
-          {{ prazoSemVice(falta) }}.
+          @if (presidente === null) {
+            Esta banca está sem presidência e sem vice. Enquanto for assim, ninguém pode passar a
+            outra pessoa o trabalho de quem sair.
+          } @else {
+            A banca não tem vice disponível: enquanto a presidência estiver ausente, ninguém preside
+            {{ prazoSemVice(falta) }}.
+          }
         </p>
       </div>
     </div>
