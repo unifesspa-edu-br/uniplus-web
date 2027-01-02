@@ -91,3 +91,7 @@ acessibilidade; a tela que adota o bloco repete a verificação com a recusa vis
 
 - Complementa a [ADR-0017](0017-pattern-feature-page-container-presentational.md) e a
   [ADR-0030](0030-lib-de-apresentacao-do-dominio-da-inscricao.md); não as revoga.
+
+## Emenda 1 (02/01/2027)
+
+Quando o `type` do problema não localiza a página, vale o `type` da própria causa, com as mesmas exigências: `https:` e último segmento igual ao código da causa.
