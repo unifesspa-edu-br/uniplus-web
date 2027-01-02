@@ -28,3 +28,17 @@ export const TEXTOS_DO_DOCUMENTO: TextosDoDocumentoGerado = {
   falhaDaConsulta: 'Não foi possível consultar o documento',
   recusa: 'Não foi possível gerar o documento',
 };
+
+/** O que muda nos arquivos conforme o que se assina. */
+export interface TextosDosArquivos {
+  readonly semAcesso: string;
+  /** O que vem depois de enviar os assinados; vazio quando a tela ainda não oferece o passo. */
+  readonly depoisDeEnviar: string;
+}
+
+export const TEXTOS_DOS_ARQUIVOS: TextosDosArquivos = {
+  semAcesso:
+    'Você não tem acesso ao conteúdo desta lista. Para abrir os arquivos, é preciso ter permissão para consultar dados identificadores e dados sensíveis na unidade responsável pela fase e ter aceitado o Termo de Confidencialidade.',
+  depoisDeEnviar:
+    'Quando todos estiverem recebidos, volte às publicações e clique em Publicar, no item do resultado.',
+};

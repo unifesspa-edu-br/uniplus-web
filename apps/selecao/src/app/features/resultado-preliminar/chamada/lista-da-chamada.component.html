@@ -19,14 +19,14 @@
   (atualizar)="gerado.atualizarDocumento()"
 />
 @if (listaPronta(); as documento) {
-  @if (podeAbrir()) {
-    <sel-arquivos-para-assinar
-      classeDoTitulo="u-h4"
-      [origem]="chamada()"
-      [documento]="documento"
-      [podeBaixar]="true"
-    />
-  } @else {
-    <p>A sua conta não pode abrir os arquivos desta lista.</p>
-  }
+  <sel-arquivos-para-assinar
+    classeDoTitulo="u-h4"
+    [origem]="chamada()"
+    [documento]="documento"
+    [podeBaixar]="podeAbrir()"
+    [publicado]="publicado()"
+    [textos]="textosDosArquivos"
+    (acessoRecusado)="acessoRecusado.emit($event)"
+    (deixouDeTerArquivos)="mostrarSemArquivos($event)"
+  />
 }

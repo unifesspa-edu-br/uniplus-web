@@ -41,13 +41,14 @@ describe('Lista da chamada: abrir os arquivos', () => {
     TestBed.inject(HttpTestingController).verify({ ignoreCancelled: true });
   });
 
-  it('oferece os arquivos da lista pronta, sem pedir assinatura nem envio', async () => {
+  it('oferece baixar, assinar e enviar os arquivos da lista pronta', async () => {
     const tela = await abrirConferencia(comLista(lista(PRONTO)));
 
-    expect(tela.texto()).toContain('Arquivos da lista');
+    expect(tela.texto()).toContain('Arquivos para assinar');
     expect(tela.botao(BAIXAR)).toBeDefined();
-    expect(tela.texto()).not.toContain('Como assinar');
-    expect(tela.raiz().querySelector('input[type="file"]')).toBeNull();
+    expect(tela.texto()).toContain('Como assinar');
+    expect(tela.texto()).not.toContain('clique em Publicar');
+    expect(tela.raiz().querySelector('input[type="file"]')).not.toBeNull();
   });
 
   it('baixa pelo endereço que a API dá na hora, e só então', async () => {
@@ -86,12 +87,14 @@ describe('Lista da chamada: abrir os arquivos', () => {
     ['a conferência', comLista(lista(PRONTO), { contaPodeAbrirArquivos: false })],
     ['a lista', comLista(lista(PRONTO, { contaPodeAbrirArquivos: false }))],
   ] as const) {
-    it(`quando ${quem} diz que a conta não abre, explica e não oferece baixar`, async () => {
+    it(`quando ${quem} diz que a conta não abre, explica, não oferece baixar e deixa enviar`, async () => {
       const tela = await abrirConferencia(resposta);
+      await tela.responder(DOCUMENTO, lista(PRONTO, { contaPodeAbrirArquivos: false }));
 
       expect(tela.texto()).toContain(SEM_PERMISSAO);
-      expect(arquivos(tela)).toBeNull();
+      expect(tela.texto()).toContain('Último envio: Ainda não enviado');
       expect(tela.botao(BAIXAR)).toBeUndefined();
+      expect(tela.raiz().querySelector('input[type="file"]')).not.toBeNull();
     });
   }
 

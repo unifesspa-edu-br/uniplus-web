@@ -148,6 +148,7 @@ describe('Lista da chamada: acompanhar a geração', () => {
     await tela.responder(DOCUMENTOS, lista(PRONTO, { id: 'lista-2' }));
     expect(tela.texto()).not.toContain(LISTA_VELHA);
     await tela.responder(CONFERENCIA, comLista(lista(PRONTO, { id: 'lista-2' })));
+    await tela.responder(`${DOCUMENTOS}/lista-2`, lista(PRONTO, { id: 'lista-2' }));
     expect(tela.texto()).not.toContain(LISTA_VELHA);
   });
 
@@ -169,6 +170,7 @@ describe('Lista da chamada: acompanhar a geração', () => {
     expect(andamento(tela)).toBe('Situação da lista: Pronto.');
     expect(tela.raiz().querySelectorAll('table').length).toBeGreaterThan(0);
     await tela.responder(CONFERENCIA, comLista(lista(PRONTO)));
+    await tela.responder(DOCUMENTO, lista(PRONTO));
     await tela.responder(PESSOAS, []);
   });
 

@@ -7,14 +7,17 @@ import {
   effect,
   inject,
   input,
+  output,
   untracked,
   viewChild,
 } from '@angular/core';
-import type {
-  ArquivoDoDocumentoDoResultadoDto,
-  DocumentoDoResultadoDto,
-  ItemDoResultado,
-  OrigemDoDocumento,
+import type { ApiFailure } from '@uniplus/shared-core/http';
+import {
+  SituacaoDoDocumentoDoResultadoCodigo,
+  rotaDaOrigem,
+  type ArquivoDoDocumentoDoResultadoDto,
+  type DocumentoDoResultadoDto,
+  type OrigemDoDocumento,
 } from '@uniplus/shared-data/selecao';
 import { AlertComponent } from '@uniplus/shared-ui/components';
 import { formatarTamanhoDeArquivo } from '@uniplus/shared-utils';
@@ -28,25 +31,24 @@ import {
   type FilaDeDownload,
 } from './download-dos-arquivos.service';
 import { focarAoAparecer } from './foco-da-recusa';
-import { EnvioDoAssinado } from './envio-do-assinado.service';
+import { EnvioDoAssinado, envioExigeAbrir } from './envio-do-assinado.service';
 import {
   ID_DE_COMO_ASSINAR,
   OrientacaoParaAssinarComponent,
 } from './orientacao-para-assinar.component';
 import { pedeAssinatura } from './parte-do-arquivo';
+import { TEXTOS_DOS_ARQUIVOS } from './textos-do-documento-gerado';
 
 /** O `id` do texto que diz qual download está em curso. */
 const ID_DO_ANDAMENTO = 'resultado-andamento-do-download';
 
 interface ContextoDoEnvio {
-  readonly item: ItemDoResultado | null;
+  readonly origem: OrigemDoDocumento;
   readonly documentoId: string;
 }
 
 const mesmoContexto = (a: ContextoDoEnvio, b: ContextoDoEnvio): boolean =>
-  a.documentoId === b.documentoId &&
-  a.item?.processoSeletivoId === b.item?.processoSeletivoId &&
-  a.item?.produtoId === b.item?.produtoId;
+  a.documentoId === b.documentoId && rotaDaOrigem('', a.origem) === rotaDaOrigem('', b.origem);
 
 function textoDoDownload({ posicao, total }: DownloadEmCurso): string {
   return total === 1 ? 'Baixando o arquivo…' : `Baixando ${posicao + 1} de ${total}…`;
@@ -57,10 +59,7 @@ function textoDoFim(total: number): string {
   return `Foram pedidos ${total} arquivos. Confira se os ${total} estão na sua pasta de downloads.`;
 }
 
-/**
- * Os arquivos gerados de um documento, com o download de um ou de todos. No item do edital, que
- * recebe o PDF assinado, vêm também como assinar e o envio.
- */
+/** Os arquivos gerados de um documento: baixar, como assinar e o envio do PDF assinado. */
 @Component({
   selector: 'sel-arquivos-para-assinar',
   standalone: true,
@@ -81,6 +80,11 @@ export class ArquivosParaAssinarComponent {
   readonly podeBaixar = input(false);
   readonly publicado = input(false);
   readonly classeDoTitulo = input('');
+  readonly textos = input(TEXTOS_DOS_ARQUIVOS);
+  /** A consulta do documento foi recusada: a conta deixou de vê-lo. */
+  readonly acessoRecusado = output<ApiFailure>();
+  /** O documento deixou de estar pronto, e os arquivos dele deixaram de valer. */
+  readonly deixouDeTerArquivos = output<DocumentoDoResultadoDto>();
 
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly avisoDaSequencia = viewChild<ElementRef<HTMLElement>>('avisoDaSequencia');
@@ -92,20 +96,7 @@ export class ArquivosParaAssinarComponent {
   protected readonly recusaDoArquivo = this.download.recusaDoArquivo;
   protected readonly ocupado = computed(() => this.download.andamento() !== null);
   protected readonly assinantes = computed(() => nomesNaOrdemDeAssinar(this.documento()));
-  /** Só o item do edital recebe, por aqui, o PDF assinado. */
-  private readonly item = computed(() => {
-    const origem = this.origem();
-    return 'chamadaId' in origem ? null : origem;
-  });
-  protected readonly recebeAssinado = computed(() => this.item() !== null);
-  /** Sem envio do assinado não há o que atualizar: vale o documento recebido. */
-  private readonly atual = computed(() =>
-    this.recebeAssinado() ? this.envio.documento() : this.documento(),
-  );
-  protected readonly tituloDosArquivos = computed(() => {
-    if (this.publicado()) return 'Arquivos do resultado';
-    return this.recebeAssinado() ? 'Arquivos para assinar' : 'Arquivos da lista';
-  });
+  private readonly atual = this.envio.documento;
   protected readonly partes = computed(() => this.atual()?.arquivos ?? []);
   protected readonly arquivosDisponiveis = computed(() =>
     this.publicado() ? this.partes().filter((parte) => !pedeAssinatura(parte)) : this.partes(),
@@ -116,9 +107,8 @@ export class ArquivosParaAssinarComponent {
   protected readonly pdfs = computed(() => this.partes().filter(pedeAssinatura));
   protected readonly ofereceEnvio = computed(
     () =>
-      this.recebeAssinado() &&
       !this.publicado() &&
-      this.acesso() &&
+      (this.acesso() || !envioExigeAbrir(this.origem())) &&
       this.pdfs().length > 0 &&
       this.pdfs().every(
         (parte) => parte.assinado !== undefined && parte.assinadoConfirmado !== undefined,
@@ -140,14 +130,14 @@ export class ArquivosParaAssinarComponent {
   });
   /** O que descreve cada botão: a orientação e, durante um download, o que se espera. */
   protected readonly descricao = computed(() => {
-    if (this.publicado() || !this.recebeAssinado()) {
+    if (this.publicado()) {
       return this.ocupado() ? ID_DO_ANDAMENTO : null;
     }
     return this.ocupado() ? `${ID_DE_COMO_ASSINAR} ${ID_DO_ANDAMENTO}` : ID_DE_COMO_ASSINAR;
   });
   private readonly documentoId = computed(() => this.documento().id);
   private readonly contexto = computed(
-    () => ({ item: this.item(), documentoId: this.documento().id }),
+    () => ({ origem: this.origem(), documentoId: this.documento().id }),
     { equal: mesmoContexto },
   );
 
@@ -162,6 +152,7 @@ export class ArquivosParaAssinarComponent {
     });
     this.acompanharDocumento();
     this.acompanharAtualizacoes();
+    this.avisarQuemUsa();
     focarAoAparecer(this.avisoDaSequencia);
     focarAoAparecer(this.avisoDoArquivo);
   }
@@ -178,14 +169,25 @@ export class ArquivosParaAssinarComponent {
     });
   }
 
+  private avisarQuemUsa(): void {
+    effect(() => {
+      const recusa = this.envio.acessoRecusado();
+      if (recusa) untracked(() => this.acessoRecusado.emit(recusa));
+    });
+    effect(() => {
+      const documento = this.envio.documento();
+      if (documento && documento.situacao.codigo !== SituacaoDoDocumentoDoResultadoCodigo.PRONTO)
+        untracked(() => this.deixouDeTerArquivos.emit(documento));
+    });
+  }
+
   private acompanharDocumento(): void {
     effect(() => {
-      const { item } = this.contexto();
-      if (item === null) return;
+      const { origem } = this.contexto();
       untracked(() => {
         const documento = this.documento();
         this.envio.abrir(
-          item,
+          origem,
           this.podeBaixar() ? documento : { ...documento, contaPodeAbrirArquivos: false },
         );
       });

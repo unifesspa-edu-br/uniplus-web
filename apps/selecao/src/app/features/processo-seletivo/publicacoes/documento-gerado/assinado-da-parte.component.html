@@ -22,7 +22,9 @@
       <p class="field__error" [id]="id() + '-erro-escolha'">{{ erroDaEscolha() }}</p>
     }
     @if (recusas().length) {
-      <div #avisoDaRecusa tabindex="-1"><ui-recusa-do-campo [recusas]="recusas()" /></div>
+      <div #avisoDaRecusa tabindex="-1" class="wrap-anywhere">
+        <ui-recusa-do-campo [recusas]="recusas()" />
+      </div>
     }
     @if (estado()?.fase === 'erro' && estado()?.mensagem && !recusas().length) {
       <p class="field__error">{{ estado()?.mensagem }}</p>
@@ -87,13 +89,16 @@
   <p>Há um assinado anterior confirmado</p>
 }
 @if (arquivo().assinadoConfirmado) {
-  <button
-    type="button"
-    class="btn btn--secondary"
-    [attr.aria-label]="'Abrir assinado de ' + arquivo().nome"
-    [uiIndisponivelPeloMotivo]="downloadEmCurso() ? idDoAndamento() : null"
-    (click)="abrirAssinado()"
-  >
-    Abrir assinado
-  </button>
+  <p>O assinado confirmado é o arquivo em uso. Um novo envio o substitui depois de confirmado.</p>
+  @if (podeAbrir()) {
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [attr.aria-label]="'Abrir assinado de ' + arquivo().nome"
+      [uiIndisponivelPeloMotivo]="downloadEmCurso() ? idDoAndamento() : null"
+      (click)="abrirAssinado()"
+    >
+      Abrir assinado
+    </button>
+  }
 }

@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+import { TEXTOS_DOS_ARQUIVOS } from './textos-do-documento-gerado';
+
 /** O `id` que os botões de baixar citam como descrição. */
 export const ID_DE_COMO_ASSINAR = 'resultado-como-assinar';
 
@@ -14,6 +16,8 @@ export const ID_DE_COMO_ASSINAR = 'resultado-como-assinar';
 export class OrientacaoParaAssinarComponent {
   /** Os nomes na ordem em que assinam; vazio quando o sistema não os informa. */
   readonly assinantes = input<readonly string[]>([]);
+  readonly classeDoTitulo = input('');
+  readonly depoisDeEnviar = input(TEXTOS_DOS_ARQUIVOS.depoisDeEnviar);
 
   protected readonly id = ID_DE_COMO_ASSINAR;
 }

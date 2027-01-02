@@ -161,14 +161,13 @@ describe('ArquivosParaAssinarComponent: o que mostra', () => {
     expect(texto()).toContain('anexo-i-parte-1.pdf');
   });
 
-  it('na chamada, oferece os arquivos sem pedir assinatura nem envio', async () => {
+  it('na chamada, ensina a assinar e oferece o envio de cada PDF', async () => {
     await tela.abrir(documentoCom(), true, CHAMADA);
 
-    expect(texto()).toContain('Arquivos da lista');
-    expect(texto()).not.toContain('Como assinar');
-    expect(host().querySelector('input[type="file"]')).toBeNull();
+    expect(texto()).toContain('Arquivos para assinar');
+    expect(texto()).toContain('Como assinar');
+    expect(host().querySelectorAll('input[type="file"]')).toHaveLength(3);
     expect(botao('Baixar todos')).toBeDefined();
-    // Sem envio, nada relê o documento.
     tela.controller.expectNone(() => true);
   });
 
