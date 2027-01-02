@@ -6,6 +6,7 @@ import {
   ProblemDetails,
   ProblemI18nService,
   STATUS_HTTP,
+  motivoDaRecusa,
   textoDaRecusaOuTitulo,
   fraseDaFalhaDoEnvio,
 } from '@uniplus/shared-core/http';
@@ -257,10 +258,7 @@ export class EdicaoDosCalendarios {
       this.acionadorAposRecusa = acionador;
       this.recarregar();
     }
-    return textoDaRecusaOuTitulo(
-      problem,
-      problem.status < 500 ? problem.detail?.trim() || titulo : titulo,
-    );
+    return textoDaRecusaOuTitulo(problem, motivoDaRecusa(problem));
   }
 
   private recarregar(): void {
