@@ -16,13 +16,15 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DocumentosEAtosDoProcessoApi } from '@uniplus/shared-data/selecao';
+import {
+  DocumentosEAtosDoProcessoApi,
+  type ConferenciaDoResultadoPreliminar,
+} from '@uniplus/shared-data/selecao';
 import { AlertComponent, ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 import { formatarDataBr, idsDeDescricao } from '@uniplus/shared-utils';
 import { filter, firstValueFrom } from 'rxjs';
-import { lerDatasPrevistas, type LeituraDasDatas } from './datas-previstas';
+import { lerDatasPrevistas, modoComDatas, type LeituraDasDatas } from './datas-previstas';
 import { itemDo, type ModoDaPublicacao } from './modo-da-publicacao';
-import { ehResultado } from './previstos-do-edital';
 import { textosDaPublicacao } from './publicacao-da-chamada';
 
 @Component({
@@ -40,21 +42,23 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
   readonly semResposta = input(false);
   readonly aberto = model(false);
   readonly confirmado = output<void>();
+  /** A releitura mostrou que já não se publica: a confirmação fecha e devolve os motivos. */
+  readonly recusada = output<readonly string[]>();
   protected readonly item = computed(() => itemDo(this.modo()));
-  protected readonly textos = computed(() => textosDaPublicacao(this.modo()));
+  private readonly conferenciaRelida = signal<ConferenciaDoResultadoPreliminar | null>(null);
+  protected readonly textos = computed(() => {
+    const modo = this.modo();
+    const conferencia = this.conferenciaRelida();
+    const relido = modo?.tipo === 'chamada' && conferencia ? { ...modo, conferencia } : modo;
+    return textosDaPublicacao(relido);
+  });
   protected readonly avisoAtual = signal<string | null>(null);
   protected readonly aviso = computed(() =>
     this.exigeLeitura() ? this.avisoAtual() : (this.item()?.avisoAntesDePublicar ?? null),
   );
-  protected readonly exigeLeitura = computed(() => {
-    const modo = this.modo();
-    return (
-      !this.semResposta() &&
-      modo?.tipo === 'previsto' &&
-      modo.corrigido === null &&
-      ehResultado(modo.item)
-    );
-  });
+  protected readonly exigeLeitura = computed(
+    () => !this.semResposta() && modoComDatas(this.modo()) !== null,
+  );
   protected readonly idsDeDescricao = idsDeDescricao;
   readonly motivo = signal<string | null>('Lendo as datas previstas.');
   protected readonly inicio = signal<string | null>(null);
@@ -72,10 +76,10 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
       .subscribe(() => this.erro.set(false));
     effect((onCleanup) => {
       const processo = this.processoId();
-      const modo = this.modo();
+      const modo = modoComDatas(this.modo());
       const exigeLeitura = this.exigeLeitura();
       untracked(() => this.limpar());
-      if (this.aberto() && exigeLeitura && modo?.tipo === 'previsto') {
+      if (this.aberto() && exigeLeitura && modo) {
         untracked(() => void this.consultar(processo, modo));
       }
       onCleanup(() => this.leitura++);
@@ -85,8 +89,8 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
   protected reler(): void {
     this.areaDeLeitura()?.nativeElement.focus();
     this.limpar();
-    const modo = this.modo();
-    if (modo?.tipo === 'previsto') void this.consultar(this.processoId(), modo);
+    const modo = modoComDatas(this.modo());
+    if (modo) void this.consultar(this.processoId(), modo);
   }
 
   protected confirmar(): void {
@@ -142,6 +146,7 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
     this.confirmacao.reset(false);
     this.erro.set(false);
     this.avisoAtual.set(null);
+    this.conferenciaRelida.set(null);
     this.inicio.set(null);
     this.fim.set(null);
     this.motivo.set('Lendo as datas previstas.');
@@ -149,7 +154,7 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
 
   private async consultar(
     processo: string,
-    modo: Extract<ModoDaPublicacao, { tipo: 'previsto' }>,
+    modo: NonNullable<ReturnType<typeof modoComDatas>>,
   ): Promise<void> {
     const leitura = this.leitura;
     try {
@@ -162,10 +167,18 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
 
   private receber(datas: LeituraDasDatas): void {
     if (datas.tipo === 'falhou') return this.falhou();
+    if (datas.tipo === 'recusada') return this.recusar(datas.mensagens);
+    this.conferenciaRelida.set(datas.conferencia);
     this.avisoAtual.set(datas.aviso);
     this.inicio.set(datas.inicio);
     this.fim.set(datas.fim);
     this.motivo.set(null);
+  }
+
+  /** Fecha antes de avisar: aberta, a releitura da página a faria ler de novo, sem fim. */
+  private recusar(mensagens: readonly string[]): void {
+    this.aberto.set(false);
+    this.recusada.emit(mensagens);
   }
 
   private falhou(): void {

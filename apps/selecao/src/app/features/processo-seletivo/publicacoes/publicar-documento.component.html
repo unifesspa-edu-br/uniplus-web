@@ -341,4 +341,5 @@
   [modo]="modo()"
   [semResposta]="semResposta()"
   (confirmado)="publicar()"
+  (recusada)="recusa.set($event); naoPublicado.emit()"
 />

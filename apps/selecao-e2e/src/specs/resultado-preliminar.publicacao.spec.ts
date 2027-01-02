@@ -86,10 +86,18 @@ async function preencherFormulario(page: Page): Promise<void> {
   await acionarPeloTeclado(page, page.locator('#pub-politica'), 'Space');
 }
 
+const publicarNaConfirmacao = (page: Page) =>
+  confirmacao(page).getByRole('button', { name: 'Publicar', exact: true });
+
+/** O botão fica indisponível enquanto a confirmação relê a conferência. */
+async function confirmarNaJanela(page: Page): Promise<void> {
+  await expect(publicarNaConfirmacao(page)).not.toHaveAttribute('aria-disabled', 'true');
+  await acionarPeloTeclado(page, publicarNaConfirmacao(page));
+}
+
 async function confirmar(page: Page): Promise<void> {
   await acionarPeloTeclado(page, enviarFormulario(page));
-  const publicar = confirmacao(page).getByRole('button', { name: 'Publicar', exact: true });
-  await acionarPeloTeclado(page, publicar);
+  await confirmarNaJanela(page);
 }
 
 async function publicar(page: Page): Promise<void> {
@@ -134,10 +142,7 @@ test('pelo teclado, envia o assinado que falta, publica e vê o ato', async ({ p
     '1ª chamada · Habilitação: 45 pessoas. Prazo de recurso previsto: a partir de',
   );
   await expect(confirmacao(page)).toContainText('A publicação não pode ser desfeita.');
-  await acionarPeloTeclado(
-    page,
-    confirmacao(page).getByRole('button', { name: 'Publicar', exact: true }),
-  );
+  await confirmarNaJanela(page);
 
   await conferirAtoPublicado(page);
   expect(api.pedidos).toHaveLength(1);
@@ -227,7 +232,8 @@ test('um segundo clique enquanto publica não envia outro pedido', async ({ page
   await preencherFormulario(page);
   await enviarFormulario(page).click();
 
-  await confirmacao(page).getByRole('button', { name: 'Publicar', exact: true }).dblclick();
+  await expect(publicarNaConfirmacao(page)).not.toHaveAttribute('aria-disabled', 'true');
+  await publicarNaConfirmacao(page).dblclick();
   await expect(enviarFormulario(page)).toHaveText('Publicando…');
   await enviarFormulario(page).press('Enter');
   await expect(confirmacao(page)).toBeHidden();

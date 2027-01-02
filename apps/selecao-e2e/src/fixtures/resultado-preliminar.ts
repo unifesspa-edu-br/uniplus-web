@@ -30,6 +30,7 @@ export const CONFERENCIA_DA_CHAMADA: ConferenciaDoResultadoPreliminar = {
   faseNome: 'Habilitação',
   ciclo: 1,
   fimDoEnvio: '2027-02-05T02:59:00Z',
+  inicioDaFase: null,
   produto: CHAMADA_COM_RESULTADO.produto,
   bancas: [
     {

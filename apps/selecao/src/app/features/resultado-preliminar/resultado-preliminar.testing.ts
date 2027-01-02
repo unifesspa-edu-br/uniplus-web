@@ -57,6 +57,7 @@ const CONFERENCIA_DA_PRIMEIRA_CHAMADA: ConferenciaDoResultadoPreliminar = {
   faseNome: 'Habilitação',
   ciclo: 1,
   fimDoEnvio: '2027-02-05T02:59:00Z',
+  inicioDaFase: null,
   produto: { produtoId: 'produto-1', nome: 'Resultado preliminar da habilitação' },
   bancas: [
     { bancaId: 'b1', nome: 'Análise documental 1', total: 40, concluidas: 40, faltam: 0 },
