@@ -43,6 +43,8 @@ export interface Cenario {
   readonly haOutraPaginaDePessoas?: boolean;
   /** A leitura que a API recusa, e como. */
   readonly recusa?: Recusa;
+  /** As simulações que precisam valer já na primeira leitura da tela. */
+  readonly antesDeAbrir?: () => Promise<void>;
 }
 
 export interface Recusa {
@@ -89,5 +91,6 @@ export async function abrirComoQuemPublica(
   await simularLeituras(page, cenario);
   if (cenario.recusa) await simularRecusa(page, cenario.recusa);
   await mockPermissoesEfetivas(page, ['selecao:documentos-da-fase:publicar']);
+  await cenario.antesDeAbrir?.();
   await entrarEAbrir(page, rota);
 }
