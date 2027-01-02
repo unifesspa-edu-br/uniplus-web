@@ -12086,6 +12086,7 @@ export interface components {
             readonly field?: null | string;
             readonly code: string;
             readonly message: string;
+            readonly type: string;
             readonly identificadores?: null | readonly components["schemas"]["IdentificadorDoItemNoFio"][];
             readonly posicaoNoArquivo?: components["schemas"]["PosicaoNoArquivoNoFio"];
         };
@@ -13407,8 +13408,11 @@ export interface components {
             readonly itensDoEdital?: null | readonly string[];
         };
         readonly ParteAlterada: {
+            /** @description Assunto da parte, com os mesmos códigos da lista de pendências da publicação. Partes diferentes podem ter o mesmo código. */
             readonly codigo: string;
+            /** @description Nome da parte alterada, para exibição. */
             readonly nome: string;
+            /** @description Lugar da parte no documento (RFC 6901). A retirada da ordem de remanejamento aponta o preenchimento das vagas. */
             readonly ponteiro: string;
         };
         readonly ParteDescartadaDto: {
@@ -14006,6 +14010,8 @@ export interface components {
                 readonly code: string;
                 /** @description A mensagem do erro, que nunca repete o valor recusado. */
                 readonly message: string;
+                /** @description O endereço da página que explica o erro de `code`. */
+                readonly type: string;
                 /** @description O identificador estável de cada item de lista que o campo atravessa, na ordem do caminho, para achar o item mesmo depois de outra gravação mudar as posições. Ausente quando a violação não aponta item com identificador; o identificador que já não existe não aponta outro item. */
                 readonly identificadores?: readonly {
                     /** @description O nome da lista, como aparece no caminho do campo. */

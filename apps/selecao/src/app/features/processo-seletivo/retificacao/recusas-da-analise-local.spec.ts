@@ -3,11 +3,13 @@ import { FalhaDaApiComponent } from '../recusas-do-documento/falha-da-api.compon
 import { describe, expect, it } from 'vitest';
 import { problemaDasRecusas } from './analise-da-retificacao.service';
 
+const PAGINA = 'https://unifesspa-edu-br.github.io/uniplus-developers/erros/codigo.da.api';
+
 describe('recusas locais da análise', () => {
   it('preserva somente os códigos das recusas devolvidas pela API', () => {
     const falha = problemaDasRecusas({
       partesAlteradas: [],
-      errors: [{ field: 'motivo', code: 'codigo.da.api', message: 'Recusado' }],
+      errors: [{ field: 'motivo', code: 'codigo.da.api', type: PAGINA, message: 'Recusado' }],
     });
     expect(falha).toMatchObject({ origem: 'web', tipo: 'recusas_da_conferencia' });
     expect(falha).not.toHaveProperty('code');
@@ -21,7 +23,7 @@ it('mostra as causas sem inventar código para o resumo', () => {
     'problema',
     problemaDasRecusas({
       partesAlteradas: [],
-      errors: [{ code: 'codigo.da.api', message: 'Recusado' }],
+      errors: [{ code: 'codigo.da.api', type: PAGINA, message: 'Recusado' }],
     }),
   );
   componente.detectChanges();

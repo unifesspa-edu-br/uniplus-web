@@ -63,6 +63,7 @@ describe('análise da retificação', () => {
         {
           field: '/datas',
           code: 'invalida',
+          type: 'https://unifesspa-edu-br.github.io/uniplus-developers/erros/invalida',
           message: 'Corrija a data.',
           identificadores: [{ lista: 'etapas', identificador: 'etapa-ficticia' }],
         },
