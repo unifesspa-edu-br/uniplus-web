@@ -132,6 +132,45 @@ describe('IncluirPessoaDialogComponent', () => {
     expect(armazenamento.enviar).not.toHaveBeenCalled();
   });
 
+  it.each([
+    {
+      item: 'telefone',
+      mensagem: 'Informe o telefone com DDD.',
+      retirar: async () => escrever(fixture, 'Telefone com DDD', ''),
+    },
+    {
+      item: 'e-mail de contato',
+      mensagem: 'Informe um e-mail de contato válido.',
+      retirar: async () => escrever(fixture, 'E-mail de contato', ''),
+    },
+    {
+      item: 'termo',
+      mensagem: 'Escolha o PDF do termo assinado.',
+      retirar: async () => {
+        await clicar(fixture, 'Remover');
+        elemento<HTMLInputElement>('input[type="checkbox"]')?.click();
+        await assentar(fixture);
+      },
+    },
+    {
+      item: 'conferência da assinatura',
+      mensagem: 'Confira a assinatura no PDF e marque a caixa.',
+      retirar: async () => {
+        elemento<HTMLInputElement>('input[type="checkbox"]')?.click();
+        await assentar(fixture);
+      },
+    },
+  ])('não inclui e aponta a falta de $item', async ({ mensagem, retirar }) => {
+    await prontaParaIncluir();
+    await retirar();
+    await clicar(fixture, 'Incluir');
+
+    expect(textoDe(fixture)).toContain(mensagem);
+    http.expectNone(ROTA_DAS_PESSOAS);
+    http.expectNone(ROTA_DO_TERMO);
+    expect(armazenamento.enviar).not.toHaveBeenCalled();
+  });
+
   it('depois de recusa do contato, repete sem enviar o PDF de novo', async () => {
     await prontaParaIncluir();
     recusar(await incluirComTermo(), 422, [
