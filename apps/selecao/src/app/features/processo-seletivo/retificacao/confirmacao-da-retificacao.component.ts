@@ -1,5 +1,4 @@
 import { DOCUMENT } from '@angular/common';
-import { passoDoPonteiro } from '../wizard/documento/ponteiro/passo-do-ponteiro';
 import { LeituraDosPreliminaresAbertos } from './leitura-dos-preliminares-abertos';
 import { ChangeDetectionStrategy, Component, computed, inject, model, output } from '@angular/core';
 import { AlertComponent, ConfirmDialogComponent } from '@uniplus/shared-ui/components';
@@ -17,6 +16,8 @@ import { RetificacaoEmEdicao } from './retificacao-em-edicao';
 import { formularioRetirado } from './formulario-retirado';
 import type { DiferencaDasBancas } from './bancas/diferencas-das-bancas';
 import { ponteiroDaParte } from './datas-da-retificacao';
+import { lugarDaParte } from './lugar-da-parte';
+import { PreenchimentoDasVagasDaRetificacao } from './vagas/preenchimento-das-vagas-da-retificacao.service';
 
 interface ParteAlterada {
   readonly nome: string;
@@ -74,14 +75,17 @@ const NOMES_PELO_PONTEIRO: Readonly<Record<string, string>> = {
           <li>
             @if (edicao.arquivoCompleto()) {
               {{ parte.nome }}
-            } @else {
+            } @else if (parte.lugar) {
               <button
                 type="button"
                 class="btn btn--tertiary btn--quebrar-linha"
-                (click)="selecionarParte(parte.ponteiro)"
+                (click)="selecionarParte(parte.lugar)"
               >
                 {{ parte.nome }}
               </button>
+            } @else {
+              {{ parte.nome }}: não se altera nesta tela. Para mudar, use “Substituir toda a
+              configuração”, com um arquivo.
             }
             @for (alteracao of parte.datas; track $index) {
               <span>
@@ -169,30 +173,17 @@ export class ConfirmacaoDaRetificacaoComponent {
     this.bancaSelecionada.emit(diferenca);
   }
   private readonly documento = inject(DOCUMENT);
-  protected selecionarParte(ponteiro: string): void {
-    const dados = this.publicacao.dadosDoCampo(ponteiro);
-    const secao = this.secaoDaParte(ponteiro);
-    const destino =
-      this.documento.getElementById(dados?.id ?? secao) ?? this.documento.getElementById(secao);
+  /** Sem o lugar na tela, a janela fica aberta e o foco não se perde. */
+  protected selecionarParte(lugar: string): void {
+    const destino = this.documento.getElementById(lugar);
+    if (!destino) return;
     this.visivel.set(false);
     setTimeout(() => this.focarParte(destino));
   }
-  private secaoDaParte(ponteiro: string): string {
-    const passo = passoDoPonteiro(ponteiro);
-    if (
-      /\/(bancas|bancasRequeridas|regraRecurso|recursos|publicacoesPrevistas|regraDeDivisaoDeVotos)(\/|$)/.test(
-        ponteiro,
-      )
-    )
-      return 'retificacao-bancas-titulo';
-    if (passo.passo === 'Formulários') return 'retificacao-formularios';
-    if (passo.passo === 'Cronograma' && passo.detalhe === 'documentos')
-      return 'alterar-documentos-exigidos';
-    return 'retificacao-datas-titulo';
-  }
   private focarParte(destino: HTMLElement | null): void {
     if (!destino) return;
-    destino.tabIndex = -1;
+    // O destino fora da ordem do Tab torna-se focável; botão e campo já o são e não saem dela.
+    if (destino.tabIndex < 0) destino.tabIndex = -1;
     destino.focus();
     destino.scrollIntoView?.({ block: 'nearest' });
   }
@@ -210,6 +201,12 @@ export class ConfirmacaoDaRetificacaoComponent {
     return partes.map((parte) => ({
       nome: parte.nome,
       ponteiro: parte.ponteiro,
+      lugar: lugarDaParte(parte.ponteiro, {
+        temModalidades: this.preenchimento.conjunto().length > 0,
+        identificadorPublicado: !!this.edicao
+          .base()
+          ?.documento.identificacao?.identificadorLegivel?.trim(),
+      }),
       datas: this.publicacao.alteracoes().filter((data) => pertenceAParte(parte.ponteiro, data)),
     }));
   });
@@ -220,6 +217,7 @@ export class ConfirmacaoDaRetificacaoComponent {
       .filter((data) => !partes.some((parte) => pertenceAParte(parte.ponteiro, data)));
   });
   protected readonly edicao = inject(RetificacaoEmEdicao);
+  private readonly preenchimento = inject(PreenchimentoDasVagasDaRetificacao);
   private readonly nomesDoArquivo = inject(NomesDoArquivo, { optional: true });
   private readonly partesDoArquivo = computed(() => {
     const base = this.edicao.base()?.documento;

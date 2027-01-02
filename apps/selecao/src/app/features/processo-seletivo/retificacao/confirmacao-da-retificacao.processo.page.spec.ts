@@ -72,7 +72,7 @@ it('diz só o nome quando o processo não tem identificador publicado', async ()
 });
 
 it('sem arquivo, dá o nome certo à parte que a API nomeia pelo formulário de inscrição', async () => {
-  const pagina = await abrir();
+  const pagina = await abrir({ nome: 'Processo Exemplo' });
   pagina.publicacao.edicao.aplicar((atual) => ({ ...atual, etapas: [] }));
   await pagina.atualizar();
   await pagina.preencherAtoEEdital();
