@@ -24,6 +24,7 @@ import {
 } from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
+import { PreAnalisesDoConvocadoComponent } from '../devolucao-da-pre-analise/pre-analises-do-convocado.component';
 import { localDaRota } from '../local-da-rota';
 import { rotaDaVotacao } from '../rota-da-analise-documental';
 import { AtosDaVotacao } from './atos-da-votacao';
@@ -48,6 +49,7 @@ import { TrabalhoDaVotacaoComponent } from './trabalho-da-votacao.component';
     ResultadoDaVotacaoComponent,
     UltimaDevolucaoComponent,
     DevolverCadastroComponent,
+    PreAnalisesDoConvocadoComponent,
     TrabalhoDaVotacaoComponent,
     ParecerDaVotacaoComponent,
     EscritosNaoEnviadosComponent,
@@ -77,6 +79,7 @@ import { TrabalhoDaVotacaoComponent } from './trabalho-da-votacao.component';
       <sel-envios-da-votacao avisosDoCadastro />
       <sel-parecer-da-votacao avisosDoCadastro />
       <sel-devolver-cadastro avisosDoCadastro (cadastroMudou)="relerVotacao()" />
+      <sel-pre-analises-do-convocado avisosDoCadastro />
       <sel-escritos-nao-enviados avisosDoCadastro />
       <sel-resultado-da-votacao />
       <sel-trabalho-da-votacao />

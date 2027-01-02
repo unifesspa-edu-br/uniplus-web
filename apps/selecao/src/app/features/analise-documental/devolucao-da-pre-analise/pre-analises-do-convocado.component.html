@@ -1,0 +1,23 @@
+@if (conhecida()) {
+  <section class="form-grid form-grid--1col" aria-labelledby="sel-pre-analises-titulo">
+    <h2 #titulo id="sel-pre-analises-titulo" tabindex="-1">Pré-análises da pessoa candidata</h2>
+    <div>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [uiIndisponivelPeloMotivo]="lista.isLoading() ? 'sel-pre-analises-situacao' : null"
+        (click)="ler()"
+      >
+        {{ pedida() ? 'Atualizar pré-análises' : 'Ver pré-análises' }}
+      </button>
+    </div>
+    <p role="status" id="sel-pre-analises-situacao">{{ situacaoDaLeitura() }}</p>
+    <ui-falha-de-leitura
+      titulo="Não foi possível carregar as pré-análises"
+      [leitura]="acompanhamento"
+    />
+    @for (preAnalise of itens(); track preAnalise.preAnaliseId) {
+      <sel-pre-analise-do-convocado [preAnalise]="preAnalise" />
+    }
+  </section>
+}
