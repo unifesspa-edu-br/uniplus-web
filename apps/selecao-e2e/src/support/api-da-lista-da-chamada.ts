@@ -5,8 +5,9 @@ import type { DocumentoDoResultadoDto } from '@uniplus/shared-data/selecao';
 import { CONFERENCIA_DA_CHAMADA } from '../fixtures/resultado-preliminar';
 import { abrirComoQuemPublica, CHAMADA } from './api-do-resultado-preliminar';
 import { CORS, problema, recusar } from './api-da-unidade-da-fase';
+import { AssinadosSimulados } from './envio-dos-assinados';
 
-/** A lista da chamada simulada: o fechamento, a geração e o arquivo. */
+/** A lista da chamada simulada: o fechamento, a geração, o arquivo e o assinado. */
 
 type Lista = JsonDaApi<DocumentoDoResultadoDto>;
 
@@ -15,6 +16,11 @@ const ENDERECO_DO_ARQUIVO = `https://armazenamento.invalid/${ARQUIVO_DA_LISTA}`;
 const DOCUMENTOS = /\/resultado-preliminar\/documentos-do-resultado$/;
 const DOCUMENTO = /\/resultado-preliminar\/documentos-do-resultado\/lista-1$/;
 const ACESSO = /\/documentos-do-resultado\/lista-1\/arquivos\/arquivo-1\/acesso$/;
+/** A lista que abre com a tela e a que o novo fechamento gera. */
+const CAMINHO_DA_LISTA = '/resultado-preliminar/documentos-do-resultado/lista-[12]';
+const ACESSO_DO_ASSINADO = /\/arquivos\/arquivo-1\/assinado\/([^/]+)\/acesso$/;
+const ASSINADO = 'lista-da-chamada-assinada.pdf';
+const ENDERECO_DO_ASSINADO = `https://armazenamento.invalid/${ASSINADO}`;
 
 const ARQUIVO: Lista['arquivos'][number] = {
   id: 'arquivo-1',
@@ -29,8 +35,8 @@ const ARQUIVO: Lista['arquivos'][number] = {
   colunas: [],
 };
 
-const documento = (situacao: Lista['situacao']): Lista => ({
-  id: 'lista-1',
+const documento = (situacao: Lista['situacao'], id = 'lista-1'): Lista => ({
+  id,
   calculoId: null,
   situacao,
   falha: null,
@@ -43,6 +49,7 @@ const documento = (situacao: Lista['situacao']): Lista => ({
 
 const EM_GERACAO = documento({ codigo: 'EM_GERACAO', rotulo: 'Em geração' });
 export const LISTA_PRONTA = documento({ codigo: 'PRONTO', rotulo: 'Pronto' });
+const LISTA_NOVA = documento(LISTA_PRONTA.situacao, 'lista-2');
 
 export const LISTA_VELHA = {
   codigo: 'uniplus.selecao.documento_do_resultado.documento_desatualizado',
@@ -66,11 +73,16 @@ export interface CenarioDaLista {
   readonly contaPodeAbrirArquivos?: boolean;
   /** Como a API responde ao pedido de fechamento. */
   readonly fechamento?: 'aceita' | 'recusa' | 'sem-resposta';
+  /** A lista já tem um assinado confirmado quando a tela abre. */
+  readonly jaAssinada?: boolean;
 }
 
 export interface PedidosDaLista {
   /** A `Idempotency-Key` de cada pedido de fechamento, na ordem. */
   readonly chaves: string[];
+  readonly assinados: AssinadosSimulados;
+  /** O identificador de cada assinado aberto, na ordem. */
+  readonly abertos: string[];
 }
 
 interface Estado extends PedidosDaLista {
@@ -94,21 +106,50 @@ async function atenderFechamento(route: Route, estado: Estado, cenario: CenarioD
     const recusa = problema(422, code, 'A lista não pode ser fechada', RECUSAS_DO_FECHAMENTO);
     return recusar(route, recusa);
   }
-  estado.lista = EM_GERACAO;
-  return responderComo(route, EM_GERACAO, 202);
+  // Fechar de novo devolve outra lista, já pronta.
+  estado.lista = estado.lista ? LISTA_NOVA : EM_GERACAO;
+  return responderComo(route, estado.lista, 202);
 }
 
-async function simularArquivo(page: Page): Promise<void> {
-  await page.route(ACESSO, (route) =>
-    responderComo(route, { url: ENDERECO_DO_ARQUIVO, expiraEm: '2027-02-06T12:20:00Z' }),
-  );
-  await page.route(ENDERECO_DO_ARQUIVO, (route) =>
+async function simularDownload(page: Page, endereco: string, nome: string): Promise<void> {
+  await page.route(endereco, (route) =>
     route.fulfill({
       contentType: 'application/pdf',
-      headers: { 'content-disposition': `attachment; filename="${ARQUIVO_DA_LISTA}"` },
+      headers: { 'content-disposition': `attachment; filename="${nome}"` },
       body: '%PDF-1.4',
     }),
   );
+}
+
+const acessoA = (url: string) => ({ url, expiraEm: '2027-02-06T12:20:00Z' });
+
+async function simularArquivo(page: Page): Promise<void> {
+  await page.route(ACESSO, (route) => responderComo(route, acessoA(ENDERECO_DO_ARQUIVO)));
+  await simularDownload(page, ENDERECO_DO_ARQUIVO, ARQUIVO_DA_LISTA);
+}
+
+function atenderAcessoDoAssinado(route: Route, abertos: string[]) {
+  const id = ACESSO_DO_ASSINADO.exec(route.request().url())?.[1];
+  if (route.request().method() === 'GET' && id) abertos.push(id);
+  return responderComo(route, acessoA(ENDERECO_DO_ASSINADO));
+}
+
+async function simularAssinados(page: Page, estado: Estado, cenario: CenarioDaLista) {
+  // Só a lista que já abre pronta: a outra ainda passa pela geração simulada.
+  if (cenario.lista) await estado.assinados.instalar(page);
+  await page.route(ACESSO_DO_ASSINADO, (route) => atenderAcessoDoAssinado(route, estado.abertos));
+  await simularDownload(page, ENDERECO_DO_ASSINADO, ASSINADO);
+}
+
+function novoEstado(cenario: CenarioDaLista): Estado {
+  const contaPodeAbrirArquivos = cenario.contaPodeAbrirArquivos ?? true;
+  const assinados = new AssinadosSimulados({
+    caminho: CAMINHO_DA_LISTA,
+    base: () => ({ ...(estado.lista ?? LISTA_PRONTA), contaPodeAbrirArquivos }),
+  });
+  if (cenario.jaAssinada) assinados.jaConfirmado(ARQUIVO.parte);
+  const estado: Estado = { chaves: [], abertos: [], assinados, lista: cenario.lista ?? null };
+  return estado;
 }
 
 async function simularGeracao(page: Page, estado: Estado, cenario: CenarioDaLista) {
@@ -123,7 +164,7 @@ async function simularGeracao(page: Page, estado: Estado, cenario: CenarioDaList
 function conferenciaCom(estado: Estado, cenario: CenarioDaLista) {
   return () => ({
     ...CONFERENCIA_DA_CHAMADA,
-    lista: estado.lista,
+    lista: cenario.lista ? estado.assinados.consultar() : estado.lista,
     contaPodeAbrirArquivos: cenario.contaPodeAbrirArquivos ?? true,
     impedimentos: cenario.impedimentos ?? [],
   });
@@ -134,9 +175,13 @@ export async function abrirConferenciaComLista(
   page: Page,
   cenario: CenarioDaLista = {},
 ): Promise<PedidosDaLista> {
-  const estado: Estado = { chaves: [], lista: cenario.lista ?? null };
-  await abrirComoQuemPublica(page, CHAMADA, { conferencia: conferenciaCom(estado, cenario) });
-  await simularGeracao(page, estado, cenario);
-  await simularArquivo(page);
+  const estado = novoEstado(cenario);
+  const antesDeAbrir = async () => {
+    await simularGeracao(page, estado, cenario);
+    await simularArquivo(page);
+    await simularAssinados(page, estado, cenario);
+  };
+  const conferencia = conferenciaCom(estado, cenario);
+  await abrirComoQuemPublica(page, CHAMADA, { conferencia, antesDeAbrir });
   return estado;
 }
