@@ -881,6 +881,10 @@ export interface paths {
         };
         readonly get?: never;
         readonly put?: never;
+        /**
+         * Envia ou reenvia um formulário da convocação
+         * @description Envia o formulário no prazo de envio e emite o comprovante. A resposta omitida vale como está guardada, e a nula é retirada. O grupo omitido vale como está guardado, e o enviado substitui a lista guardada. Com os termos é diferente: os do corpo substituem os guardados, e todos os termos aceitos precisam ir neste envio, mesmo os que já tinham sido aceitos no rascunho. Exige If-Match com o ETag da abertura e Idempotency-Key. Repetir a mesma chave devolve o mesmo recibo, sem emitir outro comprovante.
+         */
         readonly post: operations["EnviarFormularioDaConvocacao"];
         readonly delete?: never;
         readonly options?: never;
@@ -1559,6 +1563,54 @@ export interface paths {
         readonly put?: never;
         readonly post?: never;
         readonly delete: operations["RemoverArquivoDaInscricao"];
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}/produtos/{produtoId}/resultado-preliminar/documentos-do-resultado": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post: operations["PedirListaDaChamada"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}/produtos/{produtoId}/resultado-preliminar/documentos-do-resultado/{documentoId}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterListaDaChamada"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/selecao/processos-seletivos/{processoSeletivoId}/fases/{faseId}/chamadas/{chamadaId}/produtos/{produtoId}/resultado-preliminar/documentos-do-resultado/{documentoId}/arquivos/{arquivoId}/acesso": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get: operations["ObterAcessoAoArquivoDaListaDaChamada"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
         readonly options?: never;
         readonly head?: never;
         readonly patch?: never;
@@ -4764,6 +4816,7 @@ export interface components {
             /** Format: date-time */
             readonly periodoInscricaoFim?: null | string;
             readonly ato?: null | components["schemas"]["AtoDaAnaliseRequest"];
+            readonly edital?: null | components["schemas"]["EditalDaAnaliseRequest"];
         };
         readonly AnaliseComBancasDoProcessoDto: {
             readonly fase: components["schemas"]["FaseDasBancasDto"];
@@ -6261,6 +6314,8 @@ export interface components {
             readonly totalDePessoas: number;
             /** @description Se a conta pode ver as análises de cada pessoa na unidade que conduz a fase. */
             readonly contaPodeVerPessoas: boolean;
+            /** @description Se a conta pode abrir os arquivos da lista: exige publicar os documentos da fase e consultar os dados identificadores e os sensíveis na unidade da fase. */
+            readonly contaPodeAbrirArquivos?: boolean;
             /**
              * Format: date-time
              * @description Início da fase no cronograma da versão vigente; nulo quando não há data declarada.
@@ -6272,6 +6327,7 @@ export interface components {
              */
             readonly semEnvio?: null | number;
             readonly aguardamEncaminhamento?: null | components["schemas"]["AguardamEncaminhamentoDto"];
+            readonly lista?: null | components["schemas"]["DocumentoDoResultadoDto"];
             readonly prazoPrevisto?: null | components["schemas"]["PrazoPrevistoDoRecursoDto"];
             /** @description O que impede publicar o resultado agora, na ordem em que se resolve; vazia quando nada impede. */
             readonly impedimentos: readonly components["schemas"]["ImpedimentoDoResultadoDto"][];
@@ -10426,7 +10482,7 @@ export interface components {
             readonly pedidoEm: string;
             /** Format: date-time */
             readonly geradoEm: null | string;
-            /** @description Se a conta pode abrir os arquivos: exige consultar os dados identificadores e os sensíveis na unidade da fase. */
+            /** @description Se a conta pode abrir os arquivos: exige publicar os documentos da fase e consultar os dados identificadores e os sensíveis na unidade da fase. */
             readonly contaPodeAbrirArquivos: boolean;
             /** @description Os arquivos, na ordem de publicação. Só vem preenchida em PRONTO. */
             readonly arquivos: readonly components["schemas"]["ArquivoDoDocumentoDoResultadoDto"][];
@@ -10557,6 +10613,9 @@ export interface components {
         readonly EdicaoQueAceitaNotaDto: {
             readonly codigo: string;
             readonly exigeAsCincoAreas: boolean;
+        };
+        readonly EditalDaAnaliseRequest: {
+            readonly anexos?: null | readonly components["schemas"]["AnexoDoEditalRequest"][];
         };
         readonly EditalPublicadoCertameDto: {
             /** Format: uuid */
@@ -11318,9 +11377,9 @@ export interface components {
             readonly rotulo: string;
         };
         /**
-         * @description - `PRESIDENCIA`: Presidencia — Presidência
-         *     - `VICE_PRESIDENCIA`: VicePresidencia — Vice-presidência
-         *     - `INTEGRANTE`: Integrante — Integrante
+         * @description - `PRESIDENCIA`: Presidência
+         *     - `VICE_PRESIDENCIA`: Vice-presidência
+         *     - `INTEGRANTE`: Integrante
          * @enum {string}
          */
         readonly FuncaoNaBancaCodigo: FuncaoNaBancaCodigo;
@@ -14182,6 +14241,7 @@ export interface components {
             readonly grupos?: null | {
                 readonly [key: string]: readonly components["schemas"]["OcorrenciaDeGrupoInscricaoInput"][];
             };
+            /** @description Os termos aceitos. A lista substitui a guardada: o termo que não vem nela deixa de estar aceito. No envio do formulário, ela precisa trazer todos os termos aceitos, mesmo os já guardados. */
             readonly aceites?: null | readonly components["schemas"]["AceiteDeTermoInput"][];
         };
         readonly RascunhoDeProcessoSeletivoResumoDto: {
@@ -26055,6 +26115,269 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly PedirListaDaChamada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header: {
+                /** @description Chave opaca (1-255 ASCII printable, sem ',' ou ';') para retry seguro do comando. Replay com mesma key + mesmo body retorna response cacheada (ADR-0027). */
+                readonly "Idempotency-Key": string;
+            };
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+                readonly produtoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description A lista já está pronta com os mesmos dados. */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.documento-do-resultado.v1+json": components["schemas"]["DocumentoDoResultadoDto"];
+                };
+            };
+            /** @description A lista foi aceita para geração ou já está em geração com os mesmos dados; a situação vem no corpo e o endereço de consulta, em Location. */
+            readonly 202: {
+                headers: {
+                    /** @description Endereço para consultar o documento em geração. */
+                    readonly Location?: string;
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.documento-do-resultado.v1+json": components["schemas"]["DocumentoDoResultadoDto"];
+                };
+            };
+            /** @description Falta a Idempotency-Key (uniplus.idempotency.key_ausente) ou ela está malformada (uniplus.idempotency.key_malformada). */
+            readonly 400: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description É preciso entrar na conta para pedir a lista. */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A conta não pode publicar os documentos das fases deste processo. */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A fase, a chamada ou o produto não existe, ou a conta não pode publicar os documentos da fase (uniplus.selecao.resultado_da_chamada.nao_encontrado). */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A versão pedida do formato da resposta não é aceita. */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A configuração do edital mudou durante o pedido (uniplus.selecao.ato_da_banca.configuracao_mudou), o resultado mudou enquanto a lista era pedida (uniplus.concorrencia.conflito) ou outra requisição com a mesma Idempotency-Key ainda está em processamento (uniplus.idempotency.processing_conflict). */
+            readonly 409: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O envio ainda está aberto (uniplus.selecao.resultado_da_chamada.envio_em_aberto), há convocado sem banca (uniplus.selecao.resultado_da_chamada.encaminhamento_pendente), falta avaliação (uniplus.selecao.resultado_da_chamada.avaliacao_pendente), falta assinante apto, o resultado já foi publicado (uniplus.selecao.resultado_da_chamada.correcao_nao_disponivel) ou a mesma Idempotency-Key foi reusada com outro corpo (uniplus.idempotency.body_mismatch). */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Outra operação retém o processo além do limite de espera (uniplus.concorrencia.espera_esgotada): nada foi gravado, mas a recusa fica guardada pela Idempotency-Key, e é preciso reler o estado do processo e enviar com uma nova chave. O status também sai quando o servidor de identidade não respondeu ou o acesso não pôde ser registrado. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterListaDaChamada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+                readonly produtoId: string;
+                readonly documentoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description A lista do resultado da chamada e a situação da geração dela. */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.documento-do-resultado.v1+json": components["schemas"]["DocumentoDoResultadoDto"];
+                };
+            };
+            /** @description É preciso entrar na conta para consultar a lista. */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A conta não pode publicar os documentos das fases deste processo. */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A fase, a chamada, o produto ou o documento não existe, ou a conta não pode publicar os documentos da fase (uniplus.selecao.resultado_da_chamada.nao_encontrado). */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A versão pedida do formato da resposta não é aceita. */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O acesso não pôde ser registrado (uniplus.autorizacao.registro_de_acesso.falha_ao_gravar), e a lista não foi entregue. */
+            readonly 503: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    readonly ObterAcessoAoArquivoDaListaDaChamada: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly processoSeletivoId: string;
+                readonly faseId: string;
+                readonly chamadaId: string;
+                readonly produtoId: string;
+                readonly documentoId: string;
+                readonly arquivoId: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Endereço temporário de leitura do arquivo, válido por poucos minutos. */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/vnd.uniplus.acesso-documento-a-publicar.v1+json": components["schemas"]["AcessoDocumentoAPublicarDto"];
+                };
+            };
+            /** @description É preciso entrar na conta para abrir o arquivo. */
+            readonly 401: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A conta está inscrita no processo e não pode atuar nele (uniplus.auth.impedido_por_inscricao_no_processo). */
+            readonly 403: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A fase, a chamada, o produto, o documento ou o arquivo não existe, ou a conta não pode publicar os documentos da fase (uniplus.selecao.resultado_da_chamada.nao_encontrado) ou não tem as permissões de consultar os dados identificadores e os sensíveis na unidade da fase (uniplus.selecao.processo_seletivo.nao_encontrado). */
+            readonly 404: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description A versão pedida do formato da resposta não é aceita. */
+            readonly 406: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O documento não está pronto (uniplus.selecao.documento_do_resultado.documento_nao_gerado) ou o arquivo não está mais disponível (uniplus.selecao.documento_do_resultado.arquivo_apagado). */
+            readonly 422: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description O acesso ou a leitura não pôde ser registrado (uniplus.autorizacao.registro_de_acesso.falha_ao_gravar), e o endereço não foi entregue. */
+            readonly 503: {
                 headers: {
                     readonly [name: string]: unknown;
                 };
