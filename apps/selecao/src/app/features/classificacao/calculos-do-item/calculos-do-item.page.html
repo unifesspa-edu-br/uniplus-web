@@ -5,6 +5,13 @@
 </ui-page-header>
 
 <sel-situacao-do-calculo [item]="item()" [versao]="versaoDaSituacao()" />
+<sel-lista-de-decisoes
+  [lista]="decisoes"
+  [item]="item()"
+  [escopo]="escopo()"
+  [podeReenviar]="podeCalcular()"
+  (respostaRecebida)="versaoDaSituacao.set(versaoDaSituacao() + 1)"
+/>
 
 <div id="pedido-do-calculo">
   <sel-recusa-do-calculo [recusa]="pedido.recusa()" [item]="item()" />

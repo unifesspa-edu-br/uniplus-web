@@ -23,9 +23,11 @@ import { ListaPorCursor, useApiResource } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   calculosDaClassificacaoRequest,
+  decisoesDeRecursoPorAplicarRequest,
   detalheDoCalculoRequest,
   produtosPrevistosRequest,
   type CalculoDaClassificacaoDoItem,
+  type DecisaoDeRecursoPorAplicar,
   type DetalheDoCalculoDaClassificacao,
   type ItemDaClassificacao,
   type ProdutosPrevistosDoProcessoDto,
@@ -46,6 +48,7 @@ import {
 } from '../trilha-da-classificacao';
 import { comRecusaNaTela } from '../recusa-e-falha-da-consulta';
 import { TotaisDoCalculoComponent } from '../totais-do-calculo/totais-do-calculo.component';
+import { ListaDeDecisoesComponent } from '../decisoes-de-recurso/lista-de-decisoes.component';
 import { ListaDeCalculosComponent } from './lista-de-calculos.component';
 import { PedidoDoCalculoService } from './pedido-do-calculo.service';
 import { RecusaDoCalculoComponent } from './recusa-do-calculo.component';
@@ -60,6 +63,7 @@ import { calculoEmTela } from './calculo-em-tela';
     IndisponivelPeloMotivoDirective,
     EstadoDaLeituraComponent,
     ListaDeCalculosComponent,
+    ListaDeDecisoesComponent,
     PageHeaderComponent,
     RecusaDoCalculoComponent,
     RouterLink,
@@ -86,7 +90,7 @@ export class CalculosDoItemPage {
   }));
   private readonly chave = computed(() => `${this.item().processoId}/${this.item().produtoId}`);
   /** Com a pessoa, para a lista e a escolha não passarem de uma conta a outra. */
-  private readonly escopo = computed(() => {
+  protected readonly escopo = computed(() => {
     const pessoa = idDaContaAutenticada(this.usuario);
     return pessoa === null ? null : `${pessoa}|${this.chave()}`;
   });
@@ -109,6 +113,10 @@ export class CalculosDoItemPage {
   protected readonly lista = new ListaPorCursor<CalculoDaClassificacaoDoItem>({
     escopo: this.escopo,
     pedido: (pagina) => calculosDaClassificacaoRequest(this.item(), this.basePath, pagina),
+  });
+  protected readonly decisoes = new ListaPorCursor<DecisaoDeRecursoPorAplicar>({
+    escopo: this.escopo,
+    pedido: (pagina) => decisoesDeRecursoPorAplicarRequest(this.item(), this.basePath, pagina),
   });
   protected readonly emTela = calculoEmTela(this.escopo, this.lista);
 

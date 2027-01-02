@@ -262,7 +262,7 @@ describe('CalculosDoItemPage', () => {
 
     expect(tela.texto()).toContain('Item não encontrado ou sem permissão neste processo');
     expect(tela.raiz().querySelector('sel-lista-de-calculos table')).toBeNull();
-    expect(tela.raiz().querySelector('ui-list-footer')).toBeNull();
+    expect(tela.raiz().querySelector('sel-lista-de-calculos ui-list-footer')).toBeNull();
     expect(tela.raiz().querySelector('sel-totais-do-calculo')).toBeNull();
   });
 
