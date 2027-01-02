@@ -174,6 +174,10 @@
 /* Tabela de muitas colunas: recuo lateral menor nas células, para os valores curtos caberem numa linha
    sem rolagem horizontal. Só vale na tabela; o cartão (< 768 px) mantém o recuo próprio. */
 @media (min-width: 768px) {
+  /* O `anywhere` herdado da página estreitaria a coluna até partir a palavra; aqui a tabela já rola sozinha. */
+  .table-responsive {
+    overflow-wrap: normal;
+  }
   /* A largura das outras colunas não deve quebrar o texto das ações. */
   .table-responsive__actions .btn {
     white-space: nowrap;

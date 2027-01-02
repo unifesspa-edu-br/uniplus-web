@@ -17,6 +17,49 @@ import { CORS, SEM_CONTEUDO } from '../support/api-da-unidade-da-fase';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
 test.describe('Substituição de titulares da banca — matriz DS @ds', () => {
+  for (const largura of [1366, 1024]) {
+    test(`mantém as palavras das tabelas inteiras a ${largura} px`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width: largura, height: 900 });
+      await instalarPreferencia(page, temaDoProject(testInfo.project.name));
+      const servidor = servidorDasSubstituicoes(
+        [MARLENE, DIOGO, RENATO, ISABELLA],
+        [substituicao(MARLENE, DIOGO)],
+      );
+      servidor.designacoes = servidor.designacoes.map((pessoa) => ({
+        ...pessoa,
+        portaria: 'P'.repeat(160),
+      }));
+      await abrirAComposicao(page, servidor);
+      const tabelas = page.locator('sel-integrantes-da-banca .table-responsive');
+      await expect(tabelas).toHaveCount(2);
+      const palavras = await tabelas
+        .locator('thead th, tbody td[data-label="Função"]')
+        .evaluateAll((celulas) =>
+          celulas.flatMap((celula) => {
+            const nos = document.createTreeWalker(celula, NodeFilter.SHOW_TEXT);
+            const medidas: { palavra: string; linhas: number }[] = [];
+            while (nos.nextNode()) {
+              const no = nos.currentNode;
+              for (const trecho of (no.textContent ?? '').matchAll(/[\p{L}\p{N}]+/gu)) {
+                const intervalo = document.createRange();
+                intervalo.setStart(no, trecho.index);
+                intervalo.setEnd(no, trecho.index + trecho[0].length);
+                medidas.push({ palavra: trecho[0], linhas: intervalo.getClientRects().length });
+              }
+            }
+            return medidas;
+          }),
+        );
+      expect(palavras.map(({ palavra }) => palavra)).toEqual(
+        expect.arrayContaining(['Titularidade', 'Função', 'Presidência', 'Integrante']),
+      );
+      expect(palavras.filter(({ linhas }) => linhas !== 1)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        largura,
+      );
+    });
+  }
+
   test('aviso, tabelas e janela do substituto do vice cumprem axe, reflow e foco', async ({
     page,
   }, testInfo) => {
