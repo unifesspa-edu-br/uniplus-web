@@ -16,15 +16,11 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { isApiOk } from '@uniplus/shared-core/http';
-import {
-  DocumentosEAtosDoProcessoApi,
-  type FaseComProdutosPrevistosDto,
-  type ProdutoPrevistoDto,
-} from '@uniplus/shared-data/selecao';
+import { DocumentosEAtosDoProcessoApi } from '@uniplus/shared-data/selecao';
 import { AlertComponent, ConfirmDialogComponent } from '@uniplus/shared-ui/components';
 import { formatarDataBr, idsDeDescricao } from '@uniplus/shared-utils';
-import { filter, firstValueFrom, type ObservedValueOf } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
+import { lerDatasPrevistas, type LeituraDasDatas } from './datas-previstas';
 import { itemDo, type ModoDaPublicacao } from './modo-da-publicacao';
 import { ehResultado } from './previstos-do-edital';
 import { textosDaPublicacao } from './publicacao-da-chamada';
@@ -80,7 +76,7 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
       const exigeLeitura = this.exigeLeitura();
       untracked(() => this.limpar());
       if (this.aberto() && exigeLeitura && modo?.tipo === 'previsto') {
-        untracked(() => void this.consultar(processo, modo.faseId, modo.item));
+        untracked(() => void this.consultar(processo, modo));
       }
       onCleanup(() => this.leitura++);
     });
@@ -90,7 +86,7 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
     this.areaDeLeitura()?.nativeElement.focus();
     this.limpar();
     const modo = this.modo();
-    if (modo?.tipo === 'previsto') void this.consultar(this.processoId(), modo.faseId, modo.item);
+    if (modo?.tipo === 'previsto') void this.consultar(this.processoId(), modo);
   }
 
   protected confirmar(): void {
@@ -153,54 +149,23 @@ export class ConfirmacaoDePublicacaoAntecipadaComponent {
 
   private async consultar(
     processo: string,
-    faseId: string,
-    item: ProdutoPrevistoDto,
+    modo: Extract<ModoDaPublicacao, { tipo: 'previsto' }>,
   ): Promise<void> {
     const leitura = this.leitura;
     try {
-      const resposta = await firstValueFrom(this.api.obterProdutosPrevistos(processo));
-      if (leitura !== this.leitura) return;
-      this.validarRespostaDaConsulta(resposta, faseId, item);
+      const datas = await firstValueFrom(lerDatasPrevistas(this.api, processo, modo));
+      if (leitura === this.leitura) this.receber(datas);
     } catch {
       if (leitura === this.leitura) this.falhou();
     }
   }
 
-  private validarRespostaDaConsulta(
-    resposta: ObservedValueOf<ReturnType<DocumentosEAtosDoProcessoApi['obterProdutosPrevistos']>>,
-    faseId: string,
-    item: ProdutoPrevistoDto,
-  ): void {
-    if (!isApiOk(resposta)) return this.falhou();
-    const fase = resposta.data.fases.find((valor) => valor.id === faseId);
-    const atual = fase && this.encontrar(fase, item.id);
-    if (!fase || !atual || atual.ato !== null || atual.ciclo !== item.ciclo) return this.falhou();
-    this.receber(fase, atual);
-  }
-
-  private encontrar(fase: FaseComProdutosPrevistosDto, id: string): ProdutoPrevistoDto | undefined {
-    return [...fase.produtos, ...fase.etapas.flatMap((etapa) => etapa.produtos)].find(
-      (item) => item.id === id,
-    );
-  }
-
-  private receber(fase: FaseComProdutosPrevistosDto, item: ProdutoPrevistoDto): void {
-    const inicio = fase.inicioDaFase;
-    const prazo = item.prazoPrevistoDoRecurso;
-    if (inicio === undefined || (inicio !== null && !Number.isFinite(Date.parse(inicio))))
-      return this.falhou();
-    if (!this.prazoValido(item)) return this.falhou();
-    this.avisoAtual.set(item.avisoAntesDePublicar ?? null);
-    this.inicio.set(inicio);
-    this.fim.set(item.cabeRecurso && prazo ? prazo.fim : null);
+  private receber(datas: LeituraDasDatas): void {
+    if (datas.tipo === 'falhou') return this.falhou();
+    this.avisoAtual.set(datas.aviso);
+    this.inicio.set(datas.inicio);
+    this.fim.set(datas.fim);
     this.motivo.set(null);
-  }
-
-  private prazoValido(item: ProdutoPrevistoDto): boolean {
-    const prazo = item.prazoPrevistoDoRecurso;
-    if (typeof item.cabeRecurso !== 'boolean' || prazo === undefined) return false;
-    if (!item.cabeRecurso) return true;
-    return prazo !== null && Number.isFinite(Date.parse(prazo.fim));
   }
 
   private falhou(): void {
