@@ -98,6 +98,10 @@ function sucesso(numero: number): AceiteRegistrado {
   };
 }
 
+/** Título e detalhe do problema 500 do cenário «falha»; o detalhe não deve chegar à tela. */
+export const TITULO_DA_FALHA_SIMULADA = 'Não foi possível concluir';
+export const DETALHE_DA_FALHA_SIMULADA = 'Detalhe interno que não deve ser mostrado à pessoa.';
+
 function erro(cenario: Cenario): { status: number; codigo: string } {
   if (cenario === 'alterado') return { status: 409, codigo: 'vigente_alterado' };
   if (cenario === 'resolvido') return { status: 409, codigo: 'sem_aceite_pendente' };
@@ -113,8 +117,8 @@ function respostaDeErro(rota: Route, cenario: Cenario): Promise<void> {
     body: JSON.stringify({
       status,
       code: `uniplus.autorizacao.termo.${codigo}`,
-      title: 'Não foi possível concluir',
-      detail: 'Não foi possível registrar o aceite. Tentar novamente.',
+      title: TITULO_DA_FALHA_SIMULADA,
+      detail: DETALHE_DA_FALHA_SIMULADA,
     }),
   });
 }

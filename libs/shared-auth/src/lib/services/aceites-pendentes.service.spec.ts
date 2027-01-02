@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { apiResultInterceptor } from '@uniplus/shared-core/http';
+import { apiResultInterceptor, MENSAGEM_SEM_RESPOSTA } from '@uniplus/shared-core/http';
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import { AUTORIZACAO_BASE_PATH } from '../tokens/auth.tokens';
 import { AceitesPendentes } from './aceites-pendentes.service';
@@ -257,14 +257,14 @@ describe('AceitesPendentes', () => {
     );
   });
   it.each([
-    ['uniplus.idempotency.processing_conflict', 409, true],
-    ['uniplus.concorrencia.espera_esgotada', 503, false],
-    ['uniplus.erro', 503, true],
-    ['uniplus.idempotency.key_ausente', 400, false],
-    ['uniplus.idempotency.key_malformada', 400, false],
+    ['uniplus.idempotency.processing_conflict', 409, true, 'Detalhe da API'],
+    ['uniplus.concorrencia.espera_esgotada', 503, false, 'Problema'],
+    ['uniplus.erro', 503, true, 'Problema'],
+    ['uniplus.idempotency.key_ausente', 400, false, 'Detalhe da API'],
+    ['uniplus.idempotency.key_malformada', 400, false, 'Detalhe da API'],
   ])(
     'apresenta o problema %s e conserva a chave somente durante processamento',
-    async (code, status, conserva) => {
+    async (code, status, conserva, falhaEsperada) => {
       http.expectOne(url).flush([pendencia]);
       await Promise.resolve();
       servico.aceitar();
@@ -283,7 +283,7 @@ describe('AceitesPendentes', () => {
       );
       await Promise.resolve();
       const estado = servico.estado();
-      expect(estado.tipo === 'apresentando' && estado.falha).toBe('Detalhe da API');
+      expect(estado.tipo === 'apresentando' && estado.falha).toBe(falhaEsperada);
       servico.aceitar();
       const segundo = http.expectOne((req) => req.method === 'POST');
       expect(segundo.request.headers.get('Idempotency-Key') === chave).toBe(conserva);
@@ -291,6 +291,17 @@ describe('AceitesPendentes', () => {
       await Promise.resolve();
     },
   );
+
+  it('mostra a falta de resposta do servidor quando o pedido não chega', async () => {
+    http.expectOne(url).flush([pendencia]);
+    await Promise.resolve();
+    servico.aceitar();
+    const pedido = http.expectOne((req) => req.method === 'POST');
+    pedido.error(new ProgressEvent('error'));
+    await Promise.resolve();
+    const estado = servico.estado();
+    expect(estado.tipo === 'apresentando' && estado.falha).toBe(MENSAGEM_SEM_RESPOSTA);
+  });
 
   it.each([true, false])(
     'reconsulta versão não encontrada, com pendência: %s',

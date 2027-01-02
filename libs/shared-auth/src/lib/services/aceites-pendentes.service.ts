@@ -2,7 +2,7 @@ import { idempotencyKey } from '@uniplus/shared-core/idempotency';
 import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { NotificationService } from '@uniplus/shared-core/notifications';
-import { proximaChave, ProblemI18nService, type ApiResult } from '@uniplus/shared-core/http';
+import { motivoDaRecusa, proximaChave, type ApiResult } from '@uniplus/shared-core/http';
 import { RELOGIO } from '@uniplus/shared-core/relogio';
 import type { AceitePendente, VersaoDoTermoPendente } from '../models/aceite-pendente.model';
 import { AUTORIZACAO_BASE_PATH } from '../tokens/auth.tokens';
@@ -34,7 +34,6 @@ export class AceitesPendentes {
   private readonly atividade = inject(AtividadeDaPessoa);
   private readonly relogio = inject(RELOGIO);
   private readonly notificacoes = inject(NotificationService);
-  private readonly i18n = inject(ProblemI18nService);
   private readonly pessoa = computed(() => pessoaDaSessao(this.auth.sessao()));
   private readonly _estado = signal<EstadoDosAceites>({ tipo: 'fechada' });
   private readonly _aceitesRegistrados = signal(0);
@@ -180,7 +179,7 @@ export class AceitesPendentes {
     if (desfecho === 'alterado') return this.termoAlterado();
     if (desfecho === 'recusado' && !resposta.ok) this.chave = proximaChave(this.chave, resposta);
     const falha = !resposta.ok
-      ? resposta.problem.detail || this.i18n.mensagemDaFalha(resposta)
+      ? motivoDaRecusa(resposta.problem)
       : 'Não foi possível registrar o aceite. Tentar novamente.';
     this._estado.set({ ...estado, enviando: false, falha });
   }
