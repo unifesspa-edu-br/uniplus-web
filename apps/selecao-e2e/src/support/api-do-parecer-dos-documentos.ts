@@ -78,6 +78,8 @@ function tipoDeConteudo(status: number): string {
 export class ServidorDoParecer {
   readonly recebidos: PedidoRecebido[] = [];
   readonly cadastros: CadastroSimulado[];
+  /** O dia em que o servidor simulado está. */
+  protected readonly hoje: string = '2027-02-05';
   /** Outra pessoa assumiu o cadastro antes: a próxima assunção é recusada. */
   assumidoPorOutraPessoa = false;
   /** Quantos pedidos de acesso a arquivo ainda falham no registro do acesso. */
@@ -138,8 +140,11 @@ export class ServidorDoParecer {
     return pedido;
   }
 
+  protected banca(): typeof BANCA {
+    return { ...BANCA, podeConduzir: this.opcoes.podeConduzir === true };
+  }
+
   private capacidades() {
-    const banca = { ...BANCA, podeConduzir: this.opcoes.podeConduzir === true };
     return {
       gerarEnvioAoInep: false,
       importarRetornoDoInep: false,
@@ -148,7 +153,7 @@ export class ServidorDoParecer {
       resolverConflitoDoInep: false,
       decidirHomologacao: false,
       bancasDeHomologacao: [],
-      bancasDeAvaliacao: this.opcoes.semDesignacao ? [] : [banca],
+      bancasDeAvaliacao: this.opcoes.semDesignacao ? [] : [this.banca()],
     };
   }
 
@@ -174,13 +179,17 @@ export class ServidorDoParecer {
     return atos[acao]();
   }
 
-  private resumo() {
-    const comecaEm = this.opcoes.analiseComecaEm;
+  private analiseComecaEm(): string {
     // Sem escolha, a tela só diz isso com a análise já começada; antes, o motivo é a data.
     const jaComecada = this.opcoes.semEscolha ? '2026-01-05' : '2027-02-01';
+    return this.opcoes.analiseComecaEm ?? jaComecada;
+  }
+
+  private resumo() {
+    const comecaEm = this.opcoes.analiseComecaEm;
     const regras = {
       limite: this.opcoes.limite ?? 5,
-      analiseComecaEm: comecaEm ?? jaComecada,
+      analiseComecaEm: this.analiseComecaEm(),
       permiteAssumir: comecaEm === undefined && this.opcoes.semEscolha !== true,
     };
     const minhas = this.cadastros.filter((c) => c.meu && c.situacao === 'EM_ANALISE').length;
@@ -192,7 +201,15 @@ export class ServidorDoParecer {
     return { corpo, cabecalhos: { 'X-Total-Count': String(corpo.length) } };
   }
 
+  /** Como a API: antes de a análise começar, o cadastro não abre para ninguém. */
+  private envioEmAndamento(): Resposta {
+    const dia = this.analiseComecaEm().split('-').reverse().join('/');
+    const texto = `A análise deste cadastro pode começar em ${dia}, depois do fim do período de envio dos documentos e formulários.`;
+    return problema(409, 'uniplus.selecao.avaliacao.envio_em_andamento', texto);
+  }
+
   protected leitura(cadastro: CadastroSimulado): Resposta {
+    if (this.analiseComecaEm() > this.hoje) return this.envioEmAndamento();
     if (cadastro.meu && this.leiturasComFalhaDepoisDeAssumir > 0) {
       this.leiturasComFalhaDepoisDeAssumir -= 1;
       return problema(500, 'uniplus.falha.simulada', 'Falha ao ler o cadastro.');
