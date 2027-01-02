@@ -28,7 +28,10 @@ import {
 } from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
-import { DevolucaoDaPreAnalise } from '../devolucao-da-pre-analise/devolucao-da-pre-analise';
+import {
+  DEVOLUCAO_DA_PRE_ANALISE_TALVEZ_REGISTRADA,
+  DevolucaoDaPreAnalise,
+} from '../devolucao-da-pre-analise/devolucao-da-pre-analise';
 import { PreAnalisesDoConvocadoComponent } from '../devolucao-da-pre-analise/pre-analises-do-convocado.component';
 import { localDaRota } from '../local-da-rota';
 import {
@@ -98,6 +101,7 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
 export class CadastroDaBancaPage {
   private readonly parametros = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
   private readonly devolucao = inject(DevolucaoDoCadastro);
+  private readonly devolucaoDaPreAnalise = inject(DevolucaoDaPreAnalise);
   protected readonly envio = inject(EnvioDoParecer).envio;
   protected readonly estado = inject(EstadoDoParecer);
   private readonly preenchimento = viewChild.required(PreenchimentoDoParecerComponent);
@@ -136,6 +140,9 @@ export class CadastroDaBancaPage {
     return [
       ...(this.envio.emAndamento() ? [PARECER_TALVEZ_REGISTRADO] : []),
       ...(this.devolucao.envio.emAndamento() ? [DEVOLUCAO_TALVEZ_REGISTRADA] : []),
+      ...(this.devolucaoDaPreAnalise.talvezRegistrada()
+        ? [DEVOLUCAO_DA_PRE_ANALISE_TALVEZ_REGISTRADA]
+        : []),
     ];
   }
 
@@ -144,7 +151,8 @@ export class CadastroDaBancaPage {
     const doParecer = !this.envio.emAndamento() && this.estado.temEscolhaPorEnviar();
     const daDevolucao =
       !this.devolucao.envio.emAndamento() && this.devolucao.temJustificativaDigitada();
-    const perde = doParecer || daDevolucao;
+    const perde =
+      doParecer || daDevolucao || this.devolucaoDaPreAnalise.temJustificativaPorEnviar();
     return perde ? [ESCOLHAS_PERDIDAS] : [];
   }
 }
