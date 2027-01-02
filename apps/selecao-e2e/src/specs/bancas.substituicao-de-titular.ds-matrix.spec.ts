@@ -14,6 +14,7 @@ import {
 } from '../support/api-das-substituicoes';
 import { conferirAcessibilidadeDaTela } from '../support/passo-das-bancas';
 import { CORS, SEM_CONTEUDO } from '../support/api-da-unidade-da-fase';
+import { medirPalavras } from '../support/medicoes-do-passo';
 import { instalarPreferencia, temaDoProject } from '../support/tema';
 
 test.describe('Substituição de titulares da banca — matriz DS @ds', () => {
@@ -32,24 +33,9 @@ test.describe('Substituição de titulares da banca — matriz DS @ds', () => {
       await abrirAComposicao(page, servidor);
       const tabelas = page.locator('sel-integrantes-da-banca .table-responsive');
       await expect(tabelas).toHaveCount(2);
-      const palavras = await tabelas
-        .locator('thead th, tbody td[data-label="Função"]')
-        .evaluateAll((celulas) =>
-          celulas.flatMap((celula) => {
-            const nos = document.createTreeWalker(celula, NodeFilter.SHOW_TEXT);
-            const medidas: { palavra: string; linhas: number }[] = [];
-            while (nos.nextNode()) {
-              const no = nos.currentNode;
-              for (const trecho of (no.textContent ?? '').matchAll(/[\p{L}\p{N}]+/gu)) {
-                const intervalo = document.createRange();
-                intervalo.setStart(no, trecho.index);
-                intervalo.setEnd(no, trecho.index + trecho[0].length);
-                medidas.push({ palavra: trecho[0], linhas: intervalo.getClientRects().length });
-              }
-            }
-            return medidas;
-          }),
-        );
+      const palavras = await medirPalavras(
+        tabelas.locator('thead th, tbody td[data-label="Função"]'),
+      );
       expect(palavras.map(({ palavra }) => palavra)).toEqual(
         expect.arrayContaining(['Titularidade', 'Função', 'Presidência', 'Integrante']),
       );
