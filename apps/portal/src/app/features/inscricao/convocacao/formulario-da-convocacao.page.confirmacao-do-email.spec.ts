@@ -44,11 +44,22 @@ describe('confirmação do e-mail no formulário da convocação', () => {
     expect(pagina.tela.textContent).toContain('Aguardando confirmação');
   });
 
-  it('não mostra manual na confirmação do e-mail', () => {
+  it('abre e fecha o manual sem perder o endereço digitado', () => {
     pagina.abrir(aberto());
+    pagina.digitar(codigo, 'novo.teste@gmail.com');
+    pagina.clicar('Como criar uma conta Gmail');
     const confirmacaoNaTela = pagina.tela.querySelector('insc-confirmacao-do-email');
-    expect(confirmacaoNaTela?.querySelectorAll('button')).toHaveLength(1);
-    expect(confirmacaoNaTela?.querySelector('button')?.textContent).toContain('Pedir código');
+    expect(confirmacaoNaTela?.querySelector('h3')?.textContent).toBe('Como criar uma conta Gmail');
+    expect(
+      [...confirmacaoNaTela!.querySelectorAll('h4')].map((titulo) => titulo.textContent),
+    ).toEqual(['Criar a conta', 'Informar o endereço no Uni+', 'Cuidados']);
+    expect(confirmacaoNaTela?.querySelectorAll('ol')).toHaveLength(2);
+    expect(confirmacaoNaTela?.querySelectorAll('ul')).toHaveLength(1);
+    expect(confirmacaoNaTela?.querySelector('img')).toBeNull();
+    expect(pagina.valorDe(codigo)).toBe('novo.teste@gmail.com');
+    pagina.clicar('Como criar uma conta Gmail');
+    expect(confirmacaoNaTela?.querySelector('h3')).toBeNull();
+    expect(pagina.valorDe(codigo)).toBe('novo.teste@gmail.com');
   });
 
   it('mantém o endereço gravado em vez da sugestão', () => {

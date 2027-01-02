@@ -47,11 +47,34 @@ test('confirma o endereço sugerido com o código', async ({ page }) => {
   await expect(page.getByText('Situação: Confirmado')).toBeVisible();
 });
 
-test('mostra apenas o pedido de código e mantém a acessibilidade em 320 px', async ({ page }) => {
+test('mostra o pedido de código e o manual e mantém a acessibilidade em 320 px', async ({
+  page,
+}) => {
   await abrir(page);
   await expect(page.locator('insc-confirmacao-do-email').getByRole('button')).toHaveText([
     'Pedir código',
+    'Como criar uma conta Gmail',
   ]);
+  await conferirAcessibilidadeELargura(page);
+});
+
+test('abre e fecha o manual pelo teclado sem perder o endereço digitado', async ({ page }) => {
+  await abrir(page);
+  await endereco(page).fill('novo.teste@gmail.com');
+  const manual = botao(page, 'Como criar uma conta Gmail');
+  await avancarComTabAte(page, manual);
+  await page.keyboard.press('Enter');
+  await expect(manual).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('heading', { name: 'Criar a conta' })).toBeVisible();
+  const trecho = page.locator('insc-confirmacao-do-email');
+  await expect(trecho.locator('ol')).toHaveCount(2);
+  await expect(trecho.locator('ul')).toHaveCount(1);
+  await expect(manual).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(manual).toHaveAttribute('aria-expanded', 'false');
+  await expect(endereco(page)).toHaveValue('novo.teste@gmail.com');
+  await page.keyboard.press('Enter');
+  await expect(manual).toHaveAttribute('aria-expanded', 'true');
   await conferirAcessibilidadeELargura(page);
 });
 
