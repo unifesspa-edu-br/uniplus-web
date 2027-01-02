@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FaseDoCronograma } from '../../processo-seletivo.models';
+import { umaBancaRequeridaDaFase } from '../../shared/bancas/banca-declarada.testing';
 import { lugarDaRecusaNaFase } from './lugar-da-recusa-na-fase';
 
 const fase: FaseDoCronograma = {
@@ -61,5 +62,101 @@ describe('lugar da recusa na fase', () => {
   });
   it.each(['fases[1].fim', 'etapas[0].fim'])('ignora %s', (campo) => {
     expect(lugarDaRecusaNaFase(campo, [fase], nome)).toBeUndefined();
+  });
+});
+
+describe('lugar da recusa na fase: a banca da recusa', () => {
+  const copia = {
+    rotulo: 'Heteroidentificação',
+    papel: null,
+    exigeDuasOuMaisBancas: false,
+    encerraRecursoNaPrimeiraInstancia: false,
+  };
+  const comBancas: FaseDoCronograma = {
+    ...fase,
+    bancasRequeridas: [
+      umaBancaRequeridaDaFase({
+        identificadorLocal: 'banca-um',
+        tipoBancaId: 'heteroidentificacao',
+        copiaDoTipo: copia,
+      }),
+      umaBancaRequeridaDaFase({
+        identificadorLocal: 'banca-dois',
+        tipoBancaId: 'heteroidentificacao',
+        copiaDoTipo: copia,
+      }),
+    ],
+  };
+
+  it('nomeia a banca que a recusa aponta, como o cartão dela mostra', () => {
+    expect(
+      lugarDaRecusaNaFase(
+        'fases[0].bancasRequeridas[1].regraDeDeliberacao.quorum',
+        [comBancas],
+        nome,
+      ),
+    ).toBe('2. inscricao — Heteroidentificação 2 — Quórum');
+  });
+
+  it('sem controle da regra, fica só com o nome da banca', () => {
+    expect(lugarDaRecusaNaFase('fases[0].bancasRequeridas[1]', [comBancas], nome)).toBe(
+      '2. inscricao — Heteroidentificação 2',
+    );
+  });
+
+  it('a regra inteira fica com o nome da banca, que não tem nome próprio', () => {
+    expect(
+      lugarDaRecusaNaFase('fases[0].bancasRequeridas[1].regraDeDeliberacao', [comBancas], nome),
+    ).toBe('2. inscricao — Heteroidentificação 2');
+  });
+
+  it('bancas de tipos diferentes recebem o nome de cada uma', () => {
+    const duas = {
+      ...comBancas,
+      bancasRequeridas: [
+        umaBancaRequeridaDaFase({
+          identificadorLocal: 'banca-um',
+          tipoBancaId: 'heteroidentificacao',
+          copiaDoTipo: copia,
+        }),
+        umaBancaRequeridaDaFase({
+          identificadorLocal: 'banca-dois',
+          tipoBancaId: 'entrevista',
+          copiaDoTipo: { ...copia, rotulo: 'Entrevista' },
+        }),
+      ],
+    };
+    expect(
+      lugarDaRecusaNaFase('fases[0].bancasRequeridas[1].regraDeDeliberacao.criterio', [duas], nome),
+    ).toBe('2. inscricao — Entrevista 1 — Critério da votação');
+  });
+
+  it('as categorias de candidatos atendidos têm nome na tela', () => {
+    expect(
+      lugarDaRecusaNaFase('fases[0].bancasRequeridas[1].categoriasDocumentoIds', [comBancas], nome),
+    ).toBe('2. inscricao — Heteroidentificação 2 — Candidatos atendidos');
+  });
+
+  it('banca que saiu da lista deixa o lugar com o nome da fase', () => {
+    expect(
+      lugarDaRecusaNaFase(
+        'fases[0].bancasRequeridas[5].regraDeDeliberacao.quorum',
+        [comBancas],
+        nome,
+      ),
+    ).toBe('2. inscricao');
+  });
+
+  it('banca sem cópia do tipo deixa o lugar com o nome da fase', () => {
+    const sem = { ...comBancas, bancasRequeridas: [umaBancaRequeridaDaFase()] };
+    expect(
+      lugarDaRecusaNaFase('fases[0].bancasRequeridas[0].regraDeDeliberacao.quorum', [sem], nome),
+    ).toBe('2. inscricao');
+  });
+
+  it('a seção inteira fica com o nome da fase', () => {
+    expect(lugarDaRecusaNaFase('fases[0].bancasRequeridas', [comBancas], nome)).toBe(
+      '2. inscricao',
+    );
   });
 });

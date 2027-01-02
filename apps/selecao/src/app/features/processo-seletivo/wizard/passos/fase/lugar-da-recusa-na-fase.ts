@@ -1,10 +1,12 @@
 import type { FaseDoCronograma } from '../../processo-seletivo.models';
-import { localDaRecusa } from '../../shared/recusas/local-da-recusa';
+import { localDaRecusa, type LocalDaRecusa } from '../../shared/recusas/local-da-recusa';
 import { NOME_DO_CONTROLE_DO_RECURSO } from '../../shared/recusas/nome-do-controle-do-recurso';
 import type { ControleDoRecurso } from '../../shared/recusas/controle-do-recurso';
 import { lugarDaRecusaNaHomologacao } from './homologacao/lugar-da-recusa-na-homologacao';
 import { campoDaRecusaDaFase } from './campo-da-fase';
 import { NOME_DO_CAMPO_DA_FASE, nomeDaPublicacao } from './nome-do-campo-da-fase';
+import { localDaBancaEnviada } from '../../shared/bancas/campo-da-banca';
+import { nomeDaBancaNoLugar } from '../../shared/bancas/nome-do-campo-da-banca';
 
 function nomeDaLinhaDePublicacao(indice: string, controle: string | undefined): string {
   const publicacao = nomeDaPublicacao(Number(indice));
@@ -37,7 +39,7 @@ export function lugarNaFaseComControle(
 
 /**
  * O lugar que o resumo da recusa diz para o `field`, ou `undefined` quando o `field` não aponta uma
- * fase que a gravação enviou.
+ * fase que a gravação enviou. A banca da recusa é nomeada como o cartão dela mostra.
  */
 export function lugarDaRecusaNaFase(
   campo: string,
@@ -48,5 +50,21 @@ export function lugarDaRecusaNaFase(
   if (local === null || local.dono !== 'fase') return undefined;
   const fase = enviadas[local.indice];
   if (fase === undefined) return undefined;
-  return lugarNaFaseComControle(nomeDaFase(fase, local.indice), campo, campoDaRecusaDaFase(local));
+  return lugarDaFaseEnviada(nomeDaFase(fase, local.indice), campo, local, fase);
+}
+
+/** O lugar na fase enviada: o campo que a tela dá à recusa e o nome da banca que a recusa aponta. */
+function lugarDaFaseEnviada(
+  titulo: string,
+  campo: string,
+  local: LocalDaRecusa,
+  fase: FaseDoCronograma,
+): string {
+  const bancas = fase.bancasRequeridas;
+  const comBanca = localDaBancaEnviada(local, 'bancasRequeridas', bancas);
+  const controle = campoDaRecusaDaFase(comBanca.local);
+  const daBanca =
+    controle === null ? undefined : nomeDaBancaNoLugar(controle, 'bancasRequeridas', bancas);
+  const semBanca = lugarNaFaseComControle(titulo, campo, controle);
+  return daBanca === undefined ? semBanca : `${titulo} — ${daBanca}`;
 }

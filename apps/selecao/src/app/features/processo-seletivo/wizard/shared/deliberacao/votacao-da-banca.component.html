@@ -1,6 +1,6 @@
 @let doEncerramento = estado('encerramento');
 <div class="form-field form-grid__full">
-  <label class="label" [attr.for]="id('encerramento')">Encerramento da votação</label>
+  <label class="label" [attr.for]="id('encerramento')">{{ nome.encerramento }}</label>
   <select
     class="input"
     [attr.id]="id('encerramento')"
@@ -35,7 +35,7 @@
 
 @let doQuorum = estado('quorum', quorumFixo());
 <div class="form-field">
-  <label class="label" [attr.for]="id('quorum')">Quórum</label>
+  <label class="label" [attr.for]="id('quorum')">{{ nome.quorum }}</label>
   <input
     class="input"
     type="text"
@@ -67,7 +67,7 @@
 
 @let doCriterio = estado('criterio');
 <div class="form-field">
-  <label class="label" [attr.for]="id('criterio')">Critério da votação</label>
+  <label class="label" [attr.for]="id('criterio')">{{ nome.criterio }}</label>
   <select
     class="input"
     [attr.id]="id('criterio')"
@@ -103,7 +103,7 @@
 @if (aVista().has('desempate')) {
   @let doDesempate = estado('desempate');
   <div class="form-field form-grid__full">
-    <label class="label" [attr.for]="id('desempate')">Em caso de empate</label>
+    <label class="label" [attr.for]="id('desempate')">{{ nome.desempate }}</label>
     <select
       class="input"
       [attr.id]="id('desempate')"
@@ -140,7 +140,7 @@
 @if (aVista().has('semUnanimidade')) {
   @let doResultado = estado('semUnanimidade');
   <div class="form-field form-grid__full">
-    <label class="label" [attr.for]="id('semUnanimidade')">Sem unanimidade, o resultado é</label>
+    <label class="label" [attr.for]="id('semUnanimidade')">{{ nome.semUnanimidade }}</label>
     <select
       class="input"
       [attr.id]="id('semUnanimidade')"
