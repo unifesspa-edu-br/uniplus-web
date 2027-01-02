@@ -3,10 +3,13 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   untracked,
   viewChild,
@@ -31,13 +34,15 @@ import {
   type FilaDeDownload,
 } from './download-dos-arquivos.service';
 import { focarAoAparecer } from './foco-da-recusa';
-import { EnvioDoAssinado, envioExigeAbrir } from './envio-do-assinado.service';
+import { EnvioDoAssinado, envioExigeAbrir, type FimDoEnvio } from './envio-do-assinado.service';
 import {
   ID_DE_COMO_ASSINAR,
   OrientacaoParaAssinarComponent,
 } from './orientacao-para-assinar.component';
 import { pedeAssinatura } from './parte-do-arquivo';
 import { TEXTOS_DOS_ARQUIVOS } from './textos-do-documento-gerado';
+
+const AVISO_DA_PUBLICACAO = 'O resultado foi publicado. Não é mais possível enviar o PDF assinado.';
 
 /** O `id` do texto que diz qual download está em curso. */
 const ID_DO_ANDAMENTO = 'resultado-andamento-do-download';
@@ -85,7 +90,11 @@ export class ArquivosParaAssinarComponent {
   readonly acessoRecusado = output<ApiFailure>();
   /** O documento deixou de estar pronto, e os arquivos dele deixaram de valer. */
   readonly deixouDeTerArquivos = output<DocumentoDoResultadoDto>();
+  /** A API recusou um envio por algo que vale para o documento inteiro. */
+  readonly envioEncerrado = output<FimDoEnvio>();
 
+  private readonly secao = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injetor = inject(Injector);
   private readonly titulo = viewChild.required<ElementRef<HTMLElement>>('titulo');
   private readonly avisoDaSequencia = viewChild<ElementRef<HTMLElement>>('avisoDaSequencia');
   private readonly avisoDoArquivo = viewChild<ElementRef<HTMLElement>>('avisoDoArquivo');
@@ -95,6 +104,12 @@ export class ArquivosParaAssinarComponent {
   protected readonly sequenciaInterrompida = this.download.sequenciaInterrompida;
   protected readonly recusaDoArquivo = this.download.recusaDoArquivo;
   protected readonly ocupado = computed(() => this.download.andamento() !== null);
+  /** Vazio até o resultado ser publicado com os arquivos já na tela. */
+  protected readonly avisoDaPublicacao = linkedSignal<boolean, string>({
+    source: () => this.publicado(),
+    computation: (publicado, anterior) =>
+      publicado && anterior?.source === false ? AVISO_DA_PUBLICACAO : '',
+  });
   protected readonly assinantes = computed(() => nomesNaOrdemDeAssinar(this.documento()));
   private readonly atual = this.envio.documento;
   protected readonly partes = computed(() => this.atual()?.arquivos ?? []);
@@ -142,6 +157,16 @@ export class ArquivosParaAssinarComponent {
   );
 
   constructor() {
+    this.abandonarDownloadsQueNaoValem();
+    this.acompanharDocumento();
+    this.acompanharAtualizacoes();
+    this.avisarQuemUsa();
+    this.manterOFocoNaPublicacao();
+    focarAoAparecer(this.avisoDaSequencia);
+    focarAoAparecer(this.avisoDoArquivo);
+  }
+
+  private abandonarDownloadsQueNaoValem(): void {
     inject(DestroyRef).onDestroy(() => this.download.abandonar());
     effect(() => {
       this.documentoId();
@@ -150,11 +175,6 @@ export class ArquivosParaAssinarComponent {
     effect(() => {
       if (!this.acesso() || this.publicado()) untracked(() => this.download.abandonar());
     });
-    this.acompanharDocumento();
-    this.acompanharAtualizacoes();
-    this.avisarQuemUsa();
-    focarAoAparecer(this.avisoDaSequencia);
-    focarAoAparecer(this.avisoDoArquivo);
   }
 
   private acompanharAtualizacoes(): void {
@@ -178,6 +198,27 @@ export class ArquivosParaAssinarComponent {
       const documento = this.envio.documento();
       if (documento && documento.situacao.codigo !== SituacaoDoDocumentoDoResultadoCodigo.PRONTO)
         untracked(() => this.deixouDeTerArquivos.emit(documento));
+    });
+    effect(() => {
+      const fim = this.envio.envioEncerrado();
+      if (fim) untracked(() => this.envioEncerrado.emit(fim.motivo));
+    });
+  }
+
+  /** O que a publicação tira da tela leva o foco ao título dos arquivos. */
+  private manterOFocoNaPublicacao(): void {
+    effect(() => {
+      if (!this.publicado()) return;
+      const focado = document.activeElement;
+      if (!focado || !this.secao.contains(focado)) return;
+      // Só depois de desenhar se sabe se o que tinha o foco saiu da tela.
+      afterNextRender(
+        () => {
+          const perdido = document.activeElement === document.body;
+          if (!focado.isConnected && perdido) this.titulo().nativeElement.focus();
+        },
+        { injector: this.injetor },
+      );
     });
   }
 

@@ -6,8 +6,10 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   untracked,
+  viewChild,
 } from '@angular/core';
 import type { ApiFailure } from '@uniplus/shared-core/http';
 import type {
@@ -22,6 +24,7 @@ import { documentoComArquivos } from '../../processo-seletivo/publicacoes/docume
 import { DocumentoGerado } from '../../processo-seletivo/publicacoes/documento-gerado/documento-gerado.service';
 import { DocumentosGeradosComponent } from '../../processo-seletivo/publicacoes/documento-gerado/documentos-gerados.component';
 import { DownloadDosArquivos } from '../../processo-seletivo/publicacoes/documento-gerado/download-dos-arquivos.service';
+import type { FimDoEnvio } from '../../processo-seletivo/publicacoes/documento-gerado/envio-do-assinado.service';
 import { FechamentoDaLista } from './fechamento-da-lista.service';
 import { TEXTOS_DA_LISTA, TEXTOS_DOS_ARQUIVOS_DA_LISTA } from './textos-da-lista';
 
@@ -45,7 +48,7 @@ export class ListaDaChamadaComponent {
   readonly conferencia = input.required<ConferenciaDoResultadoPreliminar>();
   /** `id` do texto que diz por que, com a conferência como está, não se fecha a lista. */
   readonly esperaDaConferencia = input<string | null>(null);
-  /** O pedido de fechamento terminou: a conferência precisa ser relida. */
+  /** Um pedido teve resposta que muda a conferência: ela precisa ser relida. */
   readonly respondido = output<void>();
   readonly acessoRecusado = output<ApiFailure>();
 
@@ -53,17 +56,29 @@ export class ListaDaChamadaComponent {
   protected readonly fechamento = inject(FechamentoDaLista);
   protected readonly textos = TEXTOS_DA_LISTA;
   protected readonly textosDosArquivos = TEXTOS_DOS_ARQUIVOS_DA_LISTA;
-  private readonly secao = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly arquivos = viewChild(ArquivosParaAssinarComponent, { read: ElementRef });
   readonly fechando = this.gerado.pedindo;
   protected readonly ocupado = computed(
     () => this.fechando() || this.esperaDaConferencia() !== null,
   );
-  /** A API é quem diz que a lista ficou para trás, e só da lista que veio com a conferência. */
-  protected readonly desatualizada = computed(() => {
-    const daConferencia = this.conferencia().lista?.id === this.gerado.documento()?.id;
-    return daConferencia && this.aponta(LISTA_DESATUALIZADA);
+  /** A lista que a API recusou como desatualizada ao receber o assinado. */
+  private readonly listaRecusada = linkedSignal<ChamadaDoResultado, string | null>({
+    source: () => this.chamada(),
+    computation: () => null,
   });
-  protected readonly publicado = computed(() => this.aponta(JA_PUBLICADO));
+  private readonly publicadoSegundoOEnvio = linkedSignal({
+    source: () => this.chamada(),
+    computation: () => false,
+  });
+  /** A API é quem diz que a lista ficou para trás: na recusa do envio ou na conferência. */
+  protected readonly desatualizada = computed(() => {
+    const id = this.gerado.documento()?.id;
+    if (id !== undefined && id === this.listaRecusada()) return true;
+    return this.conferencia().lista?.id === id && this.aponta(LISTA_DESATUALIZADA);
+  });
+  protected readonly publicado = computed(
+    () => this.publicadoSegundoOEnvio() || this.aponta(JA_PUBLICADO),
+  );
   protected readonly listaPronta = computed(() =>
     documentoComArquivos(this.gerado.documento(), this.desatualizada()),
   );
@@ -95,9 +110,28 @@ export class ListaDaChamadaComponent {
 
   /** A consulta dos arquivos viu a lista substituída: o que sai da tela leva o foco junto. */
   protected mostrarSemArquivos(documento: DocumentoDoResultadoDto): void {
-    if (this.secao.contains(document.activeElement))
-      document.getElementById('resultado-documento-titulo')?.focus();
+    this.tirarOFocoDosArquivos();
     this.gerado.mostrar(documento);
+  }
+
+  /** A recusa vale para a lista inteira: a tela age sem esperar a conferência. */
+  protected encerrarEnvio(motivo: FimDoEnvio): void {
+    if (motivo === 'resultado-publicado') this.publicadoSegundoOEnvio.set(true);
+    else this.retirarListaRecusada();
+    this.respondido.emit();
+  }
+
+  private retirarListaRecusada(): void {
+    this.tirarOFocoDosArquivos();
+    this.listaRecusada.set(this.gerado.documento()?.id ?? null);
+  }
+
+  /** Vai ao título o foco que está nos arquivos, prestes a sair, ou que já se perdeu. */
+  private tirarOFocoDosArquivos(): void {
+    const { activeElement, body } = document;
+    const nosArquivos = this.arquivos()?.nativeElement.contains(activeElement);
+    if (activeElement === body || nosArquivos)
+      document.getElementById('resultado-documento-titulo')?.focus();
   }
 
   private aponta(recusa: string): boolean {

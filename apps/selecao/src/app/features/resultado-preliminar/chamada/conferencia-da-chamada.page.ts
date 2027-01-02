@@ -143,7 +143,7 @@ export class ConferenciaDaChamadaPage {
     this.recurso.reload();
   }
 
-  protected relerDepoisDoFechamento(): void {
+  protected relerDepoisDoPedido(): void {
     this.pedidoDeNovo.set(false);
     this.recurso.reler();
   }
