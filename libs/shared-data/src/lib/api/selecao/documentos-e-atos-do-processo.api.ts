@@ -19,8 +19,10 @@ import type {
 } from './processos-seletivos.contrato';
 import type {
   ChamadaDoResultado,
+  ConferenciaDoResultadoPreliminar,
   PublicarResultadoDaChamadaRequest,
 } from './resultado-preliminar.contrato';
+import { rotaDoResultado } from './resultado-preliminar.request';
 import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
 
@@ -28,7 +30,8 @@ import { SELECAO_BASE_PATH } from './tokens';
 @Injectable({ providedIn: 'root' })
 export class DocumentosEAtosDoProcessoApi {
   private readonly http = inject(HttpClient);
-  private readonly rotas = rotasDoProcesso(inject(SELECAO_BASE_PATH));
+  private readonly basePath = inject(SELECAO_BASE_PATH);
+  private readonly rotas = rotasDoProcesso(this.basePath);
 
   listarAnexosDoEdital(
     processoSeletivoId: string,
@@ -158,6 +161,19 @@ export class DocumentosEAtosDoProcessoApi {
       this.rotas.doProcesso(processoSeletivoId, 'produtos-previstos', produtoId, 'publicacoes'),
       request,
       { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
+    );
+  }
+
+  /**
+   * GET `…/chamadas/{chamadaId}/produtos/{produtoId}/resultado-preliminar` — a conferência da
+   * chamada como está agora, para quem vai publicar o resultado dela.
+   */
+  obterConferenciaDaChamada(
+    chamada: ChamadaDoResultado,
+  ): Observable<ApiResult<ConferenciaDoResultadoPreliminar>> {
+    return this.http.get<ApiResult<ConferenciaDoResultadoPreliminar>>(
+      rotaDoResultado(this.basePath, chamada),
+      { context: withVendorMime('resultado-preliminar-da-chamada', 1) },
     );
   }
 

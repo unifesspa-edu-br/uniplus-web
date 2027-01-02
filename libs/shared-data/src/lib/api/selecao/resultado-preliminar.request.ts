@@ -35,8 +35,8 @@ export function camposDeDivulgacaoRequest(basePath: string): HttpResourceRequest
 }
 
 /**
- * A conferência do resultado de uma chamada. A tela pede ao abrir e por botão, nunca em repetição
- * automática.
+ * A conferência do resultado de uma chamada. A tela pede ao abrir, por botão e ao confirmar a
+ * publicação, nunca em repetição automática.
  */
 export function conferenciaDoResultadoPreliminarRequest(
   basePath: string,
