@@ -14,8 +14,11 @@ import type {
 } from './pre-analise-da-banca.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
-const CONCLUSAO: DestinoDoComando = { rota: 'conclusoes', resposta: 'conclusao-da-pre-analise' };
-const REABERTURA: DestinoDoComando = { rota: 'reaberturas', resposta: 'reabertura-da-pre-analise' };
+const CONCLUSAO: DestinoDoComando = { rota: ['conclusoes'], resposta: 'conclusao-da-pre-analise' };
+const REABERTURA: DestinoDoComando = {
+  rota: ['reaberturas'],
+  resposta: 'reabertura-da-pre-analise',
+};
 
 /** Os atos da banca de pré-análise. O `contexto` leva a chave de idempotência do envio. */
 @Injectable({ providedIn: 'root' })

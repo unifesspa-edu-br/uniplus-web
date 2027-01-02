@@ -15,8 +15,8 @@ import type {
 } from './parecer-da-banca.contrato';
 import { SELECAO_BASE_PATH } from './tokens';
 
-const PARECER: DestinoDoComando = { rota: 'pareceres', resposta: 'parecer-da-banca' };
-const DEVOLUCAO: DestinoDoComando = { rota: 'devolucoes', resposta: 'devolucao-da-avaliacao' };
+const PARECER: DestinoDoComando = { rota: ['pareceres'], resposta: 'parecer-da-banca' };
+const DEVOLUCAO: DestinoDoComando = { rota: ['devolucoes'], resposta: 'devolucao-da-avaliacao' };
 
 @Injectable({ providedIn: 'root' })
 export class ParecerDaBancaApi {

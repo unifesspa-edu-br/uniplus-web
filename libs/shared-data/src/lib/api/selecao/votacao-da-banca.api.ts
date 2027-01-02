@@ -18,9 +18,9 @@ import type {
   VotoRegistradoDto,
 } from './votacao-da-banca.contrato';
 
-const VOTO: DestinoDoComando = { rota: 'votos', resposta: 'voto-da-avaliacao' };
+const VOTO: DestinoDoComando = { rota: ['votos'], resposta: 'voto-da-avaliacao' };
 const PARECER: DestinoDoComando = {
-  rota: 'pareceres-da-votacao',
+  rota: ['pareceres-da-votacao'],
   resposta: 'parecer-da-votacao',
 };
 
