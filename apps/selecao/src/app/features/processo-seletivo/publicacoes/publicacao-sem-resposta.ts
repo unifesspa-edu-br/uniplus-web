@@ -44,6 +44,10 @@ export class PublicacoesSemResposta {
     if (modo?.tipo === 'previsto')
       return JSON.stringify([processo, modo.tipo, modo.item.id, modo.corrigido?.id ?? null]);
     if (modo?.tipo === 'correcao') return JSON.stringify([processo, modo.tipo, modo.ato.id]);
+    if (modo?.tipo === 'chamada') {
+      const { faseId, chamadaId, produtoId } = modo.chamada;
+      return JSON.stringify([processo, modo.tipo, faseId, chamadaId, produtoId]);
+    }
     return JSON.stringify([processo, modo?.tipo]);
   }
 }

@@ -17,6 +17,10 @@ import type {
   PublicarAtoAvulsoDoProcessoRequest,
   PublicarProdutoDoEditalRequest,
 } from './processos-seletivos.contrato';
+import type {
+  ChamadaDoResultado,
+  PublicarResultadoDaChamadaRequest,
+} from './resultado-preliminar.contrato';
 import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
 
@@ -152,6 +156,25 @@ export class DocumentosEAtosDoProcessoApi {
   ): Observable<ApiResult<AtoPublicadoDto>> {
     return this.http.post<ApiResult<AtoPublicadoDto>>(
       this.rotas.doProcesso(processoSeletivoId, 'produtos-previstos', produtoId, 'publicacoes'),
+      request,
+      { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
+    );
+  }
+
+  /**
+   * POST `…/produtos-previstos/{produtoId}/chamadas/{chamadaId}/publicacoes` — publica o resultado
+   * preliminar de uma chamada, com o texto do ato e os assinados da lista fechada. Responde 201; as
+   * recusas chegam juntas em `errors`, como `ApiResult.fail`, e nada fica gravado.
+   */
+  publicarChamada(
+    chamada: ChamadaDoResultado,
+    request: PublicarResultadoDaChamadaRequest,
+    context: HttpContext,
+  ): Observable<ApiResult<AtoPublicadoDto>> {
+    const { processoId, produtoId, chamadaId } = chamada;
+    const item = ['produtos-previstos', produtoId, 'chamadas', chamadaId, 'publicacoes'];
+    return this.http.post<ApiResult<AtoPublicadoDto>>(
+      this.rotas.doProcesso(processoId, ...item),
       request,
       { context, headers: new HttpHeaders({ Accept: 'application/json' }) },
     );

@@ -151,7 +151,7 @@
           }
         </div>
 
-        @if (leitura.mostrarAssinante(processoId(), modo())) {
+        @if (mostrarAssinante()) {
           <div class="field" [class.is-error]="erroDoCampo('assinante')">
             <label class="field__label is-required" for="pub-assinante">Quem assina</label>
             <input
@@ -229,7 +229,12 @@
     <section aria-labelledby="pub-principal-titulo" [attr.aria-describedby]="descritoPelaEspera">
       <h3 id="pub-principal-titulo" class="form-section__title">Documento principal</h3>
       <p class="field__hint" id="pub-principal-dica">
-        O arquivo em PDF que a pessoa lê, de até {{ tamanhoMaximoDoPrincipalMb }} MB.
+        @if (chamada()) {
+          Envie o documento com o texto do resultado, em PDF, de até
+          {{ tamanhoMaximoDoPrincipalMb }} MB.
+        } @else {
+          O arquivo em PDF que a pessoa lê, de até {{ tamanhoMaximoDoPrincipalMb }} MB.
+        }
       </p>
       <ui-file-upload
         idDoCampo="pub-principal"
@@ -253,12 +258,14 @@
       />
     </section>
 
-    <sel-anexos-da-publicacao
-      [envios]="anexos"
-      [desabilitado]="publicando() || semResposta()"
-      [permitirBaixar]="faseDoAto() !== null"
-      (itemBaixado)="abrirEnviado(anexos, $event)"
-    />
+    @if (!chamada()) {
+      <sel-anexos-da-publicacao
+        [envios]="anexos"
+        [desabilitado]="publicando() || semResposta()"
+        [permitirBaixar]="faseDoAto() !== null"
+        (itemBaixado)="abrirEnviado(anexos, $event)"
+      />
+    }
     @if (abertura.erro(); as erro) {
       <ui-alert variant="danger" heading="Não foi possível abrir o documento">{{ erro }}</ui-alert>
     }
@@ -266,10 +273,13 @@
     @if (politica(); as politicaDoCertame) {
       <sel-politica-de-divulgacao
         [politica]="politicaDoCertame"
-        [documento]="leitura.documento()"
+        [documento]="chamada()?.lista ?? leitura.documento()"
         [confirmacao]="form.controls.politicaDeDivulgacaoConfirmada"
         [erro]="erroDoCampo('politicaDeDivulgacaoConfirmada')"
         [descritoPor]="descritoPelaEspera"
+        [daChamada]="chamada() !== null"
+        [travada]="publicando() || semResposta()"
+        (desfeita)="confirmando.set(false)"
       />
     }
     @if (mostrarOrientacao()) {

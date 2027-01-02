@@ -1,7 +1,7 @@
 <ui-confirm-dialog
   [(visible)]="aberto"
-  heading="Publicar o documento?"
-  message="A publicação não pode ser desfeita. Depois de publicado, o documento só se corrige por errata ou retificação."
+  [heading]="textos().tituloDaConfirmacao"
+  [message]="textos().confirmacao"
   [additionalDescriptionId]="
     idsDeDescricao(
       aviso() ? 'pub-aviso-antes-de-publicar' : null,

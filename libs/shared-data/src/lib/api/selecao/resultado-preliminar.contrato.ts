@@ -12,6 +12,8 @@ export type ImpedimentoDoResultado = components['schemas']['ImpedimentoDoResulta
 export type BancaDoResultadoPreliminar = components['schemas']['BancaDoResultadoPreliminarDto'];
 export type AnaliseDaPessoa = components['schemas']['AnaliseDaPessoaDto'];
 export type PessoaDoResultadoPreliminar = components['schemas']['PessoaDoResultadoPreliminarDto'];
+export type PublicarResultadoDaChamadaRequest =
+  components['schemas']['PublicarResultadoDaChamadaRequest'];
 
 /** A chamada e o resultado preliminar dela, como o endereço das consultas os identifica. */
 export interface ChamadaDoResultado {

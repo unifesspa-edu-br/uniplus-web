@@ -8,7 +8,9 @@ import type {
   ProdutoPrevistoDto,
 } from '@uniplus/shared-data/selecao';
 import type { AnexoConfirmado } from '@uniplus/shared-data/envio-de-documentos';
+import { envioDaChamada } from './envio-da-chamada';
 import type { FormularioDaPublicacao } from './formulario-da-publicacao';
+import type { ModoDaChamada } from './modo-da-publicacao';
 import { pedidoDoAto, pedidoDoItem, type DadosDoItem } from './pedido-do-ato';
 
 export interface EnvioDaPublicacao {
@@ -25,6 +27,8 @@ export interface OrigemDoEnvio {
   readonly escolheAtoCorrigido: boolean;
   readonly atoDaCorrecao: AtoDoProcessoDto | null;
   readonly anexos: readonly AnexoConfirmado[];
+  /** Presente na publicação do resultado de uma chamada, que tem rota e corpo próprios. */
+  readonly chamada?: ModoDaChamada | null;
   readonly documentoDoResultado?: {
     readonly id: string;
     readonly arquivos: readonly {
@@ -38,6 +42,7 @@ export function montarEnvio(
   origem: OrigemDoEnvio,
   documentoPrincipalId: string,
 ): EnvioDaPublicacao {
+  if (origem.chamada) return envioDaChamada(origem, origem.chamada, documentoPrincipalId);
   return origem.item === null
     ? envioDoAtoAvulso(origem, documentoPrincipalId)
     : envioDoItem(origem, origem.item, documentoPrincipalId);

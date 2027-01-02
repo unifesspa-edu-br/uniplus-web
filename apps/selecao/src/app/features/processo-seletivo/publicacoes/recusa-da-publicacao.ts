@@ -20,6 +20,8 @@ export interface ContextoDaRecusa {
   readonly exigencias: ExigenciasDoFormulario;
   /** A resposta se perdeu: não se sabe se o documento foi publicado. */
   readonly inconclusiva: boolean;
+  /** A frase da resposta perdida, onde não há lista de documentos a conferir. */
+  readonly semConfirmacao?: string;
 }
 
 /**
@@ -38,9 +40,13 @@ export function distribuirRecusaDaPublicacao(
   const mensagens = [
     ...(causas.length === 0 ? [contexto.motivo] : []),
     ...semLugar.map((causa) => causa.message),
-    ...(contexto.inconclusiva ? [MENSAGEM_DA_PUBLICACAO_INCONCLUSIVA] : []),
+    ...daRespostaPerdida(contexto),
   ];
   return { mensagens, dosCampos: mensagensPorCampo(dosCampos) };
+}
+
+function daRespostaPerdida({ inconclusiva, semConfirmacao }: ContextoDaRecusa): string[] {
+  return inconclusiva ? [semConfirmacao ?? MENSAGEM_DA_PUBLICACAO_INCONCLUSIVA] : [];
 }
 
 function mensagensPorCampo(
