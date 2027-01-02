@@ -15,6 +15,7 @@ import {
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 import { ConfirmacaoDeSaidaComponent } from '../formulario/confirmacao-de-saida.component';
+import { DecisaoDoRecursoComponent } from './decisao-do-recurso.component';
 import { EnvioDoRecurso } from './envio-do-recurso';
 import { FormularioDoRecursoComponent } from './formulario-do-recurso.component';
 import { LeituraDoRecurso } from './leitura-do-recurso';
@@ -27,6 +28,7 @@ import { RecursoEnviadoComponent } from './recurso-enviado.component';
     FalhaDeLeituraComponent,
     PageHeaderComponent,
     ConfirmacaoDeSaidaComponent,
+    DecisaoDoRecursoComponent,
     FormularioDoRecursoComponent,
     RecursoEnviadoComponent,
   ],

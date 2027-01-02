@@ -26,4 +26,8 @@
 (leitura.modo() === 'soLeitura' && leitura.versaoGravada(); as versao) { @if
 (leitura.identificacao(); as identificacao) {
 <ptl-recurso-enviado [identificacao]="identificacao" [versao]="versao.numero" />
+<ptl-decisao-do-recurso
+  [identificacao]="identificacao"
+  [contestaveis]="leitura.decisoesContestaveis()"
+/>
 } } } }

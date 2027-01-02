@@ -1,8 +1,11 @@
+import { HttpHeaders } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
+import { apiFailure } from '@uniplus/shared-core/http';
 import { RecursosDaInscricaoApi } from '@uniplus/shared-data/selecao';
+import { of } from 'rxjs';
 import { BUSCA_DE_CEP, BUSCA_DE_MUNICIPIOS } from '@uniplus/shared-ui/components';
 import { FORMULARIO_DE_INSCRICAO_MOCK } from '../formulario/inscricao-do-candidato.testing';
 import { EnvioDoRecurso } from './envio-do-recurso';
@@ -10,35 +13,63 @@ import { FormularioDoRecursoComponent } from './formulario-do-recurso.component'
 import { LeituraDoRecurso } from './leitura-do-recurso';
 import { RecursoPage } from './recurso.page';
 
+const COM_FALHA = of(
+  apiFailure(
+    {
+      type: 'about:blank',
+      title: 'Erro interno do servidor',
+      status: 500,
+      code: 'uniplus.internal.unexpected',
+      traceId: '',
+    },
+    500,
+    new HttpHeaders(),
+  ),
+);
+
+function leituraEmConsulta() {
+  return {
+    carregar: vi.fn(),
+    estado: signal('pronto'),
+    modo: signal('soLeitura'),
+    resultado: signal({ tipoNome: 'Classificação' }),
+    fimDoPrazo: signal('antes de 12h00 (horário de Belém)'),
+    partida: signal(null),
+    versaoGravada: signal<{ numero: number } | null>({ numero: 2 }),
+    identificacao: signal({ processoSeletivoId: 'processo', prazoDeRecursoId: 'prazo' }),
+    avisoDeSoLeitura: signal('O prazo terminou.'),
+    decisoesContestaveis: signal([]),
+    falha: signal(null),
+  };
+}
+
+async function abrirPagina(leitura = leituraEmConsulta()) {
+  const obter = vi.fn().mockReturnValue(COM_FALHA);
+  await TestBed.configureTestingModule({
+    imports: [RecursoPage],
+    providers: [provideRouter([]), { provide: RecursosDaInscricaoApi, useValue: { obter } }],
+  })
+    .overrideComponent(RecursoPage, {
+      set: {
+        providers: [
+          { provide: LeituraDoRecurso, useValue: leitura },
+          { provide: EnvioDoRecurso, useValue: { recusas: signal(null) } },
+        ],
+      },
+    })
+    .compileComponents();
+  const tela = TestBed.createComponent(RecursoPage);
+  tela.componentRef.setInput('processoId', 'processo');
+  tela.componentRef.setInput('prazoId', 'prazo');
+  tela.detectChanges();
+  await tela.whenStable();
+  tela.detectChanges();
+  return { tela, leitura, obter, elemento: tela.nativeElement as HTMLElement };
+}
+
 describe('página do recurso', () => {
   it('mostra resultado, prazo e impedimento sem mostrar formulário no modo de consulta', async () => {
-    const leitura = {
-      carregar: vi.fn(),
-      estado: signal('pronto'),
-      modo: signal('soLeitura'),
-      resultado: signal({ tipoNome: 'Classificação' }),
-      fimDoPrazo: signal('antes de 12h00 (horário de Belém)'),
-      partida: signal(null),
-      versaoGravada: signal<{ numero: number } | null>({ numero: 2 }),
-      identificacao: signal({ processoSeletivoId: 'processo', prazoDeRecursoId: 'prazo' }),
-      avisoDeSoLeitura: signal('O prazo terminou.'),
-      falha: signal(null),
-    };
-    await TestBed.configureTestingModule({ imports: [RecursoPage], providers: [provideRouter([])] })
-      .overrideComponent(RecursoPage, {
-        set: {
-          providers: [
-            { provide: LeituraDoRecurso, useValue: leitura },
-            { provide: EnvioDoRecurso, useValue: { recusas: signal(null) } },
-          ],
-        },
-      })
-      .compileComponents();
-    const tela = TestBed.createComponent(RecursoPage);
-    tela.componentRef.setInput('processoId', 'processo');
-    tela.componentRef.setInput('prazoId', 'prazo');
-    tela.detectChanges();
-    const elemento = tela.nativeElement as HTMLElement;
+    const { tela, leitura, elemento } = await abrirPagina();
     expect(elemento.textContent).toContain('Classificação');
     expect(elemento.textContent).toContain('horário de Belém');
     expect(elemento.textContent).toContain('O prazo terminou.');
@@ -53,6 +84,29 @@ describe('página do recurso', () => {
     leitura.versaoGravada.set(null);
     tela.detectChanges();
     expect(elemento.querySelector('ptl-recurso-enviado a')).toBeNull();
+  });
+
+  it('mostra a decisão depois do recurso enviado, e a falha dela não esconde o comprovante', async () => {
+    const { elemento } = await abrirPagina();
+
+    const enviado = elemento.querySelector('ptl-recurso-enviado');
+    expect(enviado?.nextElementSibling?.tagName).toBe('PTL-DECISAO-DO-RECURSO');
+    expect(elemento.textContent).toContain('Não foi possível carregar a decisão do recurso');
+    expect(enviado?.textContent).toContain('Ver comprovante e versões enviadas');
+  });
+
+  it.each([
+    ['sem recurso enviado', 'soLeitura', null],
+    ['na alteração', 'alterar', { numero: 2 }],
+  ])('não lê nem mostra a decisão %s', async (_nome, modo, versao) => {
+    const leitura = leituraEmConsulta();
+    leitura.modo.set(modo);
+    leitura.versaoGravada.set(versao);
+
+    const { elemento, obter } = await abrirPagina(leitura);
+
+    expect(elemento.querySelector('ptl-decisao-do-recurso')).toBeNull();
+    expect(obter).not.toHaveBeenCalled();
   });
 });
 
