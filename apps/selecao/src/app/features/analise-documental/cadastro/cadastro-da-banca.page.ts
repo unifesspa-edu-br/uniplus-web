@@ -28,11 +28,6 @@ import {
 } from '../devolucao/devolucao-do-cadastro';
 import { DevolverCadastroComponent } from '../devolucao/devolver-cadastro.component';
 import { UltimaDevolucaoComponent } from '../devolucao/ultima-devolucao.component';
-import {
-  DEVOLUCAO_DA_PRE_ANALISE_TALVEZ_REGISTRADA,
-  DevolucaoDaPreAnalise,
-} from '../devolucao-da-pre-analise/devolucao-da-pre-analise';
-import { PreAnalisesDoConvocadoComponent } from '../devolucao-da-pre-analise/pre-analises-do-convocado.component';
 import { localDaRota } from '../local-da-rota';
 import {
   EnvioDoParecer,
@@ -55,14 +50,13 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
     RegiaoDeAvisoComponent,
     CadastroAbertoComponent,
     DevolverCadastroComponent,
-    PreAnalisesDoConvocadoComponent,
     UltimaDevolucaoComponent,
     PreenchimentoDoParecerComponent,
     RegistroDoParecerComponent,
     SituacaoDoEnvioComponent,
     TextoNaoRegistradoComponent,
   ],
-  providers: [DevolucaoDaPreAnalise, DevolucaoDoCadastro, EnvioDoParecer, EstadoDoParecer],
+  providers: [DevolucaoDoCadastro, EnvioDoParecer, EstadoDoParecer],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ui-page-header heading="Cadastro para análise">
@@ -87,7 +81,6 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
       />
       <sel-registro-do-parecer avisosDoCadastro />
       <sel-devolver-cadastro avisosDoCadastro />
-      <sel-pre-analises-do-convocado avisosDoCadastro />
       <sel-preenchimento-do-parecer #preenchimento />
       <sel-texto-nao-registrado
         aposARetirada
@@ -101,7 +94,6 @@ import { CadastroAbertoComponent } from './cadastro-aberto.component';
 export class CadastroDaBancaPage {
   private readonly parametros = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
   private readonly devolucao = inject(DevolucaoDoCadastro);
-  private readonly devolucaoDaPreAnalise = inject(DevolucaoDaPreAnalise);
   protected readonly envio = inject(EnvioDoParecer).envio;
   protected readonly estado = inject(EstadoDoParecer);
   private readonly preenchimento = viewChild.required(PreenchimentoDoParecerComponent);
@@ -140,9 +132,6 @@ export class CadastroDaBancaPage {
     return [
       ...(this.envio.emAndamento() ? [PARECER_TALVEZ_REGISTRADO] : []),
       ...(this.devolucao.envio.emAndamento() ? [DEVOLUCAO_TALVEZ_REGISTRADA] : []),
-      ...(this.devolucaoDaPreAnalise.talvezRegistrada()
-        ? [DEVOLUCAO_DA_PRE_ANALISE_TALVEZ_REGISTRADA]
-        : []),
     ];
   }
 
@@ -151,8 +140,6 @@ export class CadastroDaBancaPage {
     const doParecer = !this.envio.emAndamento() && this.estado.temEscolhaPorEnviar();
     const daDevolucao =
       !this.devolucao.envio.emAndamento() && this.devolucao.temJustificativaDigitada();
-    const perde =
-      doParecer || daDevolucao || this.devolucaoDaPreAnalise.temJustificativaPorEnviar();
-    return perde ? [ESCOLHAS_PERDIDAS] : [];
+    return doParecer || daDevolucao ? [ESCOLHAS_PERDIDAS] : [];
   }
 }

@@ -3,9 +3,12 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
+  input,
   linkedSignal,
   signal,
   untracked,
@@ -22,14 +25,22 @@ import {
   type PreAnaliseDoConvocadoDto,
 } from '@uniplus/shared-data/selecao';
 import {
+  AlertComponent,
+  AnunciadorAoLeitorDeTela,
   FalhaDeLeituraComponent,
   IndisponivelPeloMotivoDirective,
+  RegiaoDeAvisoComponent,
   acompanharLeitura,
 } from '@uniplus/shared-ui/components';
 
 import { ehRecusaDeAcesso } from '../../../acesso/recusa-de-acesso';
-import { LeituraDoCadastro, type CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
+import {
+  CadastroRetiradoComponent,
+  type RetiradaDoCadastro,
+} from '../cadastro/cadastro-retirado.component';
+import type { CadastroAAbrir } from '../cadastro/leitura-do-cadastro';
 import { mudouNoServidor } from '../cadastro/providencia-da-recusa';
+import { criarRetiradaPorFaltaDeAcesso } from '../retirada-por-falta-de-acesso';
 import {
   DEVOLUCAO_DA_PRE_ANALISE_SEM_ACESSO,
   DevolucaoDaPreAnalise,
@@ -39,8 +50,16 @@ import {
 import { DevolverPreAnaliseDialogComponent } from './devolver-pre-analise-dialog.component';
 import { PreAnaliseDoConvocadoComponent } from './pre-analise-do-convocado.component';
 
-const CONFIRME_O_ACESSO = 'Confirme o seu acesso a este cadastro antes de devolver.';
 const TERMINE_A_PENDENTE = 'Termine antes a devolução que ficou sem confirmação.';
+const SEM_ACESSO_AS_PRE_ANALISES = 'Não é possível ver estas pré-análises';
+const VOLTE = 'Volte aos cadastros da banca para continuar.';
+const RETIRADA = criarRetiradaPorFaltaDeAcesso({
+  acessoTerminou: SEM_ACESSO_AS_PRE_ANALISES,
+  saiuDaTela: SEM_ACESSO_AS_PRE_ANALISES,
+  naoDisponivel: 'Estas pré-análises não estão disponíveis para você.',
+  semAcesso: `Você não tem acesso a estas pré-análises. ${VOLTE}`,
+  volte: VOLTE,
+});
 
 function quantasForamEncontradas(quantidade: number): string {
   if (quantidade === 0) return 'Esta pessoa candidata não tem pré-análise ligada a esta banca.';
@@ -48,16 +67,19 @@ function quantasForamEncontradas(quantidade: number): string {
 }
 
 /**
- * As pré-análises da pessoa candidata, para quem a API diz que conduz a banca de análise. Só são
- * lidas a pedido, porque a API registra o acesso a cada leitura. A devolução de uma delas parte
- * daqui, e a tela reage ao resultado.
+ * As pré-análises da pessoa candidata e a devolução de uma delas. A API registra o acesso a cada
+ * leitura da lista, que por isso é lida ao abrir e, depois, só a pedido, após devolver ou após uma
+ * recusa. A própria lista diz se a pessoa conduz a banca: recusada, nada dela fica em tela.
  */
 @Component({
   selector: 'sel-pre-analises-do-convocado',
   standalone: true,
   imports: [
+    AlertComponent,
     FalhaDeLeituraComponent,
     IndisponivelPeloMotivoDirective,
+    RegiaoDeAvisoComponent,
+    CadastroRetiradoComponent,
     PreAnaliseDoConvocadoComponent,
     DevolverPreAnaliseDialogComponent,
   ],
@@ -65,26 +87,34 @@ function quantasForamEncontradas(quantidade: number): string {
   templateUrl: './pre-analises-do-convocado.component.html',
 })
 export class PreAnalisesDoConvocadoComponent {
+  readonly cadastro = input.required<CadastroAAbrir>();
+  /** Quem é a pessoa candidata; nulo quando a navegação não a trouxe. */
+  readonly pessoa = input.required<string | null>();
+  /** Para onde o foco vai depois de uma nova tentativa que deu certo. */
+  readonly destinoDoFoco = input.required<() => HTMLElement | null>();
+
   private readonly basePath = inject(SELECAO_BASE_PATH);
   private readonly problemI18n = inject(ProblemI18nService);
-  private readonly leitura = inject(LeituraDoCadastro);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   protected readonly devolucao = inject(DevolucaoDaPreAnalise);
-  private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
   private readonly botaoDeLeitura = viewChild<ElementRef<HTMLButtonElement>>('botaoDeLeitura');
   private readonly dialogo = viewChild(DevolverPreAnaliseDialogComponent);
+  protected readonly anunciador = new AnunciadorAoLeitorDeTela();
+  protected readonly textoDeDevolvida = PRE_ANALISE_DEVOLVIDA;
+  protected readonly devolvida = signal(false);
   protected readonly aberto = signal(false);
   protected readonly restaurarFoco = signal(true);
-  /** De que cadastro as pré-análises foram pedidas; nulo até a pessoa pedir. */
-  protected readonly pedida = signal<CadastroAAbrir | null>(null);
+  /** A releitura que uma recusa de acesso pediu ainda não respondeu. */
+  private readonly conferindoAcesso = signal(false);
+  protected readonly retirada = signal<RetiradaDoCadastro | null>(null);
   protected readonly lista = useApiResource<readonly PreAnaliseDoConvocadoDto[]>(() => {
-    const pedida = this.pedida();
-    return pedida
-      ? preAnalisesDoConvocadoRequest(this.basePath, pedida.local, pedida.avaliacaoId)
-      : undefined;
+    const { local, avaliacaoId } = this.cadastro();
+    return preAnalisesDoConvocadoRequest(this.basePath, local, avaliacaoId);
   });
-  /** Ausente para quem não conduz a banca: nada das pré-análises aparece. */
-  protected readonly conhecida = computed(() => this.leitura.cadastro()?.podeDevolver != null);
+  private readonly recusaDaLista = computed(() =>
+    RETIRADA.retiradaPorFaltaDeAcesso(this.lista.problem()),
+  );
   protected readonly itens = computed(() => this.lista.data() ?? []);
   protected readonly situacaoDaLeitura = computed(() => {
     if (this.lista.isLoading()) return 'Carregando as pré-análises';
@@ -95,9 +125,9 @@ export class PreAnalisesDoConvocadoComponent {
     assunto: 'pré-análises',
     falha: computed(() => textoDaFalhaDaLeitura(this.lista, this.problemI18n)),
     pendente: this.lista.isLoading,
-    registro: computed(() => this.pedida()?.avaliacaoId ?? null),
+    registro: computed(() => this.cadastro().avaliacaoId),
     recarregar: () => this.lista.reload(),
-    destino: () => this.titulo()?.nativeElement,
+    destino: () => this.destinoDoFoco()(),
   });
   private readonly escolhidaNaLista = computed(
     () => this.itens().find((item) => item.preAnaliseId === this.devolucao.escolhida()) ?? null,
@@ -125,40 +155,22 @@ export class PreAnalisesDoConvocadoComponent {
   });
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.devolucao.envio.descartar());
-    this.reagirAoCadastro();
-    this.reagirAoFimDoAcesso();
-  }
-
-  private reagirAoCadastro(): void {
+    this.destroyRef.onDestroy(() => this.devolucao.descartar());
     effect(() => {
-      this.leitura.emTela();
-      untracked(() => this.recomecar());
+      const recusa = this.recusaDaLista();
+      if (recusa) untracked(() => this.encerrarAcesso(recusa));
     });
     effect(() => {
-      const deixouDeConduzir = this.leitura.cadastro() !== null && !this.conhecida();
-      if (deixouDeConduzir) untracked(() => this.recomecar());
-    });
-  }
-
-  /** Sem confirmar o acesso, a nova tentativa fica na página, fora do alcance do diálogo aberto. */
-  private reagirAoFimDoAcesso(): void {
-    effect(() => {
-      if (this.leitura.retirada()) untracked(() => this.encerrarAcesso());
-    });
-    effect(() => {
-      if (this.leitura.acessoNaoConfirmado()) untracked(() => this.fecharPelaTela());
+      if (!this.conferindoAcesso() || this.lista.isLoading()) return;
+      untracked(() => this.concluirConferencia());
     });
   }
 
   protected ler(): void {
-    if (this.lista.isLoading()) return;
-    if (this.pedida()) this.lista.reler();
-    else this.pedida.set(this.leitura.emTela());
+    if (!this.lista.isLoading()) this.lista.reler();
   }
 
   protected impedimentoDaTela(preAnaliseId: string): string | null {
-    if (this.leitura.acessoNaoConfirmado()) return CONFIRME_O_ACESSO;
     const pendente = this.devolucao.pendente();
     return pendente !== null && pendente !== preAnaliseId ? TERMINE_A_PENDENTE : null;
   }
@@ -166,6 +178,8 @@ export class PreAnalisesDoConvocadoComponent {
   protected abrirDevolucao(preAnaliseId: string, abridor: HTMLButtonElement): void {
     if (this.impedimentoDaTela(preAnaliseId)) return;
     this.abridor = abridor;
+    this.devolvida.set(false);
+    this.anunciador.dizer('');
     if (this.devolucao.pendente() === null) this.prepararDevolucao(preAnaliseId);
     this.devolucao.escolhida.set(preAnaliseId);
     this.restaurarFoco.set(true);
@@ -202,11 +216,10 @@ export class PreAnalisesDoConvocadoComponent {
   }
 
   private comandoDaEscolhida(justificativa: string): DevolucaoDaPreAnaliseAEnviar | null {
-    const cadastro = this.leitura.emTela();
     const preAnalise = this.escolhida();
-    if (!cadastro || !preAnalise) return null;
+    if (!preAnalise) return null;
     const { preAnaliseId, eTag: etag } = preAnalise;
-    return { ...cadastro, preAnaliseId, etag, pedido: { justificativa } };
+    return { ...this.cadastro(), preAnaliseId, etag, pedido: { justificativa } };
   }
 
   private async enviar(comando: DevolucaoDaPreAnaliseAEnviar): Promise<void> {
@@ -220,45 +233,53 @@ export class PreAnalisesDoConvocadoComponent {
     if (desfecho === 'recusado') this.reagirARecusa();
   }
 
-  /** Devolvida, só a lista muda: o cadastro não é lido de novo. */
+  /** Devolvida, a pré-análise deixa de oferecer a devolução: o foco vai ao botão de ler de novo. */
   private concluir(): void {
     this.fecharPelaTela();
     this.devolucao.rascunho.set('');
-    this.leitura.avisar(PRE_ANALISE_DEVOLVIDA);
+    this.devolvida.set(true);
+    this.anunciador.dizer(PRE_ANALISE_DEVOLVIDA);
     this.lista.reler();
+    this.focarOBotaoDeLeitura();
   }
 
+  private focarOBotaoDeLeitura(): void {
+    afterNextRender(() => this.botaoDeLeitura()?.nativeElement.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  /** A releitura traz o que mudou e, se o acesso terminou, a recusa que tira os dados da tela. */
   private reagirARecusa(): void {
     const problema = this.devolucao.envio.recusa()?.problema;
     if (!problema) return;
-    if (ehRecusaDeAcesso(problema)) void this.relerSeOAcessoContinuar();
-    else if (mudouNoServidor(problema)) this.lista.reler();
+    const deAcesso = ehRecusaDeAcesso(problema);
+    if (!deAcesso && !mudouNoServidor(problema)) return;
+    this.lista.reler();
+    this.conferindoAcesso.set(deAcesso);
   }
 
-  private async relerSeOAcessoContinuar(): Promise<void> {
-    if (await this.leitura.conferirAcesso()) this.lista.reler();
+  /** Sem confirmar o acesso, a nova tentativa fica na página, fora do alcance do diálogo aberto. */
+  private concluirConferencia(): void {
+    this.conferindoAcesso.set(false);
+    if (this.lista.data()) return;
+    this.fecharPelaTela();
+    this.focarOBotaoDeLeitura();
   }
 
   /** O botão que abriu o diálogo pode sair da tela: quem fecha diz para onde o foco vai. */
   private fecharPelaTela(): void {
-    if (!this.aberto()) return;
     this.restaurarFoco.set(false);
     this.aberto.set(false);
   }
 
   /** O envio pode ter sido gravado sem a tela saber: quem perde o acesso fica sabendo. */
-  private encerrarAcesso(): void {
+  private encerrarAcesso(recusa: RetiradaDoCadastro): void {
+    const { titulo, mensagens } = recusa;
     const semDesfecho = this.devolucao.envio.semDesfecho();
-    this.recomecar();
-    if (semDesfecho) this.leitura.informarNaRetirada(DEVOLUCAO_DA_PRE_ANALISE_SEM_ACESSO);
-  }
-
-  /** O que foi lido e escrito sobre um cadastro não passa para outro. */
-  private recomecar(): void {
-    this.fecharPelaTela();
+    const aviso = semDesfecho ? [DEVOLUCAO_DA_PRE_ANALISE_SEM_ACESSO] : [];
     this.devolucao.descartar();
-    if (this.pedida() === null) return;
-    this.lista.descartar();
-    this.pedida.set(null);
+    this.anunciador.dizer('');
+    this.retirada.set({ titulo, mensagens: [...mensagens, ...aviso] });
   }
 }

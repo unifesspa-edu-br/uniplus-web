@@ -1,7 +1,6 @@
 import type { TestRequest } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { URL_DO_CADASTRO } from '../cadastro/cadastro.testing';
 import {
   DEVOLUCAO_DA_PRE_ANALISE_SEM_ACESSO,
   PRE_ANALISE_DEVOLVIDA,
@@ -9,7 +8,6 @@ import {
 import {
   BANCA_1,
   BANCA_2,
-  CADASTRO_DE_QUEM_CONDUZ,
   PreAnalisesNaTela,
   ROTA_DAS_PRE_ANALISES,
   SEGUNDA,
@@ -128,7 +126,6 @@ describe('devolução da pré-análise sem resposta', () => {
     await tela.clicarNoDialogo('Repetir devolução');
 
     await tela.recusar(tela.pedidoDeDevolucao(), 403, {});
-    await tela.responder(CADASTRO_DE_QUEM_CONDUZ);
     await tela.responderLista([NAO_CONCLUIDA, SEGUNDA]);
 
     expect(tela.textoDoDialogo()).toContain('Não foi possível confirmar a devolução');
@@ -137,18 +134,34 @@ describe('devolução da pré-análise sem resposta', () => {
     tela.http.expectNone(rotaDaDevolucao());
   });
 
-  it('perdido o acesso sem confirmação, o cadastro sai da tela e diz isso', async () => {
+  it('a repetição sem confirmação não se esquece quando a releitura falha e o acesso acaba', async () => {
+    await perderAResposta();
+    await tela.clicarNoDialogo('Repetir devolução');
+    await tela.recusar(tela.pedidoDeDevolucao(), 403, {});
+    await tela.recusar(tela.pedidoDaLista(), 500, {});
+    expect(tela.dialogoDaDevolucao().open).toBe(false);
+
+    await tela.clicar('Tentar novamente');
+    await tela.recusar(tela.pedidoDaLista(), 404, {});
+
+    expect(tela.um('sel-cadastro-retirado').textContent).toContain(
+      DEVOLUCAO_DA_PRE_ANALISE_SEM_ACESSO,
+    );
+  });
+
+  it('perdido o acesso sem confirmação, os dados saem da tela e a página diz isso', async () => {
     await perderAResposta();
     await tela.clicarNoDialogo('Repetir devolução');
 
     await tela.recusar(tela.pedidoDeDevolucao(), 404, {});
-    await tela.recusar(tela.pedidoDoCadastro(), 404, {});
+    await tela.recusar(tela.pedidoDaLista(), 404, {});
 
     const retirado = tela.um('sel-cadastro-retirado');
     expect(retirado.textContent).toContain(DEVOLUCAO_DA_PRE_ANALISE_SEM_ACESSO);
     expect(retirado.textContent?.split(DEVOLUCAO_DA_PRE_ANALISE_SEM_ACESSO)).toHaveLength(2);
     expect(document.activeElement).toBe(retirado);
-    tela.http.expectNone(ROTA_DAS_PRE_ANALISES);
+    expect(tela.fixture.componentInstance.confirmarSaida()).toBe(true);
+    tela.http.expectNone(rotaDaDevolucao());
   });
 });
 
@@ -231,7 +244,8 @@ describe('devolução sem confirmação quando a lista não traz a pré-análise
     await tela.assentar();
     await tela.responderLista([]);
     expect(vezesNaSecao('ficou sem confirmação')).toBe(0);
-    expect(document.activeElement?.textContent).toContain(PRE_ANALISE_DEVOLVIDA);
+    expect(document.activeElement).toBe(tela.botao('Atualizar pré-análises'));
+    expect(tela.um('ui-alert').textContent).toContain(PRE_ANALISE_DEVOLVIDA);
   });
 
   it('fechado o diálogo aberto pelo aviso, o foco volta ao botão dele', async () => {
@@ -244,29 +258,6 @@ describe('devolução sem confirmação quando a lista não traz a pré-análise
     expect(document.activeElement).toBe(botaoDeRepetir());
   });
 
-  async function perderOAcessoPelaDevolucaoDoCadastro(): Promise<void> {
-    await tela.clicar('Devolver para nova análise');
-    const dialogo = tela.um('sel-devolver-cadastro-dialog');
-    await tela.escrever(dialogo.querySelector('textarea') as HTMLTextAreaElement, 'Rever.');
-    const botoes = Array.from(dialogo.querySelectorAll('button'));
-    botoes.find((botao) => botao.textContent?.trim() === 'Confirmar devolução')?.click();
-    await tela.assentar();
-    await tela.recusar(tela.http.expectOne(`${URL_DO_CADASTRO}/devolucoes`), 403, {});
-    await tela.recusar(tela.pedidoDoCadastro(), 500, {});
-  }
-
-  it('sem confirmar o acesso, o botão do aviso fica indisponível e diz por quê', async () => {
-    await perderARespostaEAtualizar();
-    await tela.responderLista([]);
-
-    await perderOAcessoPelaDevolucaoDoCadastro();
-
-    const botao = botaoDeRepetir();
-    expect(tela.motivoDo(botao)).toBe('Confirme o seu acesso a este cadastro antes de devolver.');
-    await abrirPeloAviso();
-    expect(tela.dialogoDaDevolucao().open).toBe(false);
-  });
-
   it('recusada a repetição, o aviso sai e o foco, ao fechar, vai a atualizar', async () => {
     await perderARespostaEAtualizar();
     await tela.responderLista([]);
@@ -274,7 +265,6 @@ describe('devolução sem confirmação quando a lista não traz a pré-análise
     await tela.clicarNoDialogo('Repetir devolução');
 
     await tela.recusar(tela.pedidoDeDevolucao(), 403, {});
-    await tela.responder(CADASTRO_DE_QUEM_CONDUZ);
     await tela.responderLista([preAnalise(), SEGUNDA]);
 
     expect(vezesNaSecao('ficou sem confirmação')).toBe(0);

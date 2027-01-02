@@ -209,6 +209,18 @@ export const appRoutes: Routes = [
         data: { breadcrumb: 'Cadastro para análise' },
       },
       {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/analise-documental/:avaliacaoId/pre-analises',
+        title: 'Pré-análises da pessoa candidata',
+        canActivate: [capacidadeNaBancaGuard(podeAnalisarDocumentos)],
+        canDeactivate: [saidaComTextoNaoEnviadoGuard],
+        runGuardsAndResolvers: 'paramsChange',
+        loadComponent: () =>
+          import(
+            './features/analise-documental/devolucao-da-pre-analise/pre-analises-do-convocado.page'
+          ).then((m) => m.PreAnalisesDoConvocadoPage),
+        data: { breadcrumb: 'Pré-análises da pessoa candidata' },
+      },
+      {
         path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/analise-documental/reexames/:recursoId',
         title: 'Reexame de recurso',
         canActivate: [capacidadeNaBancaGuard(podeAnalisarDocumentos)],
@@ -267,6 +279,19 @@ export const appRoutes: Routes = [
             (m) => m.CadastroDaVotacaoPage,
           ),
         data: { breadcrumb: 'Cadastro para votação' },
+      },
+      {
+        path: 'processo-seletivo/:id/fases/:faseId/etapas/:etapaId/bancas/:bancaId/votacao/:avaliacaoId/pre-analises',
+        title: 'Pré-análises da pessoa candidata',
+        canActivate: [capacidadeNaBancaGuard(podeVotarNaBanca)],
+        canDeactivate: [saidaComTextoNaoEnviadoGuard],
+        runGuardsAndResolvers: 'paramsChange',
+        providers: [{ provide: TRABALHO_DA_BANCA, useValue: VOTACAO_DA_BANCA }],
+        loadComponent: () =>
+          import(
+            './features/analise-documental/devolucao-da-pre-analise/pre-analises-do-convocado.page'
+          ).then((m) => m.PreAnalisesDoConvocadoPage),
+        data: { breadcrumb: 'Pré-análises da pessoa candidata' },
       },
       {
         // Antes de `processo-seletivo`: quem integra a banca consulta os convocados sem poder

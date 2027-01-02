@@ -1,6 +1,19 @@
-@if (conhecida()) {
-  <section class="form-grid form-grid--1col" aria-labelledby="sel-pre-analises-titulo">
-    <h2 #titulo id="sel-pre-analises-titulo" tabindex="-1">Pré-análises da pessoa candidata</h2>
+<div class="form-grid form-grid--1col">
+  <ui-regiao-de-aviso [aviso]="anunciador.aviso()" />
+  @if (retirada(); as retirada) {
+    <sel-cadastro-retirado [retirada]="retirada" />
+  } @else {
+    @if (devolvida()) {
+      <ui-alert variant="success" [dynamic]="false">{{ textoDeDevolvida }}</ui-alert>
+    }
+    @if (pessoa(); as descricao) {
+      <p class="wrap-anywhere">Cadastro da {{ descricao }}.</p>
+    } @else {
+      <p>
+        O nome da pessoa candidata não fica guardado quando a página é recarregada ou aberta em
+        outra aba. Para conferir de quem são estas pré-análises, volte aos cadastros da banca.
+      </p>
+    }
     <div>
       <button
         #botaoDeLeitura
@@ -9,7 +22,7 @@
         [uiIndisponivelPeloMotivo]="lista.isLoading() ? 'sel-pre-analises-situacao' : null"
         (click)="ler()"
       >
-        {{ pedida() ? 'Atualizar pré-análises' : 'Ver pré-análises' }}
+        Atualizar pré-análises
       </button>
     </div>
     <p role="status" id="sel-pre-analises-situacao">{{ situacaoDaLeitura() }}</p>
@@ -25,16 +38,10 @@
           type="button"
           class="btn btn--secondary"
           [attr.aria-label]="'Repetir devolução: ' + pendente.bancaNome"
-          [uiIndisponivelPeloMotivo]="
-            impedimentoDaTela(pendente.preAnaliseId) ? 'sel-pre-analises-impedimento' : null
-          "
           (click)="abrirDevolucao(pendente.preAnaliseId, botaoDoAviso)"
         >
           Repetir devolução
         </button>
-        @if (impedimentoDaTela(pendente.preAnaliseId); as impedimento) {
-          <p id="sel-pre-analises-impedimento">{{ impedimento }}</p>
-        }
       </div>
     }
     @for (preAnalise of itens(); track preAnalise.preAnaliseId) {
@@ -45,7 +52,9 @@
         (devolver)="abrirDevolucao(preAnalise.preAnaliseId, $event)"
       />
     }
-  </section>
+  }
+</div>
+@if (!retirada()) {
   <sel-devolver-pre-analise-dialog
     [aberto]="aberto()"
     (abertoChange)="mudarAbertura($event)"
