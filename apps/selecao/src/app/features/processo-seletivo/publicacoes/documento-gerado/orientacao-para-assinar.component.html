@@ -1,15 +1,12 @@
 <section [id]="id" aria-labelledby="resultado-como-assinar-titulo">
-  <h2 id="resultado-como-assinar-titulo">Como assinar</h2>
+  <h2 id="resultado-como-assinar-titulo" [class]="classeDoTitulo()">Como assinar</h2>
   <ol>
     <li>Baixe cada PDF. Não junte arquivos nem imprima em PDF.</li>
     <li>
       Assine no gov.br. Se mais de uma pessoa assina, uma assina depois da outra, sempre sobre o
       último arquivo assinado.
     </li>
-    <li>
-      Envie aqui o PDF assinado de cada arquivo da lista. Quando todos estiverem recebidos, volte às
-      publicações e clique em Publicar, no item do resultado.
-    </li>
+    <li>Envie aqui o PDF assinado de cada arquivo da lista. {{ depoisDeEnviar() }}</li>
   </ol>
 
   @if (assinantes().length > 0) {

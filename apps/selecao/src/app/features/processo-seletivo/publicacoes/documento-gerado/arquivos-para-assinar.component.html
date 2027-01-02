@@ -1,18 +1,18 @@
-@if (!publicado() && recebeAssinado()) {
-  <sel-orientacao-para-assinar [assinantes]="assinantes()" />
+@if (!publicado()) {
+  <sel-orientacao-para-assinar
+    [assinantes]="assinantes()"
+    [classeDoTitulo]="classeDoTitulo()"
+    [depoisDeEnviar]="textos().depoisDeEnviar"
+  />
 }
 
 <section aria-labelledby="resultado-arquivos-titulo">
   <h2 #titulo id="resultado-arquivos-titulo" tabindex="-1" [class]="classeDoTitulo()">
-    {{ tituloDosArquivos() }}
+    {{ publicado() ? 'Arquivos do resultado' : 'Arquivos para assinar' }}
   </h2>
 
   @if (!acesso()) {
-    <p>
-      Você não tem acesso ao conteúdo desta lista. Para abrir os arquivos, é preciso ter permissão
-      para consultar dados identificadores e dados sensíveis na unidade responsável pela fase e ter
-      aceitado o Termo de Confidencialidade.
-    </p>
+    <p>{{ textos().semAcesso }}</p>
   } @else if (arquivosDisponiveis().length > 1) {
     <p id="resultado-aviso-de-varios-downloads">
       O navegador pode pedir autorização para baixar vários arquivos. Se pedir, autorize.
@@ -122,6 +122,7 @@
             [outraTransferencia]="transferencia()"
             [downloadEmCurso]="ocupado()"
             [idDoAndamento]="idDoAndamento"
+            [podeAbrir]="acesso()"
             (enviar)="envio.enviar(arquivo.id, $event)"
             (repetirConfirmacao)="envio.retomar(arquivo.id)"
             (descartarTentativa)="envio.descartarTentativa(arquivo.id)"

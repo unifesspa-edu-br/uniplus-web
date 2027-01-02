@@ -13,6 +13,7 @@ import {
   type TelaDoResultado,
 } from '../resultado-preliminar.testing';
 import {
+  DOCUMENTO,
   DOCUMENTOS,
   abrirConferencia,
   andamento,
@@ -100,6 +101,7 @@ describe('Fechamento da lista da chamada', () => {
     pedido.flush(lista(PRONTO));
     await tela.atualizar();
     await tela.responder(CONFERENCIA, comLista(lista(PRONTO)));
+    await tela.responder(DOCUMENTO, lista(PRONTO));
 
     expect(tela.pedidos(PESSOAS)).toHaveLength(0);
     expect(andamento(tela)).toBe('Situação da lista: Pronto.');

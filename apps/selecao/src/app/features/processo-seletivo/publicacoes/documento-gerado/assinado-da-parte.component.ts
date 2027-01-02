@@ -37,6 +37,8 @@ export class AssinadoDaParteComponent {
   readonly estado = input<EstadoDoAssinado>();
   readonly outraTransferencia = input(false);
   readonly downloadEmCurso = input(false);
+  /** A conta pode abrir o conteúdo dos arquivos. */
+  readonly podeAbrir = input(true);
   readonly idDoAndamento = input.required<string>();
   readonly enviar = output<File>();
   readonly repetirConfirmacao = output<void>();

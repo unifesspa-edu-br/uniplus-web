@@ -4,6 +4,7 @@ import {
   ReleituraEnquantoProcessa,
   SignedUploadClient,
   isApiOk,
+  type ApiFailure,
   type ProblemDetails,
 } from '@uniplus/shared-core/http';
 import {
@@ -35,6 +36,9 @@ const SITUACOES_CONCLUSIVAS = [
   StatusArquivoEnviadoCodigo.RECUSADO,
 ];
 
+/** No item do edital, o envio só é oferecido a quem abre os arquivos; na chamada, a quem vê a lista. */
+export const envioExigeAbrir = (origem: OrigemDoDocumento): boolean => !('chamadaId' in origem);
+
 export interface EstadoDoAssinado extends EstadoDoEnvio {
   readonly recusa?: ProblemDetails;
   readonly outroEnvioRegistrado?: boolean;
@@ -62,7 +66,10 @@ export class EnvioDoAssinado {
   private emTransferencia: string | null = null;
   private readonly atual = signal<DocumentoDoResultadoDto | null>(null);
   private readonly estadoAtual = signal<ReadonlyMap<string, EstadoDoAssinado>>(new Map());
+  private readonly semAcesso = signal<ApiFailure | null>(null);
   readonly documento = this.atual.asReadonly();
+  /** A consulta do documento recusada com 403 ou 404. */
+  readonly acessoRecusado = this.semAcesso.asReadonly();
   readonly estado = this.estadoAtual.asReadonly();
   readonly parouDeAcompanhar = this.releitura.parou;
 
@@ -79,6 +86,7 @@ export class EnvioDoAssinado {
     this.documentoId = documento.id;
     this.documentoRecebido = documento;
     this.atual.set(documento);
+    this.semAcesso.set(null);
     this.descartarEnvios();
     this.acompanhar(documento);
   }
@@ -108,10 +116,15 @@ export class EnvioDoAssinado {
 
   private podeEnviar(documento: DocumentoDoResultadoDto, arquivoId: string): boolean {
     return (
-      documento.contaPodeAbrirArquivos !== false &&
+      !this.semAcessoParaEnviar(documento) &&
       !this.emTransferencia &&
       !this.estadoAtual().get(arquivoId)?.confirmacaoIndefinida
     );
+  }
+
+  private semAcessoParaEnviar({ contaPodeAbrirArquivos }: DocumentoDoResultadoDto): boolean {
+    const origem = this.origem;
+    return contaPodeAbrirArquivos === false && origem !== null && envioExigeAbrir(origem);
   }
 
   private prepararEnvio(gerado: ArquivoGeradoDoResultado, arquivo: File): EnvioDeArquivo {
@@ -180,7 +193,8 @@ export class EnvioDoAssinado {
     const leitura = ++this.leitura;
     const resposta = await firstValueFrom(this.documentos.consultar(origem, documentoId));
     if (geracao !== this.geracao || leitura !== this.leitura) return;
-    if (!isApiOk(resposta)) return this.falharLeitura(resposta.problem.status);
+    if (!isApiOk(resposta)) return this.falharLeitura(resposta);
+    this.semAcesso.set(null);
     this.atual.set(resposta.data);
     this.acompanhar(resposta.data);
   }
@@ -190,12 +204,14 @@ export class EnvioDoAssinado {
     void this.reler();
   }
 
-  private falharLeitura(status: number | undefined): void {
+  private falharLeitura(falha: ApiFailure): void {
+    const { status } = falha.problem;
     const recusada = status === 403 || status === 404;
     if (recusada) {
       this.geracao++;
       this.atual.set(null);
       this.descartarEnvios();
+      this.semAcesso.set(falha);
     }
     this.releitura.aoTerminarALeitura({ tipo: recusada ? 'recusada' : 'falhou' });
   }
@@ -210,7 +226,7 @@ export class EnvioDoAssinado {
   }
 
   private retirarSemAcesso(documento: DocumentoDoResultadoDto): boolean {
-    if (documento.contaPodeAbrirArquivos !== false) return false;
+    if (!this.semAcessoParaEnviar(documento)) return false;
     this.descartarEnvios();
     this.releitura.aoTerminarALeitura({ tipo: 'recusada' });
     return true;

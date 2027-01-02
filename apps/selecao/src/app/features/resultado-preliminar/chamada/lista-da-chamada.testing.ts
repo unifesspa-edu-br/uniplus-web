@@ -20,12 +20,14 @@ import {
 export const DOCUMENTOS = `${CONFERENCIA}/documentos-do-resultado`;
 export const DOCUMENTO = `${DOCUMENTOS}/lista-1`;
 
-const { EM_GERACAO, PRONTO, FALHOU, DESCARTADO } = SituacaoDoDocumentoDoResultadoCodigo;
+const { EM_GERACAO, PRONTO, FALHOU, DESCARTADO, SUBSTITUIDO } =
+  SituacaoDoDocumentoDoResultadoCodigo;
 const ROTULOS = {
   [EM_GERACAO]: 'Em geração',
   [PRONTO]: 'Pronto',
   [FALHOU]: 'Não foi possível gerar',
   [DESCARTADO]: 'Os dados mudaram durante a geração',
+  [SUBSTITUIDO]: 'Substituído',
 };
 
 type Arquivo = DocumentoDoResultadoDto['arquivos'][number];

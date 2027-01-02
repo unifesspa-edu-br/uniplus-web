@@ -1,6 +1,9 @@
 import { SituacaoDoDocumentoDoResultadoCodigo } from '@uniplus/shared-data/selecao';
 
-import type { TextosDoDocumentoGerado } from '../../processo-seletivo/publicacoes/documento-gerado/textos-do-documento-gerado';
+import type {
+  TextosDoDocumentoGerado,
+  TextosDosArquivos,
+} from '../../processo-seletivo/publicacoes/documento-gerado/textos-do-documento-gerado';
 
 const EM_ANDAMENTO = 'O fechamento da lista está em andamento.';
 
@@ -20,4 +23,9 @@ export const TEXTOS_DA_LISTA: TextosDoDocumentoGerado = {
   substituido: 'Há uma lista mais recente. Use Conferir de novo para vê-la.',
   falhaDaConsulta: 'Não foi possível consultar a lista',
   recusa: 'Não foi possível fechar a lista',
+};
+
+export const TEXTOS_DOS_ARQUIVOS_DA_LISTA: TextosDosArquivos = {
+  semAcesso: 'A sua conta não pode abrir os arquivos desta lista.',
+  depoisDeEnviar: '',
 };
