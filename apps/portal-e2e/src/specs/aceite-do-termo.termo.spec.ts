@@ -6,7 +6,11 @@ import {
   SENHA_DAS_PERSONAS,
 } from '@uniplus/shared-e2e';
 import { resetPasswords } from '../support/keycloak-login';
-import { simularAceiteDoTermo } from '../support/aceite-do-termo-simulado';
+import {
+  simularAceiteDoTermo,
+  TITULO_DA_FALHA_SIMULADA,
+  DETALHE_DA_FALHA_SIMULADA,
+} from '../support/aceite-do-termo-simulado';
 import {
   aceitar,
   capturar,
@@ -95,7 +99,8 @@ test('repete uma falha de envio com a mesma chave', async ({ page }) => {
   const simulacao = await simularAceiteDoTermo(page, 'falha');
   await entrar(page);
   await aceitar(page);
-  await expect(janela(page).getByRole('alert')).toContainText('Tentar novamente');
+  await expect(janela(page).getByRole('alert')).toContainText(TITULO_DA_FALHA_SIMULADA);
+  await expect(janela(page).getByRole('alert')).not.toContainText(DETALHE_DA_FALHA_SIMULADA);
   await janela(page).getByRole('button', { name: 'Aceitar e continuar' }).click();
   await expect(janela(page)).toHaveCount(0);
   expect(simulacao.chaves).toHaveLength(2);
