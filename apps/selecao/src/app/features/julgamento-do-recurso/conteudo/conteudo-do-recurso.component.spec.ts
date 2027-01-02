@@ -264,7 +264,8 @@ describe('ConteudoDoRecursoComponent', () => {
       { status, statusText: 'Erro', headers: { 'Content-Type': 'application/problem+json' } },
     );
     await propagar();
-    expect(texto()).toContain('Mensagem da API');
+    expect(texto()).toContain(status === 503 ? 'Falha' : 'Mensagem da API');
+    if (status === 503) expect(texto()).not.toContain('Mensagem da API');
     expect(host().querySelector('button')?.textContent).toContain(
       status === 503 ? 'Tentar novamente' : 'Atualizar',
     );
