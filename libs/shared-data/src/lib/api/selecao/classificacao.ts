@@ -1,5 +1,8 @@
 /* O que a biblioteca exporta sobre o cálculo da classificação. */
 export { CalculosDaClassificacaoApi } from './calculos-da-classificacao.api';
+export { DecisoesDeRecursoPorAplicarApi } from './decisoes-de-recurso-por-aplicar.api';
+export * from './decisoes-de-recurso-por-aplicar.contrato';
+export { decisoesDeRecursoPorAplicarRequest } from './decisoes-de-recurso-por-aplicar.request';
 export * from './calculos-da-classificacao.contrato';
 export {
   calculosDaClassificacaoRequest,
