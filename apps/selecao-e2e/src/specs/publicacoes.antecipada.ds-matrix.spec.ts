@@ -50,6 +50,28 @@ async function prepararPublicacao(
   return api;
 }
 
+async function publicarPeloTeclado(page: Page, api: PublicacoesSimuladas): Promise<void> {
+  const dialogo = page.getByRole('dialog', { name: 'Publicar o documento?', exact: true });
+  const confirmacao = dialogo.getByRole('checkbox', {
+    name: 'Quero publicar antes da data prevista',
+  });
+  const rotulo = dialogo
+    .locator('label')
+    .filter({ hasText: 'Quero publicar antes da data prevista' });
+  const publicar = dialogo.getByRole('button', { name: 'Publicar', exact: true });
+  await rotulo.scrollIntoViewIfNeeded();
+  await expect(rotulo).toBeInViewport({ ratio: 1 });
+  await confirmacao.focus();
+  await page.keyboard.press('Space');
+  await expect(confirmacao).toBeChecked();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(publicar).toBeFocused();
+  await expect(publicar).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect.poll(() => api.pedidos.length).toBe(1);
+}
+
 test('publica resultado antes da data após confirmação expressa', async ({ page }) => {
   const api = await prepararPublicacao(page);
   const dialogo = page.getByRole('dialog', { name: 'Publicar o documento?', exact: true });
@@ -75,7 +97,6 @@ test('mostra o aviso e permite publicar pelo teclado em 320 px', async ({ page }
   const api = await prepararPublicacao(page, aviso);
   const dialogo = page.getByRole('dialog', { name: 'Publicar o documento?', exact: true });
   const destaque = dialogo.locator('#pub-aviso-antes-de-publicar');
-  const publicar = dialogo.getByRole('button', { name: 'Publicar', exact: true });
   await expect(destaque).toContainText(aviso);
   await expect(destaque.locator('.alert__title')).toHaveText('Aviso');
   expect(
@@ -89,13 +110,29 @@ test('mostra o aviso e permite publicar pelo teclado em 320 px', async ({ page }
   ).toBe(true);
   expect((await runAxeWcagAA(page)).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await dialogo.getByRole('checkbox', { name: 'Quero publicar antes da data prevista' }).focus();
-  await page.keyboard.press('Space');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await expect(publicar).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect.poll(() => api.pedidos.length).toBe(1);
+  await publicarPeloTeclado(page, api);
+});
+
+test('permite alcançar a confirmação e publicar com ampliação de 200%', async ({ page }) => {
+  const aviso = 'Confira as condições antes de publicar este resultado.';
+  const api = await prepararPublicacao(page, aviso);
+  const dialogo = page.getByRole('dialog', { name: 'Publicar o documento?', exact: true });
+  await expect(dialogo).toBeVisible();
+  // O zoom de 200% em 1280 × 900 deixa 640 × 450 para a página; o zoom do CSS dobraria também a altura máxima do diálogo.
+  await page.setViewportSize({ width: 640, height: 450 });
+  for (const texto of [dialogo.getByText(/A fase começa em/), dialogo.getByText(aviso)]) {
+    await texto.scrollIntoViewIfNeeded();
+    await expect(texto).toBeInViewport({ ratio: 1 });
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  expect(await dialogo.evaluate((elemento) => elemento.scrollWidth <= elemento.clientWidth)).toBe(
+    true,
+  );
+  await publicarPeloTeclado(page, api);
 });
 
 test('não reserva espaço para aviso nulo no item nem na confirmação', async ({ page }) => {
