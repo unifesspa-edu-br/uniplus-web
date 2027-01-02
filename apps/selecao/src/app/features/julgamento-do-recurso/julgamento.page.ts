@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { AuthService } from '@uniplus/shared-auth/bootstrap';
-import { useApiResource } from '@uniplus/shared-core/http';
+import { useApiResource, motivoDaRecusa } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   julgamentoDeRecursoRequest,
@@ -136,8 +136,7 @@ export class JulgamentoPage {
     const problema = this.consulta.problem();
     if (problema?.status === 403) return 'Sem permissão para consultar o julgamento.';
     if (problema?.status === 404) return 'Julgamento não encontrado ou sem acesso.';
-    if (problema)
-      return problema.detail || problema.title || 'Não foi possível consultar o julgamento.';
+    if (problema) return motivoDaRecusa(problema) || 'Não foi possível consultar o julgamento.';
     return this.consulta.error() ? 'Não foi possível consultar o julgamento.' : null;
   });
   protected readonly recusada = computed(

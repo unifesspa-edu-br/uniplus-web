@@ -1,4 +1,10 @@
-import type { RecusaDoComando } from '@uniplus/shared-core/http';
+import {
+  type ProblemDetails,
+  type RecusaDoComando,
+  ehFalhaDoCliente,
+  ehFalhaDoServidor,
+  motivoDaRecusa,
+} from '@uniplus/shared-core/http';
 import { textoDoVotoDaPresidencia } from '../../comum-das-bancas/voto-da-presidencia';
 
 export function mensagemDaRecusa(
@@ -12,12 +18,14 @@ export function mensagemDaRecusa(
     const mensagem = textoDoVotoDaPresidencia(problema?.code);
     if (mensagem) return mensagem;
   }
-  return mensagemDoProblema(problema, alternativa);
+  return problema ? textoDoProblema(problema) : alternativa;
 }
 
-function mensagemDoProblema(
-  problema: RecusaDoComando['problema'] | undefined,
-  alternativa: string,
-): string {
-  return problema?.detail || problema?.title || alternativa;
+function textoDoProblema(problema: ProblemDetails): string {
+  // Falta de resposta e falha do servidor seguem a regra única; abaixo de 500 o detalhe
+  // da raiz é a explicação que sobra, porque a tela nem sempre mostra todas as causas.
+  if (ehFalhaDoCliente(problema) || ehFalhaDoServidor(problema.status)) {
+    return motivoDaRecusa(problema);
+  }
+  return problema.detail?.trim() || problema.title;
 }

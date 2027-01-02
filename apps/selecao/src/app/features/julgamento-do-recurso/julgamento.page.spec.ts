@@ -362,7 +362,7 @@ describe('JulgamentoPage', () => {
     if (status === 403 || status === 404) {
       expect(host().querySelector('button')).toBeNull();
     } else {
-      expect(texto()).toContain('Mensagem da API');
+      expect(texto()).toContain(status === 503 ? 'Falha' : 'Mensagem da API');
       host().querySelector('button')?.click();
       await propagar();
       http.expectOne(URL).flush(JULGAMENTO);

@@ -9,7 +9,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { useApiConsulta, type ApiResult } from '@uniplus/shared-core/http';
+import { useApiConsulta, type ApiResult, motivoDaRecusa } from '@uniplus/shared-core/http';
 import {
   SELECAO_BASE_PATH,
   conteudoDoRecursoRequest,
@@ -115,9 +115,7 @@ export class ConteudoDoRecursoComponent {
     if (problema?.status === 403) return 'Sem permissão para consultar o conteúdo do recurso.';
     if (problema?.status === 404) return 'Conteúdo do recurso não encontrado ou sem acesso.';
     if (problema)
-      return (
-        problema.detail || problema.title || 'Não foi possível consultar o conteúdo do recurso.'
-      );
+      return motivoDaRecusa(problema) || 'Não foi possível consultar o conteúdo do recurso.';
     return this.consulta.error() ? 'Não foi possível consultar o conteúdo do recurso.' : null;
   });
   protected readonly leitura = acompanharLeitura({
