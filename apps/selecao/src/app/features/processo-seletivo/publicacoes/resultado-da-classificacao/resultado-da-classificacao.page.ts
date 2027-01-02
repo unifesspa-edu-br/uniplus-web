@@ -81,6 +81,7 @@ export class ResultadoDaClassificacaoPage {
   );
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly avisoDaRecusa = viewChild<ElementRef<HTMLElement>>('recusa');
+  private readonly arquivos = viewChild(ArquivosParaAssinarComponent, { read: ElementRef });
   private readonly registro = computed(() => `${this.id()}|${this.produtoId()}`);
   protected readonly leitura = acompanharLeitura({
     falha: this.situacao.falhaDaConferencia,
@@ -114,6 +115,19 @@ export class ResultadoDaClassificacaoPage {
         void this.itemLido.abrir(item);
       });
     });
+  }
+
+  /**
+   * A API recusou o envio do assinado pelo documento inteiro: a conferência ficou para trás. Se os
+   * arquivos saírem com o foco, ele vai ao título do documento.
+   */
+  protected async conferirDepoisDaRecusa(): Promise<void> {
+    await this.situacao.reconferir();
+    if (this.documentoComArquivos()) return;
+    const { activeElement, body } = document;
+    const nosArquivos = this.arquivos()?.nativeElement.contains(activeElement);
+    if (activeElement === body || nosArquivos)
+      document.getElementById('resultado-documento-titulo')?.focus();
   }
 
   /** O título da conferência; sem ela, o da página. */

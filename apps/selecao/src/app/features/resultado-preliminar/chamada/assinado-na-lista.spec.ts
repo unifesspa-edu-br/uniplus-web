@@ -22,6 +22,7 @@ import {
 import {
   ARQUIVO_DA_LISTA,
   DOCUMENTO,
+  DOCUMENTOS,
   abrirConferencia,
   areaDaConferencia,
   comLista,
@@ -69,13 +70,27 @@ const assinada = (extra: Partial<DocumentoDoResultadoDto> = {}) =>
     extra,
   );
 
-const recusa = (status: number, title: string) => ({
+const recusa = (status: number, title: string, code = 'uniplus.concorrencia.conflito') => ({
   type: 'about:blank',
   title,
   status,
-  code: 'uniplus.selecao.documento_do_resultado.documento_desatualizado',
+  code,
   traceId: 't',
 });
+const DO_DOCUMENTO = 'uniplus.selecao.documento_do_resultado';
+const velha = () =>
+  recusa(422, 'Documento do resultado desatualizado', `${DO_DOCUMENTO}.documento_desatualizado`);
+const publicada = () =>
+  recusa(409, 'Resultado já publicado', `${DO_DOCUMENTO}.resultado_ja_publicado`);
+const HOUVE_MUDANCA = 'Houve mudança nas avaliações depois do fechamento.';
+const PUBLICADO = 'O resultado foi publicado. Não é mais possível enviar o PDF assinado.';
+const JA_PUBLICADO = [
+  {
+    codigo: 'uniplus.selecao.ato_do_processo.produto_ja_publicado',
+    mensagem: 'O resultado desta chamada já foi publicado.',
+  },
+];
+const tituloDosArquivos = () => document.getElementById('resultado-arquivos-titulo');
 
 const campo = (tela: TelaDoResultado) =>
   tela.raiz().querySelector<HTMLInputElement>('input[type="file"]');
@@ -93,6 +108,13 @@ async function escolherEEnviar(tela: TelaDoResultado): Promise<void> {
   alvo.dispatchEvent(new Event('change'));
   await tela.atualizar();
   await tela.clicar(ENVIAR);
+}
+
+/** O que a tela relê depois de uma recusa que vale para a lista inteira. */
+async function relerDepoisDaRecusa(tela: TelaDoResultado): Promise<void> {
+  await tela.responder(CONFERENCIA, comLista(listaCom()));
+  for (const pedido of tela.pedidos(DOCUMENTO)) pedido.flush(listaCom());
+  await tela.atualizar();
 }
 
 /** Leva o envio até a confirmação, ainda sem resposta. */
@@ -126,18 +148,103 @@ describe('Lista da chamada: enviar o PDF assinado', () => {
     transferencia();
 
     await enviarAteAConfirmacao(tela);
-    await tela.responder(CONFIRMACAO, recusa(422, 'A lista mudou.'), { status: 422 });
+    await tela.responder(CONFIRMACAO, recusa(409, 'O processo mudou.'), { status: 409 });
     await tela.responder(DOCUMENTO, listaCom());
 
     const junto = tela.raiz().querySelector('sel-assinado-da-parte ui-recusa-do-campo');
-    expect(junto?.textContent).toContain('A lista mudou.');
+    expect(junto?.textContent).toContain('O processo mudou.');
     expect(document.activeElement).toBe(campo(tela));
     await tela.clicar(ENVIAR);
     await tela.responder(ASSINADO, destino(), { status: 201 });
     await tela.responder(CONFIRMACAO, confirmado());
     await tela.responder(DOCUMENTO, assinada());
-    expect(tela.texto()).not.toContain('A lista mudou.');
+    expect(tela.texto()).not.toContain('O processo mudou.');
   });
+
+  it('com a lista recusada como desatualizada, retira os arquivos até fechar outra', async () => {
+    const tela = await abrirConferencia(comLista(listaCom()));
+    transferencia();
+    await escolherEEnviar(tela);
+    campo(tela)?.focus();
+
+    await tela.responder(ASSINADO, velha(), { status: 422 });
+    await relerDepoisDaRecusa(tela);
+
+    expect(tela.texto()).toContain(HOUVE_MUDANCA);
+    expect(campo(tela)).toBeNull();
+    expect(tela.botao(`Baixar ${ARQUIVO_DA_LISTA.nome}`)).toBeUndefined();
+    expect(document.activeElement).toBe(tituloDaLista());
+
+    const nova = () => listaCom({}, { id: 'lista-2' });
+    await tela.clicar('Fechar a lista de novo');
+    await tela.responder(DOCUMENTOS, nova(), { status: 202 });
+    await tela.responder(CONFERENCIA, comLista(nova()));
+    await tela.responder(`${DOCUMENTOS}/lista-2`, nova());
+
+    expect(tela.texto()).not.toContain(HOUVE_MUDANCA);
+    await escolherEEnviar(tela);
+    const doNovo = tela.api.expectOne(ASSINADO.replace('lista-1', 'lista-2'));
+    expect(doNovo.request.method).toBe('POST');
+  });
+
+  it('a recusa tardia não tira o foco de um controle da seção que continua na tela', async () => {
+    const tela = await abrirConferencia(comLista(listaCom()));
+    transferencia();
+    await escolherEEnviar(tela);
+    const secao = tela.raiz().querySelector('sel-lista-da-chamada');
+    const queFica = secao?.appendChild(document.createElement('button'));
+    queFica?.focus();
+
+    await tela.responder(ASSINADO, velha(), { status: 422 });
+    await relerDepoisDaRecusa(tela);
+
+    expect(campo(tela)).toBeNull();
+    expect(document.activeElement).toBe(queFica);
+  });
+
+  it('a recusa por lista desatualizada na confirmação também retira o envio', async () => {
+    const tela = await abrirConferencia(comLista(listaCom()));
+    transferencia();
+    await enviarAteAConfirmacao(tela);
+
+    await tela.responder(CONFIRMACAO, velha(), { status: 422 });
+    await relerDepoisDaRecusa(tela);
+
+    expect(tela.texto()).toContain(HOUVE_MUDANCA);
+    expect(campo(tela)).toBeNull();
+  });
+
+  it('recusado porque o resultado já saiu, não oferece mais envio e avisa', async () => {
+    const tela = await abrirConferencia(comLista(listaCom()));
+    transferencia();
+    await escolherEEnviar(tela);
+    campo(tela)?.focus();
+
+    await tela.responder(ASSINADO, publicada(), { status: 409 });
+    await relerDepoisDaRecusa(tela);
+
+    expect(campo(tela)).toBeNull();
+    expect(tela.texto()).toContain(PUBLICADO);
+    expect(document.activeElement).toBe(tituloDosArquivos());
+  });
+
+  for (const [onde, focar, destinoDoFoco] of [
+    ['no envio, leva o foco ao título', (tela: TelaDoResultado) => campo(tela), tituloDosArquivos],
+    ['fora dos arquivos, não o move', () => tituloDaLista(), tituloDaLista],
+  ] as const) {
+    it(`publicado por outra pessoa com o foco ${onde}`, async () => {
+      const tela = await abrirConferencia(comLista(listaCom()));
+      focar(tela)?.focus();
+
+      await tela.clicar('Conferir de novo');
+      await tela.responder(CONFERENCIA, comLista(listaCom(), { impedimentos: JA_PUBLICADO }));
+      await tela.responder(DOCUMENTO, listaCom());
+      await tela.responder(PESSOAS, []);
+
+      expect(tela.texto().split(PUBLICADO)).toHaveLength(2);
+      expect(document.activeElement).toBe(destinoDoFoco());
+    });
+  }
 
   it('abre o assinado pelo endereço que a API dá na hora', async () => {
     const baixar = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => void 0);
@@ -167,18 +274,13 @@ describe('Lista da chamada: enviar o PDF assinado', () => {
     expect(tela.botao(ABRIR)).toBeUndefined();
   });
 
-  it('com o resultado já publicado, não oferece envio', async () => {
-    const impedimentos = [
-      {
-        codigo: 'uniplus.selecao.ato_do_processo.produto_ja_publicado',
-        mensagem: 'O resultado desta chamada já foi publicado.',
-      },
-    ];
-    const tela = await abrirConferencia(comLista(assinada(), { impedimentos }));
+  it('com o resultado já publicado, não oferece envio nem anuncia mudança', async () => {
+    const tela = await abrirConferencia(comLista(assinada(), { impedimentos: JA_PUBLICADO }));
 
     expect(campo(tela)).toBeNull();
     expect(tela.botao(ENVIAR)).toBeUndefined();
     expect(tela.texto()).toContain('Arquivos do resultado');
+    expect(tela.texto()).not.toContain(PUBLICADO);
   });
 
   it('a releitura da mesma chamada mantém o envio em andamento, o arquivo e o foco', async () => {
@@ -228,7 +330,7 @@ describe('Lista da chamada: enviar o PDF assinado', () => {
     transferencia();
     await escolherEEnviar(tela);
 
-    await tela.responder(ASSINADO, recusa(422, 'A lista mudou.'), { status: 422 });
+    await tela.responder(ASSINADO, recusa(409, 'O processo mudou.'), { status: 409 });
     await tela.responder(DOCUMENTO, lista(SUBSTITUIDO));
 
     expect(tela.texto()).toContain('Há uma lista mais recente.');

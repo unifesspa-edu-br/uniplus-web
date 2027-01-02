@@ -1,3 +1,5 @@
+import { Injector, afterNextRender } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StatusArquivoEnviadoCodigo } from '@uniplus/shared-data/selecao';
 import { EnvioDoAssinado } from '../documento-gerado/envio-do-assinado.service';
@@ -127,6 +129,22 @@ describe('Arquivos assinados na tela', () => {
       .flush({ ...documento, id: 'documento-2', contaPodeAbrirArquivos: false });
     await tela.estabilizar();
     expect(abrir).toHaveBeenCalledTimes(3);
+  });
+
+  it('publicado, não tira o foco que foi a outro lugar antes do retorno', async () => {
+    const pdf = { ...arquivo(1), assinado: null, assinadoConfirmado: null };
+    await tela.abrir(documentoCom({ arquivos: [pdf] }));
+    const outro = document.body.appendChild(document.createElement('button'));
+    tela.host().querySelector<HTMLInputElement>('input[type="file"]')?.focus();
+    // A fase `earlyRead` corre depois de desenhar e antes do retorno do componente.
+    afterNextRender({ earlyRead: () => outro.focus() }, { injector: TestBed.inject(Injector) });
+
+    tela.fixture.componentRef.setInput('publicado', true);
+    await tela.estabilizar();
+
+    expect(tela.host().querySelector('input[type="file"]')).toBeNull();
+    expect(document.activeElement).toBe(outro);
+    outro.remove();
   });
 
   it('abre o assinado confirmado pelo acesso da API', async () => {

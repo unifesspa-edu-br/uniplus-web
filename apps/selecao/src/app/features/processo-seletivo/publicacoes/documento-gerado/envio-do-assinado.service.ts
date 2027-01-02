@@ -39,6 +39,15 @@ const SITUACOES_CONCLUSIVAS = [
 /** No item do edital, o envio só é oferecido a quem abre os arquivos; na chamada, a quem vê a lista. */
 export const envioExigeAbrir = (origem: OrigemDoDocumento): boolean => !('chamadaId' in origem);
 
+/** A recusa de um envio que vale para o documento inteiro, e não só para o arquivo enviado. */
+export type FimDoEnvio = 'documento-desatualizado' | 'resultado-publicado';
+
+const RECUSA_DO_DOCUMENTO = 'uniplus.selecao.documento_do_resultado.';
+const FINS_DO_ENVIO: ReadonlyMap<string, FimDoEnvio> = new Map([
+  [`${RECUSA_DO_DOCUMENTO}documento_desatualizado`, 'documento-desatualizado'],
+  [`${RECUSA_DO_DOCUMENTO}resultado_ja_publicado`, 'resultado-publicado'],
+]);
+
 export interface EstadoDoAssinado extends EstadoDoEnvio {
   readonly recusa?: ProblemDetails;
   readonly outroEnvioRegistrado?: boolean;
@@ -67,9 +76,12 @@ export class EnvioDoAssinado {
   private readonly atual = signal<DocumentoDoResultadoDto | null>(null);
   private readonly estadoAtual = signal<ReadonlyMap<string, EstadoDoAssinado>>(new Map());
   private readonly semAcesso = signal<ApiFailure | null>(null);
+  private readonly fim = signal<{ readonly motivo: FimDoEnvio } | null>(null);
   readonly documento = this.atual.asReadonly();
   /** A consulta do documento recusada com 403 ou 404. */
   readonly acessoRecusado = this.semAcesso.asReadonly();
+  /** Um objeto novo a cada recusa, para a mesma recusa repetida também avisar. */
+  readonly envioEncerrado = this.fim.asReadonly();
   readonly estado = this.estadoAtual.asReadonly();
   readonly parouDeAcompanhar = this.releitura.parou;
 
@@ -87,6 +99,7 @@ export class EnvioDoAssinado {
     this.documentoRecebido = documento;
     this.atual.set(documento);
     this.semAcesso.set(null);
+    this.fim.set(null);
     this.descartarEnvios();
     this.acompanhar(documento);
   }
@@ -145,6 +158,8 @@ export class EnvioDoAssinado {
 
   private explicarRecusa(arquivoId: string, problema: ProblemDetails): string {
     this.atualizarEstado(arquivoId, { recusa: problema });
+    const motivo = FINS_DO_ENVIO.get(problema.code);
+    if (motivo) this.fim.set({ motivo });
     return this.problemas.resolve(problema).title;
   }
 

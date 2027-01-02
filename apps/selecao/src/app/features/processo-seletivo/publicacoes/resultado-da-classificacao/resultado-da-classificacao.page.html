@@ -53,6 +53,7 @@
   [documento]="documento"
   [publicado]="publicado()"
   [podeBaixar]="dados.contaPodeAbrirArquivos && documento.contaPodeAbrirArquivos"
+  (envioEncerrado)="conferirDepoisDaRecusa()"
 />
 } } } @else if (situacao.conferindo()) {
 <p [uiIndicadorDaLeitura]="leitura">

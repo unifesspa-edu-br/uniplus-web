@@ -31,6 +31,7 @@
   }
 
   <p [id]="idDoAndamento" role="status">{{ andamento() }}</p>
+  <p role="status">{{ avisoDaPublicacao() }}</p>
 
   @if (acesso() && sequenciaInterrompida(); as parada) {
     <div #avisoDaSequencia tabindex="-1">
