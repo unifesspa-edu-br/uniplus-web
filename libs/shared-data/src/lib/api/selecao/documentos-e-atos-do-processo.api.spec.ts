@@ -196,6 +196,21 @@ describe('DocumentosEAtosDoProcessoApi', () => {
 
     expect(isApiOk(await promise)).toBe(true);
   });
+  it('obterConferenciaDaChamada() lê a conferência pelo vendor MIME do resultado preliminar', async () => {
+    const chamada = { processoId: ID, faseId: 'fase', chamadaId: 'chamada', produtoId: 'produto' };
+    const promise = firstValueFrom(api.obterConferenciaDaChamada(chamada));
+    const req = controller.expectOne(
+      `${BASE}/api/selecao/processos-seletivos/${ID}/fases/fase/chamadas/chamada/produtos/produto/resultado-preliminar`,
+    );
+
+    expect(req.request.method).toBe('GET');
+    expect(req.request.headers.get('Accept')).toBe(
+      buildVendorMimeAccept('resultado-preliminar-da-chamada', 1),
+    );
+    req.flush({ ciclo: 1, impedimentos: [] });
+
+    expect(isApiOk(await promise)).toBe(true);
+  });
   it('publicarProdutoPrevisto() posta no item, com a chave de idempotência, e devolve o ato aceito', async () => {
     const request = {
       numero: '01/2026',
