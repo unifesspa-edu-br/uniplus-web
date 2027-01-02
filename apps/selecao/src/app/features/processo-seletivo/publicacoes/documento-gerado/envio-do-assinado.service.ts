@@ -19,7 +19,7 @@ import {
   StatusArquivoEnviadoCodigo,
   type ArquivoGeradoDoResultado,
   type DocumentoDoResultadoDto,
-  type ItemDoResultado,
+  type OrigemDoDocumento,
 } from '@uniplus/shared-data/selecao';
 import { firstValueFrom } from 'rxjs';
 import { PedidosDoAssinado } from './pedidos-do-assinado';
@@ -54,7 +54,7 @@ export class EnvioDoAssinado {
   );
   private geracao = 0;
   private leitura = 0;
-  private item: ItemDoResultado | null = null;
+  private origem: OrigemDoDocumento | null = null;
   private documentoId: string | null = null;
   private documentoRecebido: DocumentoDoResultadoDto | null = null;
   private readonly envios = new Map<string, EnvioDeArquivo>();
@@ -72,10 +72,10 @@ export class EnvioDoAssinado {
     });
   }
 
-  abrir(item: ItemDoResultado, documento: DocumentoDoResultadoDto): void {
+  abrir(origem: OrigemDoDocumento, documento: DocumentoDoResultadoDto): void {
     this.geracao++;
     this.releitura.parar();
-    this.item = item;
+    this.origem = origem;
     this.documentoId = documento.id;
     this.documentoRecebido = documento;
     this.atual.set(documento);
@@ -94,14 +94,14 @@ export class EnvioDoAssinado {
 
   async enviar(arquivoId: string, arquivo: File): Promise<void> {
     const documento = this.atual();
-    const item = this.item;
-    if (!documento || !item || !this.podeEnviar(documento, arquivoId)) return;
+    const origem = this.origem;
+    if (!documento || !origem || !this.podeEnviar(documento, arquivoId)) return;
     this.estadoAtual.update((estados) =>
       new Map(estados).set(arquivoId, { fase: 'iniciando', progress: 0 }),
     );
     this.envios.set(
       arquivoId,
-      this.prepararEnvio({ item, documentoId: documento.id, arquivoId }, arquivo),
+      this.prepararEnvio({ origem, documentoId: documento.id, arquivoId }, arquivo),
     );
     await this.retomar(arquivoId);
   }
@@ -173,12 +173,12 @@ export class EnvioDoAssinado {
   }
 
   async reler(): Promise<void> {
-    const item = this.item;
+    const origem = this.origem;
     const documentoId = this.documentoId;
-    if (!item || !documentoId) return;
+    if (!origem || !documentoId) return;
     const geracao = this.geracao;
     const leitura = ++this.leitura;
-    const resposta = await firstValueFrom(this.documentos.consultar(item, documentoId));
+    const resposta = await firstValueFrom(this.documentos.consultar(origem, documentoId));
     if (geracao !== this.geracao || leitura !== this.leitura) return;
     if (!isApiOk(resposta)) return this.falharLeitura(resposta.problem.status);
     this.atual.set(resposta.data);

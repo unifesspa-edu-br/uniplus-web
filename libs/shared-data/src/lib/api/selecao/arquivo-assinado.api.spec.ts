@@ -11,12 +11,18 @@ import { StatusArquivoEnviadoCodigo } from './schema';
 import { SELECAO_BASE_PATH } from './tokens';
 
 const gerado = {
-  item: { processoSeletivoId: 'p', produtoId: 'produto' },
+  origem: { processoSeletivoId: 'p', produtoId: 'produto' },
   documentoId: 'd',
   arquivoId: 'a',
 };
 const url =
   '/api/selecao/processos-seletivos/p/produtos-previstos/produto/documentos-do-resultado/d/arquivos/a/assinado';
+const daChamada = {
+  ...gerado,
+  origem: { processoId: 'p', faseId: 'f', chamadaId: 'c', produtoId: 'produto' },
+};
+const urlDaChamada =
+  '/api/selecao/processos-seletivos/p/fases/f/chamadas/c/produtos/produto/resultado-preliminar/documentos-do-resultado/d/arquivos/a/assinado';
 const envio: EnvioDoAssinadoIniciadoDto = {
   id: 's',
   urlUpload: 'https://arquivos.exemplo/envio',
@@ -67,6 +73,18 @@ describe('ArquivoAssinadoApi', () => {
     expect(pedido.request.headers.get('Idempotency-Key')).toBe('chave');
     pedido.flush(assinado);
     expect(await resposta).toMatchObject({ data: assinado });
+  });
+
+  it('inicia, confirma e abre o assinado da lista abaixo do endereço da chamada', () => {
+    api.iniciar(daChamada, withIdempotencyKey('inicio')).subscribe();
+    api.confirmar(daChamada, 's', '"etag"', withIdempotencyKey('confirmacao')).subscribe();
+    api.acessar(daChamada, 's').subscribe();
+
+    const pedidos = [urlDaChamada, `${urlDaChamada}/s/confirmacao`, `${urlDaChamada}/s/acesso`].map(
+      (endereco) => http.expectOne(endereco).request.method,
+    );
+
+    expect(pedidos).toEqual(['POST', 'POST', 'GET']);
   });
 
   it('pede o acesso temporário', async () => {

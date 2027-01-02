@@ -21,6 +21,18 @@ export interface ItemDoResultado {
 /** De onde sai o documento: o item do edital ou a chamada. */
 export type OrigemDoDocumento = ItemDoResultado | ChamadaDoResultado;
 
+/** O endereço do que fica abaixo da origem do documento. */
+export function rotaDaOrigem(
+  basePath: string,
+  origem: OrigemDoDocumento,
+  ...segmentos: readonly string[]
+): string {
+  if ('chamadaId' in origem) return rotaDoResultado(basePath, origem, ...segmentos);
+  const { processoSeletivoId, produtoId } = origem;
+  const doItem = ['produtos-previstos', produtoId, ...segmentos];
+  return rotasDoProcesso(basePath).doProcesso(processoSeletivoId, ...doItem);
+}
+
 /** Cliente do documento do resultado, gerado pelo sistema, e do que impede publicar o do item. */
 @Injectable({ providedIn: 'root' })
 export class DocumentoDoResultadoApi {
@@ -30,7 +42,7 @@ export class DocumentoDoResultadoApi {
   /** Leitura demorada, que relê as inscrições: só ao abrir a tela ou a pedido da pessoa. */
   consultarImpedimentos(item: ItemDoResultado): Observable<ApiResult<ImpedimentosDaPublicacaoDto>> {
     return this.http.get<ApiResult<ImpedimentosDaPublicacaoDto>>(
-      this.daOrigem(item, 'impedimentos-da-publicacao'),
+      rotaDaOrigem(this.basePath, item, 'impedimentos-da-publicacao'),
       { context: withVendorMime('impedimentos-da-publicacao-do-resultado', 1) },
     );
   }
@@ -41,7 +53,7 @@ export class DocumentoDoResultadoApi {
     contexto: HttpContext,
   ): Observable<ApiResult<DocumentoDoResultadoDto>> {
     return this.http.post<ApiResult<DocumentoDoResultadoDto>>(
-      this.daOrigem(origem, 'documentos-do-resultado'),
+      rotaDaOrigem(this.basePath, origem, 'documentos-do-resultado'),
       null,
       { context: withVendorMime('documento-do-resultado', 1, contexto) },
     );
@@ -52,7 +64,7 @@ export class DocumentoDoResultadoApi {
     documentoId: string,
   ): Observable<ApiResult<DocumentoDoResultadoDto>> {
     return this.http.get<ApiResult<DocumentoDoResultadoDto>>(
-      this.daOrigem(origem, 'documentos-do-resultado', documentoId),
+      rotaDaOrigem(this.basePath, origem, 'documentos-do-resultado', documentoId),
       { context: withVendorMime('documento-do-resultado', 1) },
     );
   }
@@ -64,17 +76,10 @@ export class DocumentoDoResultadoApi {
   ): Observable<ApiResult<AcessoDocumentoAPublicarDto>> {
     const caminho = ['documentos-do-resultado', documentoId, 'arquivos', arquivoId, 'acesso'];
     return this.http.get<ApiResult<AcessoDocumentoAPublicarDto>>(
-      this.daOrigem(origem, ...caminho),
+      rotaDaOrigem(this.basePath, origem, ...caminho),
       {
         context: withVendorMime('acesso-documento-a-publicar', 1),
       },
     );
-  }
-
-  private daOrigem(origem: OrigemDoDocumento, ...segmentos: readonly string[]): string {
-    if ('chamadaId' in origem) return rotaDoResultado(this.basePath, origem, ...segmentos);
-    const { processoSeletivoId, produtoId } = origem;
-    const doItem = ['produtos-previstos', produtoId, ...segmentos];
-    return rotasDoProcesso(this.basePath).doProcesso(processoSeletivoId, ...doItem);
   }
 }

@@ -148,6 +148,7 @@ export {
 } from './documentos-da-fase-a-publicar.api';
 export {
   DocumentoDoResultadoApi,
+  rotaDaOrigem,
   type ItemDoResultado,
   type OrigemDoDocumento,
 } from './documento-do-resultado.api';

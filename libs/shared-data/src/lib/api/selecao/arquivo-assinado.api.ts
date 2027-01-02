@@ -3,13 +3,12 @@ import { Injectable, inject } from '@angular/core';
 import { type ApiResult, withVendorMime } from '@uniplus/shared-core/http';
 import type { Observable } from 'rxjs';
 import type { ArquivoAssinadoDto, EnvioDoAssinadoIniciadoDto } from './arquivo-assinado.contrato';
-import type { ItemDoResultado } from './documento-do-resultado.api';
+import { rotaDaOrigem, type OrigemDoDocumento } from './documento-do-resultado.api';
 import type { AcessoDocumentoAPublicarDto } from './processos-seletivos.contrato';
-import { rotasDoProcesso } from './rotas-do-processo';
 import { SELECAO_BASE_PATH } from './tokens';
 
 export interface ArquivoGeradoDoResultado {
-  readonly item: ItemDoResultado;
+  readonly origem: OrigemDoDocumento;
   readonly documentoId: string;
   readonly arquivoId: string;
 }
@@ -17,7 +16,7 @@ export interface ArquivoGeradoDoResultado {
 @Injectable({ providedIn: 'root' })
 export class ArquivoAssinadoApi {
   private readonly http = inject(HttpClient);
-  private readonly rotas = rotasDoProcesso(inject(SELECAO_BASE_PATH));
+  private readonly basePath = inject(SELECAO_BASE_PATH);
 
   iniciar(
     gerado: ArquivoGeradoDoResultado,
@@ -58,11 +57,10 @@ export class ArquivoAssinadoApi {
   }
 
   private endereco(gerado: ArquivoGeradoDoResultado, ...segmentos: string[]): string {
-    const { item, documentoId, arquivoId } = gerado;
-    return this.rotas.doProcesso(
-      item.processoSeletivoId,
-      'produtos-previstos',
-      item.produtoId,
+    const { origem, documentoId, arquivoId } = gerado;
+    return rotaDaOrigem(
+      this.basePath,
+      origem,
       'documentos-do-resultado',
       documentoId,
       'arquivos',
