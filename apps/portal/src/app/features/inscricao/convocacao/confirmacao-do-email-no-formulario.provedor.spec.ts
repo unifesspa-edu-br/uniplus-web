@@ -7,6 +7,7 @@ import { type ConfirmacaoDoEmailDto, ConvocacoesApi } from '@uniplus/shared-data
 import { ConfirmacaoDoEmailNoFormularioProvedor } from './confirmacao-do-email-no-formulario.provedor';
 import { ConfirmacaoDoEmail } from './confirmacao-do-email';
 import { ContagemDaConfirmacaoDoEmail } from './contagem-da-confirmacao-do-email';
+import { MANUAL_DA_CONTA_GMAIL } from './manual-da-conta-gmail';
 
 const formulario = { processoSeletivoId: '1', convocacaoId: '2', formularioCodigo: 'A' };
 const cabecalhos = new HttpHeaders();
@@ -173,6 +174,8 @@ describe('Confirmação do e-mail no formulário', () => {
     expect(provedor.segundosParaNovoCodigo()).toBe(30);
     expect(provedor.segundosParaVencer()).toBe(contagem.segundosParaVencer());
     expect(provedor.anuncio()).toBe(contagem.anuncio());
+    expect(provedor.manual()).toBe(MANUAL_DA_CONTA_GMAIL);
+    provedor.podeEditar.set(false);
     expect(provedor.manual()).toBeNull();
   });
 });

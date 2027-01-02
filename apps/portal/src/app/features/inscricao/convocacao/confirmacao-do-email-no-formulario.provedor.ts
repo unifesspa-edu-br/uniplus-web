@@ -8,6 +8,7 @@ import type { ConfirmacaoDoEmailNoFormulario } from '@uniplus/shared-inscricao/f
 import { ConfirmacaoDoEmail } from './confirmacao-do-email';
 import { ContagemDaConfirmacaoDoEmail } from './contagem-da-confirmacao-do-email';
 import { LeituraDaConvocacao } from './leitura-da-convocacao';
+import { MANUAL_DA_CONTA_GMAIL } from './manual-da-conta-gmail';
 
 @Injectable()
 export class ConfirmacaoDoEmailNoFormularioProvedor implements ConfirmacaoDoEmailNoFormulario {
@@ -29,7 +30,7 @@ export class ConfirmacaoDoEmailNoFormularioProvedor implements ConfirmacaoDoEmai
   readonly segundosParaVencer = this.contagem.segundosParaVencer;
   readonly segundosParaNovoCodigo = this.contagem.segundosParaNovoCodigo;
   readonly anuncio = this.contagem.anuncio;
-  readonly manual = signal<ReturnType<ConfirmacaoDoEmailNoFormulario['manual']>>(null);
+  readonly manual = computed(() => (this.podeEditar() ? MANUAL_DA_CONTA_GMAIL : null));
   readonly recusasDoPedido = computed(() => this.mensagens(this.estado.recusaDoPedido()));
   readonly recusasDaConfirmacao = computed(() => this.mensagens(this.estado.recusaDaConfirmacao()));
   readonly motivoParaNaoPedir = computed(() => {
