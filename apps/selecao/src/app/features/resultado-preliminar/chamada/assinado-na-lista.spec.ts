@@ -117,6 +117,12 @@ async function relerDepoisDaRecusa(tela: TelaDoResultado): Promise<void> {
   await tela.atualizar();
 }
 
+/** O assinado novo muda o que impede publicar: a tela relê a conferência, e a lista com ela. */
+async function relerAConferencia(tela: TelaDoResultado): Promise<void> {
+  await tela.responder(CONFERENCIA, comLista(assinada()));
+  await tela.responder(DOCUMENTO, assinada());
+}
+
 /** Leva o envio até a confirmação, ainda sem resposta. */
 async function enviarAteAConfirmacao(tela: TelaDoResultado): Promise<void> {
   await escolherEEnviar(tela);
@@ -136,11 +142,27 @@ describe('Lista da chamada: enviar o PDF assinado', () => {
     await enviarAteAConfirmacao(tela);
     await tela.responder(CONFIRMACAO, confirmado());
     await tela.responder(DOCUMENTO, assinada());
+    await relerAConferencia(tela);
 
     expect(transferir).toHaveBeenCalledOnce();
     expect(tela.texto()).toContain('Último envio: Confirmado');
     expect(tela.texto()).toContain(SUBSTITUI);
     expect(tela.botao(ABRIR)).toBeDefined();
+  });
+
+  it('confirmado o assinado e relida a conferência, o foco continua no botão de envio', async () => {
+    const tela = await abrirConferencia(comLista(listaCom()));
+    transferencia();
+    const enviar = tela.botao(ENVIAR);
+    enviar?.focus();
+
+    await enviarAteAConfirmacao(tela);
+    await tela.responder(CONFIRMACAO, confirmado());
+    await tela.responder(DOCUMENTO, assinada());
+    await relerAConferencia(tela);
+
+    expect(enviar).toBeDefined();
+    expect(document.activeElement).toBe(enviar);
   });
 
   it('mostra a recusa junto ao arquivo, leva o foco e permite tentar de novo', async () => {
@@ -158,6 +180,7 @@ describe('Lista da chamada: enviar o PDF assinado', () => {
     await tela.responder(ASSINADO, destino(), { status: 201 });
     await tela.responder(CONFIRMACAO, confirmado());
     await tela.responder(DOCUMENTO, assinada());
+    await relerAConferencia(tela);
     expect(tela.texto()).not.toContain('O processo mudou.');
   });
 
@@ -304,6 +327,7 @@ describe('Lista da chamada: enviar o PDF assinado', () => {
     expect(transferir).toHaveBeenCalledOnce();
     await tela.responder(CONFIRMACAO, confirmado());
     await tela.responder(DOCUMENTO, assinada());
+    await relerAConferencia(tela);
   });
 
   for (const [status, aviso] of [

@@ -15,6 +15,7 @@
   [leitura]="leituraDoDocumento"
   [parouDeAcompanhar]="gerado.parouDeAcompanhar()"
   [desatualizado]="desatualizada()"
+  [publicado]="publicado()"
   (gerar)="fechar()"
   (atualizar)="gerado.atualizarDocumento()"
 />
@@ -29,5 +30,6 @@
     (acessoRecusado)="acessoRecusado.emit($event)"
     (deixouDeTerArquivos)="mostrarSemArquivos($event)"
     (envioEncerrado)="encerrarEnvio($event)"
+    (assinadosMudaram)="respondido.emit()"
   />
 }

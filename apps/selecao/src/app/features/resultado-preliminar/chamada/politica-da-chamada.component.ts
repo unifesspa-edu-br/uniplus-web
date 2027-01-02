@@ -38,7 +38,7 @@ export class PoliticaDaChamadaComponent {
     this.recurso,
     () => this.elemento.nativeElement,
   );
-  protected readonly divulgacao = computed(() => {
+  readonly divulgacao = computed(() => {
     const resposta = this.recurso.value();
     return resposta?.ok ? politicaParaConfirmar(this.politica(), resposta.data) : null;
   });

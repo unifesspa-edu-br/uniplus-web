@@ -92,6 +92,8 @@ export class ArquivosParaAssinarComponent {
   readonly deixouDeTerArquivos = output<DocumentoDoResultadoDto>();
   /** A API recusou um envio por algo que vale para o documento inteiro. */
   readonly envioEncerrado = output<FimDoEnvio>();
+  /** O conjunto de assinados confirmados do documento mudou desde a leitura anterior. */
+  readonly assinadosMudaram = output<void>();
 
   private readonly secao = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injetor = inject(Injector);
@@ -161,6 +163,7 @@ export class ArquivosParaAssinarComponent {
     this.acompanharDocumento();
     this.acompanharAtualizacoes();
     this.avisarQuemUsa();
+    this.avisarDosAssinados();
     this.manterOFocoNaPublicacao();
     focarAoAparecer(this.avisoDaSequencia);
     focarAoAparecer(this.avisoDoArquivo);
@@ -202,6 +205,19 @@ export class ArquivosParaAssinarComponent {
     effect(() => {
       const fim = this.envio.envioEncerrado();
       if (fim) untracked(() => this.envioEncerrado.emit(fim.motivo));
+    });
+  }
+
+  /** A primeira leitura de um documento só registra o que já estava confirmado. */
+  private avisarDosAssinados(): void {
+    let anterior: { readonly id: string; readonly assinados: string } | null = null;
+    effect(() => {
+      const documento = this.envio.documento();
+      if (!documento) return;
+      const assinados = documento.arquivos.map((a) => a.assinadoConfirmado?.id ?? '').join('|');
+      const mudou = anterior?.id === documento.id && anterior.assinados !== assinados;
+      anterior = { id: documento.id, assinados };
+      if (mudou) untracked(() => this.assinadosMudaram.emit());
     });
   }
 
