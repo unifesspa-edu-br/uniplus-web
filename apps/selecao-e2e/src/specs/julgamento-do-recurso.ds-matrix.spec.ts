@@ -172,6 +172,8 @@ test.describe('Julgamento do recurso — matriz DS', () => {
     await chegarComTab(page, confirmar);
     await page.keyboard.press('Enter');
     await expect.poll(() => servidor.voto).toBe('DESFAVORAVEL');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('Meu voto')).toBeVisible();
     expect(await transbordo(page)).toBe(false);
     expect(identificadoresDe(await runAxeWcagAA(page))).toEqual([]);
   });

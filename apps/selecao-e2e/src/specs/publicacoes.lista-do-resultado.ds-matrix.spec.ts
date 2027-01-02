@@ -121,10 +121,12 @@ async function solicitarPublicacao(page: Page): Promise<void> {
 }
 
 async function confirmarPublicacao(page: Page): Promise<void> {
-  const confirmar = page
-    .getByRole('dialog', { name: 'Publicar o documento?' })
-    .getByRole('button', { name: 'Publicar', exact: true });
-  await confirmar.focus();
+  const dialogo = page.getByRole('dialog', { name: 'Publicar o documento?' });
+  const confirmar = dialogo.getByRole('button', { name: 'Publicar', exact: true });
+  await expect(dialogo.getByRole('button', { name: 'Fechar' })).toBeFocused();
+  await expect(confirmar).toBeEnabled();
+  await tabularAte(page, confirmar);
+  await expect(confirmar).toBeFocused();
   await page.keyboard.press('Enter');
 }
 
