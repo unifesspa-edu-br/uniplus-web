@@ -3,6 +3,9 @@ import {
   type CadastroDaBancaDto,
   type ResumoDosCadastrosDaBancaDto,
 } from '@uniplus/shared-data/selecao';
+import { hojeNoFusoInstitucional } from '@uniplus/shared-utils';
+
+import type { PessoaDasPreAnalises } from './devolucao-da-pre-analise/pessoa-das-pre-analises';
 
 import { impedimentoParaAssumir } from './regras-para-assumir';
 import { podeConduzir, type TrabalhoDaBanca } from './trabalho-da-banca';
@@ -20,6 +23,8 @@ export interface LinhaDoCadastro {
   readonly marcavel: boolean;
   /** Quem está com o cadastro o abre; quem conduz a banca, ou vota nela, abre qualquer um. */
   readonly podeAbrir: boolean;
+  /** O que o link das pré-análises leva à página delas; nulo quando a linha não o oferece. */
+  readonly preAnalises: PessoaDasPreAnalises | null;
   /** Como o botão e as mensagens citam o cadastro: a pessoa, a modalidade e a chamada. */
   readonly descricao: string;
   readonly modalidadeEChamada: string;
@@ -54,6 +59,7 @@ export function linhaDoCadastro(
     reenvioParaRever: cadastro.temReenvioParaRever === true,
     marcavel: ehMarcavel(cadastro),
     podeAbrir: podeAbrirOCadastro(cadastro, leitura),
+    preAnalises: preAnalisesDaLinha(cadastro, leitura),
     impedimento: disponivel ? impedimentoParaAssumir(cadastro.chamada.id, leitura) : null,
   };
 }
@@ -78,6 +84,21 @@ function podeAbrirOCadastro(
   { trabalho, resumo }: LeituraDaLinha,
 ): boolean {
   return !trabalho.seAssume || atribuidaAMim || podeConduzir(trabalho, resumo);
+}
+
+/**
+ * As pré-análises se devolvem com o envio aberto, quando o cadastro da análise ainda não abre: quem
+ * conduz a banca chega a elas pela lista até o dia em que a análise da chamada começa.
+ */
+function preAnalisesDaLinha(
+  cadastro: CadastroDaBancaDto,
+  { resumo, agora }: LeituraDaLinha,
+): PessoaDasPreAnalises | null {
+  if (resumo?.podeConduzir !== true) return null;
+  const comecaEm = resumo.chamadas.find(({ id }) => id === cadastro.chamada.id)?.analiseComecaEm;
+  if (!comecaEm || comecaEm <= hojeNoFusoInstitucional(agora)) return null;
+  const { descricao } = citacoesDoCadastro(cadastro);
+  return { avaliacaoId: cadastro.avaliacaoId, descricao };
 }
 
 function textosDoCadastro(cadastro: CadastroDaBancaDto, trabalho: TrabalhoDaBanca) {
