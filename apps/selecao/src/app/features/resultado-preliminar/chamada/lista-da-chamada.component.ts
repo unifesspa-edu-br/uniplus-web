@@ -77,7 +77,7 @@ export class ListaDaChamadaComponent {
     return this.conferencia().lista?.id === id && this.aponta(LISTA_DESATUALIZADA);
   });
   protected readonly publicado = computed(
-    () => this.publicadoSegundoOEnvio() || this.aponta(JA_PUBLICADO),
+    () => this.publicadoSegundoOEnvio() || !!this.conferencia().ato || this.aponta(JA_PUBLICADO),
   );
   protected readonly listaPronta = computed(() =>
     documentoComArquivos(this.gerado.documento(), this.desatualizada()),

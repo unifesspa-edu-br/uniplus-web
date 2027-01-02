@@ -24,7 +24,8 @@
 <p class="u-body-sm" id="conferencia-em-andamento">A conferência está em andamento.</p>
 } @else if (leitura.situacao() === 'falha' && conferencia()) {
 <p class="u-body-sm" id="conferencia-por-reler">
-  Os dados abaixo são da última leitura. Tente carregar de novo antes de fechar a lista.
+  Os dados abaixo são da última leitura. Tente carregar de novo antes de fechar a lista ou de
+  publicar.
 </p>
 }
 <p role="status" class="u-body-sm">{{ anuncio() }}</p>
@@ -42,7 +43,13 @@
     }
   </ui-lista-de-dados>
 
-  <sel-o-que-impede-publicar [impedimentos]="dados.impedimentos" />
+  <sel-publicacao-da-conferencia
+    [chamada]="chamada()"
+    [conferencia]="dados"
+    [politica]="divulgacao()"
+    [esperaDaConferencia]="esperaDaConferencia()"
+    (respondido)="relerDepoisDoPedido()"
+  />
   <sel-lista-da-chamada
     [chamada]="chamada()"
     [conferencia]="dados"

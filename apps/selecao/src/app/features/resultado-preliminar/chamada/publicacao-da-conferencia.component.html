@@ -1,0 +1,67 @@
+<p role="status">{{ anuncio() }}</p>
+
+@if (publicado()) {
+  <section aria-labelledby="publicacao-resultado-titulo">
+    <h2 #titulo id="publicacao-resultado-titulo" tabindex="-1" class="u-h4">Resultado publicado</h2>
+
+    @if (ato(); as publicacao) {
+      <ui-lista-de-dados variante="em-linha">
+        <ng-template uiDado rotulo="Ato" [valor]="rotuloDoAto(publicacao)" />
+        <ng-template
+          uiDado
+          rotulo="Data do ato"
+          [valor]="formatar(publicacao.dataDoAto, 'short')"
+        />
+        <ng-template
+          uiDado
+          rotulo="Publicado em"
+          [valor]="formatar(publicacao.publicadoEm, 'datetime')"
+        />
+        <ng-template uiDado rotulo="Prazo de recurso" [valor]="prazo()" />
+      </ui-lista-de-dados>
+      <sel-arquivos-do-ato
+        [ato]="publicacao"
+        [podeAbrir]="podeAbrir"
+        [abrindo]="abertura.abrindo()"
+        (abrir)="abrir($event)"
+      />
+      @if (abertura.erro(); as erro) {
+        <ui-alert variant="danger" heading="Não foi possível abrir o documento">{{
+          erro
+        }}</ui-alert>
+      }
+    } @else {
+      <p>Se o ato não aparecer aqui, use Conferir de novo.</p>
+    }
+  </section>
+} @else {
+  <sel-o-que-impede-publicar [impedimentos]="conferencia().impedimentos" />
+  @if (podePublicar()) {
+    <div>
+      <p>Ao publicar, envie o documento com o texto do resultado.</p>
+      @if (!modo()) {
+        <p id="publicacao-sem-dados">
+          Aguarde a leitura dos dados que o resultado pode divulgar, mais abaixo.
+        </p>
+      }
+      <button
+        type="button"
+        class="btn btn--primary"
+        [uiIndisponivelPeloMotivo]="motivoParaNaoPublicar()"
+        (click)="solicitar()"
+      >
+        Publicar resultado
+      </button>
+    </div>
+  }
+}
+
+@if (pediuParaPublicar()) {
+  <sel-publicar-documento
+    [processoId]="chamada().processoId"
+    [modo]="modo()"
+    [(aberto)]="aberto"
+    (publicado)="concluir()"
+    (naoPublicado)="respondido.emit()"
+  />
+}

@@ -98,7 +98,9 @@ test('sem resposta, avisa e repete o pedido com a mesma chave', async ({ page })
 test('a lista que ficou velha explica e oferece fechar de novo', async ({ page }) => {
   await abrirConferenciaComLista(page, { lista: LISTA_PRONTA, impedimentos: [LISTA_VELHA] });
 
-  await expect(page.getByText(/Feche a lista de novo e colha novas assinaturas/)).toBeVisible();
+  // A mesma orientação aparece no que impede publicar: aqui vale a do aviso da lista.
+  const daLista = page.locator('sel-lista-da-chamada');
+  await expect(daLista.getByText(/Feche a lista de novo e colha novas assinaturas/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Fechar a lista de novo' })).toBeVisible();
   await expect(baixar(page)).toHaveCount(0);
   await conferirTelaEmCadaLargura(page);

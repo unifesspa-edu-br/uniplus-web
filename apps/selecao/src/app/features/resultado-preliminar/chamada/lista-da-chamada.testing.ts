@@ -30,6 +30,8 @@ const ROTULOS = {
   [SUBSTITUIDO]: 'Substituído',
 };
 
+export const PRONTA = PRONTO;
+
 type Arquivo = DocumentoDoResultadoDto['arquivos'][number];
 
 export const ARQUIVO_DA_LISTA: Arquivo = {

@@ -34,9 +34,9 @@ import { nivelDoResultadoPreliminar } from '../trilha-do-resultado';
 import { BancasDoResultadoComponent } from './bancas-do-resultado.component';
 import { EnvioDosDocumentosComponent } from './envio-dos-documentos.component';
 import { ListaDaChamadaComponent } from './lista-da-chamada.component';
-import { OQueImpedePublicarComponent } from './o-que-impede-publicar.component';
 import { PessoasDoResultadoComponent } from './pessoas-do-resultado.component';
 import { PoliticaDaChamadaComponent } from './politica-da-chamada.component';
+import { PublicacaoDaConferenciaComponent } from './publicacao-da-conferencia.component';
 import { resumoDaConferencia } from './resumo-da-conferencia';
 
 /** O que se confere antes de publicar o resultado preliminar de uma chamada. */
@@ -51,10 +51,10 @@ import { resumoDaConferencia } from './resumo-da-conferencia';
     IndisponivelPeloMotivoDirective,
     ListaDaChamadaComponent,
     ListaDeDadosComponent,
-    OQueImpedePublicarComponent,
     PageHeaderComponent,
     PessoasDoResultadoComponent,
     PoliticaDaChamadaComponent,
+    PublicacaoDaConferenciaComponent,
     RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +71,8 @@ export class ConferenciaDaChamadaPage {
   private readonly area = viewChild<ElementRef<HTMLElement>>('area');
   private readonly pessoas = viewChild(PessoasDoResultadoComponent);
   private readonly lista = viewChild(ListaDaChamadaComponent);
+  private readonly politicaLida = viewChild(PoliticaDaChamadaComponent);
+  protected readonly divulgacao = computed(() => this.politicaLida()?.divulgacao() ?? null);
   private readonly usuario = inject(UserContextService);
   /** Com a conta, para o que uma não vê não ficar na tela quando entra outra. */
   private readonly conta = computed(() => idDaContaAutenticada(this.usuario));
